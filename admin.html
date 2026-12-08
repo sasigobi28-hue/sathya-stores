@@ -1066,87 +1066,158 @@
   // =========================================================================
   // 2. SUPER ADMIN PANEL RENDERER
   // =========================================================================
-  // ---------------- ADMIN LOGIN (User ID + Password + Forgot password) ----------------
-  const AUTH_KEY = 'sathya_admin_auth';
+  // ---------------- ADMIN LOGIN (multiple admins: tap name → password) ----------------
+  const AUTH_KEY = 'sathya_admin_auth', REMEMBER_KEY = 'sathya_admin_remember', FAIL_KEY = 'sathya_admin_fails';
   async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-  function authInfo() { try { return JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch { return null; } }
-  function saveAuth(a) { try { if (a) localStorage.setItem(AUTH_KEY, JSON.stringify(a)); else localStorage.removeItem(AUTH_KEY); } catch {} }
-  function isUnlocked() { const a = authInfo(); try { return !!a && sessionStorage.getItem('sathya_admin_ok') === a.pass; } catch { return false; } }
-  function unlock() { const a = authInfo(); try { sessionStorage.setItem('sathya_admin_ok', a ? a.pass : ''); } catch {} }
-  function newRecoveryCode() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = crypto.getRandomValues(new Uint8Array(12)); return [...r].map(x => c[x % c.length]).join('').replace(/(.{4})(?=.)/g, '$1-'); }
-  function showRecoveryCode(code) {
-    openModal(`<div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center"><div class="text-3xl mb-2">🗝️</div><h3 class="font-bold text-lg">Save your recovery code</h3><p class="text-xs text-slate-500 mt-1">If you forget the password, this code lets you set a new one. Write it down or screenshot it. It will not be shown again.</p><div class="my-4 py-3 rounded-xl bg-amber-50 border-2 border-dashed border-amber-400 font-mono text-xl font-black tracking-wider text-amber-900 select-all">${esc(code)}</div><button id="rcOk" class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold">I have saved it</button></div>`);
-    document.getElementById('rcOk').addEventListener('click', () => { closeModal(); render(); });
+  const nickHash = n => sha256('nick:' + String(n).trim().toLowerCase());
+  function admins() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if (!raw) return [];
+      if (Array.isArray(raw.admins)) return raw.admins;
+      if (raw.user) return [{ name: raw.user, pass: raw.pass, recovery: raw.recovery }]; // older single-admin format
+    } catch {}
+    return [];
   }
-  function renderLock(root, mode = 'login') {
-    const a = authInfo();
-    const inp = 'w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base';
-    root.innerHTML = `<div class="flex-1 flex items-center justify-center p-6 bg-slate-100"><form id="lockForm" class="bg-white rounded-2xl border shadow-xl p-6 w-full max-w-sm">
-      <div class="text-center"><div class="text-4xl mb-2">${mode === 'login' ? '🔒' : '🗝️'}</div><h2 class="text-lg font-bold">${mode === 'login' ? 'Admin Login' : 'Forgot password'}</h2><p class="text-xs text-slate-500 mb-4">${mode === 'login' ? 'Sathya Stores admin' : 'Enter your recovery code and a new password'}</p></div>
-      ${mode === 'login' ? `
-        <label class="block text-xs font-semibold mb-1">User ID</label><input id="lkUser" autocomplete="username" class="${inp} mb-3" />
-        <label class="block text-xs font-semibold mb-1">Password</label><input id="lkPw" type="password" autocomplete="current-password" class="${inp} mb-4" />
-        <button class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold">Login</button>
-        <button type="button" id="lkForgot" class="w-full mt-3 text-xs font-semibold text-sky-700 hover:underline">Forgot password?</button>` : `
-        <label class="block text-xs font-semibold mb-1">Recovery code</label><input id="lkCode" autocomplete="off" placeholder="XXXX-XXXX-XXXX" class="${inp} mb-3 font-mono uppercase" />
-        <label class="block text-xs font-semibold mb-1">New password</label><input id="lkNew1" type="password" autocomplete="new-password" class="${inp} mb-3" />
-        <label class="block text-xs font-semibold mb-1">Type it again</label><input id="lkNew2" type="password" autocomplete="new-password" class="${inp} mb-4" />
-        <button class="w-full py-2.5 rounded-lg bg-emerald-600 text-white font-bold">Reset password</button>
-        <button type="button" id="lkBack" class="w-full mt-3 text-xs font-semibold text-slate-600 hover:underline">← Back to login</button>`}
-      <p id="lkErr" class="text-xs text-rose-600 mt-2 text-center"></p></form></div>`;
+  function saveAdmins(list) { try { if (list.length) localStorage.setItem(AUTH_KEY, JSON.stringify({ admins: list })); else localStorage.removeItem(AUTH_KEY); } catch {} }
+  function sessionPick() { try { return JSON.parse(sessionStorage.getItem('sathya_admin_ok') || localStorage.getItem(REMEMBER_KEY) || 'null'); } catch { return null; } }
+  function currentAdmin() { const s = sessionPick(); return s && admins().find(a => a.name === s.name && a.pass === s.pass) || null; }
+  function authInfo() { const c = currentAdmin(); return admins().length ? { user: c ? c.name : '' } : null; }
+  function isUnlocked() { return !!currentAdmin(); }
+  function unlockAs(a, remember) {
+    const v = JSON.stringify({ name: a.name, pass: a.pass });
+    try { sessionStorage.setItem('sathya_admin_ok', v); if (remember) localStorage.setItem(REMEMBER_KEY, v); } catch {}
+  }
+  function logoutNow() { try { sessionStorage.removeItem('sathya_admin_ok'); localStorage.removeItem(REMEMBER_KEY); } catch {} }
+  async function makeAdmin(name, pw, nick) { return { name, pass: await sha256(pw), nick: await nickHash(nick) }; }
+  function fails() { try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{}'); } catch { return {}; } }
+  function setFails(f) { try { localStorage.setItem(FAIL_KEY, JSON.stringify(f)); } catch {} }
+  const pwBox = (id, ph, ac = 'current-password') => `<div class="relative"><input id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 pr-11 text-base" /><button type="button" data-eye="${id}" class="absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-lg" aria-label="Show or hide password" title="Show / hide">👁️</button></div><p data-caps="${id}" class="hidden text-[11px] font-semibold text-amber-700 mt-1">⚠️ Caps Lock is on</p>`;
+  function bindEyes(root) {
+    root.querySelectorAll('[data-eye]').forEach(b => b.addEventListener('click', () => { const i = document.getElementById(b.dataset.eye); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? '🙈' : '👁️'; i.focus(); }));
+    root.querySelectorAll('[data-caps]').forEach(w => { const i = document.getElementById(w.dataset.caps); if (!i) return; const chk = e => { if (e.getModifierState) w.classList.toggle('hidden', !e.getModifierState('CapsLock')); }; i.addEventListener('keydown', chk); i.addEventListener('keyup', chk); });
+  }
+  function renderLock(root, picked = null, mode = 'login') {
+    const list = admins();
+    root.innerHTML = `<div class="flex-1 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-emerald-50 to-slate-100"><div class="bg-white rounded-2xl border shadow-xl p-5 sm:p-6 w-full max-w-sm">
+      <div class="text-center mb-4"><div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl mb-2">🔒</div><h2 class="text-lg font-extrabold">Sathya Stores Admin</h2><p class="text-xs text-slate-500">${picked === null ? 'Tap your name to log in' : mode === 'login' ? 'Enter your password' : 'Reset your password'}</p></div>
+      <div class="space-y-2">
+        ${list.map((a, i) => `
+          <div class="rounded-xl border ${picked === i ? 'border-emerald-500 bg-emerald-50/60' : 'border-slate-200'}">
+            <button type="button" data-pick="${i}" class="w-full flex items-center gap-3 px-4 py-3 text-left"><span class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="font-semibold text-slate-900 flex-1">${esc(a.name)}</span><span class="text-slate-400">${picked === i ? '▾' : '›'}</span></button>
+            ${picked === i ? `<form id="lockForm" class="px-4 pb-4 space-y-2" novalidate>
+              <input type="text" name="username" autocomplete="username" value="${esc(a.name)}" class="hidden" readonly />
+              ${mode === 'login' ? `${pwBox('lkPw', 'Password')}
+                <label class="flex items-center gap-2 text-xs text-slate-600 py-1"><input id="lkRemember" type="checkbox" class="accent-emerald-600 w-4 h-4" /> Keep me logged in on this device</label>
+                <button id="lkGo" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Login</button>
+                <button type="button" id="lkForgot" class="w-full text-xs font-semibold text-sky-700 hover:underline">Forgot password?</button>` : `
+                <p class="text-[11px] text-slate-500">${a.nick ? 'Type the nickname you saved for this admin, then a new password.' : 'Type the recovery code for this admin, then a new password.'}</p>
+                <input id="lkNick" autocomplete="off" placeholder="${a.nick ? 'Your nickname' : 'Recovery code'}" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base" />
+                ${pwBox('lkNew', 'New password', 'new-password')}
+                <button class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Change password & login</button>
+                <button type="button" id="lkBack" class="w-full text-xs font-semibold text-slate-600 hover:underline">← Back to login</button>`}
+              <p id="lkErr" class="text-xs text-rose-600 text-center min-h-[1em]" role="alert"></p></form>` : ''}
+          </div>`).join('')}
+      </div>
+      <p class="text-[10px] text-slate-400 text-center mt-4">Only admins added by the owner can log in.</p></div></div>`;
+    root.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.pick); renderLock(root, picked === i ? null : i); }));
+    if (picked === null) return;
+    bindEyes(root);
+    const a = list[picked];
     const err = m => { document.getElementById('lkErr').textContent = m; };
     const f = document.getElementById('lockForm');
-    (document.getElementById(mode === 'login' ? 'lkUser' : 'lkCode')).focus();
+    document.getElementById(mode === 'login' ? 'lkPw' : 'lkNick').focus();
     if (mode === 'login') {
-      document.getElementById('lkForgot').addEventListener('click', () => renderLock(root, 'forgot'));
+      document.getElementById('lkForgot').addEventListener('click', () => renderLock(root, picked, 'forgot'));
       f.addEventListener('submit', async e => {
         e.preventDefault();
-        const u = document.getElementById('lkUser').value.trim().toLowerCase();
-        const h = await sha256(document.getElementById('lkPw').value);
-        if (u === a.user.toLowerCase() && h === a.pass) { unlock(); render(); } else err('Wrong User ID or password');
+        const fl = fails(), rec = fl[a.name] || { n: 0, until: 0 };
+        if (rec.until > Date.now()) { err(`Too many wrong tries. Try again in ${Math.ceil((rec.until - Date.now()) / 1000)} seconds.`); return; }
+        const pw = document.getElementById('lkPw').value;
+        if (!pw) { err('Type your password'); return; }
+        if (await sha256(pw) === a.pass) {
+          delete fl[a.name]; setFails(fl);
+          unlockAs(a, document.getElementById('lkRemember').checked); showToast(`Welcome, ${a.name}`); render();
+        } else {
+          rec.n += 1; if (rec.n >= 5) { rec.until = Date.now() + 30000; rec.n = 0; }
+          fl[a.name] = rec; setFails(fl);
+          err(rec.until > Date.now() ? 'Too many wrong tries. Wait 30 seconds.' : `Wrong password${rec.n >= 3 ? ` (${5 - rec.n} tries left)` : ''}`);
+          const p = document.getElementById('lkPw'); p.select();
+        }
       });
     } else {
-      document.getElementById('lkBack').addEventListener('click', () => renderLock(root, 'login'));
+      document.getElementById('lkBack').addEventListener('click', () => renderLock(root, picked));
       f.addEventListener('submit', async e => {
         e.preventDefault();
-        const code = document.getElementById('lkCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const n1 = document.getElementById('lkNew1').value, n2 = document.getElementById('lkNew2').value;
-        if (await sha256(code) !== a.recovery) { err('Recovery code is not correct'); return; }
-        if (n1.length < 4) { err('Use at least 4 characters'); return; }
-        if (n1 !== n2) { err('The two passwords do not match'); return; }
-        const rc = newRecoveryCode();
-        saveAuth({ user: a.user, pass: await sha256(n1), recovery: await sha256(rc.replace(/-/g, '')) });
-        unlock(); showToast(`Password reset. Your User ID is ${a.user}`); showRecoveryCode(rc);
+        const nick = document.getElementById('lkNick').value, n = document.getElementById('lkNew').value;
+        if (!nick.trim()) { err(a.nick ? 'Type your nickname' : 'Type the recovery code'); return; }
+        const ok = a.nick ? (await nickHash(nick)) === a.nick : (await sha256(nick.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''))) === a.recovery;
+        if (!ok) { err(a.nick ? 'Nickname does not match' : 'Recovery code is not correct'); return; }
+        if (!n) { err('Type a new password'); return; }
+        const all = admins(); all[picked] = { ...all[picked], pass: await sha256(n) }; saveAdmins(all);
+        unlockAs(all[picked]); showToast('Password changed — you are logged in'); render();
       });
     }
   }
-  function renderAdminPassword(el) {
-    const a = authInfo();
+  function adminFormModal(title, a, onSave) {
     const inp = 'w-full border border-slate-300 rounded-lg px-3 py-2.5 text-base';
-    el.innerHTML = `<div class="mb-5"><h1 class="text-2xl font-bold text-slate-900">🔒 Login & Password</h1><p class="text-sm text-slate-500">${a ? `✅ Login is on. User ID: <strong>${esc(a.user)}</strong>` : 'Login is off — anyone with the admin link can open this page. Set a User ID and password below.'}</p></div>
-      <form id="pwForm" class="bg-white rounded-2xl border p-5 max-w-md space-y-3">
-        <div><label class="block text-xs font-semibold mb-1">User ID</label><input id="pwUser" autocomplete="username" required value="${esc(a ? a.user : '')}" class="${inp}" /></div>
-        <div><label class="block text-xs font-semibold mb-1">${a ? 'New password' : 'Password'}</label><input id="pw1" type="password" autocomplete="new-password" required class="${inp}" /></div>
-        <div><label class="block text-xs font-semibold mb-1">Type it again</label><input id="pw2" type="password" autocomplete="new-password" required class="${inp}" /></div>
-        <div class="flex flex-wrap gap-2"><button class="px-4 py-2.5 rounded-lg bg-emerald-600 text-white text-sm font-bold">${a ? 'Save changes' : 'Turn on login'}</button>${a ? '<button type="button" id="pwDel" class="px-4 py-2.5 rounded-lg bg-rose-50 text-rose-700 text-sm font-bold">Turn off login</button>' : ''}</div>
-      </form>
-      <div class="text-xs text-slate-500 mt-3 max-w-md space-y-1">
-        <p>• When you save, a <strong>recovery code</strong> is shown once. Keep it safe — "Forgot password?" on the login screen needs it.</p>
-        <p>• Use the <strong>🚪 Logout</strong> button at the bottom of the menu when you finish.</p>
-        <p>• Login is saved in this browser. Set it up again on each phone or computer you use for admin.</p>
-      </div>`;
-    document.getElementById('pwForm').addEventListener('submit', async e => {
+    openModal(`<form id="admForm" class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-3" novalidate><h3 class="font-bold text-lg">${esc(title)}</h3>
+      ${a ? '' : `<div><label class="block text-xs font-semibold mb-1">Admin name</label><input id="amName" autocomplete="off" placeholder="e.g. Admin 2" class="${inp}" /></div>`}
+      <div><label class="block text-xs font-semibold mb-1">${a ? 'New password' : 'Password'}</label>${pwBox('amPw', 'Any password', 'new-password')}</div>
+      <div><label class="block text-xs font-semibold mb-1">Nickname (for “Forgot password”)</label><input id="amNick" autocomplete="off" placeholder="${a ? 'Leave empty to keep the old one' : 'A word only you know'}" class="${inp}" /><p class="text-[11px] text-slate-500 mt-1">If the password is forgotten, typing this nickname lets you set a new one.</p></div>
+      <p id="amErr" class="text-xs text-rose-600 min-h-[1em]"></p>
+      <div class="flex gap-2"><button class="flex-1 py-2.5 rounded-lg bg-emerald-600 text-white font-bold">Save</button><button type="button" id="amX" class="px-4 py-2.5 rounded-lg border font-semibold">Cancel</button></div></form>`);
+    const form = document.getElementById('admForm');
+    bindEyes(form);
+    (document.getElementById('amName') || document.getElementById('amPw')).focus();
+    document.getElementById('amX').addEventListener('click', closeModal);
+    form.addEventListener('submit', async e => {
       e.preventDefault();
-      const u = document.getElementById('pwUser').value.trim(), p1 = document.getElementById('pw1').value, p2 = document.getElementById('pw2').value;
-      if (u.length < 3) { showToast('User ID needs at least 3 characters', 'error'); return; }
-      if (p1.length < 4) { showToast('Password needs at least 4 characters', 'error'); return; }
-      if (p1 !== p2) { showToast('The two passwords do not match', 'error'); return; }
-      const rc = newRecoveryCode();
-      saveAuth({ user: u, pass: await sha256(p1), recovery: await sha256(rc.replace(/-/g, '')) });
-      unlock(); showToast('Login saved'); showRecoveryCode(rc);
+      const err = m => { document.getElementById('amErr').textContent = m; };
+      const name = a ? a.name : document.getElementById('amName').value.trim();
+      const pw = document.getElementById('amPw').value, nick = document.getElementById('amNick').value;
+      if (!name) { err('Type an admin name'); return; }
+      if (!a && admins().some(x => x.name.toLowerCase() === name.toLowerCase())) { err(`"${name}" already exists — use another name`); return; }
+      if (!pw) { err('Type a password'); return; }
+      if (!a && !nick.trim()) { err('Type a nickname for “Forgot password”'); return; }
+      await onSave({ name, pass: await sha256(pw), nick: nick.trim() ? await nickHash(nick) : (a && a.nick) || '' });
     });
-    const dl = document.getElementById('pwDel');
-    if (dl) dl.addEventListener('click', () => { saveAuth(null); try { sessionStorage.removeItem('sathya_admin_ok'); } catch {} showToast('Login turned off'); render(); });
+  }
+  function renderAdminPassword(el) {
+    const list = admins(), me = currentAdmin();
+    el.innerHTML = `<div class="mb-5"><h1 class="text-2xl font-bold text-slate-900">🔒 Admins & Login</h1><p class="text-sm text-slate-500">${list.length ? `Login is on. Opening the admin link shows these names — tap one and type its password.` : 'Login is off — anyone with the admin link can open this page. Add an admin to turn it on.'}</p></div>
+      <div class="bg-white rounded-2xl border divide-y max-w-lg mb-4">
+        ${list.length ? list.map((a, i) => `
+          <div class="p-3 flex flex-wrap items-center gap-2"><span class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold">${esc(a.name.slice(0, 1).toUpperCase())}</span><span class="font-semibold flex-1 min-w-[120px]">${esc(a.name)}${me && me.name === a.name ? ' <span class="text-[10px] text-emerald-700 font-bold">(logged in)</span>' : ''}${a.nick ? '' : ' <span class="text-[10px] text-amber-700 font-bold">no nickname</span>'}</span>
+            <button data-chg="${i}" class="px-2.5 py-1.5 rounded bg-slate-100 text-xs font-semibold">Change password / nickname</button>
+            <button data-del="${i}" class="px-2.5 py-1.5 rounded bg-rose-50 text-rose-700 text-xs font-semibold">Remove</button></div>`).join('') : '<div class="p-4 text-sm text-slate-400">No admins yet.</div>'}
+      </div>
+      <button id="addAdm" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">➕ Add admin</button>
+      <div class="text-xs text-slate-500 mt-4 max-w-lg space-y-1">
+        <p>• Each admin has a name, a password (any length) and a <strong>nickname</strong> for “Forgot password”.</p>
+        <p>• Use <strong>🚪 Logout</strong> at the bottom of the menu when you finish. “Keep me logged in” on the login screen skips the password on that device.</p>
+        <p>• 5 wrong passwords in a row lock that admin for 30 seconds.</p>
+        <p>• Admins are saved in this browser. Add them again on each phone or computer used for admin.</p>
+      </div>`;
+    document.getElementById('addAdm').addEventListener('click', () => adminFormModal('Add admin', null, async adm => {
+      const all = admins(); all.push(adm); saveAdmins(all);
+      if (!currentAdmin()) unlockAs(adm);
+      closeModal(); showToast(`${adm.name} added`); render();
+    }));
+    el.querySelectorAll('[data-chg]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.chg), a = admins()[i];
+      adminFormModal(`Change ${a.name}`, a, async adm => {
+        const wasMe = currentAdmin() && currentAdmin().name === a.name;
+        const all = admins(); all[i] = adm; saveAdmins(all); if (wasMe) unlockAs(adm);
+        closeModal(); showToast('Saved'); render();
+      });
+    }));
+    el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.del), all = admins(), a = all[i];
+      openModal(`<div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 text-center"><h3 class="font-bold text-lg">Remove ${esc(a.name)}?</h3><p class="text-xs text-slate-500 mt-1">${all.length === 1 ? 'This is the last admin — login will turn off.' : 'They will no longer be able to log in.'}</p><div class="flex gap-2 mt-4"><button id="delYes" class="flex-1 py-2.5 rounded-lg bg-rose-600 text-white font-bold">Remove</button><button id="delNo" class="flex-1 py-2.5 rounded-lg border font-semibold">Cancel</button></div></div>`);
+      document.getElementById('delNo').addEventListener('click', closeModal);
+      document.getElementById('delYes').addEventListener('click', () => { all.splice(i, 1); saveAdmins(all); closeModal(); showToast(`${a.name} removed`); render(); });
+    }));
   }
 
   function renderAdmin() {
@@ -1163,7 +1234,7 @@
       ['expenses', '💸', 'Expenses'],
       ['backups', '☁️', 'Backup Management'],
       ['photos', '📷', 'Product Photos'],
-      ['password', '🔒', 'Login & Password'],
+      ['password', '🔒', 'Admins & Login'],
       ['settings', '⚙️', 'Platform Settings']
     ];
 
@@ -1195,7 +1266,7 @@
     `;
 
     const lo = document.getElementById('btnLogout');
-    if (lo) lo.addEventListener('click', () => { try { sessionStorage.removeItem('sathya_admin_ok'); } catch {} showToast('Logged out'); render(); });
+    if (lo) lo.addEventListener('click', () => { logoutNow(); showToast('Logged out'); render(); });
     root.querySelectorAll('.admin-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.adminTab = btn.dataset.adminTab;
