@@ -3611,7 +3611,7 @@
     destroyCharts();
     if (!IS_ADMIN_LINK()) { ui.mode = 'storefront'; ui.activeStoreId = LIVE_CONFIG.storeId; }
     const bar = document.getElementById('portalBar');
-    if (bar) bar.style.display = IS_ADMIN_LINK() ? '' : 'none';
+    if (bar) bar.style.display = 'none'; // admin page: no store switcher bar
     updatePortalBar();
     if (ui.mode === 'admin') renderAdmin();
     else renderStorefront();
