@@ -3190,7 +3190,7 @@
       if (!inp) return;
       inp.setAttribute('autocomplete', 'off');
       inp.addEventListener('focus', () => showSuggest(inp));
-      inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) sugBox.classList.add('hidden'); }, 150));
+      inp.addEventListener('blur', () => setTimeout(() => { const a = document.activeElement; if (!a || !/^sfSearch/.test(a.id || '')) sugBox.classList.add('hidden'); }, 150));
       inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { sugBox.classList.add('hidden'); inp.blur(); const g = document.getElementById('sfResults'); if (g && e.key === 'Enter') g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
       inp.addEventListener('input', e => {
         ui.sfSearch = e.target.value; ui.sfLimit = 60;
