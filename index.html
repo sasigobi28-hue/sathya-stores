@@ -3304,7 +3304,7 @@
               <div class="flex items-center gap-2">
                 <div class="text-[13px] font-bold text-slate-800 tracking-tight">${esc(store.name)}</div>
               </div>
-              <div class="text-[21px] sm:text-3xl font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
+              <div class="font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap overflow-hidden text-ellipsis" style="font-size:clamp(15px,calc((100vw - 186px) / 8.4),30px)">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
               <button id="btnSfLoc" type="button" class="mt-1.5 flex items-center gap-1 max-w-full text-left text-[13px] text-slate-800">
                 <span class="font-extrabold uppercase shrink-0">${ui.sfLocation.area || ui.sfLocation.pincode ? L('Home', 'வீடு') : L('Deliver to', 'டெலிவரி')}</span>
                 <span class="truncate">- ${esc([ui.sfLocation.area, ui.sfLocation.city, ui.sfLocation.pincode].filter(Boolean).join(', ') || L('Set your location', 'உங்கள் இடத்தை அமைக்கவும்'))}</span>
@@ -3997,13 +3997,13 @@
             ${(() => {
               const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
               return `<div class="flex gap-2">
-              <button id="btnPayPick" class="w-[40%] shrink-0 rounded-2xl border border-slate-300 bg-white px-3 py-2 text-left flex items-center gap-2">
-                ${app ? payLogo(app, 'w-8 h-8 text-[11px]') : `<span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
-                <span class="min-w-0 leading-tight"><span class="flex items-center gap-0.5 text-[10px] font-bold text-slate-500 tracking-wide">${L('PAY USING', 'செலுத்தும் முறை')} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15l6-6 6 6z"/></svg></span><span class="block text-[13px] font-extrabold text-slate-900 truncate">${app ? esc(L(app.name, app.ta || app.name)) : L('Select', 'தேர்வு செய்')}</span></span>
+              <button id="btnPayPick" class="w-[38%] shrink-0 rounded-2xl border border-slate-300 bg-white px-2 sm:px-3 py-2 text-left flex items-center gap-1.5 sm:gap-2">
+                ${app ? payLogo(app, 'w-7 h-7 sm:w-8 sm:h-8 text-[10px]') : `<span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
+                <span class="min-w-0 leading-tight"><span class="flex items-center gap-0.5 text-[9px] sm:text-[10px] font-bold text-slate-500 tracking-wide whitespace-nowrap">${L('PAY USING', 'செலுத்தும் முறை')} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15l6-6 6 6z"/></svg></span><span class="block font-extrabold text-slate-900 truncate" style="font-size:clamp(11px,3.6vw,13px)">${app ? esc(L(app.name, app.ta || app.name)) : L('Select', 'தேர்வு செய்')}</span></span>
               </button>
-              <button id="btnProceedCheckout" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between px-4" style="background:${GREEN}">
-                <span class="text-left leading-tight"><span class="block text-[15px] font-extrabold">${formatMoney(T.total)}</span><span class="block text-[10px] opacity-90 tracking-wide">${L('TOTAL', 'மொத்தம்')}</span></span>
-                <span class="text-[15px] font-bold flex items-center gap-0.5 whitespace-nowrap">${ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்து')}<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+              <button id="btnProceedCheckout" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between gap-2 px-3 sm:px-4" style="background:${GREEN}">
+                <span class="text-left leading-tight"><span class="block font-extrabold whitespace-nowrap" style="font-size:clamp(13px,4.2vw,15px)">${formatMoney(T.total)}</span><span class="block text-[10px] opacity-90 tracking-wide">${L('TOTAL', 'மொத்தம்')}</span></span>
+                <span class="font-bold flex items-center gap-0.5 whitespace-nowrap" style="font-size:clamp(12px,3.9vw,15px)">${ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்து')}<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
               </button>
             </div>`;
             })()}
