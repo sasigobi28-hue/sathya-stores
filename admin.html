@@ -691,7 +691,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'extraCharges', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice };
@@ -952,7 +952,7 @@
     row('Subtotal', money(order.subtotal));
     if (order.discount) row('Discount', '− ' + money(order.discount), false, '#047857');
     row('Additional charge', order.deliveryCharge ? money(order.deliveryCharge) : 'NONE');
-    (order.extraCharges || []).forEach(x => row(x.name, money(x.amount)));
+    (order.extraCharges || []).forEach(x => row(x.name, x.free ? 'FREE' : money(x.amount)));
     row(order.deliveryMode === 'courier' ? 'TOTAL (+ courier)' : 'TOTAL', money(order.totalAmount), true, '#065f46');
     g.font = font(600, 15); g.fillStyle = '#475569';
     g.fillText(`Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}`, pad, y + 4);
@@ -1159,22 +1159,24 @@
     const slab = slabs.find(s => subtotal >= s.min);
     const discount = slab ? round2(subtotal * slab.pct / 100) : 0;
     const free = Number(store.freeDeliveryAbove || 0);
-    let charge = 0, chargeLabel = 'No additional charges';
+    let charge = 0, chargeLabel = 'No additional charges', chargeFree = false;
     if (entries.length && subtotal < free) {
-      if (store.smallOrderLimit && subtotal < Number(store.smallOrderLimit)) charge = Number(store.smallOrderCharge || store.deliveryCharge || 0);
-      else charge = Number(store.deliveryCharge || 0);
+      const small = store.smallOrderLimit && subtotal < Number(store.smallOrderLimit);
+      if (small) charge = store.smallOrderType === 'free' ? 0 : Number(store.smallOrderCharge || store.deliveryCharge || 0);
+      else charge = store.deliveryType === 'free' ? 0 : Number(store.deliveryCharge || 0);
+      if ((small ? store.smallOrderType : store.deliveryType) === 'free') chargeFree = true;
       chargeLabel = subtotal < free ? `Additional charge (order below ${formatMoney(free)})` : 'No additional charges';
     }
     const inZone = loc ? checkZone(store, loc) : null;
     const courier = inZone === false;
     // extra charges set by the owner in Admin → Charges (platform fee, handling fee …)
     const extras = !entries.length ? [] : (store.extraCharges || [])
-      .filter(c => c.active !== false && Number(c.amount) > 0 && (c.when !== 'below' || subtotal < free))
-      .map(c => ({ name: String(c.name || 'Charge'), amount: round2(c.type === 'pct' ? subtotal * Number(c.amount) / 100 : Number(c.amount)) }))
-      .filter(c => c.amount > 0);
+      .filter(c => c.active !== false && (c.type === 'free' || Number(c.amount) > 0) && (c.when !== 'below' || subtotal < free))
+      .map(c => c.type === 'free' ? { name: String(c.name || 'Charge'), amount: 0, free: true } : { name: String(c.name || 'Charge'), amount: round2(c.type === 'pct' ? subtotal * Number(c.amount) / 100 : Number(c.amount)) })
+      .filter(c => c.free || c.amount > 0);
     const extraTotal = round2(extras.reduce((a, c) => a + c.amount, 0));
     const total = round2(subtotal - discount + charge + extraTotal);
-    return { entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
+    return { entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, chargeFree, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
   }
 
   function showToast(msg, type = 'success') {
@@ -2571,7 +2573,7 @@
         <label class="col-span-12 sm:col-span-1 flex items-center gap-2 text-xs font-semibold"><input type="checkbox" data-ch-on="${i}" class="w-4 h-4 accent-emerald-600" ${c.active === false ? '' : 'checked'} /> <span class="sm:hidden">On</span></label>
         <input data-ch-name="${i}" value="${esc(c.name)}" placeholder="Charge name (e.g. Platform fee)" class="col-span-12 sm:col-span-4 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
         <input data-ch-amt="${i}" type="number" min="0" step="0.5" value="${c.amount}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
-        <select data-ch-type="${i}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="flat" ${c.type !== 'pct' ? 'selected' : ''}>${cur} fixed</option><option value="pct" ${c.type === 'pct' ? 'selected' : ''}>% of bill</option></select>
+        <select data-ch-type="${i}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="flat" ${c.type !== 'pct' ? 'selected' : ''}>${cur} fixed</option><option value="pct" ${c.type === 'pct' ? 'selected' : ''}>% of bill</option><option value="free" ${c.type === 'free' ? 'selected' : ''}>Free</option></select>
         <select data-ch-when="${i}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="always" ${c.when !== 'below' ? 'selected' : ''}>Every order</option><option value="below" ${c.when === 'below' ? 'selected' : ''}>Only below ${cur}${st.freeDeliveryAbove}</option></select>
         <button type="button" data-ch-del="${i}" class="col-span-12 sm:col-span-1 px-2 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button>
       </div>`;
@@ -2581,20 +2583,22 @@
       ${publishBoxHtml('these charges')}
       <form id="chForm" class="space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
-          <div class="font-bold text-slate-900 mb-3">🚚 Delivery charge (cart value)</div>
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
-            <label><span class="block text-xs font-semibold text-slate-600 mb-1">No charge at or above (${cur})</span><input name="freeDeliveryAbove" type="number" min="0" value="${st.freeDeliveryAbove ?? 500}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
-            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Charge below that (${cur})</span><input name="deliveryCharge" type="number" min="0" value="${st.deliveryCharge ?? 20}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
-            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Small order limit (${cur})</span><input name="smallOrderLimit" type="number" min="0" value="${st.smallOrderLimit ?? 250}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
-            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Charge below small limit (${cur})</span><input name="smallOrderCharge" type="number" min="0" value="${st.smallOrderCharge ?? 30}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div><div class="font-bold text-slate-900">➕ Extra charges</div><div class="text-xs text-slate-500">Type any name you like. Tick <strong>On</strong> to charge it. Amount 0 = not charged.</div></div>
+            <div><div class="font-bold text-slate-900">💰 All charges</div><div class="text-xs text-slate-500">Delivery charges and your own charges in one list. Choose <strong>Free</strong> to show “FREE” on the customer's bill. Tick <strong>On</strong> to use a charge.</div></div>
             <button type="button" id="chAdd" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add charge</button>
           </div>
-          <div id="chRows" class="space-y-2">${st.extraCharges.map(row).join('') || '<div class="text-xs text-slate-400">No extra charges.</div>'}</div>
+          <label class="flex flex-wrap items-center gap-2 mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-sm"><span class="font-semibold text-amber-900">No delivery charge when the bill is ${cur}</span><input name="freeDeliveryAbove" type="number" min="0" value="${st.freeDeliveryAbove ?? 500}" class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 bg-white" /><span class="text-amber-900">or more</span></label>
+          <div id="chRows" class="space-y-2">
+            ${[['delivery', '🚚 Delivery charge', 'deliveryCharge', st.deliveryCharge ?? 20, 'deliveryType', `Below ${cur}${st.freeDeliveryAbove ?? 500}`],
+               ['small', '🛍️ Small order charge', 'smallOrderCharge', st.smallOrderCharge ?? 30, 'smallOrderType', `Below ${cur}<input name="smallOrderLimit" type="number" min="0" value="${st.smallOrderLimit ?? 250}" class="w-16 ml-1 border border-slate-300 rounded px-1.5 py-1 bg-white" />`]].map(([k, label, amtName, amt, typeName, cond]) => `
+            <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl border border-amber-300 bg-amber-50/40">
+              <span class="col-span-12 sm:col-span-5 text-sm font-semibold text-slate-800 px-1">${label}</span>
+              <input name="${amtName}" type="number" min="0" step="0.5" value="${amt}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+              <select name="${typeName}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="flat" ${st[typeName] !== 'free' ? 'selected' : ''}>${cur} fixed</option><option value="free" ${st[typeName] === 'free' ? 'selected' : ''}>Free</option></select>
+              <span class="col-span-4 sm:col-span-3 text-xs text-slate-600 flex items-center">${cond}</span>
+            </div>`).join('')}
+            ${st.extraCharges.map(row).join('')}
+          </div>
         </div>
         <button class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Save charges</button>
       </form>`;
@@ -2611,7 +2615,7 @@
     el.querySelector('#chForm').addEventListener('submit', e => {
       e.preventDefault();
       const fd = new FormData(e.target), num = k => Math.max(0, Number(fd.get(k)) || 0);
-      Object.assign(st, { freeDeliveryAbove: num('freeDeliveryAbove'), deliveryCharge: num('deliveryCharge'), smallOrderLimit: num('smallOrderLimit'), smallOrderCharge: num('smallOrderCharge') });
+      Object.assign(st, { freeDeliveryAbove: num('freeDeliveryAbove'), deliveryCharge: num('deliveryCharge'), smallOrderLimit: num('smallOrderLimit'), smallOrderCharge: num('smallOrderCharge'), deliveryType: fd.get('deliveryType') === 'free' ? 'free' : 'flat', smallOrderType: fd.get('smallOrderType') === 'free' ? 'free' : 'flat' });
       st.extraCharges = collect();
       saveState(); showToast('Charges saved — use “Download live update” to show them to customers'); renderAdminCharges(el);
     });
@@ -2621,13 +2625,15 @@
   function renderAdminCombos(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.combos = st.combos || [];
+    ui.__cmbEl = el;
+    if (ui.cmbEdit) { renderComboEditor(el, st); return; }
     ui.cmbListQ = ui.cmbListQ || ''; ui.cmbListF = ui.cmbListF || 'all'; ui.cmbListS = ui.cmbListS || 'az';
     const prodOf = pid => state.products.find(p => p.id === pid);
     const priceOf = it => { const sp = st.products[it.pid]; const base = sp ? sp.price : (prodOf(it.pid)?.defaultPrice || 0); return round2((it.grams ? variantPrice(base, it.grams) : base) * (it.qty || 1)); };
     el.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div><h1 class="text-2xl font-bold text-slate-900">🎁 Combo Offers</h1>
-        <p class="text-sm text-slate-500">Customers see these from the gold <strong>🎁 Combo</strong> button at the top of the shop. Pick the items and set one offer price.</p></div>
+        <p class="text-sm text-slate-500">Customers see these in the <strong>Combo</strong> tab next to <strong>All</strong>. Press <strong>+ New Combo</strong>, pick products from each category, set one offer price.</p></div>
         <button id="btnAddCombo" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ New Combo</button>
       </div>
       ${publishBoxHtml('combo offers')}
@@ -2679,108 +2685,158 @@
     el.querySelectorAll('[data-combo-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this combo?')) return; st.combos = st.combos.filter(x => x.id !== b.dataset.comboDel); reRender(); }));
   }
 
+  // Combo editor — full page (no small popup): name, search, every category as chips, product grid, selected list, price, Save
   function openComboForm(st, existing, done) {
-    let items = existing ? JSON.parse(JSON.stringify(existing.items || [])) : [];
-    const list = Object.keys(st.products).map(pid => state.products.find(p => p.id === pid)).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
-    const priceOf = it => { const sp = st.products[it.pid]; const base = sp ? sp.price : 0; return round2((it.grams ? variantPrice(base, it.grams) : base) * (it.qty || 1)); };
-    const draw = () => {
-      const worth = round2(items.reduce((a, it) => a + priceOf(it), 0));
-      document.getElementById('cmbItems').innerHTML = items.length ? items.map((it, i) => {
-        const mp = state.products.find(p => p.id === it.pid);
-        return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg border border-slate-200">
-          <span class="flex-1 min-w-[140px] text-xs font-semibold">${esc(mp ? mp.name : it.pid)}</span>
+    ui.cmbEdit = {
+      id: existing ? existing.id : null,
+      name: existing ? existing.name : '',
+      price: existing ? existing.price : '',
+      items: existing ? JSON.parse(JSON.stringify(existing.items || [])) : [],
+      q: '', cat: 'all', flt: 'all', srt: 'az', done
+    };
+    renderComboEditor(document.getElementById('adminContent') || document.querySelector('[data-admin-content]') || ui.__cmbEl, st);
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderComboEditor(el, st) {
+    const E = ui.cmbEdit;
+    const list = state.products.filter(p => p && p.name).slice().sort((a, b) => a.name.localeCompare(b.name));
+    const baseOf = p => { const sp = st.products[p.id]; return sp ? sp.price : (p.defaultPrice || 0); };
+    const priceOf = it => { const mp = list.find(p => p.id === it.pid); const base = mp ? baseOf(mp) : 0; return round2((it.grams ? variantPrice(base, it.grams) : base) * (it.qty || 1)); };
+    const cats = state.categories.filter(c => list.some(p => p.categoryId === c.id));
+    el.innerHTML = `
+      <div class="pb-40">
+        <div class="flex items-center gap-3 mb-4">
+          <button type="button" id="cmbBack" class="w-10 h-10 shrink-0 rounded-full border border-slate-300 bg-white flex items-center justify-center text-lg" aria-label="Back">←</button>
+          <div class="min-w-0"><h1 class="text-xl sm:text-2xl font-bold text-slate-900">${E.id ? 'Edit combo' : '🎁 New combo'}</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Pick a category, tap products to add them, then set the offer price and Save.</p></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-4">
+          <label class="block text-sm font-bold text-slate-800 mb-1">Combo name</label>
+          <input id="cmbName" value="${esc(E.name)}" placeholder="e.g. Monthly Dal Pack" class="w-full border border-slate-300 rounded-xl px-3 py-3 text-base" />
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 mb-4">
+          <div class="p-4 pb-2">
+            <div class="text-sm font-bold text-slate-800 mb-2">Add products</div>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
+              <input id="cmbQ" value="${esc(E.q)}" placeholder="Search products — name or code (S001)…" autocomplete="off" class="w-full border-2 border-slate-300 focus:border-emerald-500 outline-none rounded-xl pl-10 pr-10 py-3 text-base" />
+              <button type="button" id="cmbQClear" class="${E.q ? '' : 'hidden'} absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-100 text-slate-600">✕</button>
+            </div>
+          </div>
+          <div id="cmbCats" class="flex flex-wrap gap-2 px-4 py-2"></div>
+          <div class="flex flex-wrap items-center gap-2 px-4 pb-2">
+            <select id="cmbFilter" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+              <option value="all">All products</option><option value="stock">In stock</option><option value="loose">Loose (kg)</option><option value="pack">Packs</option><option value="sel">Selected only</option>
+            </select>
+            <select id="cmbSort" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+              <option value="az">A → Z</option><option value="za">Z → A</option><option value="plh">Price low → high</option><option value="phl">Price high → low</option><option value="code">Code</option>
+            </select>
+            <span id="cmbCount" class="text-xs text-slate-500"></span>
+          </div>
+          <div id="cmbPick" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2 p-4 pt-2"></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-amber-300 p-4 mb-4">
+          <div class="flex items-center justify-between mb-2"><div class="text-sm font-bold text-slate-800">In this combo</div><span id="cmbWorth" class="text-xs text-slate-500"></span></div>
+          <div id="cmbItems" class="space-y-2"></div>
+        </div>
+      </div>
+      <div class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,.06)]">
+        <div class="max-w-5xl mx-auto px-3 py-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <div id="cmbSum" class="w-full sm:w-auto sm:flex-1 text-xs text-slate-600"></div>
+          <label class="flex-1 sm:flex-none flex items-center gap-1 border border-slate-300 rounded-xl px-3 py-2 bg-white"><span class="text-xs font-bold text-slate-500 whitespace-nowrap">Offer ₹</span><input id="cmbPrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(E.price ?? ''))}" placeholder="Price" class="w-full sm:w-24 outline-none text-base font-bold" /></label>
+          <button type="button" id="cmbSave" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">Save combo</button>
+        </div>
+      </div>`;
+    document.getElementById('cmbFilter').value = E.flt; document.getElementById('cmbSort').value = E.srt;
+    const drawCats = () => {
+      const q = E.q.trim();
+      const chip = (id, label, n) => `<button type="button" data-cmb-cat="${esc(id)}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${E.cat === id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">${esc(label)} <span class="opacity-60">${n}</span></button>`;
+      document.getElementById('cmbCats').innerHTML = chip('all', 'All', list.length) + cats.map(c => {
+        const sel = E.items.filter(it => (list.find(p => p.id === it.pid) || {}).categoryId === c.id).length;
+        return chip(c.id, c.name + (sel ? ' ✓' + sel : ''), list.filter(p => p.categoryId === c.id).length);
+      }).join('') + (q ? '<span class="text-[11px] text-slate-500 self-center">searching all categories</span>' : '');
+      document.querySelectorAll('[data-cmb-cat]').forEach(b => b.addEventListener('click', () => { E.cat = b.dataset.cmbCat; drawCats(); drawPick(); }));
+    };
+    const drawPick = () => {
+      const q = E.q.trim().toLowerCase();
+      const sel = new Map(E.items.map((it, i) => [it.pid, i]));
+      let rows = list.filter(p => {
+        const sp = st.products[p.id] || {};
+        const mQ = !q || q.split(/\s+/).every(w => [p.name, p.code, p.origName, p.tamilName].filter(Boolean).join(' ').toLowerCase().includes(w));
+        const mC = q || E.cat === 'all' || p.categoryId === E.cat;
+        const mF = E.flt === 'all' || (E.flt === 'sel' ? sel.has(p.id) : E.flt === 'stock' ? sp.available !== false && (sp.stock == null || sp.stock > 0) : E.flt === 'loose' ? p.byWeight : !p.byWeight);
+        return mQ && mC && mF;
+      });
+      const S = { az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), plh: (a, b) => baseOf(a) - baseOf(b), phl: (a, b) => baseOf(b) - baseOf(a), code: (a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true }) };
+      rows.sort(S[E.srt] || S.az);
+      const MAX = 240;
+      document.getElementById('cmbCount').textContent = `${rows.length} products${rows.length > MAX ? ` • showing ${MAX}, search to find more` : ''}`;
+      document.getElementById('cmbPick').innerHTML = rows.slice(0, MAX).map(p => {
+        const on = sel.has(p.id), it = on ? E.items[sel.get(p.id)] : null;
+        return `<div class="rounded-xl border-2 ${on ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white'} p-2 flex flex-col">
+          <button type="button" data-pick="${esc(p.id)}" class="text-left">
+            <span class="block aspect-square rounded-lg overflow-hidden bg-slate-50 border border-slate-100 mb-1.5 relative">${photoHtml(p, 'w-full h-full object-cover', true)}${on ? '<span class="absolute top-1 right-1 w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">✓</span>' : ''}</span>
+            <span class="block text-xs font-semibold text-slate-900 leading-snug line-clamp-2 min-h-[2.2em]">${esc(p.name)}</span>
+            <span class="block text-[11px] text-slate-500"><span class="font-mono">${esc(p.code || '')}</span> • ${formatMoney(baseOf(p))}${p.byWeight ? '/kg' : ''}</span>
+          </button>
+          ${on ? `<div class="mt-1.5 flex items-center justify-between rounded-lg bg-emerald-600 text-white text-sm font-bold"><button type="button" data-pk-dec="${esc(p.id)}" class="px-3 py-1">−</button><span>${it.qty || 1}</span><button type="button" data-pk-inc="${esc(p.id)}" class="px-3 py-1">+</button></div>` : `<button type="button" data-pick="${esc(p.id)}" class="mt-1.5 py-1.5 rounded-lg border border-emerald-600 text-emerald-700 text-xs font-bold">+ Add</button>`}
+        </div>`;
+      }).join('') || '<div class="col-span-full text-sm text-slate-400 p-6 text-center">No products match.</div>';
+    };
+    const drawItems = () => {
+      const worth = round2(E.items.reduce((a, it) => a + priceOf(it), 0));
+      document.getElementById('cmbItems').innerHTML = E.items.length ? E.items.map((it, i) => {
+        const mp = list.find(p => p.id === it.pid);
+        return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg border border-slate-200 bg-white">
+          <span class="w-9 h-9 shrink-0 rounded-md overflow-hidden border border-slate-100">${mp ? photoHtml(mp, 'w-full h-full object-cover', true) : ''}</span>
+          <span class="flex-1 min-w-[120px] text-xs font-semibold">${esc(mp ? mp.name : it.pid)}</span>
           ${mp && mp.byWeight ? `<select data-cmb-g="${i}" class="border border-slate-300 rounded px-1.5 py-1 text-xs">${weightOptions(mp).map(g => `<option value="${g}" ${g === it.grams ? 'selected' : ''}>${gramsLabel(g)}</option>`).join('')}</select>` : ''}
           <label class="text-xs">Qty <input data-cmb-q="${i}" type="number" min="1" value="${it.qty || 1}" class="w-14 border border-slate-300 rounded px-1.5 py-1 text-xs" /></label>
           <span class="text-xs text-slate-500 w-16 text-right">${formatMoney(priceOf(it))}</span>
           <button type="button" data-cmb-rm="${i}" class="text-rose-600 text-xs font-bold px-1">✕</button>
         </div>`;
-      }).join('') : '<div class="text-xs text-slate-400 p-2">No items yet — search and add products above.</div>';
-      document.getElementById('cmbWorth').textContent = items.length ? `Items normally cost ${formatMoney(worth)}` : '';
-      document.querySelectorAll('[data-cmb-g]').forEach(s => s.addEventListener('change', () => { items[+s.dataset.cmbG].grams = Number(s.value); draw(); }));
-      document.querySelectorAll('[data-cmb-q]').forEach(s => s.addEventListener('change', () => { items[+s.dataset.cmbQ].qty = Math.max(1, Number(s.value) || 1); draw(); }));
-      document.querySelectorAll('[data-cmb-rm]').forEach(s => s.addEventListener('click', () => { items.splice(+s.dataset.cmbRm, 1); draw(); }));
+      }).join('') : '<div class="text-xs text-slate-400 p-2">Nothing yet — tap products above to add them.</div>';
+      document.getElementById('cmbWorth').textContent = E.items.length ? `Normally ${formatMoney(worth)}` : '';
+      const pr = Number(E.price) || 0;
+      document.getElementById('cmbSum').innerHTML = E.items.length ? `<strong class="text-slate-900">${E.items.length} item${E.items.length > 1 ? 's' : ''}</strong> • worth ${formatMoney(worth)}${pr && worth > pr ? ` • <span class="text-blue-700 font-bold">customer saves ${formatMoney(round2(worth - pr))}</span>` : ''}` : 'No items selected yet';
+      document.querySelectorAll('[data-cmb-g]').forEach(s => s.addEventListener('change', () => { E.items[+s.dataset.cmbG].grams = Number(s.value); drawItems(); }));
+      document.querySelectorAll('[data-cmb-q]').forEach(s => s.addEventListener('change', () => { E.items[+s.dataset.cmbQ].qty = Math.max(1, Number(s.value) || 1); drawItems(); drawPick(); }));
+      document.querySelectorAll('[data-cmb-rm]').forEach(s => s.addEventListener('click', () => { E.items.splice(+s.dataset.cmbRm, 1); drawAll(); }));
     };
-    openModal(`
-      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-5 max-h-[92vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold">${existing ? 'Edit combo' : 'New combo'}</h3><button id="cmbClose" class="text-2xl font-bold text-slate-400">&times;</button></div>
-        <form id="cmbForm" class="space-y-3 text-sm">
-          <div><label class="block font-semibold mb-1">Combo name</label><input name="name" required value="${esc(existing?.name || '')}" placeholder="e.g. Monthly Dal Pack" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
-          <div><label class="block font-semibold mb-1">Add products</label>
-            <div class="rounded-xl border border-slate-200 p-2 space-y-2 bg-slate-50">
-              <input id="cmbQ" placeholder="Search name or code (S001)…" autocomplete="off" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
-              <div class="flex gap-2">
-                <select id="cmbCat" class="flex-1 min-w-0 border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
-                  <option value="all">All categories</option>
-                  ${state.categories.filter(c => list.some(p => p.categoryId === c.id)).map(c => `<option value="${esc(c.id)}">${esc(c.name)} (${list.filter(p => p.categoryId === c.id).length})</option>`).join('')}
-                </select>
-                <select id="cmbFilter" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
-                  <option value="all">All</option>
-                  <option value="stock">In stock</option>
-                  <option value="loose">Loose (kg)</option>
-                  <option value="pack">Packs</option>
-                </select>
-                <select id="cmbSort" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
-                  <option value="az">A → Z</option>
-                  <option value="za">Z → A</option>
-                  <option value="plh">Price ↑</option>
-                  <option value="phl">Price ↓</option>
-                  <option value="code">Code</option>
-                </select>
-              </div>
-              <div id="cmbCount" class="text-[11px] text-slate-500 px-1"></div>
-              <div id="cmbPick" class="max-h-60 overflow-y-auto space-y-1.5"></div>
-            </div>
-          </div>
-          <div class="font-semibold">In this combo</div>
-          <div id="cmbItems" class="space-y-2"></div>
-          <div id="cmbWorth" class="text-xs text-slate-500"></div>
-          <div><label class="block font-semibold mb-1">Combo offer price (₹)</label><input name="price" type="number" step="0.01" min="0" required value="${existing ? existing.price : ''}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></div>
-          <button class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold">Save combo</button>
-        </form>
-      </div>`);
-    draw();
-    // product picker: search + category + filter + sort, tap "+ Add"
-    const pickPrice = p => (st.products[p.id] || {}).price || 0;
-    const drawPick = () => {
-      const q = document.getElementById('cmbQ').value.trim().toLowerCase();
-      const cat = document.getElementById('cmbCat').value, flt = document.getElementById('cmbFilter').value, srt = document.getElementById('cmbSort').value;
-      const inCombo = new Set(items.map(it => it.pid));
-      let rows = list.filter(p => {
-        const sp = st.products[p.id] || {};
-        const mQ = !q || q.split(/\s+/).every(w => [p.name, p.code, p.origName].filter(Boolean).join(' ').toLowerCase().includes(w));
-        const mC = cat === 'all' || p.categoryId === cat;
-        const mF = flt === 'all' || (flt === 'stock' ? sp.available && sp.stock > 0 : flt === 'loose' ? p.byWeight : !p.byWeight);
-        return mQ && mC && mF;
-      });
-      const S = { az: (a, b) => a.name.localeCompare(b.name), za: (a, b) => b.name.localeCompare(a.name), plh: (a, b) => pickPrice(a) - pickPrice(b), phl: (a, b) => pickPrice(b) - pickPrice(a), code: (a, b) => String(a.code).localeCompare(String(b.code), undefined, { numeric: true }) };
-      rows.sort(S[srt] || S.az);
-      document.getElementById('cmbCount').textContent = `${rows.length} products${rows.length > 150 ? ' • showing 150 — search to narrow' : ''}`;
-      document.getElementById('cmbPick').innerHTML = rows.slice(0, 150).map(p => `
-        <div class="flex items-center gap-2 p-1.5 rounded-lg bg-white border border-slate-200">
-          <span class="w-9 h-9 shrink-0 rounded-md overflow-hidden border border-slate-100 flex items-center justify-center">${photoHtml(p, 'w-full h-full object-cover', true)}</span>
-          <span class="flex-1 min-w-0"><span class="block text-xs font-semibold truncate">${esc(p.name)}</span><span class="block text-[10px] text-slate-500"><span class="font-mono">${esc(p.code || '')}</span> • ${formatMoney(pickPrice(p))}${p.byWeight ? '/kg' : ''}</span></span>
-          ${inCombo.has(p.id) ? '<span class="text-[11px] font-bold text-emerald-700 px-2">✓ Added</span>' : `<button type="button" data-pick="${esc(p.id)}" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-bold">+ Add</button>`}
-        </div>`).join('') || '<div class="text-xs text-slate-400 p-2">No products match.</div>';
-      document.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => {
-        const mp = list.find(p => p.id === b.dataset.pick); if (!mp) return;
-        items.push({ pid: mp.id, qty: 1, grams: mp.byWeight ? weightOptions(mp)[0] : 0 });
-        draw(); drawPick();
-      }));
-    };
-    ['cmbCat', 'cmbFilter', 'cmbSort'].forEach(id => document.getElementById(id).addEventListener('change', drawPick));
-    document.getElementById('cmbQ').addEventListener('input', () => { clearTimeout(window.__cmbT); window.__cmbT = setTimeout(drawPick, 150); });
-    document.getElementById('cmbItems').addEventListener('click', e => { if (e.target.closest('[data-cmb-rm]')) setTimeout(drawPick, 0); });
-    drawPick();
-    document.getElementById('cmbClose').addEventListener('click', closeModal);
-    document.getElementById('cmbForm').addEventListener('submit', e => {
-      e.preventDefault();
-      if (!items.length) { showToast('Add at least one product', 'error'); return; }
-      const fd = new FormData(e.target);
-      const data = { name: String(fd.get('name')).trim(), price: round2(fd.get('price')), items };
-      if (existing) Object.assign(existing, data);
-      else st.combos.push({ id: 'cmb' + Date.now().toString(36), active: true, ...data });
-      closeModal(); showToast('Combo saved — use “Download live update” to show it to customers'); done();
+    const drawAll = () => { drawCats(); drawPick(); drawItems(); };
+    document.getElementById('cmbPick').addEventListener('click', e => {
+      const add = e.target.closest('[data-pick]'), inc = e.target.closest('[data-pk-inc]'), dec = e.target.closest('[data-pk-dec]');
+      if (add) {
+        const pid = add.dataset.pick, i = E.items.findIndex(it => it.pid === pid);
+        if (i >= 0) E.items.splice(i, 1); else { const mp = list.find(p => p.id === pid); if (mp) E.items.push({ pid, qty: 1, grams: mp.byWeight ? weightOptions(mp)[0] : 0 }); }
+      } else if (inc || dec) {
+        const pid = (inc || dec).dataset[inc ? 'pkInc' : 'pkDec'], i = E.items.findIndex(it => it.pid === pid);
+        if (i >= 0) { E.items[i].qty = (E.items[i].qty || 1) + (inc ? 1 : -1); if (E.items[i].qty < 1) E.items.splice(i, 1); }
+      } else return;
+      drawAll();
     });
+    const qEl = document.getElementById('cmbQ');
+    qEl.addEventListener('input', () => { E.q = qEl.value; document.getElementById('cmbQClear').classList.toggle('hidden', !E.q); clearTimeout(window.__cmbT); window.__cmbT = setTimeout(() => { drawCats(); drawPick(); }, 120); });
+    document.getElementById('cmbQClear').addEventListener('click', () => { E.q = ''; qEl.value = ''; document.getElementById('cmbQClear').classList.add('hidden'); drawCats(); drawPick(); qEl.focus(); });
+    document.getElementById('cmbFilter').addEventListener('change', e => { E.flt = e.target.value; drawPick(); });
+    document.getElementById('cmbSort').addEventListener('change', e => { E.srt = e.target.value; drawPick(); });
+    document.getElementById('cmbName').addEventListener('input', e => { E.name = e.target.value; });
+    document.getElementById('cmbPrice').addEventListener('input', e => { E.price = e.target.value; drawItems(); });
+    const leave = () => { const d = E.done; ui.cmbEdit = null; d ? d() : renderAdminCombos(el); };
+    document.getElementById('cmbBack').addEventListener('click', () => { if (E.items.length && !confirm('Leave without saving this combo?')) return; ui.cmbEdit = null; renderAdminCombos(el); window.scrollTo({ top: 0 }); });
+    document.getElementById('cmbSave').addEventListener('click', () => {
+      const name = E.name.trim(), price = round2(E.price);
+      if (!name) { showToast('Type a combo name', 'error'); document.getElementById('cmbName').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (!E.items.length) { showToast('Add at least one product', 'error'); return; }
+      if (!(price > 0)) { showToast('Type the combo offer price', 'error'); document.getElementById('cmbPrice').focus(); return; }
+      const data = { name, price, items: E.items };
+      const ex = E.id && st.combos.find(c => c.id === E.id);
+      if (ex) Object.assign(ex, data); else st.combos.push({ id: 'cmb' + Date.now().toString(36), active: true, ...data });
+      showToast('Combo saved — use “Download live update” to show it to customers');
+      leave(); window.scrollTo({ top: 0 });
+    });
+    drawAll();
   }
 
   // ---------------- ORDERS MANAGEMENT ----------------
@@ -3577,10 +3633,10 @@
               <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#8a6a2f">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
               <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#ffc94d;color:#5b3a06">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
             </div>
-            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 snap-x" style="background:#ffc94d">
-              ${offers.map(o => `<div class="snap-start shrink-0 w-[78%] sm:w-80 bg-white rounded-2xl px-3.5 py-3 flex items-center gap-3 shadow-sm">
-                <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fbe7a3">${o[0]}</div>
-                <div class="min-w-0"><div class="font-extrabold text-[15px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[13px] text-slate-600">${o[2]}</div></div>
+            <div id="sfOffers" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 py-2.5 snap-x scroll-smooth" style="background:#ffc94d">
+              ${offers.map(o => `<div class="snap-start shrink-0 w-[70%] sm:w-72 bg-white rounded-2xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
+                <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fbe7a3">${o[0]}</div>
+                <div class="min-w-0"><div class="font-extrabold text-[13px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[11px] text-slate-600">${o[2]}</div></div>
               </div>`).join('')}
             </div>
           </section>
@@ -3910,6 +3966,20 @@
     document.getElementById('btnOpenCart')?.addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
     document.getElementById('btnCustomerOrders')?.addEventListener('click', () => openCustomerOrdersModal(store));
     document.getElementById('btnSfProfile')?.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); });
+    // "Offers for you" cards slide by themselves every 3 s; pause while the customer touches them
+    clearInterval(window.__offTimer);
+    const offEl = document.getElementById('sfOffers');
+    if (offEl && offEl.children.length > 1) {
+      let hold = 0;
+      ['touchstart', 'mousedown', 'wheel'].forEach(ev => offEl.addEventListener(ev, () => { hold = Date.now(); }, { passive: true }));
+      window.__offTimer = setInterval(() => {
+        if (!document.body.contains(offEl)) { clearInterval(window.__offTimer); return; }
+        if (Date.now() - hold < 5000 || document.hidden) return;
+        const step = offEl.children[1].offsetLeft - offEl.children[0].offsetLeft;
+        const atEnd = offEl.scrollLeft + offEl.clientWidth >= offEl.scrollWidth - 4;
+        offEl.scrollTo({ left: atEnd ? 0 : offEl.scrollLeft + step, behavior: 'smooth' });
+      }, 3000);
+    }
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
     document.getElementById('sfProfForm')?.addEventListener('submit', e => {
@@ -4070,8 +4140,8 @@
     return `
       <div class="flex justify-between text-slate-600"><span>${t('subtotal')}</span><span class="font-semibold">${formatMoney(T.subtotal)}</span></div>
       ${T.discount ? `<div class="flex justify-between text-emerald-700"><span>${t('discount', T.discountPct)}</span><span class="font-semibold">−${formatMoney(T.discount)}</span></div>` : ''}
-      <div class="flex justify-between text-slate-600"><span>${T.charge ? t('addCharge', formatMoney(store.freeDeliveryAbove)) : t('addCharges')}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : t('none')}</span></div>
-      ${(T.extras || []).map(x => `<div class="flex justify-between text-slate-600"><span>${esc(x.name)}</span><span class="font-semibold">${formatMoney(x.amount)}</span></div>`).join('')}
+      <div class="flex justify-between text-slate-600"><span>${T.charge ? t('addCharge', formatMoney(store.freeDeliveryAbove)) : t('addCharges')}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : T.chargeFree ? L('FREE', 'இலவசம்') : t('none')}</span></div>
+      ${(T.extras || []).map(x => `<div class="flex justify-between text-slate-600"><span>${esc(x.name)}</span><span class="font-semibold ${x.free ? 'text-emerald-700' : ''}">${x.free ? L('FREE', 'இலவசம்') : formatMoney(x.amount)}</span></div>`).join('')}
       ${T.courier ? `<div class="flex justify-between text-amber-800"><span>${t('courierCharges', esc(store.zoneName))}</span><span class="font-semibold">${t('storeInform')}</span></div>` : ''}
       ${T.needForFree > 0 && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">${t('addMore', formatMoney(T.needForFree), formatMoney(store.freeDeliveryAbove))}</div>` : ''}
       ${T.nextSlab && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">${t('slabMore', formatMoney(round2(T.nextSlab.min - T.subtotal)), T.nextSlab.pct)}</div>` : ''}
@@ -4440,7 +4510,7 @@
       `Subtotal: ₹${order.subtotal}`,
       order.discount ? `Discount: -₹${order.discount}` : '',
       `Additional charge: ₹${order.deliveryCharge}`,
-      ...(order.extraCharges || []).map(x => `${x.name}: ₹${x.amount}`),
+      ...(order.extraCharges || []).map(x => `${x.name}: ${x.free ? 'FREE' : '₹' + x.amount}`),
       `*Total: ₹${order.totalAmount}*${order.deliveryMode === 'courier' ? ' + courier' : ''}`,
       `Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}${order.utr ? ' (UTR ' + order.utr + ')' : ''}`
     ];
