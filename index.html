@@ -749,6 +749,42 @@
   // =========================================================================
   // SOUND EFFECTS (generated in the browser — no audio files needed)
   // =========================================================================
+  // Premium line icons (replace emoji) — category chips, cart, orders
+  const ICON_PATHS = {
+    'cat-1': '<path d="M14.5 5.5c1.5-1.5 4-1.5 4 0s-1 2-2.5 2.5M16 8 6 19.5c-.8.8-2.2.2-2-1L6.5 9a3 3 0 0 1 5-1.5l3 3"/><path d="m8 13 2 2M10 10.5l1.5 1.5"/>',
+    'cat-2': '<path d="M12 7c-1.5-1-6-1.5-6.5 3.5S8 20 10 20c1 0 1.2-.6 2-.6s1 .6 2 .6c2 0 5-5 4.5-9.5S13.5 6 12 7Z"/><path d="M12 7c0-2 1-3.5 2.5-4"/>',
+    'cat-3': '<path d="M4 9h16l-1.5 10.5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5L4 9Z"/><path d="M8.5 9 11 4M15.5 9 13 4M9 13v4M12 13v4M15 13v4"/>',
+    'cat-4': '<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 7.5c.5-1 1.5-1 2 0M13 6.5c.5-1 1.5-1 2 0M11 4.5c.5-1 1.5-1 2 0"/>',
+    'cat-5': '<ellipse cx="8" cy="9" rx="3.5" ry="2.5" transform="rotate(-30 8 9)"/><ellipse cx="15.5" cy="8" rx="3" ry="2.2" transform="rotate(25 15.5 8)"/><ellipse cx="12" cy="16" rx="3.6" ry="2.6" transform="rotate(-10 12 16)"/>',
+    'cat-6': '<path d="M12 21V8M12 8c-2-1-2.5-3-2-5 2 .5 2.5 3 2 5Zm0 0c2-1 2.5-3 2-5-2 .5-2.5 3-2 5ZM12 13c-2.5-.5-3.5-2.5-3.5-4.5 2.2.3 3.4 2.3 3.5 4.5Zm0 0c2.5-.5 3.5-2.5 3.5-4.5-2.2.3-3.4 2.3-3.5 4.5ZM12 18c-2.5-.5-3.5-2.5-3.5-4.5 2.2.3 3.4 2.3 3.5 4.5Zm0 0c2.5-.5 3.5-2.5 3.5-4.5-2.2.3-3.4 2.3-3.5 4.5Z"/>',
+    'cat-7': '<path d="M14 7c-4 0-8 5-9 12 6-1 12-5 12-10 0-1.2-1.3-2-3-2Z"/><path d="M15 7c0-2 1-3 3-3.5"/>',
+    'cat-8': '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+    'cat-9': '<path d="M9 3h6v3l2 3v10.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5V9l2-3V3Z"/><path d="M7 12h10"/>',
+    'cat-10': '<path d="M5 11a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1.5a1.5 1.5 0 0 1-1.5 1.5H17v5a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-5h-.5A1.5 1.5 0 0 1 5 12.5V11Z"/><path d="M10 7v3M14 7v3"/>',
+    'cat-11': '<path d="M6 8h12l-1.2 11.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8L6 8Z"/><path d="M8 8a2 2 0 0 1 2-3 2 2 0 0 1 2-1.5A2 2 0 0 1 14 5a2 2 0 0 1 2 3M10 8l.5 12M14 8l-.5 12"/>',
+    'cat-12': '<circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="9.5" r=".8"/><circle cx="14.5" cy="9" r=".8"/><circle cx="15" cy="14.5" r=".8"/><circle cx="9.5" cy="15" r=".8"/><circle cx="12" cy="12" r=".8"/>',
+    'cat-13': '<rect x="7" y="3" width="10" height="18" rx="1.5"/><path d="M7 9h10M7 15h10M12 3v18"/>',
+    'cat-14': '<path d="M7 8h10l-1.3 12a1 1 0 0 1-1 .9H9.3a1 1 0 0 1-1-.9L7 8Z"/><path d="M6 8h12M13 8l2-5h2.5M8 13h8"/>',
+    'cat-15': '<path d="M5 10h11v4.5A5.5 5.5 0 0 1 10.5 20h0A5.5 5.5 0 0 1 5 14.5V10Z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16M9 3.5c-.8 1 .8 2 0 3M12 3.5c-.8 1 .8 2 0 3"/>',
+    'cat-16': '<path d="M9 8h6v11.5a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 19.5V8Z"/><path d="M10 8V5.5h4V8M12 5.5V3h3.5M9 12h6"/>',
+    'cat-17': '<path d="m3.5 11 8.5-7 8.5 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>',
+    'cat-18': '<path d="M5 8h14l-1.6 11.3a1.5 1.5 0 0 1-1.5 1.2H8.1a1.5 1.5 0 0 1-1.5-1.2L5 8Z"/><path d="M5 8c0-2.5 3-4.5 7-4.5S19 5.5 19 8"/>',
+    'cat-19': '<path d="M9 9h6l1 11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1l1-11Z"/><path d="M10 9V6h3l2-2M13 6h2.5M18 5.5l1.5-.5M18 8h2M18 3l1-1"/>',
+    'cat-20': '<path d="M10 3h4v3h-4zM9 6h6l1 3v10.5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5V9l1-3Z"/><path d="M8 12h3M8 15h3"/>',
+    'cat-21': '<path d="M12 2.5v19M4 7l16 10M20 7 4 17"/><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
+    'cat-22': '<path d="M3 12c3-5 9-6 13-3l4-2.5-1 5.5 1 5.5-4-2.5c-4 3-10 2-13-3Z"/><circle cx="8" cy="11" r=".8"/>',
+    'cat-23': '<path d="M4 15h16a8 8 0 0 1-16 0Z"/><path d="M12 12c-1.5-1.5-1.5-3.5 0-6 1.5 2.5 1.5 4.5 0 6Z"/>',
+    'cat-24': '<path d="M6 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6Z"/><path d="M6 3.5v17M9.5 8h5M9.5 11.5h5"/>',
+    'cat-25': '<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="14.5" cy="6.5" r="1.8"/><circle cx="18" cy="10" r="1.8"/><path d="M8 17c0-3 2-5.5 4.5-5.5S17 14 17 17c0 2-2 2.5-4.5 2.5S8 19 8 17Z"/>',
+    'cat-26': '<path d="M12 20.5s-8-4.5-8-10.5a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 10.5-8 10.5Z"/><path d="M8.5 12h2l1-2 1.5 4 1-2h1.5"/>',
+    'cat-27': '<path d="M12 3.5c3.5 0 6 3 6 7.5s-2.5 9.5-6 9.5-6-5-6-9.5 2.5-7.5 6-7.5Z"/><path d="M12 6v12M9 9.5c1 .8 2 .8 3 0M12 13c1 .8 2 .8 3 0"/>',
+    all: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    bag: '<path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
+    receipt: '<path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4L6 21V3Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'
+  };
+  const svgIcon = (key, cls = 'w-4 h-4') => `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[key] || ICON_PATHS.bag}</svg>`;
+  const catIcon = (c, cls) => svgIcon(ICON_PATHS[c.id] ? c.id : 'bag', cls);
   const langSwitchHtml = () => `<div class="lang-switch" role="group" aria-label="Language">
               <span class="knob" style="${ui.lang === 'ta' ? 'left:38px;width:52px' : 'left:3px;width:35px'}"></span>
               <button type="button" data-lang="en" class="${ui.lang === 'en' ? 'on' : ''}">EN</button>
@@ -2869,6 +2905,7 @@
       return { ...mp, price: sp.price, stock: sp.stock, available: sp.available && sp.price > 0, imageUrl: sp.customImageUrl || mp.imageUrl };
     }).filter(Boolean);
 
+    ui.__allCat = catalog;
     // Apply Customer Search, Category, Price, Availability, and Sort
     const q = ui.sfSearch.trim().toLowerCase().replace(/\s+/g, ' ');
     const qWords = q ? q.split(' ') : [];
@@ -2915,9 +2952,9 @@
 
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <div class="hidden sm:block">${langSwitchHtml()}</div>
-            <button id="btnCustomerOrders" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700" aria-label="${t('myOrders')}"><span class="sm:hidden">🧾</span><span class="hidden sm:inline">${t('myOrders')}</span></button>
+            <button id="btnCustomerOrders" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700" aria-label="${t('myOrders')}"><span class="sm:hidden">${svgIcon('receipt', 'w-4 h-4')}</span><span class="hidden sm:inline">${t('myOrders')}</span></button>
             <button id="btnOpenCart" class="relative px-3 sm:px-3.5 py-2 rounded-lg text-white text-xs font-bold flex items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
-              <span>🛒<span class="hidden sm:inline"> ${t('cart')}</span></span>
+              <span class="flex items-center gap-1.5">${svgIcon('bag', 'w-4 h-4')}<span class="hidden sm:inline">${t('cart')}</span></span>
               <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-white text-[11px]">${cartCount}</span>
             </button>
           </div>
@@ -2945,7 +2982,7 @@
                 const cnt = Object.values(store.products).filter(p => p.categoryId === c.id).length;
                 return `
                   <button data-sf-cat="${esc(c.id)}" class="sf-cat-btn w-full text-left px-3 py-2.5 rounded-lg text-sm flex items-center justify-between ${ui.sfCategory===c.id ? 'bg-emerald-600 text-white font-semibold' : 'hover:bg-slate-100 text-slate-700'}">
-                    <span>${c.icon} ${esc(catName(c))}</span>
+                    <span class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center">${catIcon(c, 'w-4 h-4')}</span>${esc(catName(c))}</span>
                     <span class="text-xs opacity-75">${cnt}</span>
                   </button>
                 `;
@@ -2979,7 +3016,7 @@
         <div class="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-thin">
           <button data-sf-cat="all" class="sf-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${ui.sfCategory==='all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${t('all')} (${Object.keys(store.products).length})</button>
           ${storeCategories.map(c => `
-            <button data-sf-cat="${esc(c.id)}" class="sf-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${ui.sfCategory===c.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${c.icon} ${esc(catName(c))}</button>
+            <button data-sf-cat="${esc(c.id)}" class="sf-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${ui.sfCategory===c.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'} inline-flex items-center gap-1.5">${catIcon(c, 'w-3.5 h-3.5 ' + (ui.sfCategory === c.id ? 'text-amber-300' : 'text-emerald-700'))}${esc(catName(c))}</button>
           `).join('')}
         </div>
 
@@ -3010,14 +3047,16 @@
         <div class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3 mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-xs">
           <span class="font-bold text-slate-700 w-full sm:w-auto">${t('yourLocation')}</span>
           <input id="sfPincode" inputmode="numeric" maxlength="6" value="${esc(ui.sfLocation.pincode)}" placeholder="${t('pincode')}" class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-base sm:text-xs" />
-          <input id="sfArea" value="${esc(ui.sfLocation.area)}" placeholder="${t('area')}" class="flex-1 min-w-[110px] sm:flex-none sm:w-44 border border-slate-300 rounded-lg px-2 py-1.5 text-base sm:text-xs" />
-          <button id="btnSfGps" class="px-2.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">📍 ${t('useLocation')}</button>
+          <div class="relative flex-1 min-w-[140px] sm:flex-none sm:w-56">
+            <input id="sfArea" value="${esc(ui.sfLocation.area)}" placeholder="${t('area')}" class="w-full border border-slate-300 rounded-lg pl-2 pr-9 py-1.5 text-base sm:text-xs" />
+            <button id="btnSfGps" type="button" title="${t('useLocation')}" aria-label="${t('useLocation')}" class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center hover:bg-slate-100 active:scale-95 transition"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Z" fill="#EA4335"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg></button>
+          </div>
           ${T.inZone === true ? `<span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${t('doorOk', esc(store.zoneName))}</span>`
             : T.inZone === false ? `<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">${t('courierNote', esc(store.zoneName))}</span>`
             : `<span class="text-slate-500">${t('zoneHint', esc(store.zoneName))}</span>`}
         </div>` : ''}
 
-        <div class="text-xs text-slate-500 mb-3">${catalog.length} ${t('products')}${catalog.length > ui.sfLimit ? ` • ${t('showing')} ${ui.sfLimit}` : ''}</div>
+        <div id="sfResults" class="text-xs text-slate-500 mb-3 scroll-mt-32">${catalog.length} ${t('products')}${catalog.length > ui.sfLimit ? ` • ${t('showing')} ${ui.sfLimit}` : ''}</div>
 
         <!-- Product Grid -->
         ${catalog.length === 0 ? `
@@ -3079,7 +3118,7 @@
 
       ${cartCount > 0 && !ui.sfCartOpen ? `
         <button id="btnCartBar" class="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 px-4 sm:px-5 py-3 rounded-2xl text-white text-sm font-bold shadow-xl flex items-center justify-between sm:justify-center gap-3" style="background:${esc(store.brandColor)}">
-          <span>🛒 ${t('items', cartCount)} • ${formatMoney(T.subtotal)}</span>
+          <span class="flex items-center gap-2">${svgIcon('bag', 'w-4 h-4')}${t('items', cartCount)} • ${formatMoney(T.subtotal)}</span>
           <span class="text-[10px] sm:text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full text-right">${T.needForFree > 0 ? t('addForFree', formatMoney(T.needForFree)) : t('noExtra')}</span>
         </button>` : ''}
 
@@ -3094,16 +3133,74 @@
     if (closeSb) closeSb.addEventListener('click', () => { ui.sfSidebarOpen = false; renderStorefront(); });
     if (sbBack) sbBack.addEventListener('click', () => { ui.sfSidebarOpen = false; renderStorefront(); });
 
+    // ---- Search suggestions: a scrollable list right under the search bar ----
+    const sugBox = (() => {
+      let el = document.getElementById('sfSuggest');
+      if (!el) { el = document.createElement('div'); el.id = 'sfSuggest'; document.body.appendChild(el); }
+      el.className = 'fixed z-[60] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden hidden';
+      return el;
+    })();
+    const sugMatches = q => {
+      const s = q.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!s) return [];
+      const words = s.split(' ');
+      const rank = p => { const n = (p.name || '').toLowerCase(); return n.startsWith(s) ? 0 : n.split(/[\s(]+/).some(w => w.startsWith(words[0])) ? 1 : 2; };
+      return (ui.__allCat || [])
+        .filter(p => { const h = [p.name, p.origName, p.nameTa, p.unit, p.code].filter(Boolean).join(' ').toLowerCase(); return words.every(w => h.includes(w)); })
+        .map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[0].name.localeCompare(b[0].name)).map(x => x[0]);
+    };
+    const hl = (name, q) => {
+      let out = esc(name);
+      q.trim().split(/\s+/).filter(Boolean).forEach(w => { out = out.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<b class="text-emerald-700">$1</b>'); });
+      return out;
+    };
+    const showSuggest = inp => {
+      const q = inp.value;
+      const list = sugMatches(q);
+      if (!q.trim() || document.activeElement !== inp) { sugBox.classList.add('hidden'); return; }
+      const r = inp.getBoundingClientRect();
+      sugBox.style.left = r.left + 'px'; sugBox.style.top = (r.bottom + 6) + 'px'; sugBox.style.width = Math.max(r.width, 260) + 'px';
+      sugBox.innerHTML = `
+        <div class="px-4 py-2 text-[11px] font-semibold text-slate-500 border-b border-slate-100 bg-slate-50">${list.length ? `${list.length} ${t('products')}` : t('noMatch')}</div>
+        <div class="overflow-y-auto overscroll-contain" style="max-height:min(60vh,420px)">
+          ${list.slice(0, 80).map(p => `
+            <button type="button" data-sug="${esc(p.id)}" class="w-full flex items-center gap-3 px-3 py-2 text-left hover:bg-emerald-50 active:bg-emerald-100 border-b border-slate-100 last:border-0">
+              <span class="w-10 h-10 shrink-0 rounded-lg overflow-hidden border border-slate-200 flex items-center justify-center bg-white">${photoHtml(p, 'w-full h-full object-cover', true)}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-sm text-slate-800 leading-snug truncate">${hl(pName(p), q)}</span>
+                <span class="block text-[11px] text-slate-500">${p.byWeight ? formatMoney(p.price) + t('perKg') : esc(p.unit) + ' • ' + formatMoney(p.price)}</span>
+              </span>
+              ${svgIcon('search', 'w-4 h-4 text-slate-300')}
+            </button>`).join('')}
+        </div>`;
+      sugBox.classList.remove('hidden');
+    };
+    sugBox.onmousedown = e => e.preventDefault(); // keep the keyboard open while tapping a row
+    sugBox.onclick = e => {
+      const b = e.target.closest('[data-sug]'); if (!b) return;
+      const p = (ui.__allCat || []).find(x => x.id === b.dataset.sug); if (!p) return;
+      ui.sfSearch = p.name; ui.sfLimit = 60; sugBox.classList.add('hidden');
+      clearTimeout(window.__sfSearchT);
+      renderStorefront();
+      document.activeElement && document.activeElement.blur && document.activeElement.blur();
+      const grid = document.getElementById('sfResults'); if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
     const bindSearch = id => {
       const inp = document.getElementById(id);
-      if (inp) inp.addEventListener('input', e => {
+      if (!inp) return;
+      inp.setAttribute('autocomplete', 'off');
+      inp.addEventListener('focus', () => showSuggest(inp));
+      inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) sugBox.classList.add('hidden'); }, 150));
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { sugBox.classList.add('hidden'); inp.blur(); const g = document.getElementById('sfResults'); if (g && e.key === 'Enter') g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+      inp.addEventListener('input', e => {
         ui.sfSearch = e.target.value; ui.sfLimit = 60;
+        showSuggest(inp);
         clearTimeout(window.__sfSearchT);
         window.__sfSearchT = setTimeout(() => {
           const pos = inp.selectionStart;
           renderStorefront();
           const again = document.getElementById(id);
-          if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(pos, pos); } catch {} }
+          if (again) { again.focus({ preventScroll: true }); try { again.setSelectionRange(pos, pos); } catch {} showSuggest(again); }
         }, 250);
       });
     };
@@ -3178,14 +3275,27 @@
     const pin = document.getElementById(pinId);
     const area = document.getElementById(areaId);
     const gps = document.getElementById(gpsId);
+    // Pincode -> area name (India Post directory)
+    const areaFromPin = code => fetch('https://api.postalpincode.in/pincode/' + code).then(r => r.json()).then(j => {
+      const po = j && j[0] && j[0].Status === 'Success' && j[0].PostOffice && j[0].PostOffice[0];
+      if (!po) return false;
+      Object.assign(ui.sfLocation, { area: po.Name, city: po.District || po.Block || ui.sfLocation.city });
+      return true;
+    }).catch(() => false);
     if (pin) pin.addEventListener('input', e => {
       ui.sfLocation.pincode = e.target.value.replace(/\D/g, '').slice(0, 6);
       ui.sfLocation.lat = ui.sfLocation.lng = null;
-      if (ui.sfLocation.pincode.length === 6 || ui.sfLocation.pincode.length === 0) rerender();
+      if (ui.sfLocation.pincode.length === 6) { const code = ui.sfLocation.pincode; rerender(); areaFromPin(code).then(ok => { if (ok && ui.sfLocation.pincode === code) rerender(); }); }
+      else if (ui.sfLocation.pincode.length === 0) rerender();
     });
     if (area) area.addEventListener('change', e => { ui.sfLocation.area = e.target.value.trim(); ui.sfLocation.lat = ui.sfLocation.lng = null; rerender(); });
     if (gps) gps.addEventListener('click', e => {
       e.preventDefault();
+      if (/^\d{6}$/.test(ui.sfLocation.pincode || '') && !ui.sfLocation.area) {
+        showToast('Finding your area…', 'info');
+        areaFromPin(ui.sfLocation.pincode).then(ok => { if (ok) { rerender(); showToast(checkZone(store, ui.sfLocation) ? `You are inside the ${store.zoneName} door-delivery area` : `Outside ${store.zoneName} — courier delivery`, 'info'); } else showToast('Pincode not found — please check it', 'error'); });
+        return;
+      }
       if (!navigator.geolocation) { showToast('Location is not supported on this device', 'error'); return; }
       showToast('Getting your location…', 'info');
       navigator.geolocation.getCurrentPosition(pos => {
