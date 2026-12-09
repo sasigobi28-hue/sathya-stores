@@ -634,12 +634,45 @@
   try { localStorage.removeItem('sathya_img_cache_v1'); } catch {}
   const PHOTO_FOLDER = 'Photos/';
   // Only photos listed in Photos/photos.json are loaded (one request), so missing photos never cause hundreds of failed requests
-  let PHOTO_LIST = {};
-  fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
-    if (!j || typeof j !== 'object') return;
-    PHOTO_LIST = Array.isArray(j) ? Object.fromEntries(j.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : j;
-    if (Object.keys(PHOTO_LIST).length) render();
-  }).catch(() => {});
+  // live.json (uploaded to the repo by the owner) carries photos + per-product weight choices for every customer
+  let PHOTO_LIST = {}, LIVE_WEIGHTS = {};
+  fetch('live.json', { cache: 'no-cache' })
+    .then(r => r.ok ? r.json() : fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r2 => r2.ok ? r2.json().then(ph => ({ photos: ph })) : null))
+    .then(j => {
+      if (!j || typeof j !== 'object') return;
+      const ph = j.photos || {};
+      PHOTO_LIST = Array.isArray(ph) ? Object.fromEntries(ph.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : ph;
+      LIVE_WEIGHTS = j.weights || {};
+      render();
+    }).catch(() => {});
+  function weightOptions(p) {
+    const w = p.weights || (p.code && LIVE_WEIGHTS[p.code]);
+    const list = Array.isArray(w) && w.length ? WEIGHT_OPTIONS.filter(g => w.includes(g)) : WEIGHT_OPTIONS;
+    return list.length ? list : WEIGHT_OPTIONS;
+  }
+  function publishLive() {
+    const photos = { ...PHOTO_LIST }, weights = { ...LIVE_WEIGHTS };
+    state.products.forEach(p => {
+      if (!p.code) return;
+      const src = PhotoDB.map[p.id] || p.imageUrl;
+      if (src) photos[p.code] = src;
+      if (Array.isArray(p.weights)) weights[p.code] = p.weights;
+    });
+    const blob = new Blob([JSON.stringify({ updated: new Date().toISOString(), photos, weights })], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'live.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    showToast(`live.json downloaded (${Object.keys(photos).length} photos, ${Object.keys(weights).length} weight settings). Now upload it to GitHub.`);
+  }
+  const LIVE_UPLOAD_URL = 'https://github.com/sasigobi28-hue/sathya-stores/upload/main';
+  const publishBoxHtml = what => `<div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 mb-4">
+        <div class="font-bold text-emerald-900 mb-1">🌐 Put ${what} on the live site</div>
+        <div class="text-xs text-emerald-900 mb-3">Changes made here (photos, weight choices) are saved only in this browser. To show them to customers: 1) press <strong>Download live update</strong> 2) press <strong>Open GitHub upload page</strong>, drop the downloaded <span class="font-mono font-bold">live.json</span> there and press <strong>Commit changes</strong>. Customers see it in 1–2 minutes.</div>
+        <div class="flex flex-wrap gap-2">
+          <button data-publish-live class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">📤 Download live update (live.json)</button>
+          <a href="${LIVE_UPLOAD_URL}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-bold">⬆️ Open GitHub upload page</a>
+        </div>
+      </div>`;
+  document.addEventListener('click', e => { if (e.target.closest('[data-publish-live]')) publishLive(); });
   const PhotoDB = {
     db: null, map: {},
     open() {
@@ -677,7 +710,7 @@
     const own = PhotoDB.map[p.id] || p.imageUrl;
     if (own) return `<img src="${esc(own)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
     const file = p.code && PHOTO_LIST[p.code];
-    if (file) return `<img src="${PHOTO_FOLDER}${esc(file)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
+    if (file) return `<img src="${/^(data:|https?:)/.test(file) ? esc(file) : PHOTO_FOLDER + esc(file)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
     return `<span class="text-4xl sm:text-5xl">${p.icon}</span>`;
   }
 
@@ -2034,6 +2067,8 @@
         </div>
         <button id="btnAddProd" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ Add Product</button>
       </div>
+      <div>${publishBoxHtml('weight choices & photos')}
+      </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap gap-3">
         <input id="inpProdSearch" type="text" value="${esc(ui.prodSearch)}" placeholder="Search products..." class="flex-1 min-w-[180px] border border-slate-300 rounded-lg px-3 py-2 text-sm" />
@@ -2206,6 +2241,7 @@
           <input id="phBulk" type="file" accept="image/*" multiple class="hidden" />
         </label>
       </div>
+      ${publishBoxHtml('these photos')}
       <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 mb-4 space-y-1">
         <div><strong>Two ways to add photos:</strong></div>
         <div>1. Tap <strong>📷 Photo</strong> on a product below — on a phone this opens the camera, so you can photograph the pack in your shop.</div>
@@ -2318,8 +2354,14 @@
           </div>
           <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 cursor-pointer">
             <input name="byWeight" type="checkbox" class="accent-emerald-600" ${existing?.byWeight ? 'checked' : ''} />
-            <span><strong>Sell by weight</strong> — price above is per 1 kg; customer picks 1 kg / 500 g / 250 g / 100 g / 50 g</span>
+            <span><strong>Sell by weight</strong> — price above is per 1 kg; customer picks from the weights ticked below</span>
           </label>
+          <div class="p-2.5 rounded-lg border border-slate-200">
+            <div class="text-xs font-semibold mb-1.5">Weights available for this item <span class="font-normal text-slate-500">(customers see only the ticked ones)</span></div>
+            <div class="flex flex-wrap gap-2">
+              ${WEIGHT_OPTIONS.map(g => `<label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold cursor-pointer has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-500"><input type="checkbox" name="wt" value="${g}" class="accent-emerald-600" ${existing ? (weightOptions(existing).includes(g) ? 'checked' : '') : 'checked'} /> ${gramsLabel(g)}</label>`).join('')}
+            </div>
+          </div>
           <div class="flex justify-end gap-2 pt-3 border-t">
             <button type="button" id="prodCancel" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Cancel</button>
             <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold">Save Product</button>
@@ -2340,8 +2382,11 @@
       const link = String(fd.get('imageLink') || '').trim();
       if (link) uploadedImg = link;
       const byWeight = fd.get('byWeight') === 'on';
+      const wts = fd.getAll('wt').map(Number).filter(g => WEIGHT_OPTIONS.includes(g));
+      if (byWeight && !wts.length) { showToast('Tick at least one weight', 'error'); return; }
       if (existing) {
         existing.byWeight = byWeight;
+        existing.weights = wts.length ? wts : WEIGHT_OPTIONS.slice();
         if (byWeight) existing.unit = '1 kg';
         existing.name = String(fd.get('name')).trim();
         existing.categoryId = String(fd.get('categoryId'));
@@ -2364,7 +2409,8 @@
           stock: Number(fd.get('stock')) || 0,
           icon: String(fd.get('icon')).trim() || '🛍️',
           imageUrl: uploadedImg,
-          byWeight
+          byWeight,
+          weights: wts.length ? wts : WEIGHT_OPTIONS.slice()
         });
         addAudit('Platform', `Added master product ${fd.get('name')}`);
       }
@@ -3117,7 +3163,8 @@
         ` : `
           <div id="sfGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-2.5 sm:gap-4">
             ${catalog.slice(0, ui.sfLimit).map(p => {
-              const grams = p.byWeight ? (ui.sfWeight[p.id] || 1000) : 0;
+              const wopts = p.byWeight ? weightOptions(p) : [];
+              const grams = p.byWeight ? (wopts.includes(ui.sfWeight[p.id]) ? ui.sfWeight[p.id] : wopts[0]) : 0;
               const key = cartKey(p.id, grams);
               const inCart = cart[key] || 0;
               const canBuy = p.available && p.stock > 0;
@@ -3136,7 +3183,7 @@
                     <div class="font-bold text-[13px] sm:text-sm text-slate-900 leading-snug break-words">${esc(pName(p))}</div>
                     ${p.byWeight ? `
                       <select data-wt-pid="${esc(p.id)}" class="sf-wt wt-select mt-1.5 mb-2 w-full border border-slate-300 rounded-lg pl-2 py-1.5 text-xs font-semibold bg-white" aria-label="${t('chooseWeight')}">
-                        ${WEIGHT_OPTIONS.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${gramsLabel(g)} — ${formatMoney(variantPrice(p.price, g))}</option>`).join('')}
+                        ${wopts.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${gramsLabel(g)} — ${formatMoney(variantPrice(p.price, g))}</option>`).join('')}
                       </select>` : `<div class="text-xs text-slate-500 mb-2">${esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட் / பீஸ்' : p.unit)}</div>`}
                   </div>
                   <div>
