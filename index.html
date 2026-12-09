@@ -2944,7 +2944,7 @@
                 </button>
                 <div class="text-[13px] font-bold text-slate-800 tracking-tight">${esc(store.name)}</div>
               </div>
-              <div class="text-[24px] sm:text-3xl font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
+              <div class="text-[21px] sm:text-3xl font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
               <button id="btnSfLoc" type="button" class="mt-1.5 flex items-center gap-1 max-w-full text-left text-[13px] text-slate-800">
                 <span class="font-extrabold uppercase shrink-0">${ui.sfLocation.area || ui.sfLocation.pincode ? L('Home', 'வீடு') : L('Deliver to', 'டெலிவரி')}</span>
                 <span class="truncate">- ${esc([ui.sfLocation.area, ui.sfLocation.city, ui.sfLocation.pincode].filter(Boolean).join(', ') || L('Set your location', 'உங்கள் இடத்தை அமைக்கவும்'))}</span>
