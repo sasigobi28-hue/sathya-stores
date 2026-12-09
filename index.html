@@ -675,6 +675,19 @@
     }
     if (Array.isArray(ls.combos)) st.combos = ls.combos;
   }
+  if (!IS_ADMIN_LINK()) {
+    // the "Deliver to" bar on home shows the address saved on this phone
+    try { const me0 = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; ['area', 'city', 'pincode'].forEach(k => { if (me0[k] && !ui.sfLocation[k]) ui.sfLocation[k] = me0[k]; }); } catch {}
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) return;
+      fetch('live.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+        const ns = j && j.store && j.store.settings && j.store.settings.notices; const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
+        if (Array.isArray(ns) && st) { st.notices = ns; if (Array.isArray(j.store.settings.ads)) st.ads = j.store.settings.ads; checkNotices(st); }
+      }).catch(() => {});
+    });
+    const mHash = location.hash.match(/^#cat=(.+)$/);
+    if (mHash) setTimeout(() => { const c = decodeURIComponent(mHash[1]); history.replaceState(null, '', location.pathname); if (c === '__combo') ui.sfComboOpen = true; else ui.sfCategory = c; try { renderStorefront(); } catch {} }, 1500);
+  }
   function weightOptions(p) {
     const w = p.weights || (p.code && LIVE_WEIGHTS[p.code]);
     const list = Array.isArray(w) && w.length ? WEIGHT_OPTIONS.filter(g => w.includes(g)) : WEIGHT_OPTIONS;
@@ -691,7 +704,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice };
@@ -1226,6 +1239,8 @@
       ['whatsapp', '💬', 'WhatsApp Orders'],
       ['combos', '🎁', 'Combo Offers'],
       ['charges', '💰', 'Charges'],
+      ['ads', '📢', 'Ads'],
+      ['notify', '🔔', 'Notifications'],
       ['stores', '🏪', 'Store / Client Mgmt'],
       ['categories', '📂', 'Category Library'],
       ['products', '📦', 'Product Library'],
@@ -1286,6 +1301,8 @@
     else if (ui.adminTab === 'whatsapp') renderAdminWhatsApp(content);
     else if (ui.adminTab === 'combos') renderAdminCombos(content);
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
+    else if (ui.adminTab === 'ads') renderAdminAds(content);
+    else if (ui.adminTab === 'notify') renderAdminNotify(content);
   }
 
   function renderAdminOverview(el) {
@@ -2397,6 +2414,121 @@
     });
   }
 
+  // ---------------- ADS (sliding banners on the customer home page) ----------------
+  function renderAdminAds(el) {
+    const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+    st.ads = Array.isArray(st.ads) ? st.ads : [];
+    const cats = state.categories.filter(c => Object.values(st.products || {}).some(sp => sp.categoryId === c.id) || state.products.some(p => p.categoryId === c.id));
+    const COLORS = ['#fde68a', '#fed7aa', '#bbf7d0', '#bfdbfe', '#ddd6fe', '#fecdd3', '#e2e8f0'];
+    el.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div><h1 class="text-2xl font-bold text-slate-900">📢 Ads</h1>
+        <p class="text-sm text-slate-500">Banners slide by themselves every 2 seconds on the customer home page. <strong>Shop now</strong> opens the category you choose.</p></div>
+        <button id="adAdd" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ New Ad</button>
+      </div>
+      ${publishBoxHtml('these ads')}
+      <div id="adRows" class="space-y-4">${st.ads.length ? st.ads.map((a, i) => `
+        <div class="bg-white rounded-2xl border ${a.active === false ? 'border-slate-200 opacity-70' : 'border-emerald-300'} p-3 sm:p-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="relative h-40 rounded-2xl overflow-hidden" style="background:${esc(a.color || '#fde68a')}">
+              ${a.img ? `<img src="${a.img}" class="absolute inset-0 w-full h-full object-cover" alt="" />` : ''}
+              <div class="absolute inset-0" style="background:linear-gradient(90deg,${esc(a.color || '#fde68a')} 0%,${esc(a.color || '#fde68a')}cc 45%,transparent 75%)"></div>
+              <div class="relative p-4 max-w-[65%]"><div class="text-lg font-extrabold text-slate-900 leading-tight">${esc(a.title || 'Ad title')}</div><div class="text-xs text-slate-700 mt-1">${esc(a.sub || '')}</div><span class="inline-block mt-3 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">${esc(a.btn || 'Shop now')}</span></div>
+            </div>
+            <div class="space-y-2 text-sm">
+              <input data-ad-f="title" data-i="${i}" value="${esc(a.title || '')}" placeholder="Big text (e.g. Make easy meals)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              <input data-ad-f="sub" data-i="${i}" value="${esc(a.sub || '')}" placeholder="Small text (e.g. Get instant & frozen meals)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+              <div class="grid grid-cols-2 gap-2">
+                <input data-ad-f="btn" data-i="${i}" value="${esc(a.btn || 'Shop now')}" placeholder="Button text" class="border border-slate-300 rounded-lg px-3 py-2" />
+                <select data-ad-f="cat" data-i="${i}" class="border border-slate-300 rounded-lg px-2 py-2 bg-white"><option value="">Open: All products</option><option value="__combo" ${a.cat === '__combo' ? 'selected' : ''}>Open: Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}" ${a.cat === c.id ? 'selected' : ''}>Open: ${esc(c.name)}</option>`).join('')}</select>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5"><span class="text-xs text-slate-500 mr-1">Colour</span>${COLORS.map(c => `<button type="button" data-ad-color="${c}" data-i="${i}" class="w-7 h-7 rounded-full border-2 ${a.color === c ? 'border-slate-900' : 'border-white'} shadow" style="background:${c}"></button>`).join('')}</div>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <label class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">📷 ${a.img ? 'Change' : 'Add'} picture<input type="file" accept="image/*" data-ad-img="${i}" class="hidden" /></label>
+                ${a.img ? `<button type="button" data-ad-noimg="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Remove picture</button>` : ''}
+                <button type="button" data-ad-toggle="${i}" class="px-3 py-2 rounded-lg ${a.active === false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'} text-xs font-bold">${a.active === false ? 'Show' : 'Hide'}</button>
+                <button type="button" data-ad-up="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>↑</button>
+                <button type="button" data-ad-down="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold" ${i < st.ads.length - 1 ? '' : 'disabled'}>↓</button>
+                <button type="button" data-ad-del="${i}" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button>
+              </div>
+            </div>
+          </div>
+        </div>`).join('') : '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No ads yet — press <strong>+ New Ad</strong>.</div>'}</div>`;
+    const save = (msg) => { saveState(); renderAdminAds(el); if (msg) showToast(msg); };
+    el.querySelector('#adAdd').addEventListener('click', () => { st.ads.push({ id: 'ad' + Date.now().toString(36), title: '', sub: '', btn: 'Shop now', cat: '', color: COLORS[st.ads.length % COLORS.length], img: '', active: true }); save(); el.querySelector(`[data-ad-f="title"][data-i="${st.ads.length - 1}"]`)?.focus(); });
+    el.querySelectorAll('[data-ad-f]').forEach(inp => inp.addEventListener('change', () => { st.ads[+inp.dataset.i][inp.dataset.adF] = inp.value.trim(); save(); }));
+    el.querySelectorAll('[data-ad-color]').forEach(b => b.addEventListener('click', () => { st.ads[+b.dataset.i].color = b.dataset.adColor; save(); }));
+    el.querySelectorAll('[data-ad-img]').forEach(inp => inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; if (!f) return; try { st.ads[+inp.dataset.adImg].img = await shrinkImage(f, 900); save('Picture added'); } catch { showToast('Could not read that picture', 'error'); } }));
+    el.querySelectorAll('[data-ad-noimg]').forEach(b => b.addEventListener('click', () => { st.ads[+b.dataset.adNoimg].img = ''; save(); }));
+    el.querySelectorAll('[data-ad-toggle]').forEach(b => b.addEventListener('click', () => { const a = st.ads[+b.dataset.adToggle]; a.active = a.active === false; save(); }));
+    el.querySelectorAll('[data-ad-up]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.adUp; [st.ads[i - 1], st.ads[i]] = [st.ads[i], st.ads[i - 1]]; save(); }));
+    el.querySelectorAll('[data-ad-down]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.adDown; [st.ads[i + 1], st.ads[i]] = [st.ads[i], st.ads[i + 1]]; save(); }));
+    el.querySelectorAll('[data-ad-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this ad?')) return; st.ads.splice(+b.dataset.adDel, 1); save(); }));
+  }
+
+  // ---------------- NOTIFICATIONS (offer messages for customers) ----------------
+  function renderAdminNotify(el) {
+    const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+    st.notices = Array.isArray(st.notices) ? st.notices : [];
+    const cats = state.categories.filter(c => state.products.some(p => p.categoryId === c.id));
+    const when = iso => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+    el.innerHTML = `
+      <div class="mb-5"><h1 class="text-2xl font-bold text-slate-900">🔔 Notifications</h1>
+      <p class="text-sm text-slate-500">Tell customers about a new offer. They see it as a phone notification (if they allowed notifications) and inside <strong>My account</strong>.</p></div>
+      ${publishBoxHtml('these notifications')}
+      <form id="ntForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
+        <div class="font-bold text-slate-900">✍️ New notification</div>
+        <input name="title" required maxlength="60" placeholder="Title (e.g. 🎉 Diwali offer — 10% OFF)" class="w-full border border-slate-300 rounded-xl px-3 py-3 text-base" />
+        <textarea name="body" required maxlength="160" rows="2" placeholder="Message (e.g. On all dals and oils till Sunday)" class="w-full border border-slate-300 rounded-xl px-3 py-3 text-base"></textarea>
+        <select name="cat" class="w-full border border-slate-300 rounded-xl px-3 py-3 bg-white"><option value="">When tapped: open home page</option><option value="__combo">When tapped: open Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}">When tapped: open ${esc(c.name)}</option>`).join('')}</select>
+        <div class="flex flex-wrap gap-2">
+          <button class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add notification</button>
+          <button type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
+        </div>
+        <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">After adding, press <strong>Download live update</strong> and upload <span class="font-mono">live.json</span>. Customers get the notification the next time they open the site (or come back to it).</div>
+      </form>
+      <div class="font-bold text-slate-900 mb-2">Sent (${st.notices.length})</div>
+      <div class="space-y-2">${st.notices.map((n, i) => `
+        <div class="bg-white rounded-xl border ${n.active === false ? 'border-slate-200 opacity-60' : 'border-amber-300'} p-3 flex items-start gap-3">
+          <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 flex items-center justify-center">🔔</span>
+          <div class="flex-1 min-w-0"><div class="font-bold text-slate-900">${esc(n.title)}</div><div class="text-xs text-slate-600">${esc(n.body)}</div><div class="text-[11px] text-slate-400 mt-1">${when(n.at)}${n.cat ? ' • opens ' + esc(n.cat === '__combo' ? 'Combo offers' : (state.categories.find(c => c.id === n.cat) || {}).name || '') : ''}</div></div>
+          <div class="flex flex-col gap-1"><button data-nt-toggle="${i}" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${n.active === false ? 'Show' : 'Hide'}</button><button data-nt-del="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Delete</button></div>
+        </div>`).join('') || '<div class="text-sm text-slate-400">Nothing sent yet.</div>'}</div>`;
+    const f = el.querySelector('#ntForm');
+    f.addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(f);
+      st.notices.unshift({ id: 'n' + Date.now().toString(36), title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), cat: String(fd.get('cat') || ''), at: new Date().toISOString(), active: true });
+      st.notices = st.notices.slice(0, 30);
+      saveState(); renderAdminNotify(el); showToast('Notification added — now use “Download live update”');
+    });
+    el.querySelector('#ntTest').addEventListener('click', async () => {
+      const fd = new FormData(f);
+      const ok = await askNotifyPermission();
+      if (!ok) { showToast('Notifications are blocked on this device', 'error'); return; }
+      showPhoneNotice({ id: 'test', title: String(fd.get('title') || 'Sathya Stores').trim() || 'Sathya Stores', body: String(fd.get('body') || 'Test notification').trim() || 'Test notification' });
+    });
+    el.querySelectorAll('[data-nt-toggle]').forEach(b => b.addEventListener('click', () => { const n = st.notices[+b.dataset.ntToggle]; n.active = n.active === false; saveState(); renderAdminNotify(el); }));
+    el.querySelectorAll('[data-nt-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this notification?')) return; st.notices.splice(+b.dataset.ntDel, 1); saveState(); renderAdminNotify(el); }));
+  }
+
+  // ---- phone notifications (shared by admin test + customer side) ----
+  let SW_REG = null;
+  try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { SW_REG = r; }).catch(() => {}); } catch {}
+  async function askNotifyPermission() {
+    if (!('Notification' in window)) return false;
+    if (Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') return false;
+    try { return (await Notification.requestPermission()) === 'granted'; } catch { return false; }
+  }
+  function showPhoneNotice(n) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const opts = { body: n.body || '', tag: n.id, data: { url: location.origin + location.pathname + (n.cat ? '#cat=' + encodeURIComponent(n.cat) : '') } };
+    const reg = SW_REG || (navigator.serviceWorker && navigator.serviceWorker.ready);
+    Promise.resolve(reg).then(r => r && r.showNotification ? r.showNotification(n.title, opts) : new Notification(n.title, opts)).catch(() => { try { new Notification(n.title, opts); } catch {} });
+    return true;
+  }
+
   // ---------------- CHARGES (delivery charge + any extra fees the owner adds) ----------------
   function renderAdminCharges(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
@@ -3237,6 +3369,78 @@
     return ui.carts[storeId];
   }
 
+  // ---- Customer: offer notifications from the owner (live.json → store.notices) ----
+  const Lx = (en, ta) => ui.lang === 'ta' ? ta : en;
+  const NOTICE_SEEN_KEY = 'sathya_notice_seen';
+  const noticeSeen = () => { try { return JSON.parse(localStorage.getItem(NOTICE_SEEN_KEY) || '[]'); } catch { return []; } };
+  const liveNotices = store => (store.notices || []).filter(n => n && n.active !== false && n.title);
+  function unreadNotices(store) { const seen = new Set(noticeSeen()); return liveNotices(store).filter(n => !seen.has(n.id)); }
+  function markNoticesRead(store) { try { localStorage.setItem(NOTICE_SEEN_KEY, JSON.stringify(liveNotices(store).map(n => n.id).concat(noticeSeen()).slice(0, 200))); } catch {} }
+  function openNoticeTarget(n) {
+    if (!n || !n.cat) return;
+    if (n.cat === '__combo') ui.sfComboOpen = true; else { ui.sfCategory = n.cat; ui.sfSearch = ''; }
+    ui.sfProfileOpen = false; renderStorefront(); window.scrollTo(0, 0);
+  }
+  function checkNotices(store) {
+    if (window.__noticeBusy) return;
+    const fresh = unreadNotices(store).filter(n => { try { return Date.now() - new Date(n.at).getTime() < 14 * 864e5; } catch { return true; } });
+    if (!fresh.length) return;
+    const shown = (() => { try { return JSON.parse(sessionStorage.getItem('sathya_notice_shown') || '[]'); } catch { return []; } })();
+    const todo = fresh.filter(n => !shown.includes(n.id));
+    if (!todo.length) return;
+    try { sessionStorage.setItem('sathya_notice_shown', JSON.stringify(shown.concat(todo.map(n => n.id)))); } catch {}
+    window.__noticeBusy = true;
+    const wait = () => {
+      if (document.getElementById('introRoot') || ui.sfProfileOpen || document.getElementById('sfNotifAsk')) return setTimeout(wait, 700);
+      window.__noticeBusy = false;
+      todo.slice(0, 3).forEach(n => showPhoneNotice(n));
+      const n = todo[0];
+      const bar = document.createElement('button');
+      bar.type = 'button';
+      bar.className = 'fixed left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[70] rounded-2xl bg-white shadow-2xl border border-amber-200 p-3 flex items-start gap-3 text-left';
+      bar.style.cssText = 'top:-140px;transition:top .45s cubic-bezier(.2,.9,.3,1)';
+      bar.innerHTML = `<span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">🔔</span><span class="flex-1 min-w-0"><span class="block text-[14px] font-extrabold text-slate-900">${esc(n.title)}</span><span class="block text-[12px] text-slate-600 leading-snug">${esc(n.body || '')}</span>${todo.length > 1 ? `<span class="block text-[11px] text-amber-700 font-bold mt-0.5">+${todo.length - 1} ${Lx('more in My account', 'மேலும் என் கணக்கில்')}</span>` : ''}</span><span class="text-slate-400 text-lg leading-none">&times;</span>`;
+      document.body.appendChild(bar);
+      requestAnimationFrame(() => { bar.style.top = '12px'; });
+      const close = () => { bar.style.top = '-140px'; setTimeout(() => bar.remove(), 500); };
+      bar.addEventListener('click', e => { close(); if (!e.target.closest('.text-lg')) openNoticeTarget(n); });
+      setTimeout(close, 7000);
+    };
+    setTimeout(wait, 900);
+  }
+  // "Want to be notified?" card — asked once, after the account sheet is done
+  function maybeAskNotify() {
+    if (IS_ADMIN_LINK() || !('Notification' in window) || Notification.permission !== 'default') return;
+    try { if (localStorage.getItem('sathya_notif_asked')) return; } catch {}
+    const go = () => {
+      if (document.getElementById('introRoot') || ui.sfProfileOpen || ui.sfCartOpen || ui.sfPayOpen) return setTimeout(go, 800);
+      if (document.getElementById('sfNotifAsk')) return;
+      try { localStorage.setItem('sathya_notif_asked', '1'); } catch {}
+      const w = document.createElement('div');
+      w.id = 'sfNotifAsk';
+      w.className = 'fixed inset-0 z-[80] flex items-center justify-center p-6';
+      w.innerHTML = `<div class="absolute inset-0 bg-slate-900/50"></div>
+        <div class="relative w-full max-w-xs bg-white rounded-3xl shadow-2xl overflow-hidden text-center" style="animation:sfSheetUp .3s ease-out">
+          <style>@keyframes sfSheetUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}@keyframes sfBell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}</style>
+          <div class="pt-7 pb-3 flex justify-center"><span class="w-24 h-24 rounded-full flex items-center justify-center" style="background:radial-gradient(circle,#ecfdf5 60%,transparent 61%)">
+            <svg class="w-16 h-16" viewBox="0 0 64 64" style="animation:sfBell 1.2s ease-in-out .3s 2;transform-origin:32px 8px"><path d="M32 8a4 4 0 0 1 4 4v1.5c8 2 13 9 13 17.5v10l5 6H10l5-6V31c0-8.5 5-15.5 13-17.5V12a4 4 0 0 1 4-4Z" fill="#fcd34d" stroke="#1f2937" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 51a7 7 0 0 0 14 0" fill="#fbbf24" stroke="#1f2937" stroke-width="2.5"/><path d="M24 22c1.5-3 4-4.5 6-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="12" cy="16" r="1.6" fill="#f59e0b"/><circle cx="53" cy="14" r="1.8" fill="#a78bfa"/><circle cx="56" cy="30" r="1.4" fill="#f97316"/><circle cx="8" cy="32" r="1.4" fill="#10b981"/></svg></span></div>
+          <div class="px-6 pb-5 text-[18px] font-extrabold text-slate-900 leading-snug">${Lx('Want to be notified about your orders and amazing offers?', 'உங்கள் ஆர்டர்கள் மற்றும் சிறந்த சலுகைகள் பற்றி தெரிந்துகொள்ள வேண்டுமா?')}</div>
+          <button type="button" data-na="yes" class="w-full py-3.5 border-t border-slate-100 text-[16px] font-bold" style="color:#0c831f">${Lx('Enable notifications', 'அறிவிப்புகளை இயக்கு')}</button>
+          <button type="button" data-na="no" class="w-full py-3.5 border-t border-slate-100 text-[15px] text-slate-500">${Lx('No, thanks', 'வேண்டாம், நன்றி')}</button>
+        </div>`;
+      document.body.appendChild(w);
+      w.addEventListener('click', async e => {
+        const b = e.target.closest('[data-na]'); if (!b) return;
+        w.remove();
+        if (b.dataset.na === 'yes') {
+          const ok = await askNotifyPermission();
+          showToast(ok ? Lx('Notifications on — we will tell you about offers', 'அறிவிப்புகள் இயக்கப்பட்டன') : Lx('Notifications are blocked in your browser settings', 'உலாவி அமைப்பில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன'), ok ? 'success' : 'error');
+        }
+      });
+    };
+    setTimeout(go, 1200);
+  }
+
   function renderStorefront() {
     const store = state.stores.find(s => s.id === ui.activeStoreId) || state.stores[0];
     const root = document.getElementById('appRoot');
@@ -3370,8 +3574,9 @@
             <div class="flex items-center gap-2 shrink-0 pt-1">
               ${langSwitchHtml()}
               ${(() => { let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {} const ini = String(me.customerName || '').trim().charAt(0).toUpperCase();
-                return ini ? `<button id="btnSfProfile" class="w-11 h-11 rounded-full shadow-sm flex items-center justify-center text-amber-950 text-lg font-black ring-2 ring-white" style="background:linear-gradient(135deg,#ffd54a,#f5a524)" aria-label="${L('My account', 'என் கணக்கு')}">${esc(ini)}</button>`
-                  : `<button id="btnSfProfile" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg></button>`; })()}
+                const dot = unreadNotices(store).length ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">${unreadNotices(store).length}</span>` : '';
+                return ini ? `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm flex items-center justify-center text-amber-950 text-lg font-black ring-2 ring-white" style="background:linear-gradient(135deg,#ffd54a,#f5a524)" aria-label="${L('My account', 'என் கணக்கு')}">${esc(ini)}${dot}</button>`
+                  : `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>${dot}</button>`; })()}
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
                 ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
               </button>
@@ -3494,6 +3699,24 @@
               }).join('')}
             </div>
           </section>
+          ${(() => {
+            const ads = (store.ads || []).filter(a => a.active !== false && (a.title || a.img));
+            if (!ads.length) return '';
+            return `<section class="py-4" style="background:#fff1e6">
+              <div id="sfAds" class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x snap-mandatory scroll-smooth">
+                ${ads.map(a => `<button type="button" data-sf-cat="${esc(a.cat === '__combo' ? 'all' : (a.cat || 'all'))}" ${a.cat === '__combo' ? 'data-ad-combo="1"' : ''} class="sf-cat-btn snap-center shrink-0 w-[86%] sm:w-[440px] h-44 sm:h-48 rounded-3xl overflow-hidden relative text-left shadow-sm" style="background:${esc(a.color || '#fde68a')}">
+                  ${a.img ? `<img src="${a.img}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+                  <span class="absolute inset-0" style="background:linear-gradient(90deg,${esc(a.color || '#fde68a')} 0%,${esc(a.color || '#fde68a')}d9 42%,transparent 78%)"></span>
+                  <span class="relative block p-4 sm:p-5 max-w-[66%]">
+                    <span class="block text-[19px] sm:text-[22px] font-extrabold text-slate-900 leading-tight">${esc(a.title || '')}</span>
+                    ${a.sub ? `<span class="block text-[13px] text-slate-700 mt-1.5 leading-snug">${esc(a.sub)}</span>` : ''}
+                    <span class="inline-block mt-3 px-4 py-2 rounded-xl bg-slate-900 text-white text-[13px] font-bold">${esc(a.btn || L('Shop now', 'இப்போது வாங்கு'))}</span>
+                  </span>
+                </button>`).join('')}
+              </div>
+              ${ads.length > 1 ? `<div id="sfAdDots" class="flex justify-center gap-1.5 mt-2.5">${ads.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i ? 'w-1.5 bg-slate-300' : 'w-4 bg-slate-800'}"></span>`).join('')}</div>` : ''}
+            </section>`;
+          })()}
           ${groups.map(([title, ids]) => {
             const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
             return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${groups.findIndex(g => g[0] === title) % 2 ? '#fffaf2' : '#fff1e6'}">
@@ -3603,6 +3826,9 @@
             </div>
             <button class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:${GREEN}">${L('Save', 'சேமி')}</button>
             <button type="button" id="sfProfOrders" class="mt-2 w-full py-3 rounded-2xl border border-slate-300 bg-white font-bold text-slate-800 flex items-center justify-center gap-2">${svgIcon('receipt', 'w-4 h-4')}${t('myOrders')}</button>
+            ${(() => { const ns = liveNotices(store).slice(0, 10), un = new Set(unreadNotices(store).map(n => n.id)); if (!ns.length) return '';
+              setTimeout(() => markNoticesRead(store), 0);
+              return `<div class="mt-4"><div class="text-xs font-bold text-slate-600 mb-2">🔔 ${L('Offers & notifications', 'சலுகைகள் & அறிவிப்புகள்')}</div><div class="space-y-2">${ns.map(n => `<button type="button" data-notice="${esc(n.id)}" class="w-full text-left rounded-2xl border ${un.has(n.id) ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'} p-3"><span class="flex items-center gap-1.5 text-[14px] font-bold text-slate-900">${un.has(n.id) ? '<span class="w-2 h-2 rounded-full bg-rose-500"></span>' : ''}${esc(n.title)}</span><span class="block text-[12px] text-slate-600">${esc(n.body || '')}</span></button>`).join('')}</div></div>`; })()}
           </form>
         </div>`;
       })() : ''}
@@ -3801,7 +4027,6 @@
 
     root.querySelectorAll('.btn-cart-add').forEach(b => b.addEventListener('click', () => {
       cart[b.dataset.cartAdd] = 1;
-      showToast(ui.lang === 'ta' ? 'கூடையில் சேர்க்கப்பட்டது' : 'Added to cart');
       renderStorefront();
     }));
     bindQtyButtons(root, store, cart);
@@ -3809,22 +4034,31 @@
     document.getElementById('btnOpenCart')?.addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
     document.getElementById('btnCustomerOrders')?.addEventListener('click', () => openCustomerOrdersModal(store));
     document.getElementById('btnSfProfile')?.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); });
-    // "Offers for you" cards slide by themselves every 3 s; pause while the customer touches them
-    clearInterval(window.__offTimer);
-    const offEl = document.getElementById('sfOffers');
-    if (offEl && offEl.children.length > 1) {
+    // "Offers for you" cards slide every 3 s, ad banners every 2 s; both pause while the customer touches them
+    const autoSlide = (id, ms, dotsId) => {
+      clearInterval(window['__slide_' + id]);
+      const box = document.getElementById(id);
+      if (!box || box.children.length < 2) return;
       let hold = 0;
-      ['touchstart', 'mousedown', 'wheel'].forEach(ev => offEl.addEventListener(ev, () => { hold = Date.now(); }, { passive: true }));
-      window.__offTimer = setInterval(() => {
-        if (!document.body.contains(offEl)) { clearInterval(window.__offTimer); return; }
+      ['touchstart', 'mousedown', 'wheel'].forEach(ev => box.addEventListener(ev, () => { hold = Date.now(); }, { passive: true }));
+      const dots = () => { const d = document.getElementById(dotsId); if (!d) return; const step = box.children[1].offsetLeft - box.children[0].offsetLeft; const k = Math.round(box.scrollLeft / step); [...d.children].forEach((s, i) => { s.className = 'h-1.5 rounded-full transition-all ' + (i === k ? 'w-4 bg-slate-800' : 'w-1.5 bg-slate-300'); }); };
+      if (dotsId) box.addEventListener('scroll', () => { clearTimeout(box.__dt); box.__dt = setTimeout(dots, 80); }, { passive: true });
+      window['__slide_' + id] = setInterval(() => {
+        if (!document.body.contains(box)) { clearInterval(window['__slide_' + id]); return; }
         if (Date.now() - hold < 5000 || document.hidden) return;
-        const step = offEl.children[1].offsetLeft - offEl.children[0].offsetLeft;
-        const atEnd = offEl.scrollLeft + offEl.clientWidth >= offEl.scrollWidth - 4;
-        offEl.scrollTo({ left: atEnd ? 0 : offEl.scrollLeft + step, behavior: 'smooth' });
-      }, 3000);
-    }
+        const step = box.children[1].offsetLeft - box.children[0].offsetLeft;
+        const atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+        box.scrollTo({ left: atEnd ? 0 : box.scrollLeft + step, behavior: 'smooth' });
+      }, ms);
+    };
+    autoSlide('sfOffers', 3000);
+    autoSlide('sfAds', 2000, 'sfAdDots');
+    document.querySelectorAll('[data-ad-combo]').forEach(b => b.addEventListener('click', () => { setTimeout(() => { ui.sfComboOpen = true; renderStorefront(); }, 0); }));
+    // offer notifications published by the owner
+    if (!IS_ADMIN_LINK()) checkNotices(store);
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
+    document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => openNoticeTarget(liveNotices(store).find(n => n.id === b.dataset.notice))));
     document.getElementById('sfProfForm')?.addEventListener('submit', e => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target).entries());
@@ -3842,6 +4076,7 @@
         ui.sfProfileOpen = false; renderStorefront();
         document.getElementById('btnSfProfile')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
         showToast(L('Saved — your details will fill in automatically', 'சேமிக்கப்பட்டது — உங்கள் விவரங்கள் தானாக நிரப்பப்படும்'));
+        maybeAskNotify();
       };
       if (icon && form.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const fr = form.getBoundingClientRect(), ir = icon.getBoundingClientRect();
@@ -3864,24 +4099,35 @@
         const { latitude: lat, longitude: lng } = pos.coords;
         Object.assign(ui.sfLocation, { lat, lng });
         const a = await reverseGeocode(lat, lng);
-        if (!document.getElementById('sfProfForm')) return;
+        const f = document.getElementById('sfProfForm'), tx = document.getElementById('sfProfLocTx');
+        if (!f) { if (a) ['area', 'city', 'pincode'].forEach(k => { if (a[k]) ui.sfLocation[k] = a[k]; }); return; }
         if (a) {
           ['area', 'city', 'pincode'].forEach(k => { if (a[k] && f.elements[k]) { f.elements[k].value = a[k]; f.elements[k].animate([{ background: '#d1fae5' }, { background: '#fff' }], { duration: 900 }); } });
+          ['area', 'city', 'pincode'].forEach(k => { if (a[k]) ui.sfLocation[k] = a[k]; });
+          try { const me0 = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; ['area', 'city', 'pincode'].forEach(k => { if (a[k]) me0[k] = a[k]; }); localStorage.setItem('sathya_last_customer', JSON.stringify(me0)); } catch {}
           tx.textContent = L('Location found ✓', 'இடம் கிடைத்தது ✓');
           (f.elements.doorNo.value ? f.elements.street : f.elements.doorNo).focus();
         } else { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Could not read the address — please type it', 'முகவரி கிடைக்கவில்லை — தட்டச்சு செய்யவும்'), 'error'); }
       }, () => { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Please allow location access', 'இட அனுமதி கொடுக்கவும்'), 'error'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
-    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} }));
+    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} maybeAskNotify(); }));
+    if (ui.__autoLoc && document.getElementById('sfProfLoc')) { ui.__autoLoc = false; setTimeout(() => document.getElementById('sfProfLoc')?.click(), 400); }
     // first visit: open "My account" by itself once the intro has finished
     if (!ui.__profAuto && !IS_ADMIN_LINK()) {
       ui.__profAuto = true;
       let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
       let seen = false; try { seen = !!sessionStorage.getItem('sathya_prof_seen'); } catch {}
-      if (!(me.customerName && me.phone) && !seen) {
-        const waitIntro = () => { if (document.getElementById('introRoot')) return setTimeout(waitIntro, 400); if (!ui.sfCartOpen && !ui.sfPayOpen && !document.querySelector('#modalRoot > *')) { ui.sfProfileOpen = true; renderStorefront(); } };
+      if (!seen) {
+        const waitIntro = () => {
+          if (document.getElementById('introRoot')) return setTimeout(waitIntro, 400);
+          const mr = document.getElementById('modalRoot');
+          if (ui.sfCartOpen || ui.sfPayOpen || (mr && !mr.classList.contains('hidden'))) return;
+          // find the location by itself when the address has no area / pincode yet
+          if (!(me.area || me.pincode)) ui.__autoLoc = true;
+          ui.sfProfileOpen = true; renderStorefront();
+        };
         setTimeout(waitIntro, 600);
-      }
+      } else maybeAskNotify();
     }
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
     ['sfComboBackdrop', 'sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
@@ -4056,8 +4302,17 @@
             <button id="btnCartSearch" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Search"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
             <button id="btnCartShare" class="h-10 px-4 rounded-full border border-slate-200 flex items-center gap-1.5 text-sm font-bold"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>${L('Share', 'பகிர்')}</button>
           </div>
+          ${entries.length ? `<div class="border-t border-slate-100"><div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-3">
+            <span class="w-9 h-9 shrink-0 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg></span>
+            <div class="flex-1 min-w-0">
+              <div class="text-[14px] font-bold text-slate-900 truncate">${last.customerName ? `${esc(last.customerName)}${last.phone ? ', ' + esc(last.phone) : ''}` : L('Add your name & phone number', 'உங்கள் பெயர் & போன் சேர்க்கவும்')}</div>
+              <div class="text-[12px] text-slate-500 truncate">${esc(addr || L('Add your delivery address', 'டெலிவரி முகவரி சேர்க்கவும்'))}</div>
+              ${T.inZone === false ? `<div class="text-[11px] text-rose-600 truncate">${t('courierNote', esc(store.zoneName))}</div>` : ''}
+            </div>
+            <button data-chk-open class="shrink-0 text-[14px] font-bold" style="color:${GREEN}">${last.customerName ? L('Change', 'மாற்று') : L('Add', 'சேர்')}</button>
+          </div></div>` : ''}
         </div>
-        <div class="max-w-2xl mx-auto px-3 pt-3 ${entries.length ? 'pb-48' : 'pb-10'} space-y-3">
+        <div class="max-w-2xl mx-auto px-3 pt-3 ${entries.length ? 'pb-32' : 'pb-10'} space-y-3">
           ${entries.length === 0 ? `
             <div class="bg-white rounded-2xl p-10 text-center">
               <div class="w-16 h-16 mx-auto rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">${svgIcon('bag', 'w-8 h-8')}</div>
@@ -4065,10 +4320,6 @@
               <button id="btnCartBrowse" class="mt-4 px-5 py-2.5 rounded-xl text-white font-bold" style="background:${GREEN}">${L('Browse products', 'பொருட்களைப் பார்க்க')}</button>
             </div>
             ${strip(L('Popular right now', 'இப்போது பிரபலமானவை'), also)}` : `
-          <div class="bg-white rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3">
-            <div class="text-[15px] font-semibold text-slate-900 truncate">${last.customerName ? `${L('Order for', 'ஆர்டர்:')} ${esc(last.customerName)}${last.phone ? ', ' + esc(last.phone) : ''}` : L('Add your name & phone number', 'உங்கள் பெயர் & போன் சேர்க்கவும்')}</div>
-            <button data-chk-open class="shrink-0 text-[15px] font-bold" style="color:${GREEN}">${last.customerName ? L('Change', 'மாற்று') : L('Add', 'சேர்')}</button>
-          </div>
           <div class="bg-white rounded-2xl">
             <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100">
               <span class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
@@ -4105,20 +4356,11 @@
         ${entries.length ? `
         <div class="fixed bottom-0 inset-x-0 z-20 bg-white" style="box-shadow:0 -6px 18px rgba(15,23,42,.08)">
           <div class="max-w-2xl mx-auto px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-            <div class="flex items-center gap-3 mb-3">
-              <span class="w-10 h-10 shrink-0 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg></span>
-              <div class="flex-1 min-w-0">
-                <div class="text-[15px] font-bold text-slate-900 truncate">${L('Delivering to', 'டெலிவரி:')} ${esc(last.customerName || L('Home', 'வீடு'))}</div>
-                <div class="text-[13px] text-slate-500 truncate">${esc(addr || L('Add your delivery address', 'டெலிவரி முகவரி சேர்க்கவும்'))}</div>
-                ${T.inZone === false ? `<div class="text-[12px] text-rose-600 truncate">${t('courierNote', esc(store.zoneName))}</div>` : ''}
-              </div>
-              <button data-chk-open class="shrink-0 text-[15px] font-bold" style="color:${GREEN}">${L('Change', 'மாற்று')}</button>
-            </div>
             ${(() => {
               const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
               return `<div class="flex gap-2">
               <button id="btnPayPick" class="w-[38%] shrink-0 rounded-2xl border border-slate-300 bg-white px-2 sm:px-3 py-2 text-left flex items-center gap-1.5 sm:gap-2">
-                ${app ? payLogo(app, 'w-7 h-7 sm:w-8 sm:h-8 text-[10px]') : `<span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
+                ${app ? payLogo(app, 'w-9 h-7 sm:w-10 sm:h-8') : `<span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
                 <span class="min-w-0 leading-tight"><span class="flex items-center gap-0.5 text-[9px] sm:text-[10px] font-bold text-slate-500 tracking-wide whitespace-nowrap">${L('PAY USING', 'செலுத்தும் முறை')} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15l6-6 6 6z"/></svg></span><span class="block font-extrabold text-slate-900 truncate" style="font-size:clamp(11px,3.6vw,13px)">${app ? esc(L(app.name, app.ta || app.name)) : L('Select', 'தேர்வு செய்')}</span></span>
               </button>
               <button id="btnProceedCheckout" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between gap-2 px-3 sm:px-4" style="background:${GREEN}">
@@ -4131,10 +4373,10 @@
         </div>` : ''}
         ${ui.sfPayOpen ? (() => {
           const upiOk = Boolean(store.upiId);
-          const rowBtn = a => `<button data-pay-app="${a.id}" class="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 last:border-0 text-left ${a.id !== 'cod' && !upiOk ? 'opacity-40 pointer-events-none' : ''}">
-              ${payLogo(a, 'w-10 h-10 text-sm')}
-              <span class="flex-1 min-w-0"><span class="block text-[15px] font-bold text-slate-900">${esc(L(a.name, a.ta || a.name))}</span>${a.note ? `<span class="block text-[12px] text-slate-500">${esc(L(a.note, a.noteTa || a.note))}</span>` : ''}</span>
-              <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center" style="border-color:${ui.sfPayApp === a.id ? GREEN : '#cbd5e1'}">${ui.sfPayApp === a.id ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${GREEN}"></span>` : ''}</span>
+          const rowBtn = a => `<button data-pay-app="${a.id}" class="w-full flex items-center gap-4 px-4 py-3.5 border-b border-slate-100 last:border-0 text-left ${a.id !== 'cod' && !upiOk ? 'opacity-40 pointer-events-none' : ''}">
+              ${payLogo(a, 'w-14 h-10')}
+              <span class="flex-1 min-w-0"><span class="block text-[16px] font-medium text-slate-800">${esc(L(a.name, a.ta || a.name))}${['phonepe', 'gpay', 'paytm', 'supermoney'].includes(a.id) ? ' UPI' : ''}</span>${a.note ? `<span class="block text-[12px] text-slate-500">${esc(L(a.note, a.noteTa || a.note))}</span>` : ''}</span>
+              ${ui.sfPayApp === a.id ? `<span class="w-6 h-6 rounded-full flex items-center justify-center text-white" style="background:${GREEN}"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>` : '<svg class="w-5 h-5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'}
             </button>`;
           return `<div class="fixed inset-0 z-[60] overflow-y-auto" style="background:#fff4e8">
             <div class="sticky top-0 bg-white shadow-sm"><div class="max-w-2xl mx-auto h-16 px-3 flex items-center gap-3">
@@ -4142,7 +4384,7 @@
               <div class="flex-1"><div class="text-[17px] font-bold text-slate-900">${L('Select payment method', 'பணம் செலுத்தும் முறை')}</div><div class="text-[12px] text-slate-500">${L('Bill total', 'மொத்த பில்')}: ${formatMoney(T.total)}</div></div>
             </div></div>
             <div class="max-w-2xl mx-auto px-3 py-4 space-y-4">
-              <div><div class="px-1 pb-2 text-[13px] font-extrabold text-slate-500 tracking-wide">UPI</div>
+              <div><div class="px-1 pb-2 text-[15px] font-bold text-slate-800">${L('Pay by any UPI app', 'எந்த UPI ஆப் மூலமும் செலுத்து')}</div>
                 <div class="bg-white rounded-2xl overflow-hidden">${PAY_APPS.filter(a => a.id !== 'cod').map(rowBtn).join('')}</div>
                 ${!upiOk ? `<div class="text-xs text-amber-700 px-1 pt-2">${L('UPI is not available right now — please choose cash on delivery', 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யவும்')}</div>` : ''}</div>
               <div><div class="px-1 pb-2 text-[13px] font-extrabold text-slate-500 tracking-wide">${L('PAY ON DELIVERY', 'டெலிவரியில் செலுத்து')}</div>
@@ -4424,17 +4666,17 @@
     { id: 'cod', name: 'Cash on delivery', ta: 'கேஷ் ஆன் டெலிவரி', pkg: '', bg: '#fef3c7', fg: '#92400e', mark: '₹', note: 'Pay cash when your order arrives', noteTa: 'பொருள் வந்ததும் பணம் கொடுக்கவும்' }
   ];
   try { const sv = localStorage.getItem('sathya_pay_app'); if (sv && PAY_APPS.some(a => a.id === sv)) ui.sfPayApp = sv; } catch {}
-  // premium app tiles: brand colours, soft gradient, inner gloss and a crisp mark
+  // UPI app tiles: white card with the app mark (like big shopping apps)
   const PAY_MARKS = {
-    phonepe: { bg: 'linear-gradient(145deg,#7b3fc4,#5f259f 55%,#4a1a80)', mark: '<svg viewBox="0 0 40 40" class="w-[70%] h-[70%]"><text x="20" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Noto Sans Devanagari,system-ui,sans-serif">पे</text></svg>' },
-    gpay: { bg: 'linear-gradient(145deg,#ffffff,#f1f3f4)', mark: '<svg viewBox="0 0 48 48" class="w-[62%] h-[62%]"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11c-.5 2.6-2 4.8-4.2 6.2v5.2h6.8c4-3.7 6-9.1 6-15.2z"/><path fill="#34A853" d="M24 44c5.6 0 10.4-1.9 13.8-5.1l-6.8-5.2c-1.9 1.3-4.3 2-7 2-5.4 0-10-3.6-11.6-8.6H5.4v5.4C8.8 39.3 15.9 44 24 44z"/><path fill="#FBBC05" d="M12.4 27.1c-.4-1.3-.7-2.6-.7-4.1s.3-2.8.7-4.1v-5.4h-7C4 16.4 3.2 19.6 3.2 23s.8 6.6 2.2 9.5l7-5.4z"/><path fill="#EA4335" d="M24 10.3c3.1 0 5.8 1.1 8 3.1l6-6C34.4 4.1 29.6 2 24 2 15.9 2 8.8 6.7 5.4 13.5l7 5.4c1.6-5 6.2-8.6 11.6-8.6z"/></svg>' },
-    paytm: { bg: 'linear-gradient(145deg,#ffffff,#eef9ff)', mark: '<svg viewBox="0 0 60 24" class="w-[86%]"><text x="0" y="18" font-size="17" font-weight="900" font-family="system-ui,sans-serif" letter-spacing="-.5"><tspan fill="#002e6e">pay</tspan><tspan fill="#00baf2">tm</tspan></text></svg>' },
-    supermoney: { bg: 'linear-gradient(145deg,#1f2937,#0b0f19)', mark: '<svg viewBox="0 0 40 40" class="w-[72%] h-[72%]"><text x="19" y="28" text-anchor="middle" font-size="25" font-weight="900" fill="#fde047" font-family="system-ui,sans-serif">s</text><circle cx="30" cy="27" r="3" fill="#fde047"/></svg>' },
-    otherupi: { bg: 'linear-gradient(145deg,#ffffff,#f3f4f6)', mark: '<svg viewBox="0 0 40 40" class="w-[66%] h-[66%]"><path d="M15 6 25 20 15 34" fill="none" stroke="#f47920" stroke-width="5.5" stroke-linejoin="round"/><path d="M22 10 29 20 22 30" fill="none" stroke="#0b8a43" stroke-width="5" stroke-linejoin="round"/></svg>' },
-    cod: { bg: 'linear-gradient(145deg,#34d399,#059669)', mark: '<svg viewBox="0 0 40 40" class="w-[70%] h-[70%]" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="30" height="18" rx="3"/><circle cx="20" cy="20" r="4.2"/><path d="M10 16v0M30 24v0"/></svg>' }
+    phonepe: '<svg viewBox="0 0 40 40" class="w-[64%] h-[64%]"><circle cx="20" cy="20" r="19" fill="#5f259f"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="#fff" font-family="Noto Sans Devanagari,system-ui,sans-serif">पे</text></svg>',
+    gpay: '<svg viewBox="0 0 48 48" class="w-[56%] h-[56%]"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11c-.5 2.6-2 4.8-4.2 6.2v5.2h6.8c4-3.7 6-9.1 6-15.2z"/><path fill="#34A853" d="M24 44c5.6 0 10.4-1.9 13.8-5.1l-6.8-5.2c-1.9 1.3-4.3 2-7 2-5.4 0-10-3.6-11.6-8.6H5.4v5.4C8.8 39.3 15.9 44 24 44z"/><path fill="#FBBC05" d="M12.4 27.1c-.4-1.3-.7-2.6-.7-4.1s.3-2.8.7-4.1v-5.4h-7C4 16.4 3.2 19.6 3.2 23s.8 6.6 2.2 9.5l7-5.4z"/><path fill="#EA4335" d="M24 10.3c3.1 0 5.8 1.1 8 3.1l6-6C34.4 4.1 29.6 2 24 2 15.9 2 8.8 6.7 5.4 13.5l7 5.4c1.6-5 6.2-8.6 11.6-8.6z"/></svg>',
+    paytm: '<svg viewBox="0 0 56 20" class="w-[80%]"><text x="28" y="15.5" text-anchor="middle" font-size="16" font-weight="900" font-family="Arial Black,system-ui,sans-serif" letter-spacing="-.6"><tspan fill="#002e6e">pay</tspan><tspan fill="#00baf2">tm</tspan></text></svg>',
+    supermoney: '<svg viewBox="0 0 64 22" class="w-[88%]"><text x="32" y="15" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8" font-family="system-ui,sans-serif" letter-spacing="-.3">super<tspan fill="#60a5fa">.</tspan>money</text></svg>',
+    otherupi: '<svg viewBox="0 0 40 40" class="w-[58%] h-[58%]"><path d="M14 6 24 20 14 34" fill="none" stroke="#f47920" stroke-width="5.5" stroke-linejoin="round"/><path d="M21 10 28 20 21 30" fill="none" stroke="#0b8a43" stroke-width="5" stroke-linejoin="round"/></svg>',
+    cod: '<svg viewBox="0 0 40 40" class="w-[62%] h-[62%]" fill="none" stroke="#059669" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="32" height="18" rx="3" fill="#d1fae5"/><circle cx="20" cy="20" r="4.5"/><path d="M9 16v0M31 24v0"/></svg>'
   };
-  const payLogo = (a, cls) => { const m = PAY_MARKS[a.id]; if (!m) return `<span class="${cls} shrink-0 rounded-lg border border-slate-200 flex items-center justify-center font-black" style="background:${a.bg};color:${a.fg}">${a.mark}</span>`;
-    return `<span class="${cls} shrink-0 rounded-xl flex items-center justify-center overflow-hidden relative" style="background:${m.bg};box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(15,23,42,.10),inset 0 0 0 1px rgba(0,0,0,.06)">${m.mark}<span class="absolute inset-x-0 top-0 h-1/2 pointer-events-none" style="background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))"></span></span>`; };
+  const payLogo = (a, cls) => { const m = PAY_MARKS[a.id]; if (m) return `<span class="${cls} shrink-0 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">${m}</span>`;
+    return `<span class="${cls} shrink-0 rounded-lg border border-slate-200 flex items-center justify-center font-black" style="background:${a.bg};color:${a.fg}">${a.mark}</span>`; };
   function upiAppLink(store, order) {
     const base = upiLink(store, order);
     const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
