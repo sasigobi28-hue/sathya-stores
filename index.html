@@ -691,7 +691,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'extraCharges', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice };
@@ -910,7 +910,7 @@
   function drawReceipt(store, order) {
     const W = 800, pad = 44, lineH = 34;
     const items = order.items || [];
-    const H = 560 + items.length * lineH + (order.discount ? lineH : 0) + (order.utr ? 26 : 0);
+    const H = 560 + items.length * lineH + (order.discount ? lineH : 0) + (order.utr ? 26 : 0) + (order.extraCharges || []).length * 30;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     const font = (w, sz) => `${w} ${sz}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
@@ -952,6 +952,7 @@
     row('Subtotal', money(order.subtotal));
     if (order.discount) row('Discount', '− ' + money(order.discount), false, '#047857');
     row('Additional charge', order.deliveryCharge ? money(order.deliveryCharge) : 'NONE');
+    (order.extraCharges || []).forEach(x => row(x.name, money(x.amount)));
     row(order.deliveryMode === 'courier' ? 'TOTAL (+ courier)' : 'TOTAL', money(order.totalAmount), true, '#065f46');
     g.font = font(600, 15); g.fillStyle = '#475569';
     g.fillText(`Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}`, pad, y + 4);
@@ -1166,8 +1167,14 @@
     }
     const inZone = loc ? checkZone(store, loc) : null;
     const courier = inZone === false;
-    const total = round2(subtotal - discount + charge);
-    return { entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
+    // extra charges set by the owner in Admin → Charges (platform fee, handling fee …)
+    const extras = !entries.length ? [] : (store.extraCharges || [])
+      .filter(c => c.active !== false && Number(c.amount) > 0 && (c.when !== 'below' || subtotal < free))
+      .map(c => ({ name: String(c.name || 'Charge'), amount: round2(c.type === 'pct' ? subtotal * Number(c.amount) / 100 : Number(c.amount)) }))
+      .filter(c => c.amount > 0);
+    const extraTotal = round2(extras.reduce((a, c) => a + c.amount, 0));
+    const total = round2(subtotal - discount + charge + extraTotal);
+    return { entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
   }
 
   function showToast(msg, type = 'success') {
@@ -1216,6 +1223,7 @@
       ['overview', '📊', 'Overview'],
       ['whatsapp', '💬', 'WhatsApp Orders'],
       ['combos', '🎁', 'Combo Offers'],
+      ['charges', '💰', 'Charges'],
       ['stores', '🏪', 'Store / Client Mgmt'],
       ['categories', '📂', 'Category Library'],
       ['products', '📦', 'Product Library'],
@@ -1275,6 +1283,7 @@
     else if (ui.adminTab === 'photos') renderAdminPhotos(content);
     else if (ui.adminTab === 'whatsapp') renderAdminWhatsApp(content);
     else if (ui.adminTab === 'combos') renderAdminCombos(content);
+    else if (ui.adminTab === 'charges') renderAdminCharges(content);
   }
 
   function renderAdminOverview(el) {
@@ -1549,27 +1558,11 @@
               <input name="logoIcon" value="${esc(existing?.logoIcon || '🛒')}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-center text-lg" />
             </div>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
-            <div class="text-xs font-bold text-emerald-900 uppercase tracking-wide">Additional charges (cart value)</div>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1 text-xs">No charges at or above (${state.platform.currency})</label>
-                <input name="freeDeliveryAbove" type="number" min="0" value="${existing ? existing.freeDeliveryAbove : 500}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1 text-xs">Charge below that (${state.platform.currency})</label>
-                <input name="deliveryCharge" type="number" min="0" value="${existing ? existing.deliveryCharge : 20}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1 text-xs">Small order limit (${state.platform.currency})</label>
-                <input name="smallOrderLimit" type="number" min="0" value="${existing?.smallOrderLimit ?? 250}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-              </div>
-              <div>
-                <label class="block font-semibold text-slate-700 mb-1 text-xs">Charge below small limit (${state.platform.currency})</label>
-                <input name="smallOrderCharge" type="number" min="0" value="${existing?.smallOrderCharge ?? 30}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
-              </div>
-            </div>
-          </div>
+          <input type="hidden" name="freeDeliveryAbove" value="${existing ? existing.freeDeliveryAbove : 500}" />
+          <input type="hidden" name="deliveryCharge" value="${existing ? existing.deliveryCharge : 20}" />
+          <input type="hidden" name="smallOrderLimit" value="${existing?.smallOrderLimit ?? 250}" />
+          <input type="hidden" name="smallOrderCharge" value="${existing?.smallOrderCharge ?? 30}" />
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">💰 Delivery charges and extra fees are now in the <strong>Charges</strong> tab.</div>
           <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
             <div class="text-xs font-bold text-sky-900 uppercase tracking-wide">Door delivery zone (outside = courier)</div>
             <div class="grid grid-cols-2 gap-3">
@@ -2402,6 +2395,67 @@
     });
   }
 
+  // ---------------- CHARGES (delivery charge + any extra fees the owner adds) ----------------
+  function renderAdminCharges(el) {
+    const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+    if (!Array.isArray(st.extraCharges)) st.extraCharges = [
+      { id: 'ch1', name: 'Platform fee', amount: 0, type: 'flat', when: 'always', active: false },
+      { id: 'ch2', name: 'Handling fee', amount: 0, type: 'flat', when: 'always', active: false },
+      { id: 'ch3', name: 'Shipping fee', amount: 0, type: 'flat', when: 'below', active: false },
+      { id: 'ch4', name: 'Extra fee', amount: 0, type: 'flat', when: 'always', active: false }
+    ];
+    const cur = state.platform.currency;
+    const row = (c, i) => `
+      <div class="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl border ${c.active === false ? 'border-slate-200 bg-slate-50' : 'border-emerald-300 bg-emerald-50/40'}">
+        <label class="col-span-12 sm:col-span-1 flex items-center gap-2 text-xs font-semibold"><input type="checkbox" data-ch-on="${i}" class="w-4 h-4 accent-emerald-600" ${c.active === false ? '' : 'checked'} /> <span class="sm:hidden">On</span></label>
+        <input data-ch-name="${i}" value="${esc(c.name)}" placeholder="Charge name (e.g. Platform fee)" class="col-span-12 sm:col-span-4 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+        <input data-ch-amt="${i}" type="number" min="0" step="0.5" value="${c.amount}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white" />
+        <select data-ch-type="${i}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="flat" ${c.type !== 'pct' ? 'selected' : ''}>${cur} fixed</option><option value="pct" ${c.type === 'pct' ? 'selected' : ''}>% of bill</option></select>
+        <select data-ch-when="${i}" class="col-span-4 sm:col-span-2 border border-slate-300 rounded-lg px-2 py-2 text-sm bg-white"><option value="always" ${c.when !== 'below' ? 'selected' : ''}>Every order</option><option value="below" ${c.when === 'below' ? 'selected' : ''}>Only below ${cur}${st.freeDeliveryAbove}</option></select>
+        <button type="button" data-ch-del="${i}" class="col-span-12 sm:col-span-1 px-2 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button>
+      </div>`;
+    el.innerHTML = `
+      <div class="mb-5"><h1 class="text-2xl font-bold text-slate-900">💰 Charges</h1>
+      <p class="text-sm text-slate-500">Delivery charge for small orders, plus any extra fee you want to add. Customers see every charge by name in their bill, WhatsApp message and receipt.</p></div>
+      ${publishBoxHtml('these charges')}
+      <form id="chForm" class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="font-bold text-slate-900 mb-3">🚚 Delivery charge (cart value)</div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <label><span class="block text-xs font-semibold text-slate-600 mb-1">No charge at or above (${cur})</span><input name="freeDeliveryAbove" type="number" min="0" value="${st.freeDeliveryAbove ?? 500}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
+            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Charge below that (${cur})</span><input name="deliveryCharge" type="number" min="0" value="${st.deliveryCharge ?? 20}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
+            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Small order limit (${cur})</span><input name="smallOrderLimit" type="number" min="0" value="${st.smallOrderLimit ?? 250}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
+            <label><span class="block text-xs font-semibold text-slate-600 mb-1">Charge below small limit (${cur})</span><input name="smallOrderCharge" type="number" min="0" value="${st.smallOrderCharge ?? 30}" class="w-full border border-slate-300 rounded-lg px-3 py-2" /></label>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div><div class="font-bold text-slate-900">➕ Extra charges</div><div class="text-xs text-slate-500">Type any name you like. Tick <strong>On</strong> to charge it. Amount 0 = not charged.</div></div>
+            <button type="button" id="chAdd" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add charge</button>
+          </div>
+          <div id="chRows" class="space-y-2">${st.extraCharges.map(row).join('') || '<div class="text-xs text-slate-400">No extra charges.</div>'}</div>
+        </div>
+        <button class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Save charges</button>
+      </form>`;
+    const collect = () => st.extraCharges.map((c, i) => ({
+      ...c,
+      name: el.querySelector(`[data-ch-name="${i}"]`).value.trim() || 'Charge',
+      amount: Math.max(0, Number(el.querySelector(`[data-ch-amt="${i}"]`).value) || 0),
+      type: el.querySelector(`[data-ch-type="${i}"]`).value,
+      when: el.querySelector(`[data-ch-when="${i}"]`).value,
+      active: el.querySelector(`[data-ch-on="${i}"]`).checked
+    }));
+    el.querySelector('#chAdd').addEventListener('click', () => { st.extraCharges = collect(); st.extraCharges.push({ id: 'ch' + Date.now().toString(36), name: '', amount: 0, type: 'flat', when: 'always', active: true }); renderAdminCharges(el); el.querySelector(`[data-ch-name="${st.extraCharges.length - 1}"]`)?.focus(); });
+    el.querySelectorAll('[data-ch-del]').forEach(b => b.addEventListener('click', () => { st.extraCharges = collect(); st.extraCharges.splice(+b.dataset.chDel, 1); renderAdminCharges(el); }));
+    el.querySelector('#chForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target), num = k => Math.max(0, Number(fd.get(k)) || 0);
+      Object.assign(st, { freeDeliveryAbove: num('freeDeliveryAbove'), deliveryCharge: num('deliveryCharge'), smallOrderLimit: num('smallOrderLimit'), smallOrderCharge: num('smallOrderCharge') });
+      st.extraCharges = collect();
+      saveState(); showToast('Charges saved — use “Download live update” to show them to customers'); renderAdminCharges(el);
+    });
+  }
+
   // ---------------- COMBO OFFERS (shown to customers from the 🎁 Combo button) ----------------
   function renderAdminCombos(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
@@ -3184,6 +3238,7 @@
     }
 
     const isHome = ui.sfCategory === 'all' && !q;
+    document.body.style.background = '#fffaf2';
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const catView = !isHome && !q && !ui.sfSearchOpen;
     const hasPhoto = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code]));
@@ -3242,14 +3297,11 @@
         </div>
       </header>` : `
       <!-- Storefront Header (quick-commerce style) -->
-      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#f8e9a8 0%,#fbf1cc 70%,#fdf7e3 100%)">
+      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#ffd23f 0%,#ffe27a 55%,#fff0b8 100%)">
         <div class="max-w-7xl mx-auto px-4 pt-3 pb-2">
           <div id="sfHdrTop" class="flex items-start justify-between gap-3 overflow-hidden transition-all duration-200" style="max-height:140px">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <button id="btnToggleMenu" class="hidden md:flex p-1.5 -ml-1 rounded-lg hover:bg-black/5 text-slate-800" aria-label="${t('categories')}">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                </button>
                 <div class="text-[13px] font-bold text-slate-800 tracking-tight">${esc(store.name)}</div>
               </div>
               <div class="text-[21px] sm:text-3xl font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
@@ -3261,11 +3313,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 pt-1">
               ${langSwitchHtml()}
-              <button id="btnSfCombo" class="h-11 pl-2.5 pr-3 rounded-full shadow-sm flex items-center gap-1.5 text-[12px] font-extrabold text-amber-950" style="background:linear-gradient(135deg,#ffe08a,#f5b83d)" aria-label="${L('Combo offers', 'காம்போ சலுகைகள்')}">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8Zm0 0c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8Z"/></svg>
-                <span class="leading-none">${L('Combo', 'காம்போ')}${(store.combos || []).filter(c => c.active !== false).length ? `<span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-950 text-amber-100 text-[10px]">${(store.combos || []).filter(c => c.active !== false).length}</span>` : ''}</span>
-              </button>
-              <button id="btnCustomerOrders" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${t('myOrders')}">
+              <button id="btnSfProfile" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>
               </button>
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
@@ -3287,7 +3335,11 @@
             return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn shrink-0 flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${on ? 'border-slate-900 text-slate-900 font-bold' : 'border-transparent text-slate-600'}">
               ${c.id === 'all' ? svgIcon('all', 'w-6 h-6') : catIcon(c, 'w-6 h-6')}
               <span class="text-[12px] whitespace-nowrap">${c.id === 'all' ? esc(c.name) : esc(catName(c))}</span>
-            </button>`;
+            </button>${c.id === 'all' ? `<button id="btnSfCombo" class="shrink-0 relative flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${ui.sfComboOpen ? 'border-slate-900 text-slate-900 font-bold' : 'border-transparent text-amber-900'}">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8Zm0 0c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8Z"/></svg>
+              <span class="text-[12px] whitespace-nowrap font-bold">${L('Combo', 'காம்போ')}</span>
+              ${(store.combos || []).filter(cb => cb.active !== false).length ? `<span class="absolute top-0 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${(store.combos || []).filter(cb => cb.active !== false).length}</span>` : ''}
+            </button>` : ''}`;
           }).join('')}
         </nav>
       </header>`}
@@ -3359,26 +3411,26 @@
             </button>`;
           };
           return `
-          <section style="background:linear-gradient(180deg,#fdf7e3 0%,#fbefc6 100%)" class="pt-4 pb-5">
+          <section style="background:linear-gradient(180deg,#fff0b8 0%,#ffe6c7 100%)" class="pt-4 pb-5">
             <div class="text-center">
               <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#8a6a2f">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
-              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#f3d98a;color:#5b4317">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
+              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#ffc94d;color:#5b3a06">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
             </div>
-            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 snap-x" style="background:#f3d98a">
+            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 snap-x" style="background:#ffc94d">
               ${offers.map(o => `<div class="snap-start shrink-0 w-[78%] sm:w-80 bg-white rounded-2xl px-3.5 py-3 flex items-center gap-3 shadow-sm">
                 <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fbe7a3">${o[0]}</div>
                 <div class="min-w-0"><div class="font-extrabold text-[15px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[13px] text-slate-600">${o[2]}</div></div>
               </div>`).join('')}
             </div>
           </section>
-          <section class="bg-white px-4 pt-5 pb-2">
+          <section class="px-4 pt-5 pb-2" style="background:#fffaf2">
             <h2 class="text-xl font-extrabold text-slate-900 mb-3">${L('Bestsellers', 'அதிகம் விற்பவை')}</h2>
             <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
               ${best.map(c => {
                 const ps = pics(c), list = byCat[c.id];
                 const four = ps.concat(list.filter(p => !photoOf(p))).slice(0, 4);
                 const more = Math.max(0, list.length - 4);
-                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#f1f4f6">
+                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#ffe9d6">
                   <div class="grid grid-cols-2 gap-1">${four.map(p => thumb(p, 'aspect-square')).join('')}</div>
                   ${more ? `<div class="relative -mt-2.5 mx-auto w-fit px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] text-slate-600">+${more} ${L('more', 'மேலும்')}</div>` : ''}
                   <div class="mt-1 text-[13px] sm:text-sm font-semibold leading-tight text-slate-800">${esc(catName(c))}</div>
@@ -3388,12 +3440,12 @@
           </section>
           ${groups.map(([title, ids]) => {
             const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
-            return cs.length ? `<section class="bg-white px-4 pt-5 pb-2">
+            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${groups.findIndex(g => g[0] === title) % 2 ? '#fffaf2' : '#fff1e6'}">
               <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
               <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
             </section>` : '';
           }).join('')}
-          <div class="bg-white px-4 py-6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>`;
+          <div class="px-4 py-6" style="background:#fff1e6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>`;
         })() : catView ? (() => {
           const byCat = {};
           (ui.__allCat || []).forEach(p => { (byCat[p.categoryId] = byCat[p.categoryId] || []).push(p); });
@@ -3417,7 +3469,7 @@
                 </button>`;
               }).join('')}
             </aside>
-            <div class="flex-1 min-w-0" style="background:#f3f5f9">
+            <div class="flex-1 min-w-0" style="background:#fff4e8">
               <div class="sticky top-16 z-30 bg-white border-b border-slate-100 px-2 py-2 flex gap-2 overflow-x-auto no-scrollbar">
                 <label class="${chip}"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
                   <select id="sfSort" class="${sel}">
@@ -3449,7 +3501,7 @@
             </div>
           </div>`;
         })() : `
-        <div class="px-3 sm:px-4 pt-3 pb-4" style="background:#f3f5f9">
+        <div class="px-3 sm:px-4 pt-3 pb-4" style="background:#fff4e8">
           <div class="flex items-center gap-2 mb-3">
             <button data-sf-cat="all" class="sf-cat-btn w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center" aria-label="${L('Back', 'பின்')}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
             <h2 class="text-lg font-extrabold text-slate-900 truncate">${q ? L('Results for ', '') + '“' + esc(ui.sfSearch.trim()) + '”' + L('', ' தேடல் முடிவுகள்') : L('Search', 'தேடல்')}</h2>
@@ -3460,6 +3512,40 @@
           ${catalog.length > ui.sfLimit ? `<div class="text-center mt-4"><button id="btnSfMore" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold">${t('showMore', catalog.length - ui.sfLimit)}</button></div>` : ''}`) : ''}
         </div>`}
       </main>
+
+      <!-- Profile sheet: customer saves name, phone & address on this phone -->
+      ${ui.sfProfileOpen ? (() => {
+        let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+        const inp = 'w-full border border-slate-300 rounded-xl px-3 py-3 text-base focus:outline-none focus:border-emerald-500 bg-white';
+        return `<div class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center">
+          <div id="sfProfBackdrop" class="absolute inset-0 bg-slate-900/50"></div>
+          <form id="sfProfForm" class="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:#fffaf2">
+            <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4 sm:hidden"></div>
+            <div class="flex items-center justify-between mb-1">
+              <div class="flex items-center gap-3">
+                <span class="w-12 h-12 rounded-full flex items-center justify-center text-amber-950 text-lg font-black" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">${esc((me.customerName || '?').trim().charAt(0).toUpperCase() || '?')}</span>
+                <div><h3 class="text-lg font-extrabold text-slate-900">${me.customerName ? L('Hi, ', 'வணக்கம், ') + esc(me.customerName) : L('My account', 'என் கணக்கு')}</h3>
+                <p class="text-xs text-slate-500">${L('Saved only on this phone — fills in automatically when you order', 'இந்த போனில் மட்டும் சேமிக்கப்படும் — ஆர்டர் செய்யும்போது தானாக நிரப்பப்படும்')}</p></div>
+              </div>
+              <button type="button" id="sfProfClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
+            </div>
+            <div class="space-y-2.5 mt-4">
+              <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
+              <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
+              <div class="text-xs font-bold text-slate-600 pt-1">${L('Delivery address (optional)', 'டெலிவரி முகவரி (விருப்பம்)')}</div>
+              <div class="grid grid-cols-3 gap-2">
+                <input name="doorNo" value="${esc(me.doorNo || '')}" placeholder="${L('Door no', 'கதவு எண்')}" class="${inp}" />
+                <input name="street" value="${esc(me.street || '')}" placeholder="${L('Street', 'தெரு')}" class="${inp} col-span-2" />
+                <input name="area" value="${esc(me.area || '')}" placeholder="${L('Area', 'பகுதி')}" class="${inp} col-span-2" />
+                <input name="pincode" inputmode="numeric" maxlength="6" value="${esc(me.pincode || '')}" placeholder="${L('Pincode', 'பின்கோடு')}" class="${inp}" />
+                <input name="city" value="${esc(me.city || '')}" placeholder="${L('City', 'நகரம்')}" class="${inp} col-span-3" />
+              </div>
+            </div>
+            <button class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:${GREEN}">${L('Save', 'சேமி')}</button>
+            <button type="button" id="sfProfOrders" class="mt-2 w-full py-3 rounded-2xl border border-slate-300 bg-white font-bold text-slate-800 flex items-center justify-center gap-2">${svgIcon('receipt', 'w-4 h-4')}${t('myOrders')}</button>
+          </form>
+        </div>`;
+      })() : ''}
 
       <!-- Location sheet -->
       ${ui.sfLocOpen ? `
@@ -3662,6 +3748,21 @@
 
     document.getElementById('btnOpenCart')?.addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
     document.getElementById('btnCustomerOrders')?.addEventListener('click', () => openCustomerOrdersModal(store));
+    document.getElementById('btnSfProfile')?.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); });
+    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
+    document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
+    document.getElementById('sfProfForm')?.addEventListener('submit', e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(e.target).entries());
+      Object.keys(d).forEach(k => { d[k] = String(d[k] || '').trim(); });
+      d.phone = d.phone.replace(/\D/g, '').slice(-10);
+      if (d.phone && d.phone.length !== 10) { showToast(L('Please enter a 10-digit mobile number', '10 இலக்க மொபைல் எண்ணை உள்ளிடவும்'), 'error'); return; }
+      try { localStorage.setItem('sathya_last_customer', JSON.stringify(d)); } catch {}
+      if (d.pincode && !ui.sfLocation.pincode) ui.sfLocation.pincode = d.pincode;
+      if (d.area && !ui.sfLocation.area) ui.sfLocation.area = d.area;
+      ui.sfProfileOpen = false; renderStorefront();
+      showToast(L('Saved — your details will fill in automatically', 'சேமிக்கப்பட்டது — உங்கள் விவரங்கள் தானாக நிரப்பப்படும்'));
+    });
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
     ['sfComboBackdrop', 'sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
     document.getElementById('btnSfSearchIcon')?.addEventListener('click', () => {
@@ -3678,7 +3779,7 @@
     document.getElementById('sfInStockChip')?.addEventListener('click', () => { ui.sfInStockOnly = !ui.sfInStockOnly; renderStorefront(); });
     root.querySelectorAll('[data-bnav]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.bnav;
-      if (k === 'home') { ui.sfCategory = 'all'; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCartOpen = false; ui.sfComboOpen = false; ui.sfSidebarOpen = false; renderStorefront(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (k === 'home') { ui.sfCategory = 'all'; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCartOpen = false; ui.sfComboOpen = false; ui.sfProfileOpen = false; ui.sfSidebarOpen = false; renderStorefront(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       else if (k === 'orders') openCustomerOrdersModal(store);
       else if (k === 'cats') { ui.sfCartOpen = false; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCategory = ui.sfCategory === 'all' ? '__all' : ui.sfCategory; renderStorefront(); window.scrollTo(0, 0); }
       else if (k === 'cart') { ui.sfCartOpen = true; renderStorefront(); }
@@ -3809,6 +3910,7 @@
       <div class="flex justify-between text-slate-600"><span>${t('subtotal')}</span><span class="font-semibold">${formatMoney(T.subtotal)}</span></div>
       ${T.discount ? `<div class="flex justify-between text-emerald-700"><span>${t('discount', T.discountPct)}</span><span class="font-semibold">−${formatMoney(T.discount)}</span></div>` : ''}
       <div class="flex justify-between text-slate-600"><span>${T.charge ? t('addCharge', formatMoney(store.freeDeliveryAbove)) : t('addCharges')}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : t('none')}</span></div>
+      ${(T.extras || []).map(x => `<div class="flex justify-between text-slate-600"><span>${esc(x.name)}</span><span class="font-semibold">${formatMoney(x.amount)}</span></div>`).join('')}
       ${T.courier ? `<div class="flex justify-between text-amber-800"><span>${t('courierCharges', esc(store.zoneName))}</span><span class="font-semibold">${t('storeInform')}</span></div>` : ''}
       ${T.needForFree > 0 && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">${t('addMore', formatMoney(T.needForFree), formatMoney(store.freeDeliveryAbove))}</div>` : ''}
       ${T.nextSlab && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">${t('slabMore', formatMoney(round2(T.nextSlab.min - T.subtotal)), T.nextSlab.pct)}</div>` : ''}
@@ -3826,7 +3928,7 @@
     const addr = [last.doorNo, last.street, ui.sfLocation.area || last.area, ui.sfLocation.city || last.city, ui.sfLocation.pincode || last.pincode].filter(Boolean).join(', ');
     const stepper = item => `<div class="flex items-center h-9 rounded-xl text-white font-extrabold" style="background:${GREEN}"><button data-cart-dec="${esc(item.id)}" class="btn-cart-dec w-8 h-full text-lg leading-none">−</button><span class="min-w-[18px] text-center">${item.qty}</span><button data-cart-inc="${esc(item.id)}" class="btn-cart-inc w-8 h-full text-lg leading-none">+</button></div>`;
     return `
-      <div class="fixed inset-0 z-50 overflow-y-auto" style="background:#f3f5f9">
+      <div class="fixed inset-0 z-50 overflow-y-auto" style="background:#fff4e8">
         <div class="sticky top-0 z-10 bg-white shadow-sm">
           <div class="max-w-2xl mx-auto h-16 px-3 flex items-center gap-3">
             <button id="btnCloseCart" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Back"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -3847,13 +3949,9 @@
             <div class="text-[15px] font-semibold text-slate-900 truncate">${last.customerName ? `${L('Order for', 'ஆர்டர்:')} ${esc(last.customerName)}${last.phone ? ', ' + esc(last.phone) : ''}` : L('Add your name & phone number', 'உங்கள் பெயர் & போன் சேர்க்கவும்')}</div>
             <button data-chk-open class="shrink-0 text-[15px] font-bold" style="color:${GREEN}">${last.customerName ? L('Change', 'மாற்று') : L('Add', 'சேர்')}</button>
           </div>
-          ${deals.length ? `<div class="bg-white rounded-2xl py-4">
-            <h3 class="px-4 text-xl font-extrabold text-slate-900 mb-3">${L('Special deals for you!', 'உங்களுக்கான சிறப்பு சலுகைகள்!')}</h3>
-            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x">${deals.map(p => `<div class="shrink-0 snap-start rounded-2xl p-1.5 w-[162px]" style="background:#efe9fb">${card(p, true)}<div class="px-1.5 pt-2 pb-1 text-[12px] font-semibold leading-snug" style="color:#5b3fb0">🔓 ${L('Special deal unlocked — add this to your cart', 'சிறப்பு சலுகை — கூடையில் சேர்க்கவும்')}</div></div>`).join('')}</div>
-          </div>` : ''}
           <div class="bg-white rounded-2xl">
             <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-100">
-              <span class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
+              <span class="w-11 h-11 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg></span>
               <div><div class="text-[17px] font-extrabold text-slate-900">${T.courier ? L('Courier delivery', 'கொரியர் டெலிவரி') : store.zoneName ? L('Door delivery in ', '') + esc(store.zoneName) + L('', '-ல் வீட்டு டெலிவரி') : L('Home delivery', 'வீட்டு டெலிவரி')}</div>
               <div class="text-[13px] text-slate-500">${L('Shipment of', 'மொத்தம்')} ${entries.length} ${L('items', 'பொருட்கள்')}</div></div>
             </div>
@@ -3863,7 +3961,7 @@
                 <span class="w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-slate-100 flex items-center justify-center" style="background:#f4f6f5">${item.mp ? photoHtml(item.mp, 'w-full h-full object-contain', true) : monoHtml({ name: item.name }, true)}</span>
                 <div class="flex-1 min-w-0">
                   <div class="text-[15px] font-semibold text-slate-900 leading-snug line-clamp-2">${esc(item.displayName)}</div>
-                  <div class="text-[13px] text-slate-500">${esc(item.unit || '')}</div>
+                  <div class="text-[13px] text-slate-500">${esc(item.unit || '')}${item.qty > 1 ? ` • ${formatMoney(item.price)} × ${item.qty}` : ''}</div>
                   <button data-cart-rm="${esc(item.id)}" class="btn-cart-rm text-[13px] text-slate-500">${L('Remove', 'நீக்கு')}</button>
                 </div>
                 <div class="flex flex-col items-end gap-1.5 shrink-0">
@@ -3878,6 +3976,10 @@
             ${chargeSummaryHtml(store, T)}
             <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t"><span>${t('finalTotal')}${T.courier ? ` <span class="text-[10px] font-semibold text-amber-700">${t('plusCourier')}</span>` : ''}</span><span>${formatMoney(T.total)}</span></div>
           </div>
+          ${deals.length ? `<div class="bg-white rounded-2xl py-4">
+            <h3 class="px-4 text-lg font-extrabold text-slate-900 mb-3">${L('Special deals for you!', 'உங்களுக்கான சிறப்பு சலுகைகள்!')}</h3>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x">${deals.map(p => `<div class="shrink-0 snap-start rounded-2xl p-1.5 w-[162px]" style="background:#efe9fb">${card(p, true)}<div class="px-1.5 pt-2 pb-1 text-[12px] font-semibold leading-snug" style="color:#5b3fb0">🔓 ${L('Special deal', 'சிறப்பு சலுகை')}</div></div>`).join('')}</div>
+          </div>` : ''}
           <div class="rounded-2xl overflow-hidden">${strip(L('People also bought', 'மற்றவர்கள் வாங்கியவை'), also)}</div>`}
         </div>
         ${entries.length ? `
@@ -3892,12 +3994,42 @@
               </div>
               <button data-chk-open class="shrink-0 text-[15px] font-bold" style="color:${GREEN}">${L('Change', 'மாற்று')}</button>
             </div>
-            <button id="btnProceedCheckout" class="w-full py-3.5 rounded-2xl text-white flex items-center justify-between px-5" style="background:${GREEN}">
-              <span class="text-left leading-tight"><span class="block text-[16px] font-extrabold">${formatMoney(T.total)}</span><span class="block text-[11px] opacity-90 tracking-wide">${L('TOTAL', 'மொத்தம்')}</span></span>
-              <span class="text-[17px] font-bold flex items-center gap-1">${L('Select Payment Method', 'பணம் செலுத்தும் முறை')} <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
-            </button>
+            ${(() => {
+              const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
+              return `<div class="flex gap-2">
+              <button id="btnPayPick" class="w-[40%] shrink-0 rounded-2xl border border-slate-300 bg-white px-3 py-2 text-left flex items-center gap-2">
+                ${app ? payLogo(app, 'w-8 h-8 text-[11px]') : `<span class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
+                <span class="min-w-0 leading-tight"><span class="flex items-center gap-0.5 text-[10px] font-bold text-slate-500 tracking-wide">${L('PAY USING', 'செலுத்தும் முறை')} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15l6-6 6 6z"/></svg></span><span class="block text-[13px] font-extrabold text-slate-900 truncate">${app ? esc(L(app.name, app.ta || app.name)) : L('Select', 'தேர்வு செய்')}</span></span>
+              </button>
+              <button id="btnProceedCheckout" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between px-4" style="background:${GREEN}">
+                <span class="text-left leading-tight"><span class="block text-[15px] font-extrabold">${formatMoney(T.total)}</span><span class="block text-[10px] opacity-90 tracking-wide">${L('TOTAL', 'மொத்தம்')}</span></span>
+                <span class="text-[15px] font-bold flex items-center gap-0.5 whitespace-nowrap">${ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்து')}<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+              </button>
+            </div>`;
+            })()}
           </div>
         </div>` : ''}
+        ${ui.sfPayOpen ? (() => {
+          const upiOk = Boolean(store.upiId);
+          const rowBtn = a => `<button data-pay-app="${a.id}" class="w-full flex items-center gap-3 px-4 py-3.5 border-b border-slate-100 last:border-0 text-left ${a.id !== 'cod' && !upiOk ? 'opacity-40 pointer-events-none' : ''}">
+              ${payLogo(a, 'w-10 h-10 text-sm')}
+              <span class="flex-1 min-w-0"><span class="block text-[15px] font-bold text-slate-900">${esc(L(a.name, a.ta || a.name))}</span>${a.note ? `<span class="block text-[12px] text-slate-500">${esc(L(a.note, a.noteTa || a.note))}</span>` : ''}</span>
+              <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center" style="border-color:${ui.sfPayApp === a.id ? GREEN : '#cbd5e1'}">${ui.sfPayApp === a.id ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${GREEN}"></span>` : ''}</span>
+            </button>`;
+          return `<div class="fixed inset-0 z-[60] overflow-y-auto" style="background:#fff4e8">
+            <div class="sticky top-0 bg-white shadow-sm"><div class="max-w-2xl mx-auto h-16 px-3 flex items-center gap-3">
+              <button id="btnPayBack" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Back"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+              <div class="flex-1"><div class="text-[17px] font-bold text-slate-900">${L('Select payment method', 'பணம் செலுத்தும் முறை')}</div><div class="text-[12px] text-slate-500">${L('Bill total', 'மொத்த பில்')}: ${formatMoney(T.total)}</div></div>
+            </div></div>
+            <div class="max-w-2xl mx-auto px-3 py-4 space-y-4">
+              <div><div class="px-1 pb-2 text-[13px] font-extrabold text-slate-500 tracking-wide">UPI</div>
+                <div class="bg-white rounded-2xl overflow-hidden">${PAY_APPS.filter(a => a.id !== 'cod').map(rowBtn).join('')}</div>
+                ${!upiOk ? `<div class="text-xs text-amber-700 px-1 pt-2">${L('UPI is not available right now — please choose cash on delivery', 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யவும்')}</div>` : ''}</div>
+              <div><div class="px-1 pb-2 text-[13px] font-extrabold text-slate-500 tracking-wide">${L('PAY ON DELIVERY', 'டெலிவரியில் செலுத்து')}</div>
+                <div class="bg-white rounded-2xl overflow-hidden">${rowBtn(PAY_APPS.find(a => a.id === 'cod'))}</div></div>
+            </div>
+          </div>`;
+        })() : ''}
       </div>
     `;
   }
@@ -3914,9 +4046,19 @@
       try { await navigator.clipboard.writeText(url); showToast(L('Link copied', 'இணைப்பு நகலெடுக்கப்பட்டது')); } catch { showToast(url, 'info'); }
     });
     document.querySelectorAll('.btn-cart-rm').forEach(b => b.addEventListener('click', () => { delete cart[b.dataset.cartRm]; renderStorefront(); }));
-    const openChk = () => openCheckoutModal(store, cart, { ...last, area: ui.sfLocation.area || last.area, city: ui.sfLocation.city || last.city, pincode: ui.sfLocation.pincode || last.pincode });
+    const openChk = () => openCheckoutModal(store, cart, { ...last, area: ui.sfLocation.area || last.area, city: ui.sfLocation.city || last.city, pincode: ui.sfLocation.pincode || last.pincode, ...(ui.sfPayApp ? { paymentMethod: ui.sfPayApp === 'cod' ? 'Cash' : 'UPI' } : {}) });
     document.querySelectorAll('[data-chk-open]').forEach(b => b.addEventListener('click', openChk));
-    document.getElementById('btnProceedCheckout')?.addEventListener('click', openChk);
+    document.getElementById('btnPayPick')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
+    document.getElementById('btnPayBack')?.addEventListener('click', () => { ui.sfPayOpen = false; renderStorefront(); });
+    document.querySelectorAll('[data-pay-app]').forEach(b => b.addEventListener('click', () => {
+      ui.sfPayApp = b.dataset.payApp; ui.sfPayOpen = false;
+      try { localStorage.setItem('sathya_pay_app', ui.sfPayApp); } catch {}
+      renderStorefront();
+    }));
+    document.getElementById('btnProceedCheckout')?.addEventListener('click', () => {
+      if (!ui.sfPayApp) { ui.sfPayOpen = true; renderStorefront(); return; }
+      openChk();
+    });
   }
 
   function openCheckoutModal(store, cart, draft = {}) {
@@ -4084,6 +4226,7 @@
         subtotal: T2.subtotal,
         discount: T2.discount,
         deliveryCharge: T2.charge,
+        extraCharges: T2.extras || [],
         totalAmount: T2.total,
         status: 'New Order',
         items: entries
@@ -4136,6 +4279,7 @@
       `Subtotal: ₹${order.subtotal}`,
       order.discount ? `Discount: -₹${order.discount}` : '',
       `Additional charge: ₹${order.deliveryCharge}`,
+      ...(order.extraCharges || []).map(x => `${x.name}: ₹${x.amount}`),
       `*Total: ₹${order.totalAmount}*${order.deliveryMode === 'courier' ? ' + courier' : ''}`,
       `Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}${order.utr ? ' (UTR ' + order.utr + ')' : ''}`
     ];
@@ -4150,6 +4294,23 @@
     return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
   }
 
+  // UPI apps shown on the payment page (Android opens the chosen app directly)
+  const PAY_APPS = [
+    { id: 'phonepe', name: 'PhonePe', pkg: 'com.phonepe.app', bg: '#5f259f', fg: '#fff', mark: 'पे' },
+    { id: 'gpay', name: 'Google Pay', pkg: 'com.google.android.apps.nbu.paisa.user', bg: '#fff', fg: '#1a73e8', mark: 'G' },
+    { id: 'paytm', name: 'Paytm', pkg: 'net.one97.paytm', bg: '#00baf2', fg: '#fff', mark: 'Pt' },
+    { id: 'supermoney', name: 'super.money', pkg: '', bg: '#111827', fg: '#fde047', mark: 's.' },
+    { id: 'otherupi', name: 'Other UPI apps', ta: 'மற்ற UPI ஆப்கள்', pkg: '', bg: '#ecfdf5', fg: '#047857', mark: 'UPI', note: 'BHIM, bank apps & more', noteTa: 'BHIM, வங்கி ஆப்கள் & மேலும்' },
+    { id: 'cod', name: 'Cash on delivery', ta: 'கேஷ் ஆன் டெலிவரி', pkg: '', bg: '#fef3c7', fg: '#92400e', mark: '₹', note: 'Pay cash when your order arrives', noteTa: 'பொருள் வந்ததும் பணம் கொடுக்கவும்' }
+  ];
+  try { const sv = localStorage.getItem('sathya_pay_app'); if (sv && PAY_APPS.some(a => a.id === sv)) ui.sfPayApp = sv; } catch {}
+  const payLogo = (a, cls) => `<span class="${cls} shrink-0 rounded-lg border border-slate-200 flex items-center justify-center font-black" style="background:${a.bg};color:${a.fg}">${a.mark}</span>`;
+  function upiAppLink(store, order) {
+    const base = upiLink(store, order);
+    const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
+    if (app && app.pkg && /Android/i.test(navigator.userAgent)) return `intent://pay?${base.split('?')[1]}#Intent;scheme=upi;package=${app.pkg};end`;
+    return base;
+  }
   function upiLink(store, order) {
     const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, am: Number(order.totalAmount).toFixed(2), cu: 'INR', tn: `Order ${order.id}` });
     return `upi://pay?${p.toString().replace(/\+/g, '%20').replace(/%40/g, '@')}`;
@@ -4176,7 +4337,7 @@
         <div class="text-xs text-slate-600">${t('scanQr')}</div>
         <div class="text-xs mt-1">${t('upiId')}: <span class="font-mono font-bold">${esc(store.upiId)}</span></div>
         ${isPhone()
-          ? `<a href="${esc(link)}" class="mt-3 block w-full py-3 rounded-xl text-white font-bold text-sm" style="background:${esc(store.brandColor)}">${t('openApp')} (GPay / PhonePe / Paytm)</a>`
+          ? `<a href="${esc(upiAppLink(store, order))}" class="mt-3 block w-full py-3 rounded-xl text-white font-bold text-sm" style="background:${esc(store.brandColor)}">${(() => { const a = PAY_APPS.find(x => x.id === ui.sfPayApp); return a && a.pkg ? (ui.lang === 'ta' ? a.name + ' திற' : 'Open ' + a.name) : t('openApp') + ' (GPay / PhonePe / Paytm)'; })()}</a>`
           : `<div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">📱 ${t('scanPhone')}</div>`}
         <div class="mt-3 p-3 rounded-xl bg-slate-50 border text-left text-xs text-slate-700">
           <div class="font-semibold mb-1.5">${t('upiManual', formatMoney(order.totalAmount))}</div>
