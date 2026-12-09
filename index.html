@@ -601,7 +601,7 @@
       payment: 'Payment Method *', cod: '💵 Cash on Delivery', upi: '📱 UPI (GPay / PhonePe / Paytm)', upiOff: 'UPI not set up yet by the store', items2: n => `Items (${n})`, totalPay: 'Total Payable', placeOrder: a => `Place Order (${a})`,
       payUpi: 'Pay by UPI', scanQr: 'Scan this QR with any UPI app', openApp: 'Open UPI App', upiId: 'UPI ID', utr: 'UPI Transaction ID / UTR (12 digits)', paid: 'I have paid', payLater: 'Pay later (store will contact you)',
       confirmed: 'Order Confirmed!', orderId: 'Order ID:', thanks: (n, s) => `Thank you, <strong>${n}</strong>! Your order at <strong>${s}</strong> has been received.`, courierConf: '📦 Courier delivery — the store will call you with the courier charges.', doorConf: z => `🚚 Door delivery in ${z}.`, continueShop: 'Continue Shopping', recent: 'My Recent Orders', noOrders: 'No orders placed yet.', photoCredit: 'Product photos: Wikipedia / Wikimedia Commons (representative images, may differ from the actual pack).',
-      payStatus: 'Payment', scanPhone: 'On a laptop/computer: open your phone\'s GPay / PhonePe / Paytm and scan this QR code to pay.', receipt: 'Receipt', print: 'Print', placed: 'Order Placed! 🎊', receiptLater: 'You can download this receipt again any time from “My Orders”.', sound: 'Sound', waSend: 'Send order on WhatsApp', waHint: 'WhatsApp opens with your full order — just tap Send so the store gets it.'
+      payStatus: 'Payment', upiManual: a => `If the UPI app shows an error: open GPay / PhonePe / Paytm, choose “Pay to UPI ID”, paste this ID and pay ${a}.`, copy: 'Copy', copied: 'UPI ID copied', scanPhone: 'On a laptop/computer: open your phone\'s GPay / PhonePe / Paytm and scan this QR code to pay.', receipt: 'Receipt', print: 'Print', placed: 'Order Placed! 🎊', receiptLater: 'You can download this receipt again any time from “My Orders”.', sound: 'Sound', waSend: 'Send order on WhatsApp', waHint: 'WhatsApp opens with your full order — just tap Send so the store gets it.'
     },
     ta: {
       search: 'பொருட்களைத் தேடுங்கள்…', myOrders: 'என் ஆர்டர்கள்', cart: 'கூடை', welcome: 'வரவேற்கிறோம் —', heroWholesale: 'எல்லோருக்கும் மொத்த விலை', heroRetail: 'புதிய மளிகை பொருட்கள் விரைவில்',
@@ -618,7 +618,7 @@
       payment: 'பணம் செலுத்தும் முறை *', cod: '💵 டெலிவரியில் பணம்', upi: '📱 UPI (GPay / PhonePe / Paytm)', upiOff: 'கடை இன்னும் UPI அமைக்கவில்லை', items2: n => `பொருட்கள் (${n})`, totalPay: 'செலுத்த வேண்டியது', placeOrder: a => `ஆர்டர் செய் (${a})`,
       payUpi: 'UPI மூலம் செலுத்துங்கள்', scanQr: 'எந்த UPI ஆப்பிலும் இந்த QR-ஐ ஸ்கேன் செய்யுங்கள்', openApp: 'UPI ஆப்பைத் திற', upiId: 'UPI ID', utr: 'UPI பரிவர்த்தனை எண் / UTR (12 இலக்கம்)', paid: 'பணம் செலுத்திவிட்டேன்', payLater: 'பிறகு செலுத்துகிறேன் (கடை தொடர்பு கொள்ளும்)',
       confirmed: 'ஆர்டர் உறுதியானது!', orderId: 'ஆர்டர் எண்:', thanks: (n, s) => `நன்றி, <strong>${n}</strong>! <strong>${s}</strong>-ல் உங்கள் ஆர்டர் பெறப்பட்டது.`, courierConf: '📦 கொரியர் டெலிவரி — கொரியர் கட்டணத்தை கடை போனில் சொல்லும்.', doorConf: z => `🚚 ${z}-ல் வீட்டு டெலிவரி.`, continueShop: 'மேலும் வாங்க', recent: 'என் சமீபத்திய ஆர்டர்கள்', noOrders: 'இன்னும் ஆர்டர் இல்லை.', photoCredit: 'பொருள் படங்கள்: Wikipedia / Wikimedia Commons (மாதிரி படங்கள், உண்மையான பாக்கெட்டிலிருந்து வேறுபடலாம்).',
-      payStatus: 'பணம்', scanPhone: 'லேப்டாப்/கம்ப்யூட்டரில் இருந்தால்: உங்கள் போனில் GPay / PhonePe / Paytm திறந்து இந்த QR-ஐ ஸ்கேன் செய்து பணம் செலுத்துங்கள்.', receipt: 'ரசீது', print: 'பிரிண்ட்', placed: 'ஆர்டர் செய்யப்பட்டது! 🎊', receiptLater: 'இந்த ரசீதை “என் ஆர்டர்கள்”-ல் எப்போது வேண்டுமானாலும் மீண்டும் டவுன்லோட் செய்யலாம்.', sound: 'ஒலி', waSend: 'ஆர்டரை WhatsApp-ல் அனுப்பு', waHint: 'உங்கள் முழு ஆர்டருடன் WhatsApp திறக்கும் — Send அழுத்தினால் கடைக்கு போய்விடும்.'
+      payStatus: 'பணம்', upiManual: a => `UPI app-ல் பிழை வந்தால்: GPay / PhonePe / Paytm திறந்து “UPI ID-க்கு அனுப்பு” தேர்ந்தெடுத்து, இந்த ID-ஐ paste செய்து ${a} அனுப்புங்கள்.`, copy: 'Copy', copied: 'UPI ID copy ஆனது', scanPhone: 'லேப்டாப்/கம்ப்யூட்டரில் இருந்தால்: உங்கள் போனில் GPay / PhonePe / Paytm திறந்து இந்த QR-ஐ ஸ்கேன் செய்து பணம் செலுத்துங்கள்.', receipt: 'ரசீது', print: 'பிரிண்ட்', placed: 'ஆர்டர் செய்யப்பட்டது! 🎊', receiptLater: 'இந்த ரசீதை “என் ஆர்டர்கள்”-ல் எப்போது வேண்டுமானாலும் மீண்டும் டவுன்லோட் செய்யலாம்.', sound: 'ஒலி', waSend: 'ஆர்டரை WhatsApp-ல் அனுப்பு', waHint: 'உங்கள் முழு ஆர்டருடன் WhatsApp திறக்கும் — Send அழுத்தினால் கடைக்கு போய்விடும்.'
     }
   };
   function t(key, ...args) { const v = (I18N[ui.lang] || I18N.en)[key] ?? I18N.en[key]; return typeof v === 'function' ? v(...args) : v; }
@@ -633,6 +633,13 @@
   // =========================================================================
   try { localStorage.removeItem('sathya_img_cache_v1'); } catch {}
   const PHOTO_FOLDER = 'Photos/';
+  // Only photos listed in Photos/photos.json are loaded (one request), so missing photos never cause hundreds of failed requests
+  let PHOTO_LIST = {};
+  fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || typeof j !== 'object') return;
+    PHOTO_LIST = Array.isArray(j) ? Object.fromEntries(j.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : j;
+    if (Object.keys(PHOTO_LIST).length) render();
+  }).catch(() => {});
   const PhotoDB = {
     db: null, map: {},
     open() {
@@ -669,7 +676,8 @@
   function photoHtml(p, extraClass = 'w-full h-full object-cover') {
     const own = PhotoDB.map[p.id] || p.imageUrl;
     if (own) return `<img src="${esc(own)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
-    if (p.code) return `<img src="${PHOTO_FOLDER}${esc(p.code)}.jpg" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-code="${esc(p.code)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
+    const file = p.code && PHOTO_LIST[p.code];
+    if (file) return `<img src="${PHOTO_FOLDER}${esc(file)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-icon="${esc(p.icon)}" onerror="window.__photoFallback(this)" />`;
     return `<span class="text-4xl sm:text-5xl">${p.icon}</span>`;
   }
 
@@ -3441,10 +3449,18 @@
         ${isPhone()
           ? `<a href="${esc(link)}" class="mt-3 block w-full py-3 rounded-xl text-white font-bold text-sm" style="background:${esc(store.brandColor)}">${t('openApp')} (GPay / PhonePe / Paytm)</a>`
           : `<div class="mt-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">📱 ${t('scanPhone')}</div>`}
+        <div class="mt-3 p-3 rounded-xl bg-slate-50 border text-left text-xs text-slate-700">
+          <div class="font-semibold mb-1.5">${t('upiManual', formatMoney(order.totalAmount))}</div>
+          <div class="flex items-center gap-2"><span class="flex-1 font-mono font-bold break-all">${esc(store.upiId)}</span><button type="button" id="upiCopy" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-bold">${t('copy')}</button></div>
+        </div>
         <button id="upiPaid" class="mt-4 w-full py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm">✅ ${t('paid')}</button>
         <button id="upiLater" class="mt-2 w-full py-2 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs">${t('payLater')}</button>
       </div>
     `);
+    document.getElementById('upiCopy').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(store.upiId); showToast(t('copied')); }
+      catch { const r = document.createRange(); const s = document.querySelector('#upiCopy').previousElementSibling; r.selectNodeContents(s); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); showToast(store.upiId, 'info'); }
+    });
     loadQrLib().then(ok => {
       const box = document.getElementById('upiQr');
       if (!box) return;
