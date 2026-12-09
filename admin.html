@@ -7,6 +7,20 @@
 <meta name="description" content="Sathya Stores — wholesale prices on groceries, dals, spices, oils, snacks and household items. Door delivery in Erode, courier elsewhere. Order online and pay by UPI.">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // OneSignal phone notifications (customer site only — the admin page never subscribes)
+    window.ONESIGNAL_APP_ID = '618f1f5f-0f43-4f95-bf1c-5276b6bd25c7';
+    if (location.hostname.endsWith('github.io') && !/admin(\.html)?$/i.test(location.pathname) && location.hash !== '#admin') {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      OneSignalDeferred.push(async function (OneSignal) {
+        try {
+          await OneSignal.init({ appId: window.ONESIGNAL_APP_ID, safari_web_id: 'web.onesignal.auto.092506a7-b452-4a06-a822-c1d343884087', serviceWorkerPath: 'sathya-stores/sw.js', serviceWorkerParam: { scope: '/sathya-stores/' }, notifyButton: { enable: false }, autoResubscribe: true });
+          window.__OS = OneSignal;
+        } catch (e) {}
+      });
+      const s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s);
+    }
+  </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
@@ -704,7 +718,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice };
@@ -2576,50 +2590,106 @@
   }
 
   // ---------------- ADS (sliding banners on the customer home page) ----------------
+  const AD_PALETTE = ['#fde68a', '#fed7aa', '#fecaca', '#fbcfe8', '#ddd6fe', '#bfdbfe', '#a5f3fc', '#bbf7d0', '#d9f99d', '#e2e8f0', '#fff7ed', '#1e293b', '#14532d', '#7c2d12', '#581c87', '#0c4a6e'];
+  // one banner, used by the admin preview and the customer home page alike
+  function adSlideHtml(a, tag = 'div', attrs = '', cls = '') {
+    const bg = a.color || '#fde68a', tx = a.txt || '#0f172a', al = a.align || 'left';
+    const ov = a.overlay == null ? 85 : Number(a.overlay), hex = Math.round(Math.max(0, Math.min(100, ov)) * 2.55).toString(16).padStart(2, '0');
+    const grad = al === 'center' ? `${bg}${hex}` : `linear-gradient(${al === 'right' ? 270 : 90}deg,${bg} 0%,${bg}${hex} 42%,transparent 80%)`;
+    const ts = { s: '16px', m: '19px', l: '23px' }[a.size || 'm'];
+    const box = al === 'center' ? 'mx-auto text-center items-center' : al === 'right' ? 'ml-auto text-right items-end' : '';
+    return `<${tag} ${attrs} class="${cls} shrink-0 rounded-3xl overflow-hidden relative text-left shadow-sm" style="background:${esc(bg)}">
+      ${a.img ? `<img src="${a.img}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" style="object-position:${esc(a.imgPos || 'center')}" />` : ''}
+      <span class="absolute inset-0" style="background:${grad}"></span>
+      <span class="relative h-full flex flex-col justify-center p-4 sm:p-5 ${al === 'center' ? 'max-w-[90%]' : 'max-w-[68%]'} ${box}">
+        ${a.badge ? `<span class="inline-block self-start ${al === 'center' ? 'self-center' : al === 'right' ? 'self-end' : ''} mb-1.5 px-2 py-0.5 rounded-md text-[11px] font-extrabold" style="background:${esc(a.btnBg || '#0f172a')};color:${esc(a.btnTx || '#fff')}">${esc(a.badge)}</span>` : ''}
+        <span class="block font-extrabold leading-tight" style="font-size:${ts};color:${esc(tx)}">${esc(a.title || '')}</span>
+        ${a.sub ? `<span class="block text-[13px] mt-1.5 leading-snug" style="color:${esc(tx)};opacity:.85">${esc(a.sub)}</span>` : ''}
+        ${a.btn !== '-' ? `<span class="inline-block self-start ${al === 'center' ? 'self-center' : al === 'right' ? 'self-end' : ''} mt-3 px-4 py-2 rounded-xl text-[13px] font-bold" style="background:${esc(a.btnBg || '#0f172a')};color:${esc(a.btnTx || '#fff')}">${esc(a.btn || 'Shop now')}</span>` : ''}
+      </span>
+    </${tag}>`;
+  }
   function renderAdminAds(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.ads = Array.isArray(st.ads) ? st.ads : [];
-    const cats = state.categories.filter(c => Object.values(st.products || {}).some(sp => sp.categoryId === c.id) || state.products.some(p => p.categoryId === c.id));
-    const COLORS = ['#fde68a', '#fed7aa', '#bbf7d0', '#bfdbfe', '#ddd6fe', '#fecdd3', '#e2e8f0'];
+    const cats = state.categories.filter(c => state.products.some(p => p.categoryId === c.id));
+    const seg = (i, f, opts) => `<div class="inline-flex rounded-lg border border-slate-300 overflow-hidden">${opts.map(([v, l]) => `<button type="button" data-ad-set="${f}" data-v="${v}" data-i="${i}" class="px-2.5 py-1.5 text-xs font-bold ${(st.ads[i][f] || opts[0][0]) === v ? 'bg-slate-900 text-white' : 'bg-white text-slate-700'}">${l}</button>`).join('')}</div>`;
+    const swatches = (i, f, list) => `<div class="flex flex-wrap items-center gap-1.5">${list.map(c => `<button type="button" data-ad-set="${f}" data-v="${c}" data-i="${i}" class="w-7 h-7 rounded-full border-2 ${st.ads[i][f] === c ? 'border-slate-900 ring-2 ring-amber-300' : 'border-white'} shadow" style="background:${c}"></button>`).join('')}<label class="w-7 h-7 rounded-full border-2 border-dashed border-slate-400 overflow-hidden relative cursor-pointer" title="Any colour"><span class="absolute inset-0 flex items-center justify-center text-xs">🎨</span><input type="color" data-ad-pick="${f}" data-i="${i}" value="${esc(st.ads[i][f] || '#fde68a')}" class="opacity-0 w-full h-full cursor-pointer" /></label></div>`;
     el.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div><h1 class="text-2xl font-bold text-slate-900">📢 Ads</h1>
-        <p class="text-sm text-slate-500">Banners slide by themselves every 2 seconds on the customer home page. <strong>Shop now</strong> opens the category you choose.</p></div>
+        <p class="text-sm text-slate-500">Design banners here. The phone above shows exactly how customers will see them — they slide every 2 seconds.</p></div>
         <button id="adAdd" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">+ New Ad</button>
+      </div>
+      <div class="sticky top-0 z-20 -mx-4 sm:mx-0 px-4 sm:px-0 pb-3 pt-1 mb-4" style="background:linear-gradient(#f1f5f9 85%,transparent)">
+        <div class="rounded-2xl border-2 border-dashed border-amber-300 bg-white p-3">
+          <div class="flex items-center justify-between mb-2"><div class="text-xs font-extrabold text-amber-800 tracking-wide">👁️ LIVE PREVIEW — CUSTOMER HOME</div><div class="text-[11px] text-slate-500">${st.ads.filter(a => a.active !== false).length} showing</div></div>
+          <div class="mx-auto max-w-[380px] rounded-[26px] border-[6px] border-slate-900 overflow-hidden" style="background:#fff1e6">
+            <div id="adPrev" class="flex gap-3 overflow-x-auto no-scrollbar px-3 py-3 snap-x snap-mandatory scroll-smooth"></div>
+            <div id="adPrevDots" class="flex justify-center gap-1.5 pb-2.5"></div>
+          </div>
+        </div>
       </div>
       ${publishBoxHtml('these ads')}
       <div id="adRows" class="space-y-4">${st.ads.length ? st.ads.map((a, i) => `
         <div class="bg-white rounded-2xl border ${a.active === false ? 'border-slate-200 opacity-70' : 'border-emerald-300'} p-3 sm:p-4">
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div class="relative h-40 rounded-2xl overflow-hidden" style="background:${esc(a.color || '#fde68a')}">
-              ${a.img ? `<img src="${a.img}" class="absolute inset-0 w-full h-full object-cover" alt="" />` : ''}
-              <div class="absolute inset-0" style="background:linear-gradient(90deg,${esc(a.color || '#fde68a')} 0%,${esc(a.color || '#fde68a')}cc 45%,transparent 75%)"></div>
-              <div class="relative p-4 max-w-[65%]"><div class="text-lg font-extrabold text-slate-900 leading-tight">${esc(a.title || 'Ad title')}</div><div class="text-xs text-slate-700 mt-1">${esc(a.sub || '')}</div><span class="inline-block mt-3 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">${esc(a.btn || 'Shop now')}</span></div>
-            </div>
-            <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between mb-3"><div class="font-bold text-slate-900">Ad ${i + 1} ${a.active === false ? '<span class="text-xs text-slate-500">(hidden)</span>' : ''}</div>
+            <div class="flex gap-1.5">
+              <button type="button" data-ad-toggle="${i}" class="px-3 py-1.5 rounded-lg ${a.active === false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'} text-xs font-bold">${a.active === false ? 'Show' : 'Hide'}</button>
+              <button type="button" data-ad-up="${i}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>↑</button>
+              <button type="button" data-ad-down="${i}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-xs font-bold" ${i < st.ads.length - 1 ? '' : 'disabled'}>↓</button>
+              <button type="button" data-ad-del="${i}" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button>
+            </div></div>
+          <div class="grid lg:grid-cols-2 gap-4 text-sm">
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-500">TEXT ON THE BANNER</div>
               <input data-ad-f="title" data-i="${i}" value="${esc(a.title || '')}" placeholder="Big text (e.g. Make easy meals)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
               <input data-ad-f="sub" data-i="${i}" value="${esc(a.sub || '')}" placeholder="Small text (e.g. Get instant & frozen meals)" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
               <div class="grid grid-cols-2 gap-2">
-                <input data-ad-f="btn" data-i="${i}" value="${esc(a.btn || 'Shop now')}" placeholder="Button text" class="border border-slate-300 rounded-lg px-3 py-2" />
-                <select data-ad-f="cat" data-i="${i}" class="border border-slate-300 rounded-lg px-2 py-2 bg-white"><option value="">Open: All products</option><option value="__combo" ${a.cat === '__combo' ? 'selected' : ''}>Open: Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}" ${a.cat === c.id ? 'selected' : ''}>Open: ${esc(c.name)}</option>`).join('')}</select>
+                <input data-ad-f="badge" data-i="${i}" value="${esc(a.badge || '')}" placeholder="Tag (e.g. 20% OFF)" class="border border-slate-300 rounded-lg px-3 py-2" />
+                <input data-ad-f="btn" data-i="${i}" value="${esc(a.btn || 'Shop now')}" placeholder="Button text (- = no button)" class="border border-slate-300 rounded-lg px-3 py-2" />
               </div>
-              <div class="flex flex-wrap items-center gap-1.5"><span class="text-xs text-slate-500 mr-1">Colour</span>${COLORS.map(c => `<button type="button" data-ad-color="${c}" data-i="${i}" class="w-7 h-7 rounded-full border-2 ${a.color === c ? 'border-slate-900' : 'border-white'} shadow" style="background:${c}"></button>`).join('')}</div>
-              <div class="flex flex-wrap gap-2 pt-1">
-                <label class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">📷 ${a.img ? 'Change' : 'Add'} picture<input type="file" accept="image/*" data-ad-img="${i}" class="hidden" /></label>
-                ${a.img ? `<button type="button" data-ad-noimg="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Remove picture</button>` : ''}
-                <button type="button" data-ad-toggle="${i}" class="px-3 py-2 rounded-lg ${a.active === false ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-700'} text-xs font-bold">${a.active === false ? 'Show' : 'Hide'}</button>
-                <button type="button" data-ad-up="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold" ${i ? '' : 'disabled'}>↑</button>
-                <button type="button" data-ad-down="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold" ${i < st.ads.length - 1 ? '' : 'disabled'}>↓</button>
-                <button type="button" data-ad-del="${i}" class="px-3 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Delete</button>
+              <select data-ad-f="cat" data-i="${i}" class="w-full border border-slate-300 rounded-lg px-2 py-2 bg-white"><option value="">When tapped: open all products</option><option value="__combo" ${a.cat === '__combo' ? 'selected' : ''}>When tapped: open Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}" ${a.cat === c.id ? 'selected' : ''}>When tapped: open ${esc(c.name)}</option>`).join('')}</select>
+              <div class="flex flex-wrap items-center gap-3 pt-1"><span class="text-xs font-bold text-slate-500 w-16">Position</span>${seg(i, 'align', [['left', '⬅ Left'], ['center', 'Centre'], ['right', 'Right ➡']])}</div>
+              <div class="flex flex-wrap items-center gap-3"><span class="text-xs font-bold text-slate-500 w-16">Text size</span>${seg(i, 'size', [['m', 'Medium'], ['s', 'Small'], ['l', 'Large']])}</div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold text-slate-500">COLOURS</div>
+              <div><div class="text-[11px] text-slate-500 mb-1">Background</div>${swatches(i, 'color', AD_PALETTE)}</div>
+              <div><div class="text-[11px] text-slate-500 mb-1">Text</div>${swatches(i, 'txt', ['#0f172a', '#ffffff', '#7c2d12', '#14532d', '#1e3a8a', '#9d174d'])}</div>
+              <div><div class="text-[11px] text-slate-500 mb-1">Button & tag</div>${swatches(i, 'btnBg', ['#0f172a', '#0c831f', '#dc2626', '#f59e0b', '#2563eb', '#ffffff'])}</div>
+              <div class="text-xs font-bold text-slate-500 pt-1">PHOTO</div>
+              <div class="flex flex-wrap gap-2 items-center">
+                <label class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">📷 ${a.img ? 'Change' : 'Add'} photo<input type="file" accept="image/*" data-ad-img="${i}" class="hidden" /></label>
+                ${a.img ? `<button type="button" data-ad-noimg="${i}" class="px-3 py-2 rounded-lg bg-slate-100 text-xs font-bold">Remove photo</button>${seg(i, 'imgPos', [['center', 'Middle'], ['left', 'Left'], ['right', 'Right']])}` : ''}
               </div>
+              ${a.img ? `<label class="flex items-center gap-2 text-xs text-slate-600"><span class="w-28">Colour over photo</span><input type="range" min="0" max="100" data-ad-f="overlay" data-i="${i}" value="${a.overlay == null ? 85 : a.overlay}" class="flex-1 accent-emerald-600" /></label>` : ''}
             </div>
           </div>
         </div>`).join('') : '<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500">No ads yet — press <strong>+ New Ad</strong>.</div>'}</div>`;
+    const drawPrev = () => {
+      const box = el.querySelector('#adPrev'); if (!box) return;
+      const ads = st.ads.filter(a => a.active !== false && (a.title || a.img));
+      box.innerHTML = ads.length ? ads.map(a => adSlideHtml(a, 'div', '', 'snap-center w-[88%] h-40')).join('') : '<div class="w-full h-40 flex items-center justify-center text-xs text-slate-400">Your banners will show here</div>';
+      el.querySelector('#adPrevDots').innerHTML = ads.length > 1 ? ads.map((_, k) => `<span class="h-1.5 rounded-full ${k ? 'w-1.5 bg-slate-300' : 'w-4 bg-slate-800'}"></span>`).join('') : '';
+    };
+    drawPrev();
+    clearInterval(window.__adPrevT);
+    window.__adPrevT = setInterval(() => {
+      const box = document.getElementById('adPrev'); if (!box) { clearInterval(window.__adPrevT); return; }
+      if (box.children.length < 2) return;
+      const step = box.children[1].offsetLeft - box.children[0].offsetLeft, atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+      box.scrollTo({ left: atEnd ? 0 : box.scrollLeft + step, behavior: 'smooth' });
+      const k = atEnd ? 0 : Math.round((box.scrollLeft + step) / step);
+      [...(document.getElementById('adPrevDots')?.children || [])].forEach((s, j) => { s.className = 'h-1.5 rounded-full ' + (j === k ? 'w-4 bg-slate-800' : 'w-1.5 bg-slate-300'); });
+    }, 2000);
+    let saveT; const softSave = () => { drawPrev(); clearTimeout(saveT); saveT = setTimeout(saveState, 400); };
     const save = (msg) => { saveState(); renderAdminAds(el); if (msg) showToast(msg); };
-    el.querySelector('#adAdd').addEventListener('click', () => { st.ads.push({ id: 'ad' + Date.now().toString(36), title: '', sub: '', btn: 'Shop now', cat: '', color: COLORS[st.ads.length % COLORS.length], img: '', active: true }); save(); el.querySelector(`[data-ad-f="title"][data-i="${st.ads.length - 1}"]`)?.focus(); });
-    el.querySelectorAll('[data-ad-f]').forEach(inp => inp.addEventListener('change', () => { st.ads[+inp.dataset.i][inp.dataset.adF] = inp.value.trim(); save(); }));
-    el.querySelectorAll('[data-ad-color]').forEach(b => b.addEventListener('click', () => { st.ads[+b.dataset.i].color = b.dataset.adColor; save(); }));
-    el.querySelectorAll('[data-ad-img]').forEach(inp => inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; if (!f) return; try { st.ads[+inp.dataset.adImg].img = await shrinkImage(f, 900); save('Picture added'); } catch { showToast('Could not read that picture', 'error'); } }));
+    el.querySelector('#adAdd').addEventListener('click', () => { st.ads.push({ id: 'ad' + Date.now().toString(36), title: '', sub: '', btn: 'Shop now', cat: '', color: AD_PALETTE[st.ads.length % 10], txt: '#0f172a', btnBg: '#0f172a', btnTx: '#ffffff', align: 'left', size: 'm', img: '', active: true }); save(); el.querySelector(`[data-ad-f="title"][data-i="${st.ads.length - 1}"]`)?.focus(); });
+    el.querySelectorAll('[data-ad-f]').forEach(inp => inp.addEventListener('input', () => { const a = st.ads[+inp.dataset.i]; a[inp.dataset.adF] = inp.dataset.adF === 'overlay' ? Number(inp.value) : inp.value; softSave(); }));
+    el.querySelectorAll('[data-ad-set]').forEach(b => b.addEventListener('click', () => { const a = st.ads[+b.dataset.i]; a[b.dataset.adSet] = b.dataset.v; if (b.dataset.adSet === 'btnBg') a.btnTx = b.dataset.v === '#ffffff' ? '#0f172a' : '#ffffff'; save(); }));
+    el.querySelectorAll('[data-ad-pick]').forEach(inp => { inp.addEventListener('input', () => { const a = st.ads[+inp.dataset.i]; a[inp.dataset.adPick] = inp.value; softSave(); }); inp.addEventListener('change', () => save()); });
+    el.querySelectorAll('[data-ad-img]').forEach(inp => inp.addEventListener('change', async () => { const f = inp.files && inp.files[0]; if (!f) return; try { st.ads[+inp.dataset.adImg].img = await shrinkImage(f, 900); save('Photo added'); } catch { showToast('Could not read that photo', 'error'); } }));
     el.querySelectorAll('[data-ad-noimg]').forEach(b => b.addEventListener('click', () => { st.ads[+b.dataset.adNoimg].img = ''; save(); }));
     el.querySelectorAll('[data-ad-toggle]').forEach(b => b.addEventListener('click', () => { const a = st.ads[+b.dataset.adToggle]; a.active = a.active === false; save(); }));
     el.querySelectorAll('[data-ad-up]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.adUp; [st.ads[i - 1], st.ads[i]] = [st.ads[i], st.ads[i - 1]]; save(); }));
@@ -2627,50 +2697,113 @@
     el.querySelectorAll('[data-ad-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this ad?')) return; st.ads.splice(+b.dataset.adDel, 1); save(); }));
   }
 
-  // ---------------- NOTIFICATIONS (offer messages for customers) ----------------
+  // ---------------- NOTIFICATIONS (offer messages + automatic messages) ----------------
+  const AUTO_MSG_DEFAULTS = {
+    welcome: { on: true, title: '👋 Welcome to Sathya Stores', body: 'Wholesale prices on every grocery item — door delivery in Erode.' },
+    cart: { on: true, title: '🛒 Your cart is waiting', body: 'You left items in your cart. Tap to finish your order.' },
+    combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
+  };
   function renderAdminNotify(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.notices = Array.isArray(st.notices) ? st.notices : [];
+    st.autoMsgs = st.autoMsgs || {};
+    Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { ...AUTO_MSG_DEFAULTS[k], ...(st.autoMsgs[k] || {}) }; });
     const cats = state.categories.filter(c => state.products.some(p => p.categoryId === c.id));
     const when = iso => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
+    const AUTO_LABEL = { welcome: ['Welcome message', 'Shown once to every new customer.'], cart: ['Cart reminder', 'When a customer comes back and still has items in the cart.'], combo: ['New combo alert', 'When you publish a combo the customer has not seen yet.'] };
     el.innerHTML = `
-      <div class="mb-5"><h1 class="text-2xl font-bold text-slate-900">🔔 Notifications</h1>
-      <p class="text-sm text-slate-500">Tell customers about a new offer. They see it as a phone notification (if they allowed notifications) and inside <strong>My account</strong>.</p></div>
+      <div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🔔 Notifications</h1>
+      <p class="text-sm text-slate-500">Write an offer message and see it on the phone above before it goes live.</p></div>
+      <div class="sticky top-0 z-20 -mx-4 sm:mx-0 px-4 sm:px-0 pb-3 pt-1 mb-4" style="background:linear-gradient(#f1f5f9 85%,transparent)">
+        <div class="rounded-2xl border-2 border-dashed border-amber-300 bg-white p-3">
+          <div class="text-xs font-extrabold text-amber-800 tracking-wide mb-2">👁️ LIVE PREVIEW</div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="rounded-[22px] p-3 pt-4" style="background:linear-gradient(160deg,#1e293b,#334155)">
+              <div class="text-center text-white/80 text-[11px] mb-2">Phone notification</div>
+              <div class="rounded-2xl bg-white/95 p-3 flex gap-2.5 shadow-lg">
+                <span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-amber-950 font-black" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">S</span>
+                <div class="min-w-0 flex-1"><div class="flex justify-between text-[11px] text-slate-500"><span>Sathya Stores • sasigobi28-hue.github.io</span><span>now</span></div>
+                <div id="ntPvT" class="text-[14px] font-bold text-slate-900 truncate">Title</div><div id="ntPvB" class="text-[12px] text-slate-600 leading-snug">Message</div></div>
+              </div>
+            </div>
+            <div class="rounded-[22px] p-3" style="background:#fffaf2;border:1px solid #fde68a">
+              <div class="text-center text-slate-500 text-[11px] mb-2">Inside the shop (top banner)</div>
+              <div class="rounded-2xl bg-white shadow-lg border border-amber-200 p-3 flex items-start gap-3">
+                <span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">🔔</span>
+                <span class="flex-1 min-w-0"><span id="ntPvT2" class="block text-[14px] font-extrabold text-slate-900">Title</span><span id="ntPvB2" class="block text-[12px] text-slate-600 leading-snug">Message</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
       ${publishBoxHtml('these notifications')}
       <form id="ntForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
-        <div class="font-bold text-slate-900">✍️ New notification</div>
+        <div class="font-bold text-slate-900">✍️ New offer message</div>
         <input name="title" required maxlength="60" placeholder="Title (e.g. 🎉 Diwali offer — 10% OFF)" class="w-full border border-slate-300 rounded-xl px-3 py-3 text-base" />
         <textarea name="body" required maxlength="160" rows="2" placeholder="Message (e.g. On all dals and oils till Sunday)" class="w-full border border-slate-300 rounded-xl px-3 py-3 text-base"></textarea>
         <select name="cat" class="w-full border border-slate-300 rounded-xl px-3 py-3 bg-white"><option value="">When tapped: open home page</option><option value="__combo">When tapped: open Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}">When tapped: open ${esc(c.name)}</option>`).join('')}</select>
         <div class="flex flex-wrap gap-2">
-          <button class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add notification</button>
+          <button class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add to the shop</button>
+          <button type="button" id="ntPush" class="px-4 py-3 rounded-xl text-white font-bold" style="background:#e54b4d">📲 Send to all phones</button>
           <button type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
         </div>
-        <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5">After adding, press <strong>Download live update</strong> and upload <span class="font-mono">live.json</span>. Customers get the notification the next time they open the site (or come back to it).</div>
+        <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-1">
+          <div><strong>Add to the shop</strong> → shows inside the site and in My account (after <strong>Download live update</strong> + upload).</div>
+          <div><strong>Send to all phones</strong> → copies your text and opens OneSignal. Paste the title and message there and press Send — it reaches customers who allowed notifications, even when the site is closed.</div>
+        </div>
       </form>
-      <div class="font-bold text-slate-900 mb-2">Sent (${st.notices.length})</div>
+      <form id="amForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
+        <div class="flex items-center justify-between"><div class="font-bold text-slate-900">⚡ Automatic messages</div><button class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Save</button></div>
+        ${Object.keys(AUTO_MSG_DEFAULTS).map(k => { const m = st.autoMsgs[k]; return `
+          <div class="rounded-xl border ${m.on ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} p-3 space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <div><div class="font-bold text-slate-900">${AUTO_LABEL[k][0]}</div><div class="text-xs text-slate-500">${AUTO_LABEL[k][1]}</div></div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" name="${k}_on" ${m.on ? 'checked' : ''} class="sr-only peer" /><span class="w-12 h-7 rounded-full bg-slate-300 peer-checked:bg-emerald-600 transition"></span><span class="absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span><span class="ml-2 text-xs font-bold w-7">${m.on ? 'ON' : 'OFF'}</span></label>
+            </div>
+            <input name="${k}_title" value="${esc(m.title)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+            <input name="${k}_body" value="${esc(m.body)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+          </div>`; }).join('')}
+        <div class="text-xs text-slate-500">These show inside the shop by themselves. Press Save, then <strong>Download live update</strong>.</div>
+      </form>
+      <div class="font-bold text-slate-900 mb-2">Offer messages in the shop (${st.notices.length})</div>
       <div class="space-y-2">${st.notices.map((n, i) => `
         <div class="bg-white rounded-xl border ${n.active === false ? 'border-slate-200 opacity-60' : 'border-amber-300'} p-3 flex items-start gap-3">
           <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 flex items-center justify-center">🔔</span>
           <div class="flex-1 min-w-0"><div class="font-bold text-slate-900">${esc(n.title)}</div><div class="text-xs text-slate-600">${esc(n.body)}</div><div class="text-[11px] text-slate-400 mt-1">${when(n.at)}${n.cat ? ' • opens ' + esc(n.cat === '__combo' ? 'Combo offers' : (state.categories.find(c => c.id === n.cat) || {}).name || '') : ''}</div></div>
           <div class="flex flex-col gap-1"><button data-nt-toggle="${i}" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${n.active === false ? 'Show' : 'Hide'}</button><button data-nt-del="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Delete</button></div>
-        </div>`).join('') || '<div class="text-sm text-slate-400">Nothing sent yet.</div>'}</div>`;
+        </div>`).join('') || '<div class="text-sm text-slate-400">Nothing yet.</div>'}</div>`;
     const f = el.querySelector('#ntForm');
+    const pv = (t, b) => { ['ntPvT', 'ntPvT2'].forEach(id => { el.querySelector('#' + id).textContent = t || 'Title'; }); ['ntPvB', 'ntPvB2'].forEach(id => { el.querySelector('#' + id).textContent = b || 'Message'; }); };
+    f.addEventListener('input', () => pv(f.elements.title.value, f.elements.body.value));
+    el.querySelectorAll('[data-am-prev]').forEach(inp => inp.addEventListener('focus', () => { const k = inp.name.split('_')[0]; pv(el.querySelector(`[name="${k}_title"]`).value, el.querySelector(`[name="${k}_body"]`).value); }));
+    el.querySelectorAll('[data-am-prev]').forEach(inp => inp.addEventListener('input', () => { const k = inp.name.split('_')[0]; pv(el.querySelector(`[name="${k}_title"]`).value, el.querySelector(`[name="${k}_body"]`).value); }));
     f.addEventListener('submit', e => {
       e.preventDefault();
       const fd = new FormData(f);
       st.notices.unshift({ id: 'n' + Date.now().toString(36), title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), cat: String(fd.get('cat') || ''), at: new Date().toISOString(), active: true });
       st.notices = st.notices.slice(0, 30);
-      saveState(); renderAdminNotify(el); showToast('Notification added — now use “Download live update”');
+      saveState(); renderAdminNotify(el); showToast('Added — now use “Download live update”');
+    });
+    el.querySelector('#ntPush').addEventListener('click', async () => {
+      const t = f.elements.title.value.trim(), b = f.elements.body.value.trim();
+      if (!t || !b) { showToast('Type the title and message first', 'error'); return; }
+      try { await navigator.clipboard.writeText(t + '\n' + b); showToast('Text copied — paste it in OneSignal and press Send'); } catch {}
+      window.open('https://dashboard.onesignal.com/apps/' + (window.ONESIGNAL_APP_ID || '') + '/push/new', '_blank', 'noopener');
     });
     el.querySelector('#ntTest').addEventListener('click', async () => {
-      const fd = new FormData(f);
       const ok = await askNotifyPermission();
       if (!ok) { showToast('Notifications are blocked on this device', 'error'); return; }
-      showPhoneNotice({ id: 'test', title: String(fd.get('title') || 'Sathya Stores').trim() || 'Sathya Stores', body: String(fd.get('body') || 'Test notification').trim() || 'Test notification' });
+      showPhoneNotice({ id: 'test', title: f.elements.title.value.trim() || 'Sathya Stores', body: f.elements.body.value.trim() || 'Test notification' });
+    });
+    el.querySelector('#amForm').addEventListener('change', e => { if (e.target.type === 'checkbox') e.target.parentElement.querySelector('.w-7').textContent = e.target.checked ? 'ON' : 'OFF'; });
+    el.querySelector('#amForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { on: fd.get(k + '_on') === 'on', title: String(fd.get(k + '_title') || '').trim() || AUTO_MSG_DEFAULTS[k].title, body: String(fd.get(k + '_body') || '').trim() || AUTO_MSG_DEFAULTS[k].body }; });
+      saveState(); renderAdminNotify(el); showToast('Automatic messages saved — now use “Download live update”');
     });
     el.querySelectorAll('[data-nt-toggle]').forEach(b => b.addEventListener('click', () => { const n = st.notices[+b.dataset.ntToggle]; n.active = n.active === false; saveState(); renderAdminNotify(el); }));
-    el.querySelectorAll('[data-nt-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this notification?')) return; st.notices.splice(+b.dataset.ntDel, 1); saveState(); renderAdminNotify(el); }));
+    el.querySelectorAll('[data-nt-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this message?')) return; st.notices.splice(+b.dataset.ntDel, 1); saveState(); renderAdminNotify(el); }));
   }
 
   // ---- phone notifications (shared by admin test + customer side) ----
@@ -2678,13 +2811,17 @@
   try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => { SW_REG = r; }).catch(() => {}); } catch {}
   async function askNotifyPermission() {
     if (!('Notification' in window)) return false;
+    if (window.__OS && window.__OS.Notifications) {
+      try { await window.__OS.Notifications.requestPermission(); try { await window.__OS.User.PushSubscription.optIn(); } catch {} } catch {}
+      return Notification.permission === 'granted';
+    }
     if (Notification.permission === 'granted') return true;
     if (Notification.permission === 'denied') return false;
     try { return (await Notification.requestPermission()) === 'granted'; } catch { return false; }
   }
   function showPhoneNotice(n) {
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
-    const opts = { body: n.body || '', tag: n.id, data: { url: location.origin + location.pathname + (n.cat ? '#cat=' + encodeURIComponent(n.cat) : '') } };
+    const opts = { body: n.body || '', tag: n.id, data: { sathya: true, url: location.origin + location.pathname + (n.cat ? '#cat=' + encodeURIComponent(n.cat) : '') } };
     const reg = SW_REG || (navigator.serviceWorker && navigator.serviceWorker.ready);
     Promise.resolve(reg).then(r => r && r.showNotification ? r.showNotification(n.title, opts) : new Notification(n.title, opts)).catch(() => { try { new Notification(n.title, opts); } catch {} });
     return true;
@@ -3556,18 +3693,50 @@
       window.__noticeBusy = false;
       todo.slice(0, 3).forEach(n => showPhoneNotice(n));
       const n = todo[0];
+      showTopBanner(n.title, n.body, todo.length > 1 ? `+${todo.length - 1} ${Lx('more in My account', 'மேலும் என் கணக்கில்')}` : '', () => openNoticeTarget(n));
+    };
+    setTimeout(wait, 900);
+  }
+  // one banner at a time slides down from the top
+  function showTopBanner(title, body, extra, onTap, icon = '🔔') {
+    (window.__bannerQ = window.__bannerQ || []).push([title, body, extra, onTap, icon]);
+    if (window.__bannerOn) return;
+    const next = () => {
+      const it = window.__bannerQ.shift(); if (!it) { window.__bannerOn = false; return; }
+      window.__bannerOn = true;
+      const [t, b, x, tap, ic] = it;
       const bar = document.createElement('button');
       bar.type = 'button';
       bar.className = 'fixed left-3 right-3 sm:left-auto sm:right-4 sm:w-96 z-[70] rounded-2xl bg-white shadow-2xl border border-amber-200 p-3 flex items-start gap-3 text-left';
       bar.style.cssText = 'top:-140px;transition:top .45s cubic-bezier(.2,.9,.3,1)';
-      bar.innerHTML = `<span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">🔔</span><span class="flex-1 min-w-0"><span class="block text-[14px] font-extrabold text-slate-900">${esc(n.title)}</span><span class="block text-[12px] text-slate-600 leading-snug">${esc(n.body || '')}</span>${todo.length > 1 ? `<span class="block text-[11px] text-amber-700 font-bold mt-0.5">+${todo.length - 1} ${Lx('more in My account', 'மேலும் என் கணக்கில்')}</span>` : ''}</span><span class="text-slate-400 text-lg leading-none">&times;</span>`;
+      bar.innerHTML = `<span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">${ic}</span><span class="flex-1 min-w-0"><span class="block text-[14px] font-extrabold text-slate-900">${esc(t)}</span><span class="block text-[12px] text-slate-600 leading-snug">${esc(b || '')}</span>${x ? `<span class="block text-[11px] text-amber-700 font-bold mt-0.5">${esc(x)}</span>` : ''}</span><span data-x class="text-slate-400 text-lg leading-none">&times;</span>`;
       document.body.appendChild(bar);
-      requestAnimationFrame(() => { bar.style.top = '12px'; });
-      const close = () => { bar.style.top = '-140px'; setTimeout(() => bar.remove(), 500); };
-      bar.addEventListener('click', e => { close(); if (!e.target.closest('.text-lg')) openNoticeTarget(n); });
-      setTimeout(close, 7000);
+      requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.top = '12px'; }));
+      let done = false;
+      const close = () => { if (done) return; done = true; bar.style.top = '-140px'; setTimeout(() => { bar.remove(); setTimeout(next, 400); }, 500); };
+      bar.addEventListener('click', e => { close(); if (!e.target.closest('[data-x]') && tap) tap(); });
+      setTimeout(close, 6500);
     };
-    setTimeout(wait, 900);
+    next();
+  }
+  // automatic messages the owner switches on/off in Admin → Notifications
+  function runAutoMsgs(store) {
+    if (window.__autoRan) return; window.__autoRan = true;
+    const am = store.autoMsgs || {}, on = k => am[k] && am[k].on !== false && am[k].title;
+    const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+    const prevVisit = Number(get('sathya_last_visit') || 0); set('sathya_last_visit', String(Date.now()));
+    const firstTime = !get('sathya_welcomed');
+    const go = () => {
+      if (document.getElementById('introRoot') || ui.sfProfileOpen || document.getElementById('sfNotifAsk')) return setTimeout(go, 800);
+      if (firstTime) { set('sathya_welcomed', '1'); if (on('welcome')) showTopBanner(am.welcome.title, am.welcome.body, '', null, '👋'); }
+      const cart = getStoreCart(store.id), n = Object.keys(cart || {}).length;
+      if (!firstTime && on('cart') && n && prevVisit && Date.now() - prevVisit > 3600e3) showTopBanner(am.cart.title, am.cart.body, n + ' ' + Lx('items in cart', 'பொருட்கள் கூடையில்'), () => { ui.sfCartOpen = true; renderStorefront(); }, '🛒');
+      const ids = (store.combos || []).filter(c => c.active !== false).map(c => c.id);
+      let seen = null; try { seen = JSON.parse(get('sathya_combo_seen') || 'null'); } catch {}
+      if (Array.isArray(seen) && on('combo')) { const fresh = (store.combos || []).filter(c => c.active !== false && !seen.includes(c.id)); if (fresh.length) showTopBanner(am.combo.title, fresh.map(c => c.name).slice(0, 2).join(', ') || am.combo.body, '', () => { ui.sfComboOpen = true; renderStorefront(); }, '🎁'); }
+      set('sathya_combo_seen', JSON.stringify(ids));
+    };
+    setTimeout(go, 1500);
   }
   // "Want to be notified?" card — asked once, after the account sheet is done
   function maybeAskNotify() {
@@ -3873,15 +4042,7 @@
             if (!ads.length) return '';
             return `<section class="py-4" style="background:#fff1e6">
               <div id="sfAds" class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x snap-mandatory scroll-smooth">
-                ${ads.map(a => `<button type="button" data-sf-cat="${esc(a.cat === '__combo' ? 'all' : (a.cat || 'all'))}" ${a.cat === '__combo' ? 'data-ad-combo="1"' : ''} class="sf-cat-btn snap-center shrink-0 w-[86%] sm:w-[440px] h-44 sm:h-48 rounded-3xl overflow-hidden relative text-left shadow-sm" style="background:${esc(a.color || '#fde68a')}">
-                  ${a.img ? `<img src="${a.img}" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />` : ''}
-                  <span class="absolute inset-0" style="background:linear-gradient(90deg,${esc(a.color || '#fde68a')} 0%,${esc(a.color || '#fde68a')}d9 42%,transparent 78%)"></span>
-                  <span class="relative block p-4 sm:p-5 max-w-[66%]">
-                    <span class="block text-[19px] sm:text-[22px] font-extrabold text-slate-900 leading-tight">${esc(a.title || '')}</span>
-                    ${a.sub ? `<span class="block text-[13px] text-slate-700 mt-1.5 leading-snug">${esc(a.sub)}</span>` : ''}
-                    <span class="inline-block mt-3 px-4 py-2 rounded-xl bg-slate-900 text-white text-[13px] font-bold">${esc(a.btn || L('Shop now', 'இப்போது வாங்கு'))}</span>
-                  </span>
-                </button>`).join('')}
+                ${ads.map(a => adSlideHtml({ ...a, btn: a.btn || L('Shop now', 'இப்போது வாங்கு') }, 'button', `type="button" data-sf-cat="${esc(a.cat === '__combo' ? 'all' : (a.cat || 'all'))}" ${a.cat === '__combo' ? 'data-ad-combo="1"' : ''}`, 'sf-cat-btn snap-center w-[86%] sm:w-[440px] h-44 sm:h-48')).join('')}
               </div>
               ${ads.length > 1 ? `<div id="sfAdDots" class="flex justify-center gap-1.5 mt-2.5">${ads.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i ? 'w-1.5 bg-slate-300' : 'w-4 bg-slate-800'}"></span>`).join('')}</div>` : ''}
             </section>`;
@@ -4216,7 +4377,7 @@
     autoSlide('sfAds', 2000, 'sfAdDots');
     document.querySelectorAll('[data-ad-combo]').forEach(b => b.addEventListener('click', () => { setTimeout(() => { ui.sfComboOpen = true; renderStorefront(); }, 0); }));
     // offer notifications published by the owner
-    if (!IS_ADMIN_LINK()) checkNotices(store);
+    if (!IS_ADMIN_LINK()) { checkNotices(store); runAutoMsgs(store); }
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
     document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => openNoticeTarget(liveNotices(store).find(n => n.id === b.dataset.notice))));
@@ -4237,7 +4398,8 @@
         ui.sfProfileOpen = false; renderStorefront();
         document.getElementById('btnSfProfile')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
         showToast(L('Saved — your details will fill in automatically', 'சேமிக்கப்பட்டது — உங்கள் விவரங்கள் தானாக நிரப்பப்படும்'));
-        maybeAskNotify();
+        if (ui.__payAfterProfile) { ui.__payAfterProfile = false; setTimeout(() => quickCheckout(store, getStoreCart(store.id)), 350); }
+        else maybeAskNotify();
       };
       if (icon && form.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const fr = form.getBoundingClientRect(), ir = icon.getBoundingClientRect();
@@ -4271,7 +4433,7 @@
         } else { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Could not read the address — please type it', 'முகவரி கிடைக்கவில்லை — தட்டச்சு செய்யவும்'), 'error'); }
       }, () => { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Please allow location access', 'இட அனுமதி கொடுக்கவும்'), 'error'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
-    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} maybeAskNotify(); }));
+    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.__payAfterProfile = false; try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} maybeAskNotify(); }));
     if (ui.__autoLoc && document.getElementById('sfProfLoc')) { ui.__autoLoc = false; setTimeout(() => document.getElementById('sfProfLoc')?.click(), 400); }
     // first visit: open "My account" by itself once the intro has finished
     if (!ui.__profAuto && !IS_ADMIN_LINK()) {
@@ -4570,7 +4732,7 @@
     });
     document.querySelectorAll('.btn-cart-rm').forEach(b => b.addEventListener('click', () => { delete cart[b.dataset.cartRm]; renderStorefront(); }));
     const openChk = () => openCheckoutModal(store, cart, { ...last, area: ui.sfLocation.area || last.area, city: ui.sfLocation.city || last.city, pincode: ui.sfLocation.pincode || last.pincode, ...(ui.sfPayApp ? { paymentMethod: ui.sfPayApp === 'cod' ? 'Cash' : 'UPI' } : {}) });
-    document.querySelectorAll('[data-chk-open]').forEach(b => b.addEventListener('click', openChk));
+    document.querySelectorAll('[data-chk-open]').forEach(b => b.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); }));
     document.getElementById('btnPayPick')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
     document.getElementById('btnPayBack')?.addEventListener('click', () => { ui.sfPayOpen = false; renderStorefront(); });
     document.querySelectorAll('[data-pay-app]').forEach(b => b.addEventListener('click', () => {
@@ -4580,7 +4742,7 @@
     }));
     document.getElementById('btnProceedCheckout')?.addEventListener('click', () => {
       if (!ui.sfPayApp) { ui.sfPayOpen = true; renderStorefront(); return; }
-      openChk();
+      quickCheckout(store, cart);
     });
   }
 
@@ -4724,12 +4886,22 @@
       const fd = new FormData(form);
       const d = Object.fromEntries(fd);
       syncLoc(d);
+      const method = String(fd.get('paymentMethod') || 'Cash');
+      const order = createOrder(store, cart, d, method);
+      if (method === 'UPI') openUpiPayModal(store, order);
+      else showOrderConfirmed(store, order);
+    });
+  }
+
+  // builds the order, saves it, empties the cart (used by the quick "Proceed to Pay" flow and the old form)
+  function createOrder(store, cart, d, method) {
+      ['pincode', 'area', 'city', 'street'].forEach(k => { if (d[k]) ui.sfLocation[k] = String(d[k]).trim(); });
       const zoneNow = store.zoneName ? checkZone(store, ui.sfLocation) : true;
       const T2 = computeTotals(store, cart, ui.sfLocation);
+      const entries = T2.entries.map(e => ({ productId: e.productId, grams: e.grams, name: e.name, price: e.price, costPrice: e.costPrice, qty: e.qty }));
       const orderId = `ORD-${store.storeCode.replace('STR-','')}-${Date.now().toString().slice(-4)}`;
       const nowIso = new Date().toISOString();
       const addressParts = { doorNo: String(d.doorNo || '').trim(), street: String(d.street || '').trim(), area: String(d.area || '').trim(), city: String(d.city || '').trim(), pincode: String(d.pincode || '').trim(), landmark: String(d.landmark || '').trim() };
-      const method = String(fd.get('paymentMethod') || 'Cash');
       try { localStorage.setItem('sathya_last_customer', JSON.stringify({ customerName: String(d.customerName || '').trim(), phone: String(d.phone || '').trim(), ...addressParts })); } catch {}
       const order = {
         id: orderId,
@@ -4776,10 +4948,53 @@
       ui.sfCartOpen = false;
       saveState();
       addAudit(store.name, `New customer order ${orderId} (${formatMoney(order.totalAmount)}, ${order.paymentMethod})`, 'Customer');
+      return order;
+  }
 
-      if (method === 'UPI') openUpiPayModal(store, order);
-      else showOrderConfirmed(store, order);
-    });
+  // ---- Quick checkout: no form. Details come from My account, payment from "PAY USING". ----
+  function goWhatsApp(store, order) {
+    if (!store.whatsappNumber) return;
+    setTimeout(() => { location.href = orderWhatsAppLink(store, order); }, 700);
+  }
+  function quickCheckout(store, cart) {
+    let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+    const d = { ...me, area: ui.sfLocation.area || me.area || '', city: ui.sfLocation.city || me.city || '', pincode: ui.sfLocation.pincode || me.pincode || '' };
+    const phone = String(d.phone || '').replace(/\D/g, '').slice(-10);
+    const ready = String(d.customerName || '').trim() && phone.length === 10 && String(d.doorNo || d.street || '').trim() && /^\d{6}$/.test(String(d.pincode || '').trim());
+    if (!ready) {
+      ui.__payAfterProfile = true; ui.sfProfileOpen = true; renderStorefront();
+      showToast(ui.lang === 'ta' ? 'பெயர், போன், முகவரி நிரப்பி சேமிக்கவும்' : 'Fill your name, phone and address, then Save', 'info');
+      return;
+    }
+    d.phone = phone;
+    if (!ui.sfPayApp) { ui.sfPayOpen = true; renderStorefront(); return; }
+    const method = ui.sfPayApp === 'cod' ? 'Cash' : 'UPI';
+    if (method === 'UPI' && !store.upiId) { ui.sfPayOpen = true; renderStorefront(); showToast(ui.lang === 'ta' ? 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யவும்' : 'UPI is not available now — please choose cash on delivery', 'error'); return; }
+    const order = createOrder(store, cart, d, method);
+    renderStorefront();
+    if (method === 'Cash') { showOrderConfirmed(store, order); goWhatsApp(store, order); return; }
+    if (!isPhone()) { openUpiPayModal(store, order); return; }   // computer: show the QR code
+    // phone: open the UPI app now; when the customer comes back after paying, WhatsApp opens with the order
+    try { sessionStorage.setItem('sathya_pending_wa', order.id); localStorage.setItem('sathya_pending_wa', order.id + '|' + Date.now()); } catch {}
+    location.href = upiAppLink(store, order);
+  }
+  function resumeAfterUpi() {
+    let id = null;
+    try { id = sessionStorage.getItem('sathya_pending_wa'); if (!id) { const v = String(localStorage.getItem('sathya_pending_wa') || ''); const [oid, ts] = v.split('|'); if (oid && Date.now() - Number(ts) < 30 * 60e3) id = oid; } } catch {}
+    if (!id) return;
+    try { sessionStorage.removeItem('sathya_pending_wa'); localStorage.removeItem('sathya_pending_wa'); } catch {}
+    const order = state.orders.find(o => o.id === id); if (!order) return;
+    const store = state.stores.find(s => s.id === order.storeId) || state.stores[0];
+    const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
+    order.paymentStatus = 'Paid by UPI' + (app && app.id !== 'otherupi' ? ' (' + app.name + ')' : '') + ' — please check';
+    saveState();
+    showOrderConfirmed(store, order);
+    goWhatsApp(store, order);
+  }
+  if (!IS_ADMIN_LINK()) {
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(resumeAfterUpi, 400); });
+    window.addEventListener('pageshow', () => setTimeout(resumeAfterUpi, 600));
+    setTimeout(resumeAfterUpi, 2500);
   }
 
   function waNumber(n) {
