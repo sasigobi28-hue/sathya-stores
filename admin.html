@@ -3530,9 +3530,9 @@
             </div>
             <div class="flex items-center gap-2 shrink-0 pt-1">
               ${langSwitchHtml()}
-              <button id="btnSfProfile" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>
-              </button>
+              ${(() => { let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {} const ini = String(me.customerName || '').trim().charAt(0).toUpperCase();
+                return ini ? `<button id="btnSfProfile" class="w-11 h-11 rounded-full shadow-sm flex items-center justify-center text-amber-950 text-lg font-black ring-2 ring-white" style="background:linear-gradient(135deg,#ffd54a,#f5a524)" aria-label="${L('My account', 'என் கணக்கு')}">${esc(ini)}</button>`
+                  : `<button id="btnSfProfile" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg></button>`; })()}
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
                 ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
               </button>
@@ -3736,11 +3736,12 @@
         const inp = 'w-full border border-slate-300 rounded-xl px-3 py-3 text-base focus:outline-none focus:border-emerald-500 bg-white';
         return `<div class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center">
           <div id="sfProfBackdrop" class="absolute inset-0 bg-slate-900/50"></div>
-          <form id="sfProfForm" class="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:#fffaf2">
+          <form id="sfProfForm" class="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:#fffaf2;animation:sfSheetUp .32s cubic-bezier(.2,.9,.3,1)">
+            <style>@keyframes sfSheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}</style>
             <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4 sm:hidden"></div>
             <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-3">
-                <span class="w-12 h-12 rounded-full flex items-center justify-center text-amber-950 text-lg font-black" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">${esc((me.customerName || '?').trim().charAt(0).toUpperCase() || '?')}</span>
+                <span id="sfProfAvatar" class="w-12 h-12 rounded-full flex items-center justify-center text-amber-950 text-lg font-black" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">${esc((me.customerName || '?').trim().charAt(0).toUpperCase() || '?')}</span>
                 <div><h3 class="text-lg font-extrabold text-slate-900">${me.customerName ? L('Hi, ', 'வணக்கம், ') + esc(me.customerName) : L('My account', 'என் கணக்கு')}</h3>
                 <p class="text-xs text-slate-500">${L('Saved only on this phone — fills in automatically when you order', 'இந்த போனில் மட்டும் சேமிக்கப்படும் — ஆர்டர் செய்யும்போது தானாக நிரப்பப்படும்')}</p></div>
               </div>
@@ -3749,7 +3750,10 @@
             <div class="space-y-2.5 mt-4">
               <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
               <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
-              <div class="text-xs font-bold text-slate-600 pt-1">${L('Delivery address (optional)', 'டெலிவரி முகவரி (விருப்பம்)')}</div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <div class="text-xs font-bold text-slate-600">${L('Delivery address', 'டெலிவரி முகவரி')}</div>
+                <button type="button" id="sfProfLoc" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-bold text-white shadow-sm" style="background:${GREEN}"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><span id="sfProfLocTx">${L('Detect my location', 'என் இடத்தைக் கண்டுபிடி')}</span></button>
+              </div>
               <div class="grid grid-cols-3 gap-2">
                 <input name="doorNo" value="${esc(me.doorNo || '')}" placeholder="${L('Door no', 'கதவு எண்')}" class="${inp}" />
                 <input name="street" value="${esc(me.street || '')}" placeholder="${L('Street', 'தெரு')}" class="${inp} col-span-2" />
@@ -3989,11 +3993,57 @@
       d.phone = d.phone.replace(/\D/g, '').slice(-10);
       if (d.phone && d.phone.length !== 10) { showToast(L('Please enter a 10-digit mobile number', '10 இலக்க மொபைல் எண்ணை உள்ளிடவும்'), 'error'); return; }
       try { localStorage.setItem('sathya_last_customer', JSON.stringify(d)); } catch {}
-      if (d.pincode && !ui.sfLocation.pincode) ui.sfLocation.pincode = d.pincode;
-      if (d.area && !ui.sfLocation.area) ui.sfLocation.area = d.area;
-      ui.sfProfileOpen = false; renderStorefront();
-      showToast(L('Saved — your details will fill in automatically', 'சேமிக்கப்பட்டது — உங்கள் விவரங்கள் தானாக நிரப்பப்படும்'));
+      if (d.pincode) ui.sfLocation.pincode = d.pincode;
+      if (d.area) ui.sfLocation.area = d.area;
+      if (d.city) ui.sfLocation.city = d.city;
+      try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {}
+      // close with a small animation: the sheet shrinks and flies into the account icon at the top
+      const form = e.target, icon = document.getElementById('btnSfProfile');
+      const done = () => {
+        ui.sfProfileOpen = false; renderStorefront();
+        document.getElementById('btnSfProfile')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
+        showToast(L('Saved — your details will fill in automatically', 'சேமிக்கப்பட்டது — உங்கள் விவரங்கள் தானாக நிரப்பப்படும்'));
+      };
+      if (icon && form.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const fr = form.getBoundingClientRect(), ir = icon.getBoundingClientRect();
+        const dx = (ir.left + ir.width / 2) - (fr.left + fr.width / 2), dy = (ir.top + ir.height / 2) - (fr.top + fr.height / 2);
+        document.getElementById('sfProfBackdrop')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, fill: 'forwards' });
+        form.style.transformOrigin = 'center';
+        const an = form.animate([
+          { transform: 'translate(0,0) scale(1)', opacity: 1, borderRadius: '24px' },
+          { transform: `translate(${dx * 0.55}px,${dy * 0.55}px) scale(.35)`, opacity: .9, borderRadius: '60px', offset: .55 },
+          { transform: `translate(${dx}px,${dy}px) scale(.04)`, opacity: 0, borderRadius: '999px' }
+        ], { duration: 560, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
+        an.onfinish = done;
+      } else done();
     });
+    document.getElementById('sfProfLoc')?.addEventListener('click', () => {
+      const tx = document.getElementById('sfProfLocTx'), f = document.getElementById('sfProfForm');
+      if (!navigator.geolocation) { showToast(L('Location is not available on this phone', 'இந்த போனில் இடம் கிடைக்கவில்லை'), 'error'); return; }
+      tx.textContent = L('Finding…', 'தேடுகிறது…');
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        Object.assign(ui.sfLocation, { lat, lng });
+        const a = await reverseGeocode(lat, lng);
+        if (!document.getElementById('sfProfForm')) return;
+        if (a) {
+          ['area', 'city', 'pincode'].forEach(k => { if (a[k] && f.elements[k]) { f.elements[k].value = a[k]; f.elements[k].animate([{ background: '#d1fae5' }, { background: '#fff' }], { duration: 900 }); } });
+          tx.textContent = L('Location found ✓', 'இடம் கிடைத்தது ✓');
+          (f.elements.doorNo.value ? f.elements.street : f.elements.doorNo).focus();
+        } else { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Could not read the address — please type it', 'முகவரி கிடைக்கவில்லை — தட்டச்சு செய்யவும்'), 'error'); }
+      }, () => { tx.textContent = L('Detect my location', 'என் இடத்தைக் கண்டுபிடி'); showToast(L('Please allow location access', 'இட அனுமதி கொடுக்கவும்'), 'error'); }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+    });
+    ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} }));
+    // first visit: open "My account" by itself once the intro has finished
+    if (!ui.__profAuto && !IS_ADMIN_LINK()) {
+      ui.__profAuto = true;
+      let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+      let seen = false; try { seen = !!sessionStorage.getItem('sathya_prof_seen'); } catch {}
+      if (!(me.customerName && me.phone) && !seen) {
+        const waitIntro = () => { if (document.getElementById('introRoot')) return setTimeout(waitIntro, 400); if (!ui.sfCartOpen && !ui.sfPayOpen && !document.querySelector('#modalRoot > *')) { ui.sfProfileOpen = true; renderStorefront(); } };
+        setTimeout(waitIntro, 600);
+      }
+    }
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
     ['sfComboBackdrop', 'sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
     document.getElementById('btnSfSearchIcon')?.addEventListener('click', () => {
@@ -4535,7 +4585,17 @@
     { id: 'cod', name: 'Cash on delivery', ta: 'கேஷ் ஆன் டெலிவரி', pkg: '', bg: '#fef3c7', fg: '#92400e', mark: '₹', note: 'Pay cash when your order arrives', noteTa: 'பொருள் வந்ததும் பணம் கொடுக்கவும்' }
   ];
   try { const sv = localStorage.getItem('sathya_pay_app'); if (sv && PAY_APPS.some(a => a.id === sv)) ui.sfPayApp = sv; } catch {}
-  const payLogo = (a, cls) => `<span class="${cls} shrink-0 rounded-lg border border-slate-200 flex items-center justify-center font-black" style="background:${a.bg};color:${a.fg}">${a.mark}</span>`;
+  // premium app tiles: brand colours, soft gradient, inner gloss and a crisp mark
+  const PAY_MARKS = {
+    phonepe: { bg: 'linear-gradient(145deg,#7b3fc4,#5f259f 55%,#4a1a80)', mark: '<svg viewBox="0 0 40 40" class="w-[70%] h-[70%]"><text x="20" y="28" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Noto Sans Devanagari,system-ui,sans-serif">पे</text></svg>' },
+    gpay: { bg: 'linear-gradient(145deg,#ffffff,#f1f3f4)', mark: '<svg viewBox="0 0 48 48" class="w-[62%] h-[62%]"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.1h11c-.5 2.6-2 4.8-4.2 6.2v5.2h6.8c4-3.7 6-9.1 6-15.2z"/><path fill="#34A853" d="M24 44c5.6 0 10.4-1.9 13.8-5.1l-6.8-5.2c-1.9 1.3-4.3 2-7 2-5.4 0-10-3.6-11.6-8.6H5.4v5.4C8.8 39.3 15.9 44 24 44z"/><path fill="#FBBC05" d="M12.4 27.1c-.4-1.3-.7-2.6-.7-4.1s.3-2.8.7-4.1v-5.4h-7C4 16.4 3.2 19.6 3.2 23s.8 6.6 2.2 9.5l7-5.4z"/><path fill="#EA4335" d="M24 10.3c3.1 0 5.8 1.1 8 3.1l6-6C34.4 4.1 29.6 2 24 2 15.9 2 8.8 6.7 5.4 13.5l7 5.4c1.6-5 6.2-8.6 11.6-8.6z"/></svg>' },
+    paytm: { bg: 'linear-gradient(145deg,#ffffff,#eef9ff)', mark: '<svg viewBox="0 0 60 24" class="w-[86%]"><text x="0" y="18" font-size="17" font-weight="900" font-family="system-ui,sans-serif" letter-spacing="-.5"><tspan fill="#002e6e">pay</tspan><tspan fill="#00baf2">tm</tspan></text></svg>' },
+    supermoney: { bg: 'linear-gradient(145deg,#1f2937,#0b0f19)', mark: '<svg viewBox="0 0 40 40" class="w-[72%] h-[72%]"><text x="19" y="28" text-anchor="middle" font-size="25" font-weight="900" fill="#fde047" font-family="system-ui,sans-serif">s</text><circle cx="30" cy="27" r="3" fill="#fde047"/></svg>' },
+    otherupi: { bg: 'linear-gradient(145deg,#ffffff,#f3f4f6)', mark: '<svg viewBox="0 0 40 40" class="w-[66%] h-[66%]"><path d="M15 6 25 20 15 34" fill="none" stroke="#f47920" stroke-width="5.5" stroke-linejoin="round"/><path d="M22 10 29 20 22 30" fill="none" stroke="#0b8a43" stroke-width="5" stroke-linejoin="round"/></svg>' },
+    cod: { bg: 'linear-gradient(145deg,#34d399,#059669)', mark: '<svg viewBox="0 0 40 40" class="w-[70%] h-[70%]" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="30" height="18" rx="3"/><circle cx="20" cy="20" r="4.2"/><path d="M10 16v0M30 24v0"/></svg>' }
+  };
+  const payLogo = (a, cls) => { const m = PAY_MARKS[a.id]; if (!m) return `<span class="${cls} shrink-0 rounded-lg border border-slate-200 flex items-center justify-center font-black" style="background:${a.bg};color:${a.fg}">${a.mark}</span>`;
+    return `<span class="${cls} shrink-0 rounded-xl flex items-center justify-center overflow-hidden relative" style="background:${m.bg};box-shadow:0 1px 2px rgba(0,0,0,.12),0 3px 8px rgba(15,23,42,.10),inset 0 0 0 1px rgba(0,0,0,.06)">${m.mark}<span class="absolute inset-x-0 top-0 h-1/2 pointer-events-none" style="background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))"></span></span>`; };
   function upiAppLink(store, order) {
     const base = upiLink(store, order);
     const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
