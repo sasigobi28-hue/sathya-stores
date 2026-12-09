@@ -3428,7 +3428,7 @@
         const thumbs = Object.keys(cart).map(k => parseCartKey(k).pid).filter(pid => !pid.startsWith('combo:')).map(pid => (ui.__allCat || []).find(p => p.id === pid)).filter(Boolean).slice(0, 3);
         return `<button id="btnCartBar" class="fixed bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-40 pl-2 pr-2 py-2 rounded-full text-white shadow-2xl flex items-center gap-3 min-w-[230px]" style="background:${GREEN}">
           <span class="flex -space-x-3">${(thumbs.length ? thumbs : [null]).map(p => `<span class="w-10 h-10 rounded-full bg-white border-2 border-white overflow-hidden flex items-center justify-center text-slate-700">${p ? photoHtml(p, 'w-full h-full object-cover', true) : svgIcon('bag', 'w-5 h-5')}</span>`).join('')}</span>
-          <span class="text-left leading-tight flex-1"><span class="block text-[17px] font-extrabold">${L('View cart', 'கூடையைப் பார்')}</span><span class="block text-[13px] opacity-90">${t('items', cartCount)}</span></span>
+          <span class="text-left leading-tight flex-1 whitespace-nowrap"><span class="block text-[17px] font-extrabold">${L('View cart', 'கூடையைப் பார்')}</span><span class="block text-[13px] opacity-90">${t('items', cartCount)}</span></span>
           <span class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
         </button>`;
       })() : ''}
