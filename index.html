@@ -3699,6 +3699,14 @@
               }).join('')}
             </div>
           </section>
+          ${groups.map(([title, ids]) => {
+            const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
+            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${groups.findIndex(g => g[0] === title) % 2 ? '#fffaf2' : '#fff1e6'}">
+              <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
+              <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
+            </section>` : '';
+          }).join('')}
+          <div class="px-4 py-6" style="background:#fff1e6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
           ${(() => {
             const ads = (store.ads || []).filter(a => a.active !== false && (a.title || a.img));
             if (!ads.length) return '';
@@ -3716,15 +3724,7 @@
               </div>
               ${ads.length > 1 ? `<div id="sfAdDots" class="flex justify-center gap-1.5 mt-2.5">${ads.map((_, i) => `<span class="h-1.5 rounded-full transition-all ${i ? 'w-1.5 bg-slate-300' : 'w-4 bg-slate-800'}"></span>`).join('')}</div>` : ''}
             </section>`;
-          })()}
-          ${groups.map(([title, ids]) => {
-            const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
-            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${groups.findIndex(g => g[0] === title) % 2 ? '#fffaf2' : '#fff1e6'}">
-              <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
-              <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
-            </section>` : '';
-          }).join('')}
-          <div class="px-4 py-6" style="background:#fff1e6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>`;
+          })()}`;
         })() : catView ? (() => {
           const byCat = {};
           (ui.__allCat || []).forEach(p => { (byCat[p.categoryId] = byCat[p.categoryId] || []).push(p); });
