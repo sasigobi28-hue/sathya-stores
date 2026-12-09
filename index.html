@@ -11,6 +11,7 @@
   <style>
     * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     body { background: #f8fafc; color: #0f172a; }
+    .no-scrollbar { scrollbar-width: none; } .no-scrollbar::-webkit-scrollbar { display: none; }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
     .modal-backdrop { background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(3px); }
@@ -2913,7 +2914,7 @@
     catalog = catalog.filter(p => {
       const h = qWords.length ? hay(p) : '';
       const mQ = !qWords.length || qWords.every(w => h.includes(w));
-      const mC = qWords.length > 0 || ui.sfCategory === 'all' || p.categoryId === ui.sfCategory;
+      const mC = qWords.length > 0 || ui.sfCategory === 'all' || ui.sfCategory === '__all' || p.categoryId === ui.sfCategory;
       const mP = !ui.sfMaxPrice || p.price <= Number(ui.sfMaxPrice);
       const mA = !ui.sfInStockOnly || (p.available && p.stock > 0);
       return mQ && mC && mP && mA;
@@ -2929,41 +2930,56 @@
       catalog = catalog.map((p, i) => [p, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
     }
 
+    const isHome = ui.sfCategory === 'all' && !q;
+    const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     root.innerHTML = `
-      <!-- Storefront Header -->
-      <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-          <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button id="btnToggleMenu" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700" aria-label="Categories Menu">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-            </button>
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-xl text-white shadow-sm" style="background:${esc(store.brandColor)}">${store.logoIcon}</div>
-              <div class="min-w-0">
-                <div class="font-extrabold text-slate-900 leading-tight truncate">${esc(store.name)}</div>
-                <div class="text-[11px] text-slate-500 hidden sm:block">${esc(store.address)}</div>
+      <!-- Storefront Header (quick-commerce style) -->
+      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#f8e9a8 0%,#fbf1cc 70%,#fdf7e3 100%)">
+        <div class="max-w-7xl mx-auto px-4 pt-3 pb-2">
+          <div id="sfHdrTop" class="flex items-start justify-between gap-3 overflow-hidden transition-all duration-200" style="max-height:140px">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <button id="btnToggleMenu" class="hidden md:flex p-1.5 -ml-1 rounded-lg hover:bg-black/5 text-slate-800" aria-label="${t('categories')}">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="text-[13px] font-bold text-slate-800 tracking-tight">${esc(store.name)}</div>
               </div>
+              <div class="text-[24px] sm:text-3xl font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
+              <button id="btnSfLoc" type="button" class="mt-1.5 flex items-center gap-1 max-w-full text-left text-[13px] text-slate-800">
+                <span class="font-extrabold uppercase shrink-0">${ui.sfLocation.area || ui.sfLocation.pincode ? L('Home', 'வீடு') : L('Deliver to', 'டெலிவரி')}</span>
+                <span class="truncate">- ${esc([ui.sfLocation.area, ui.sfLocation.city, ui.sfLocation.pincode].filter(Boolean).join(', ') || L('Set your location', 'உங்கள் இடத்தை அமைக்கவும்'))}</span>
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9l6 6 6-6z"/></svg>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pt-1">
+              ${langSwitchHtml()}
+              <button id="btnCustomerOrders" class="w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${t('myOrders')}">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>
+              </button>
+              <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
+                ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
+              </button>
             </div>
           </div>
-
-          <div class="flex-1 max-w-md hidden md:block">
-            <input id="sfSearchDesktop" type="search" value="${esc(ui.sfSearch)}" placeholder="${t('search')}" class="w-full border border-slate-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-emerald-500" />
-          </div>
-
-          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div class="hidden sm:block">${langSwitchHtml()}</div>
-            <button id="btnCustomerOrders" class="px-2.5 sm:px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700" aria-label="${t('myOrders')}"><span class="sm:hidden">${svgIcon('receipt', 'w-4 h-4')}</span><span class="hidden sm:inline">${t('myOrders')}</span></button>
-            <button id="btnOpenCart" class="relative px-3 sm:px-3.5 py-2 rounded-lg text-white text-xs font-bold flex items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
-              <span class="flex items-center gap-1.5">${svgIcon('bag', 'w-4 h-4')}<span class="hidden sm:inline">${t('cart')}</span></span>
-              <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-white text-[11px]">${cartCount}</span>
+          <div id="sfHdrSearch" class="mt-3 relative transition-all duration-200">
+            <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-800 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="sfSearchMobile" type="search" value="${esc(ui.sfSearch)}" placeholder="${L('Search for atta, dal, sugar and more', 'ஆட்டா, பருப்பு, சர்க்கரை தேடுங்கள்')}" class="w-full bg-white rounded-2xl pl-12 pr-12 py-3.5 text-base text-slate-900 placeholder-slate-500 shadow-sm border border-black/5 focus:outline-none focus:ring-2 focus:ring-amber-300" />
+            <button id="btnSfMic" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-slate-800 border-l border-slate-200 ${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '' : 'hidden'}" aria-label="Voice search">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
           </div>
         </div>
-        <div class="px-3 pb-2.5 md:hidden flex items-center gap-2">
-          <input id="sfSearchMobile" type="search" value="${esc(ui.sfSearch)}" placeholder="${t('search')}" class="flex-1 min-w-0 border border-slate-300 rounded-full px-4 py-2 text-base sm:text-sm" />
-          <div class="sm:hidden shrink-0">${langSwitchHtml()}</div>
-        </div>
+        <nav class="max-w-7xl mx-auto flex gap-1 overflow-x-auto no-scrollbar px-2 border-b border-black/10" style="background:transparent">
+          ${[{ id: 'all', name: t('all') }, ...storeCategories].map(c => {
+            const on = ui.sfCategory === c.id;
+            return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn shrink-0 flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${on ? 'border-slate-900 text-slate-900 font-bold' : 'border-transparent text-slate-600'}">
+              ${c.id === 'all' ? svgIcon('all', 'w-6 h-6') : catIcon(c, 'w-6 h-6')}
+              <span class="text-[12px] whitespace-nowrap">${c.id === 'all' ? esc(c.name) : esc(catName(c))}</span>
+            </button>`;
+          }).join('')}
+        </nav>
       </header>
+      <input id="sfSearchDesktop" type="hidden" />
 
       <!-- Three-Bar Slide-Out Category Sidebar -->
       ${ui.sfSidebarOpen ? `
@@ -2992,32 +3008,85 @@
         </div>
       ` : ''}
 
-      <!-- Storefront Hero & Filters -->
-      <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 ${cartCount ? 'pb-24' : ''}">
-        <div class="${q ? 'hidden ' : ''}rounded-2xl p-4 sm:p-6 text-white mb-4 sm:mb-6 shadow-sm flex flex-wrap items-center justify-between gap-4" style="background: linear-gradient(135deg, ${esc(store.brandColor)}, #0f172a)">
-          <div>
-            <div class="text-[11px] sm:text-xs uppercase tracking-wider font-semibold text-white/80 mb-1">${t('welcome')} ${esc(store.name)}</div>
-            <h1 class="text-xl sm:text-3xl font-extrabold">${store.wholesaleMode ? t('heroWholesale') : t('heroRetail')}</h1>
-            <div class="flex flex-wrap gap-1.5 mt-2 text-[11px] sm:text-xs font-semibold">
-              ${store.wholesaleMode ? `<span class="px-2 py-1 rounded-full bg-amber-400 text-amber-950">${t('allWholesale')}</span>` : ''}
-              <span class="px-2 py-1 rounded-full bg-white/20">${t('noCharges', formatMoney(store.freeDeliveryAbove))}</span>
-              <span class="px-2 py-1 rounded-full bg-white/20">${t('belowCharges', formatMoney(store.freeDeliveryAbove), store.smallOrderLimit ? `${formatMoney(store.deliveryCharge)}–${formatMoney(store.smallOrderCharge)}` : formatMoney(store.deliveryCharge))}</span>
-              ${store.zoneName ? `<span class="px-2 py-1 rounded-full bg-white/20">${t('doorCourier', esc(store.zoneName))}</span>` : ''}
-              ${(store.discountSlabs || []).filter(x => x.pct > 0).map(x => `<span class="px-2 py-1 rounded-full bg-white/20">${t('slab', x.pct, formatMoney(x.min))}</span>`).join('')}
+      <!-- Storefront Home / Filters -->
+      <main class="max-w-7xl w-full mx-auto flex-1 pb-28 md:pb-10">
+        ${isHome ? (() => {
+          const photoOf = p => PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code] ? (/^(data:|https?:)/.test(PHOTO_LIST[p.code]) ? PHOTO_LIST[p.code] : PHOTO_FOLDER + PHOTO_LIST[p.code]) : '');
+          const byCat = {};
+          (ui.__allCat || []).forEach(p => { (byCat[p.categoryId] = byCat[p.categoryId] || []).push(p); });
+          const catsWith = storeCategories.filter(c => (byCat[c.id] || []).length);
+          const pics = c => (byCat[c.id] || []).filter(photoOf);
+          const thumb = (p, cls) => photoOf(p)
+            ? `<div class="${cls} rounded-xl bg-white overflow-hidden flex items-center justify-center">${photoHtml(p, 'w-full h-full object-cover', true)}</div>`
+            : `<div class="${cls} rounded-xl overflow-hidden flex items-center justify-center text-emerald-800/70" style="background:#e3f1ef">${catIcon({ id: p.categoryId }, 'w-1/2 h-1/2')}</div>`;
+          const best = catsWith.filter(c => pics(c).length).sort((a, b) => pics(b).length - pics(a).length || (byCat[b.id].length - byCat[a.id].length)).slice(0, 6);
+          const offers = [
+            store.wholesaleMode ? [svgIcon('bag', 'w-6 h-6'), L('All prices are wholesale', 'எல்லா விலையும் மொத்த விலை'), L('Lowest rates in Erode', 'ஈரோட்டில் குறைந்த விலை')] : null,
+            [svgIcon('receipt', 'w-6 h-6'), L('No extra charges', 'கூடுதல் கட்டணம் இல்லை'), L('On orders above ', 'ஆர்டர் ') + formatMoney(store.freeDeliveryAbove) + L('', '-க்கு மேல்')],
+            ...(store.discountSlabs || []).filter(x => x.pct > 0).map(x => ['<span class="text-lg font-black">%</span>', L(`Extra ${x.pct}% OFF`, `கூடுதல் ${x.pct}% தள்ளுபடி`), L('On orders above ', 'ஆர்டர் ') + formatMoney(x.min) + L('', '-க்கு மேல்')]),
+            store.zoneName ? [catIcon({ id: 'cat-17' }, 'w-6 h-6'), L('Door delivery in ', '') + esc(store.zoneName) + L('', '-ல் வீட்டு டெலிவரி'), L('Courier for other places', 'மற்ற இடங்களுக்கு கொரியர்')] : null
+          ].filter(Boolean);
+          const groups = [
+            [L('Grocery & Kitchen', 'மளிகை & சமையலறை'), ['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6', 'cat-7', 'cat-8', 'cat-9', 'cat-27', 'cat-21', 'cat-22']],
+            [L('Snacks & Drinks', 'தின்பண்டங்கள் & பானங்கள்'), ['cat-10', 'cat-11', 'cat-12', 'cat-13', 'cat-14', 'cat-15']],
+            [L('Beauty & Personal Care', 'அழகு & தனிநபர் பராமரிப்பு'), ['cat-16', 'cat-20', 'cat-26']],
+            [L('Household Essentials', 'வீட்டு அத்தியாவசியங்கள்'), ['cat-17', 'cat-18', 'cat-19', 'cat-23', 'cat-24', 'cat-25']]
+          ];
+          const grouped = new Set(groups.flatMap(g => g[1]));
+          const others = catsWith.filter(c => !grouped.has(c.id)).map(c => c.id);
+          if (others.length) groups.push([L('More', 'மேலும்'), others]);
+          const tile = c => {
+            const ps = pics(c);
+            return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-left">
+              <div class="aspect-square rounded-2xl overflow-hidden flex items-center justify-center relative" style="background:#e3f1ef">
+                ${ps.length >= 2 ? `<div class="absolute inset-0 p-2 grid grid-cols-2 gap-1.5">${thumb(ps[0], '')}${thumb(ps[1], '')}</div>`
+                  : ps.length === 1 ? `<div class="absolute inset-2">${thumb(ps[0], 'w-full h-full')}</div>`
+                  : `<span class="text-emerald-800">${catIcon(c, 'w-12 h-12')}</span>`}
+              </div>
+              <div class="mt-1.5 text-[13px] sm:text-sm leading-tight text-slate-800 text-center px-0.5">${esc(catName(c))}</div>
+            </button>`;
+          };
+          return `
+          <section style="background:linear-gradient(180deg,#fdf7e3 0%,#fbefc6 100%)" class="pt-4 pb-5">
+            <div class="text-center">
+              <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#8a6a2f">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
+              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#f3d98a;color:#5b4317">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
             </div>
-          </div>
-          <div class="hidden lg:block text-right text-xs bg-white/15 backdrop-blur px-4 py-2.5 rounded-xl border border-white/20">
-            <div class="font-semibold">Store URL</div>
-            <div class="font-mono">${esc(store.customDomain || `${state.platform.baseDomain}/${store.slug}`)}</div>
-          </div>
-        </div>
-
-        <!-- Category Pills -->
-        <div class="flex gap-2 overflow-x-auto pb-2 mb-4 scrollbar-thin">
-          <button data-sf-cat="all" class="sf-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${ui.sfCategory==='all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${t('all')} (${Object.keys(store.products).length})</button>
-          ${storeCategories.map(c => `
-            <button data-sf-cat="${esc(c.id)}" class="sf-cat-btn px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${ui.sfCategory===c.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'} inline-flex items-center gap-1.5">${catIcon(c, 'w-3.5 h-3.5 ' + (ui.sfCategory === c.id ? 'text-amber-300' : 'text-emerald-700'))}${esc(catName(c))}</button>
-          `).join('')}
+            <div class="flex gap-3 overflow-x-auto no-scrollbar px-4 py-3 snap-x" style="background:#f3d98a">
+              ${offers.map(o => `<div class="snap-start shrink-0 w-[78%] sm:w-80 bg-white rounded-2xl px-3.5 py-3 flex items-center gap-3 shadow-sm">
+                <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fbe7a3">${o[0]}</div>
+                <div class="min-w-0"><div class="font-extrabold text-[15px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[13px] text-slate-600">${o[2]}</div></div>
+              </div>`).join('')}
+            </div>
+          </section>
+          <section class="bg-white px-4 pt-5 pb-2">
+            <h2 class="text-xl font-extrabold text-slate-900 mb-3">${L('Bestsellers', 'அதிகம் விற்பவை')}</h2>
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
+              ${best.map(c => {
+                const ps = pics(c), list = byCat[c.id];
+                const four = ps.concat(list.filter(p => !photoOf(p))).slice(0, 4);
+                const more = Math.max(0, list.length - 4);
+                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#f1f4f6">
+                  <div class="grid grid-cols-2 gap-1">${four.map(p => thumb(p, 'aspect-square')).join('')}</div>
+                  ${more ? `<div class="relative -mt-2.5 mx-auto w-fit px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] text-slate-600">+${more} ${L('more', 'மேலும்')}</div>` : ''}
+                  <div class="mt-1 text-[13px] sm:text-sm font-semibold leading-tight text-slate-800">${esc(catName(c))}</div>
+                </button>`;
+              }).join('')}
+            </div>
+          </section>
+          ${groups.map(([title, ids]) => {
+            const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
+            return cs.length ? `<section class="bg-white px-4 pt-5 pb-2">
+              <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
+              <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
+            </section>` : '';
+          }).join('')}
+          <div class="bg-white px-4 py-6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>`;
+        })() : `
+        <div class="px-3 sm:px-4 pt-3">
+        <div class="flex items-center gap-2 mb-3">
+          <button data-sf-cat="all" class="sf-cat-btn w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center" aria-label="${L('Back', 'பின்')}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <h2 class="text-lg font-extrabold text-slate-900 truncate">${q ? L('Results for ', '') + '“' + esc(ui.sfSearch.trim()) + '”' + L('', ' தேடல் முடிவுகள்') : ui.sfCategory === '__all' ? t('allProducts') : esc(catName(storeCategories.find(c => c.id === ui.sfCategory) || { name: '' }))}</h2>
         </div>
 
         <!-- Filter & Sort Bar -->
@@ -3042,19 +3111,6 @@
             </select>
           </div>
         </div>
-
-        ${store.zoneName ? `
-        <div class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3 mb-4 sm:mb-5 flex flex-wrap items-center gap-2 text-xs">
-          <span class="font-bold text-slate-700 w-full sm:w-auto">${t('yourLocation')}</span>
-          <input id="sfPincode" inputmode="numeric" maxlength="6" value="${esc(ui.sfLocation.pincode)}" placeholder="${t('pincode')}" class="w-24 border border-slate-300 rounded-lg px-2 py-1.5 text-base sm:text-xs" />
-          <div class="relative flex-1 min-w-[140px] sm:flex-none sm:w-56">
-            <input id="sfArea" value="${esc(ui.sfLocation.area)}" placeholder="${t('area')}" class="w-full border border-slate-300 rounded-lg pl-2 pr-9 py-1.5 text-base sm:text-xs" />
-            <button id="btnSfGps" type="button" title="${t('useLocation')}" aria-label="${t('useLocation')}" class="absolute right-1 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md flex items-center justify-center hover:bg-slate-100 active:scale-95 transition"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Z" fill="#EA4335"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg></button>
-          </div>
-          ${T.inZone === true ? `<span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${t('doorOk', esc(store.zoneName))}</span>`
-            : T.inZone === false ? `<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">${t('courierNote', esc(store.zoneName))}</span>`
-            : `<span class="text-slate-500">${t('zoneHint', esc(store.zoneName))}</span>`}
-        </div>` : ''}
 
         <div id="sfResults" class="text-xs text-slate-500 mb-3 scroll-mt-32">${catalog.length} ${t('products')}${catalog.length > ui.sfLimit ? ` • ${t('showing')} ${ui.sfLimit}` : ''}</div>
 
@@ -3114,10 +3170,51 @@
           </div>
           ${catalog.length > ui.sfLimit ? `<div class="text-center mt-6"><button id="btnSfMore" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-sm font-semibold">${t('showMore', catalog.length - ui.sfLimit)}</button></div>` : ''}
         `}
+        </div>`}
       </main>
 
+      <!-- Location sheet -->
+      ${ui.sfLocOpen ? `
+        <div class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center">
+          <div id="sfLocBackdrop" class="absolute inset-0 bg-slate-900/50"></div>
+          <div class="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4 sm:hidden"></div>
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-lg font-extrabold text-slate-900">${L('Select delivery location', 'டெலிவரி இடத்தைத் தேர்வு செய்க')}</h3>
+              <button id="sfLocClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">${t('zoneHint', esc(store.zoneName || ''))}</p>
+            <button id="btnSfGps" type="button" class="w-full flex items-center gap-3 p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50 text-left mb-3">
+              <span class="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm"><svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7Z" fill="#EA4335"/><circle cx="12" cy="9.5" r="2.6" fill="#fff"/></svg></span>
+              <span><span class="block text-sm font-bold text-emerald-800">${t('useLocation')}</span><span class="block text-xs text-emerald-700/80">${L('Detect automatically using GPS or pincode', 'GPS அல்லது பின்கோடு மூலம் தானாக கண்டறியும்')}</span></span>
+            </button>
+            <div class="grid grid-cols-5 gap-2">
+              <input id="sfPincode" inputmode="numeric" maxlength="6" value="${esc(ui.sfLocation.pincode)}" placeholder="${t('pincode')}" class="col-span-2 border border-slate-300 rounded-xl px-3 py-3 text-base focus:outline-none focus:border-emerald-500" />
+              <input id="sfArea" value="${esc(ui.sfLocation.area)}" placeholder="${t('area')}" class="col-span-3 border border-slate-300 rounded-xl px-3 py-3 text-base focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="mt-3 text-xs">${T.inZone === true ? `<span class="inline-block px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${t('doorOk', esc(store.zoneName))}</span>`
+              : T.inZone === false ? `<span class="inline-block px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">${t('courierNote', esc(store.zoneName))}</span>` : ''}</div>
+            <button id="sfLocDone" class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:${esc(store.brandColor)}">${L('Confirm location', 'இடத்தை உறுதி செய்')}</button>
+          </div>
+        </div>` : ''}
+
+      <!-- Bottom navigation (phones) -->
+      <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+        ${[
+          ['home', L('Home', 'முகப்பு'), '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/>', !ui.sfCartOpen && ui.sfCategory === 'all' && !q],
+          ['orders', L('Order Again', 'மீண்டும் ஆர்டர்'), '<path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10M9.5 15l2 2 3.5-3.5"/>', false],
+          ['cats', L('Categories', 'வகைகள்'), '<circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/>', ui.sfSidebarOpen],
+          ['cart', t('cart'), '<path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>', ui.sfCartOpen]
+        ].map(([k, label, path, on]) => `<button data-bnav="${k}" class="relative flex flex-col items-center gap-0.5 pt-2 pb-2 ${on ? 'text-slate-900' : 'text-slate-500'}">
+          ${on ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-[3px] rounded-b bg-slate-900"></span>' : ''}
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="${on && k === 'home' ? '#facc15' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>
+          <span class="text-[11px] ${on ? 'font-bold' : ''}">${label}</span>
+          ${k === 'cart' && cartCount ? `<span class="absolute top-1 right-[calc(50%-20px)] min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">${cartCount}</span>` : ''}
+        </button>`).join('')}
+      </nav>
+
       ${cartCount > 0 && !ui.sfCartOpen ? `
-        <button id="btnCartBar" class="fixed bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 px-4 sm:px-5 py-3 rounded-2xl text-white text-sm font-bold shadow-xl flex items-center justify-between sm:justify-center gap-3" style="background:${esc(store.brandColor)}">
+        <button id="btnCartBar" class="fixed bottom-[72px] md:bottom-3 left-3 right-3 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-40 px-4 sm:px-5 py-3 rounded-2xl text-white text-sm font-bold shadow-xl flex items-center justify-between sm:justify-center gap-3" style="background:${esc(store.brandColor)}">
           <span class="flex items-center gap-2">${svgIcon('bag', 'w-4 h-4')}${t('items', cartCount)} • ${formatMoney(T.subtotal)}</span>
           <span class="text-[10px] sm:text-[11px] font-semibold bg-white/20 px-2 py-0.5 rounded-full text-right">${T.needForFree > 0 ? t('addForFree', formatMoney(T.needForFree)) : t('noExtra')}</span>
         </button>` : ''}
@@ -3127,7 +3224,7 @@
     `;
 
     // Bind Storefront Events
-    document.getElementById('btnToggleMenu').addEventListener('click', () => { ui.sfSidebarOpen = true; renderStorefront(); });
+    document.getElementById('btnToggleMenu')?.addEventListener('click', () => { ui.sfSidebarOpen = true; renderStorefront(); });
     const closeSb = document.getElementById('btnCloseSidebar');
     const sbBack = document.getElementById('sfSidebarBackdrop');
     if (closeSb) closeSb.addEventListener('click', () => { ui.sfSidebarOpen = false; renderStorefront(); });
@@ -3225,14 +3322,15 @@
 
     root.querySelectorAll('.sf-cat-btn').forEach(b => b.addEventListener('click', () => {
       ui.sfCategory = b.dataset.sfCat;
+      ui.sfSearch = '';
       ui.sfSidebarOpen = false;
       resetLimit();
       renderStorefront();
     }));
 
-    document.getElementById('sfMaxPrice').addEventListener('input', e => { ui.sfMaxPrice = e.target.value; renderStorefront(); });
-    document.getElementById('sfInStock').addEventListener('change', e => { ui.sfInStockOnly = e.target.checked; renderStorefront(); });
-    document.getElementById('sfSort').addEventListener('change', e => { ui.sfSort = e.target.value; renderStorefront(); });
+    document.getElementById('sfMaxPrice')?.addEventListener('input', e => { ui.sfMaxPrice = e.target.value; renderStorefront(); });
+    document.getElementById('sfInStock')?.addEventListener('change', e => { ui.sfInStockOnly = e.target.checked; renderStorefront(); });
+    document.getElementById('sfSort')?.addEventListener('change', e => { ui.sfSort = e.target.value; renderStorefront(); });
 
     root.querySelectorAll('.btn-cart-add').forEach(b => b.addEventListener('click', () => {
       cart[b.dataset.cartAdd] = 1;
@@ -3241,9 +3339,35 @@
     }));
     bindQtyButtons(root, store, cart);
 
-    document.getElementById('btnOpenCart').addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
+    document.getElementById('btnOpenCart')?.addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
     document.getElementById('btnCustomerOrders').addEventListener('click', () => openCustomerOrdersModal(store));
+    root.querySelectorAll('[data-bnav]').forEach(b => b.addEventListener('click', () => {
+      const k = b.dataset.bnav;
+      if (k === 'home') { ui.sfCategory = 'all'; ui.sfSearch = ''; ui.sfCartOpen = false; ui.sfSidebarOpen = false; renderStorefront(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else if (k === 'orders') openCustomerOrdersModal(store);
+      else if (k === 'cats') { ui.sfSidebarOpen = true; renderStorefront(); }
+      else if (k === 'cart') { ui.sfCartOpen = true; renderStorefront(); }
+    }));
+    document.getElementById('btnSfLoc')?.addEventListener('click', () => { ui.sfLocOpen = true; renderStorefront(); });
+    ['sfLocBackdrop', 'sfLocClose', 'sfLocDone'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfLocOpen = false; renderStorefront(); }));
+    document.getElementById('btnSfMic')?.addEventListener('click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return;
+      const rec = new SR(); rec.lang = ui.lang === 'ta' ? 'ta-IN' : 'en-IN'; rec.interimResults = false;
+      showToast(L('Listening… say a product name', 'கேட்கிறது… பொருளின் பெயரைச் சொல்லுங்கள்'), 'info');
+      rec.onresult = ev => { const txt = (ev.results[0][0].transcript || '').trim(); if (!txt) return; ui.sfSearch = txt; ui.sfLimit = 60; renderStorefront(); const i = document.getElementById('sfSearchMobile'); if (i) { i.focus(); i.dispatchEvent(new Event('focus')); } };
+      rec.onerror = () => showToast(L('Could not hear — please try again', 'கேட்கவில்லை — மீண்டும் முயற்சிக்கவும்'), 'error');
+      try { rec.start(); } catch {}
+    });
 
+    root.querySelector('.sf-cat-btn.border-slate-900')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const foldHeader = () => {
+      const top = document.getElementById('sfHdrTop'), sr = document.getElementById('sfHdrSearch'); if (!top) return;
+      const folded = window.scrollY > 70;
+      top.style.maxHeight = folded ? '0px' : '140px'; top.style.opacity = folded ? '0' : '1';
+      if (sr) sr.style.marginTop = folded ? '0px' : '';
+    };
+    foldHeader();
+    if (!window.__sfFoldBound) { window.__sfFoldBound = true; window.addEventListener('scroll', () => foldHeader(), { passive: true }); }
     if (ui.sfCartOpen) bindCartDrawerEvents(store, cart);
   }
 
