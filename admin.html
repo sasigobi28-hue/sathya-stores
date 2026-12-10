@@ -627,7 +627,7 @@
   const LIVE_CONFIG = {
     storeId: 'store-sathya',
     whatsappNumber: '9790667222',
-    upiId: 'rsk369963-3@okhdfcbank',
+    upiId: '335197141323550@cnrb',
     upiName: 'Sathya Stores'
   };
   (() => {
@@ -913,9 +913,9 @@
   };
   function photoHtml(p, extraClass = 'w-full h-full object-cover', small = false) {
     const own = PhotoDB.map[p.id] || p.imageUrl;
-    if (own) return `<img src="${esc(own)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
+    if (own) return `<img src="${esc(own)}" decoding="async" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
     const file = p.code && PHOTO_LIST[p.code];
-    if (file) return `<img src="${/^(data:|https?:)/.test(file) ? esc(file) : PHOTO_FOLDER + esc(file)}" loading="lazy" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
+    if (file) return `<img src="${/^(data:|https?:)/.test(file) ? esc(file) : PHOTO_FOLDER + esc(file)}" decoding="async" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
     return monoHtml(p, small);
   }
   // Premium placeholder for products without a photo: gold serif monogram on a deep emerald seal + category label
