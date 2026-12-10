@@ -3561,7 +3561,8 @@
   // automatic messages the owner switches on/off in Admin → Notifications
   function runAutoMsgs(store) {
     if (window.__autoRan) return; window.__autoRan = true;
-    const am = store.autoMsgs || {}, on = k => am[k] && am[k].on !== false && am[k].title;
+    const am = {}; Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { am[k] = { ...AUTO_MSG_DEFAULTS[k], ...((store.autoMsgs || {})[k] || {}) }; });
+    const on = k => am[k] && am[k].on !== false && am[k].title;
     const get = k => { try { return localStorage.getItem(k); } catch { return null; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
     const prevVisit = Number(get('sathya_last_visit') || 0); set('sathya_last_visit', String(Date.now()));
     const firstTime = !get('sathya_welcomed');
