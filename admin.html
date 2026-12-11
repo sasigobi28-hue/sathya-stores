@@ -640,7 +640,8 @@
     storeId: 'store-sathya',
     whatsappNumber: '9790667222',
     upiId: '335197141323550@cnrb',
-    upiName: 'Sathya Stores'
+    upiName: 'Sathya Stores',
+    upiMc: '5411'                // merchant category code (5411 = grocery store) — merchant UPI IDs need mc + tr in the pay link
   };
   (() => {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
@@ -5502,7 +5503,9 @@
     return base;
   }
   function upiLink(store, order) {
-    const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, am: Number(order.totalAmount).toFixed(2), cu: 'INR', tn: `Order ${order.id}` });
+    // merchant (P2M) pay link: needs mc (merchant code) + tr (unique transaction ref), otherwise Paytm / GPay / PhonePe fail the payment
+    const tr = ('SS' + String(order.id).replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).toUpperCase().slice(0, 35);
+    const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, mc: store.upiMc || LIVE_CONFIG.upiMc || '5411', tr, tn: `Order ${order.id}`, am: Number(order.totalAmount).toFixed(2), cu: 'INR' });
     return `upi://pay?${p.toString().replace(/\+/g, '%20').replace(/%40/g, '@')}`;
   }
 
