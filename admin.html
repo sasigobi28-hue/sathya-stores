@@ -668,9 +668,9 @@
   const LIVE_CONFIG = {
     storeId: 'store-sathya',
     whatsappNumber: '9790667222',
-    upiId: '335197141323550@cnrb',
-    upiName: 'Sathya Stores',
-    upiMc: '5411'                // merchant category code (5411 = grocery store) — merchant UPI IDs need mc + tr in the pay link
+    upiId: '9087030178@okbizaxis',
+    upiName: 'Sasi Kumar',
+    upiMc: ''                // merchant category code (5411 = grocery store) — merchant UPI IDs need mc + tr in the pay link
   };
   (() => {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
@@ -692,7 +692,7 @@
   }
   const IS_PREVIEW = /[?&]preview=1/.test(location.search);
   if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
-  // ===== Colour Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
+  // ===== Theme Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
   const CZ_ZONES = [
     ['page', 'Page background'], ['header', 'Top header'], ['welcome', 'Welcome band'], ['offers', 'Offers strip'],
     ['bestsellers', 'Bestsellers section'], ['tiles', 'Category tiles'], ['sections', 'Home sections'], ['card', 'Product cards'],
@@ -721,14 +721,102 @@
     if (!el) { el = document.createElement('style'); el.id = 'czStyle'; document.head.appendChild(el); }
     el.textContent = czCss(map || {});
   }
+  // Festival themes: colours + decorations (falling emojis) + ideas for photos & emojis
+  const FESTIVALS = [
+    { id: 'christmas', name: 'Christmas', when: '25 Dec', emo: '🎄 🎅 ❄️ ⛄ 🎁 🔔 ⭐', base: '#b91c1c', mood: 'festive', photos: 'Christmas tree with gifts, plum cake & cookies, Santa cap on a grocery basket, chocolates gift box' },
+    { id: 'newyear', name: 'New Year', when: '1 Jan', emo: '🎆 🥳 🎉 ✨ 🍾 🎊', base: '#1e1b4b', mood: 'premium', photos: 'Fireworks night sky, party snacks & cool drinks, sweets box with “2027”' },
+    { id: 'pongal', name: 'Pongal', when: '14–17 Jan', emo: '🌾 ☀️ 🍚 🐄 🍯 🎋', base: '#d97706', mood: 'festive', photos: 'Pongal pot with sugarcane, raw rice + jaggery + moong dal combo, turmeric plant, kolam' },
+    { id: 'republic', name: 'Republic Day', when: '26 Jan', emo: '🇮🇳 🎖️ 🕊️', base: '#ea580c', mood: 'fresh', photos: 'Tricolour flag, saffron-white-green sweets' },
+    { id: 'valentine', name: 'Valentine’s Day', when: '14 Feb', emo: '❤️ 💝 🌹 🍫', base: '#e11d48', mood: 'pastel', photos: 'Chocolates & roses, heart-shaped cake' },
+    { id: 'shivaratri', name: 'Maha Shivaratri', when: 'Feb / Mar', emo: '🕉️ 🔱 🪔 🌙', base: '#1e3a8a', mood: 'premium', photos: 'Pooja items, milk & fruits, bilva leaves' },
+    { id: 'holi', name: 'Holi', when: 'March', emo: '🎨 🌈 💦 🎉', base: '#db2777', mood: 'neon', photos: 'Colour powders, sweets (gujiya), cool drinks' },
+    { id: 'ramzan', name: 'Ramzan / Eid', when: 'Mar / Apr', emo: '🌙 ⭐ 🕌 🤲 🍬', base: '#065f46', mood: 'premium', photos: 'Dates & dry fruits box, biryani rice & masala, semiya, attar' },
+    { id: 'tamilny', name: 'Tamil New Year', when: '14 Apr', emo: '🌼 🥭 🍌 🪔 🌸', base: '#ca8a04', mood: 'festive', photos: 'Mango, banana & jackfruit (mukkani), neem flowers, payasam items' },
+    { id: 'independence', name: 'Independence Day', when: '15 Aug', emo: '🇮🇳 🎉 🕊️', base: '#16a34a', mood: 'fresh', photos: 'Tricolour flag, tricolour sweets' },
+    { id: 'krishna', name: 'Krishna Jayanthi', when: 'Aug / Sep', emo: '🪈 🧈 🦚 🍬', base: '#1d4ed8', mood: 'pastel', photos: 'Butter pot, aval (poha), murukku & sweets' },
+    { id: 'vinayagar', name: 'Vinayagar Chathurthi', when: 'Aug / Sep', emo: '🐘 🌺 🍬 🪔', base: '#ea580c', mood: 'festive', photos: 'Kozhukattai items (rice flour, jaggery, coconut), flowers, pooja set' },
+    { id: 'onam', name: 'Onam', when: 'Aug / Sep', emo: '🌸 🍌 🛶 🌼', base: '#65a30d', mood: 'fresh', photos: 'Banana leaf sadhya items, pookalam flowers, payasam mix' },
+    { id: 'ayudha', name: 'Ayudha Pooja / Navaratri', when: 'Oct', emo: '🪔 🌸 📿 🍌 🍬', base: '#7c2d12', mood: 'festive', photos: 'Golu dolls, sundal items (chana, peas), pori & kadalai, pooja items' },
+    { id: 'diwali', name: 'Deepavali', when: 'Oct / Nov', emo: '🪔 🎆 🎇 🧨 ✨ 🍬', base: '#c2410c', mood: 'festive', photos: 'Diyas & rangoli, sweets & savouries boxes, oil & ghee, dry fruits gift box' },
+    { id: 'karthigai', name: 'Karthigai Deepam', when: 'Nov / Dec', emo: '🪔 🔥 ✨ 🌕', base: '#b45309', mood: 'premium', photos: 'Rows of lamps, pori urundai, ghee & oil' }
+  ];
+  const FEST_DESIGNS = f => { const m = /^#(..)(..)(..)$/.exec(f.base), [r, g, b] = m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [0.5, 0.2, 0.8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn || 1; const h0 = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); const moods = ['festive', 'premium', 'pastel', 'fresh', 'neon', 'minimal']; return Array.from({ length: 60 }, (_, i) => [czHex(h0 + [0, 12, -12, 25, -25, 40, -40, 60, 180, 200][i % 10], 70, 40), moods[Math.floor(i / 10) % 6]]); };
+  function festDecor(fid) {
+    document.getElementById('sfFest')?.remove();
+    const f = FESTIVALS.find(x => x.id === fid); if (!f) return;
+    const em = f.emo.split(' '), n = window.innerWidth < 640 ? 14 : 24;
+    const w = document.createElement('div'); w.id = 'sfFest';
+    w.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden';
+    w.innerHTML = `<style>@keyframes sfFall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(360deg)}}#sfFest span{position:absolute;top:-8vh;animation:sfFall linear infinite;opacity:.85;will-change:transform}</style>` +
+      Array.from({ length: n }, (_, i) => `<span style="left:${(i * 97) % 100}%;font-size:${14 + (i * 7) % 14}px;animation-duration:${9 + (i * 5) % 9}s;animation-delay:-${(i * 3.3) % 12}s">${em[i % em.length]}</span>`).join('');
+    document.body.appendChild(w);
+  }
+  // 100 decoration animations = 10 movements × 10 styles (speed / size of the move)
+  const DECO_MOVES = [['fall', 'Falling'], ['rise', 'Rising'], ['float', 'Floating'], ['sway', 'Swaying'], ['spin', 'Spinning'], ['bounce', 'Bouncing'], ['pulse', 'Pulsing'], ['twinkle', 'Twinkling'], ['zigzag', 'Zig-zag'], ['orbit', 'Circling']];
+  const DECO_STYLES = ['Gentle', 'Slow', 'Calm', 'Soft', 'Normal', 'Lively', 'Quick', 'Fast', 'Wild', 'Turbo'];
+  const DECO_ANIMS = DECO_MOVES.flatMap(([k, n], mi) => DECO_STYLES.map((st, si) => ({ id: mi * 10 + si, move: k, name: `${n} · ${st}`, dur: +(14 - si * 1.2).toFixed(1) * (k === 'fall' || k === 'rise' || k === 'zigzag' ? 1 : 0.35), amp: 6 + si * 3 })));
+  const DECO_CSS = `@keyframes dk-fall{0%{transform:translateY(-12vh) rotate(0)}100%{transform:translateY(112vh) rotate(360deg)}}
+@keyframes dk-rise{0%{transform:translateY(112vh)}100%{transform:translateY(-12vh)}}
+@keyframes dk-float{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--a) * -1px))}}
+@keyframes dk-sway{0%,100%{transform:rotate(calc(var(--a) * -1deg))}50%{transform:rotate(calc(var(--a) * 1deg))}}
+@keyframes dk-spin{to{transform:rotate(360deg)}}
+@keyframes dk-bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(calc(var(--a) * -1.4px))}60%{transform:translateY(0)}70%{transform:translateY(calc(var(--a) * -.5px))}}
+@keyframes dk-pulse{0%,100%{transform:scale(1)}50%{transform:scale(calc(1 + var(--a) / 60))}}
+@keyframes dk-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
+@keyframes dk-zigzag{0%{transform:translate(0,-12vh)}25%{transform:translate(calc(var(--a) * 1px),20vh)}50%{transform:translate(0,50vh)}75%{transform:translate(calc(var(--a) * -1px),80vh)}100%{transform:translate(0,112vh)}}
+@keyframes dk-orbit{from{transform:rotate(0) translateX(calc(var(--a) * 1px)) rotate(0)}to{transform:rotate(360deg) translateX(calc(var(--a) * 1px)) rotate(-360deg)}}`;
+  const decoAnimCss = id => { const a = DECO_ANIMS[id] || DECO_ANIMS[0]; return `animation:dk-${a.move} ${a.dur}s ${a.move === 'bounce' ? 'ease-in-out' : 'linear'} infinite;--a:${a.amp}`; };
+  // decorations layer: falling festival emojis (with chosen animation) + stickers the owner placed by dragging
+  function renderDecor(st) {
+    document.getElementById('sfFest')?.remove();
+    const f = FESTIVALS.find(x => x.id === st.festival), stickers = Array.isArray(st.stickers) ? st.stickers : [];
+    if (!f && !stickers.length) return;
+    const w = document.createElement('div'); w.id = 'sfFest';
+    w.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden';
+    let html = `<style>${DECO_CSS}#sfFest .dk{position:absolute;will-change:transform;user-select:none}#sfFest .stk{pointer-events:${window.__czPick === 'drag' ? 'auto' : 'none'};cursor:grab;touch-action:none}</style>`;
+    if (f && st.festRain !== false) {
+      const em = f.emo.split(' '), n = window.innerWidth < 640 ? 14 : 24, a = DECO_ANIMS[st.festAnim == null ? 0 : st.festAnim] || DECO_ANIMS[0];
+      const travel = ['fall', 'rise', 'zigzag'].includes(a.move);
+      html += Array.from({ length: n }, (_, i) => `<span class="dk" style="left:${(i * 97) % 100}%;top:${travel ? (a.move === 'rise' ? '0' : '-8vh') : ((i * 53) % 90) + '%'};font-size:${14 + (i * 7) % 14}px;opacity:.85;${decoAnimCss(a.id)};animation-delay:-${(i * 3.3) % 12}s">${em[i % em.length]}</span>`).join('');
+    }
+    html += stickers.map((s, i) => `<span class="dk stk" data-stk="${i}" style="left:${s.x}%;top:${s.y}%;font-size:${s.size || 36}px;transform-origin:center"><span style="display:inline-block;${decoAnimCss(s.anim || 0)}">${s.emo}</span></span>`).join('');
+    w.innerHTML = html; document.body.appendChild(w);
+    if (window.__czPick === 'drag') w.querySelectorAll('.stk').forEach(el => {
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing'; el.style.outline = '2px dashed #a855f7';
+        const move = ev => { el.style.left = Math.max(0, Math.min(95, ev.clientX / innerWidth * 100)) + '%'; el.style.top = Math.max(0, Math.min(95, ev.clientY / innerHeight * 100)) + '%'; };
+        const up = () => { el.removeEventListener('pointermove', move); el.style.cursor = 'grab'; el.style.outline = ''; try { parent.__czStickerMoved && parent.__czStickerMoved(+el.dataset.stk, parseFloat(el.style.left), parseFloat(el.style.top)); } catch {} };
+        el.addEventListener('pointermove', move); el.addEventListener('pointerup', up, { once: true });
+      });
+    });
+  }
   window.__czApply = applyColorZones;
+  window.__czFest = festDecor;
+  window.__czDecor = renderDecor;
+  window.__czGo = page => {
+    try {
+      const store = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+      document.getElementById('orderDone')?.remove(); document.getElementById('sfNotifAsk')?.remove();
+      Object.assign(ui, { sfCartOpen: false, sfPayOpen: false, sfProfileOpen: false, sfSearchOpen: false, sfCatSearch: false, sfSearch: '', sfComboOpen: false, sfLocOpen: false });
+      const firstCat = (state.categories || []).find(c => c.enabled !== false && state.products.some(p => p.categoryId === c.id));
+      const ensureCart = () => { const cart = getStoreCart(store.id); if (!Object.keys(cart).length) { const p = state.products.find(x => { const sp = store.products && store.products[x.id]; return sp && sp.available !== false && !sp.oos && (sp.stock || 0) > 0 && !x.byWeight; }); if (p) cart[cartKey(p.id, 0)] = 2; } };
+      if (page === 'home') ui.sfCategory = 'all';
+      if (page === 'category') ui.sfCategory = firstCat ? firstCat.id : 'all';
+      if (page === 'search') { ui.sfCategory = 'all'; ui.sfSearchOpen = true; ui.sfSearch = 'sugar'; }
+      if (page === 'cart') { ensureCart(); ui.sfCartOpen = true; }
+      if (page === 'pay') { ensureCart(); ui.sfCartOpen = true; ui.sfPayOpen = true; }
+      if (page === 'account') ui.sfProfileOpen = true;
+      renderStorefront(); window.scrollTo(0, 0);
+      if (page === 'done') showOrderConfirmed(store, { id: 'ORD-PREVIEW', totalAmount: 499, paymentMethod: 'Cash on delivery', customerName: 'Preview', items: [] }, { preview: true });
+    } catch (e) { console.warn(e); }
+  };
   if (IS_PREVIEW && /[?&]cz=1/.test(location.search)) {
     let hov = null;
     const zoneOf = t => (t && t.closest && t.closest('[data-cz]')) || document.body;
-    document.addEventListener('mouseover', e => { if (!window.__czPick) return; const z = zoneOf(e.target); if (hov && hov !== z) hov.style.outline = ''; hov = z; z.style.outline = '3px dashed #a855f7'; z.style.outlineOffset = '-3px'; }, true);
+    document.addEventListener('mouseover', e => { if (window.__czPick !== true) return; const z = zoneOf(e.target); if (hov && hov !== z) hov.style.outline = ''; hov = z; z.style.outline = '3px dashed #a855f7'; z.style.outlineOffset = '-3px'; }, true);
     document.addEventListener('mouseout', () => { if (hov) { hov.style.outline = ''; hov = null; } }, true);
     document.addEventListener('click', e => {
-      if (!window.__czPick) return;
+      if (window.__czPick !== true) return;
       e.preventDefault(); e.stopPropagation();
       const z = zoneOf(e.target), id = z === document.body ? 'page' : z.dataset.cz;
       z.animate && z.animate([{ boxShadow: '0 0 0 6px rgba(168,85,247,.7) inset' }, { boxShadow: '0 0 0 0 rgba(168,85,247,0) inset' }], { duration: 600 });
@@ -937,7 +1025,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'colorZones', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'colorZones', 'notifAsk', 'festival', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1592,6 +1680,10 @@
   }
 
   function renderAdmin() {
+    // same page re-drawn (after Save, photo change, toggle…) → stay where you were, don't jump to the top
+    const __same = ui.__admLastTab === ui.adminTab, __y = window.scrollY, __mc = document.getElementById('adminContent'), __t = __mc ? __mc.scrollTop : 0;
+    ui.__admLastTab = ui.adminTab;
+    if (__same) requestAnimationFrame(() => { const m = document.getElementById('adminContent'); if (m && __t) m.scrollTop = __t; if (__y) window.scrollTo(0, __y); });
     if (authInfo() && !isUnlocked()) { renderLock(document.getElementById('appRoot')); return; }
     const navItems = [
       ['overview', '📊', 'Overview'],
@@ -1600,7 +1692,7 @@
       ['charges', '💰', 'Charges'],
       ['ads', '📢', 'Ads'],
       ['notify', '🔔', 'Notifications'],
-      ['colors', '🎨', 'Colour Studio'],
+      ['colors', '🎨', 'Theme Studio'],
       ['preview', '👁️', 'Preview'],
       ['updates', '🔄', 'Update Manager'],
       ['stores', '🏪', 'Store / Client Mgmt'],
@@ -1646,8 +1738,8 @@
         <!-- Admin Sidebar -->
         <aside class="adm-side lg:w-[248px] text-slate-200 flex-shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
           <div class="px-5 pt-5 pb-4 flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-white" style="background:linear-gradient(135deg,#a855f7,#6d28d9);box-shadow:0 8px 20px -8px rgba(168,85,247,.8)">S</span>
-            <div class="min-w-0"><div class="text-[15px] font-extrabold text-white tracking-tight leading-tight">Sathya Stores</div><div class="text-[11px] text-violet-300/80 font-medium">Admin console</div></div>
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-white" style="background:linear-gradient(135deg,#a855f7,#6d28d9);box-shadow:0 8px 20px -8px rgba(168,85,247,.8)"><span class="text-[15px] tracking-tight">SK</span></span>
+            <div class="min-w-0"><div class="text-[15px] font-extrabold text-white tracking-tight leading-tight">SK Studio</div><div class="text-[11px] text-violet-300/80 font-medium">Admin console</div></div>
           </div>
           <nav class="px-3 pb-6 flex lg:flex-col gap-0.5 overflow-x-auto lg:overflow-visible no-scrollbar">
             ${NAV_GROUPS.map(([g, keys]) => `<div class="adm-grp">${g}</div>${keys.map(navBtn).join('')}`).join('')}
@@ -1694,15 +1786,52 @@
   }
 
   // Preview: the customer site with the changes saved in THIS browser (not yet live)
-  // Colour Studio (admin): tap a part of the phone preview, choose its colours
-  const CZ_PRESETS = [
-    ['Royal Violet', ['#25094d', '#5124a3']], ['Lavender Mist', ['#f6f0ff', '#e4d4ff']], ['Aurora', ['#7f00ff', '#e100ff']],
-    ['Midnight Gold', ['#1e1b4b', '#4c1d95', '#b8860b']], ['Rose Gold', ['#fde2e4', '#f6e7c1']], ['Champagne', ['#fffaf0', '#f3e3c3']],
-    ['Emerald Luxe', ['#064e3b', '#10b981']], ['Mint Fresh', ['#effcf6', '#c9f5e1']], ['Ocean Deep', ['#0f2027', '#203a43', '#2c5364']],
-    ['Sky', ['#e0f2fe', '#c7d2fe']], ['Sunset', ['#ff7e5f', '#feb47b']], ['Peach Cream', ['#fff4ec', '#ffe0cc']],
-    ['Berry Wine', ['#4a044e', '#be185d']], ['Charcoal', ['#111827', '#374151']], ['Pearl White', ['#ffffff']], ['Ivory', ['#fffdf6']],
-    ['Gold Leaf', ['#f7e7b4', '#e2c275', '#c9a227']], ['Rainbow Soft', ['#fde68a', '#fbcfe8', '#c7d2fe', '#a7f3d0']]
+  // Theme Studio (admin): tap a part of the phone preview, choose its colours
+  const CZ_GROUPS = [
+    ['✨ Premium', [['Royal Violet', ['#25094d', '#5124a3']], ['Midnight Gold', ['#1e1b4b', '#4c1d95', '#b8860b']], ['Champagne', ['#fffaf0', '#f3e3c3']], ['Rose Gold', ['#fde2e4', '#f6e7c1']], ['Black Pearl', ['#0f0c29', '#302b63', '#24243e']], ['Velvet', ['#3a0ca3', '#7209b7']], ['Lavender Mist', ['#f6f0ff', '#e4d4ff']], ['Ivory Silk', ['#fffdf6', '#f7f0e1']]]],
+    ['🌈 Gradients', [['Aurora', ['#7f00ff', '#e100ff']], ['Sunset', ['#ff7e5f', '#feb47b']], ['Peach Sky', ['#ffecd2', '#fcb69f']], ['Cotton Candy', ['#a18cd1', '#fbc2eb']], ['Fresh Lime', ['#d4fc79', '#96e6a1']], ['Blue Lagoon', ['#43cea2', '#185a9d']], ['Fire', ['#f12711', '#f5af19']], ['Rainbow Soft', ['#fde68a', '#fbcfe8', '#c7d2fe', '#a7f3d0']]]],
+    ['💡 Neon', [['Neon Purple', ['#b026ff', '#6a00f4']], ['Neon Pink', ['#ff2fd1', '#ff6ec7']], ['Neon Blue', ['#00e5ff', '#2979ff']], ['Neon Green', ['#39ff14', '#00c853']], ['Neon Orange', ['#ff6d00', '#ffab00']], ['Cyber', ['#ff00cc', '#3333ff']], ['Electric', ['#00f5a0', '#00d9f5']], ['Laser', ['#f80759', '#bc4e9c']]]],
+    ['🍬 Pastel', [['Lilac', ['#efe6ff']], ['Baby Pink', ['#ffe4ec']], ['Mint', ['#e8fff4']], ['Butter', ['#fff7d6']], ['Sky', ['#e0f2fe']], ['Peach', ['#fff1e8']], ['Lavender Mint', ['#efe6ff', '#e8fff4']], ['Pink Sky', ['#ffe4ec', '#e0f2fe']]]],
+    ['🌊 Ocean', [['Ocean Deep', ['#0f2027', '#203a43', '#2c5364']], ['Lagoon', ['#13547a', '#80d0c7']], ['Aqua', ['#a8edea', '#fed6e3']], ['Sea Breeze', ['#e0f7fa', '#b2ebf2']], ['Coral Reef', ['#ff9a8b', '#ff6a88', '#ff99ac']], ['Deep Blue', ['#000428', '#004e92']], ['Teal', ['#0f766e', '#14b8a6']], ['Pearl Sea', ['#f0fdfa', '#ccfbf1']]]],
+    ['🌙 Dark', [['Charcoal', ['#111827', '#374151']], ['Midnight', ['#0f172a', '#1e293b']], ['Dark Violet', ['#14062e', '#2e0f66']], ['Wine', ['#3b0a1e', '#6b0f2a']], ['Forest Night', ['#052e16', '#14532d']], ['Navy', ['#0b1d51', '#1e3a8a']], ['Coffee', ['#2b1d14', '#4a2c1c']], ['Pure Black', ['#000000']]]],
+    ['🪙 Metallic', [['Gold Leaf', ['#f7e7b4', '#e2c275', '#c9a227']], ['Silver', ['#e5e7eb', '#9ca3af', '#e5e7eb']], ['Bronze', ['#cd7f32', '#8c5523']], ['Rose Metal', ['#b76e79', '#eacda3']], ['Platinum', ['#f8fafc', '#cbd5e1']], ['Copper', ['#b87333', '#e6a06d']], ['Titanium', ['#334155', '#94a3b8']], ['Gold Dark', ['#1c1917', '#a16207']]]],
+    ['🌿 Nature', [['Emerald Luxe', ['#064e3b', '#10b981']], ['Leaf', ['#56ab2f', '#a8e063']], ['Spring', ['#e8fff4', '#c9f5e1']], ['Earth', ['#8b5e34', '#d4a373']], ['Turmeric', ['#f59e0b', '#fde68a']], ['Chilli', ['#b91c1c', '#ef4444']], ['Banana', ['#fef08a', '#fde047']], ['Grape', ['#5b21b6', '#a855f7']]]],
+    ['🎨 Solid', [['White', ['#ffffff']], ['Violet', ['#6d28d9']], ['Dark Violet', ['#3b1670']], ['Pink', ['#e9335b']], ['Green', ['#1f8b3b']], ['Blue', ['#2563eb']], ['Orange', ['#f97316']], ['Yellow', ['#facc15']], ['Red', ['#dc2626']], ['Grey', ['#f3f4f6']], ['Black', ['#111111']], ['Cream', ['#fffaf0']]]]
   ];
+  const CZ_PRESETS = CZ_GROUPS.flatMap(g => g[1]);
+
+  // 50 ready designs in every group: the first ones are hand-picked, the rest are generated from colour rules
+  const czHex = (h, s, l) => { h = ((h % 360) + 360) % 360; s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); };
+  const CZ_GEN = {
+    '✨ Premium': i => { const h = i * 37; return i % 3 === 2 ? [czHex(h, 60, 97), czHex(h + 25, 55, 90)] : [czHex(h, 65, 12), czHex(h + 20, 55, 30), ...(i % 4 === 0 ? [czHex(45, 70, 45)] : [])]; },
+    '🌈 Gradients': i => [czHex(i * 29, 85, 62), czHex(i * 29 + 45, 85, 68), ...(i % 5 === 0 ? [czHex(i * 29 + 90, 80, 70)] : [])],
+    '💡 Neon': i => [czHex(i * 31, 100, 55), czHex(i * 31 + 35, 100, 50)],
+    '🍬 Pastel': i => i % 2 ? [czHex(i * 23, 90, 94)] : [czHex(i * 23, 90, 94), czHex(i * 23 + 60, 90, 93)],
+    '🌊 Ocean': i => { const h = 165 + (i * 7) % 70; return i % 3 === 0 ? [czHex(h, 70, 95), czHex(h + 15, 70, 88)] : [czHex(h, 75, 18 + (i % 4) * 6), czHex(h + 20, 65, 45 + (i % 3) * 6)]; },
+    '🌙 Dark': i => [czHex(i * 33, 35 + (i % 3) * 10, 7), czHex(i * 33 + 15, 40, 17 + (i % 3) * 4)],
+    '🪙 Metallic': i => { const h = [40, 45, 30, 20, 210, 0][i % 6], s = i % 6 === 4 ? 12 : i % 6 === 5 ? 0 : 55; return [czHex(h, s, 80 - (i % 4) * 5), czHex(h, s, 52 - (i % 5) * 4), czHex(h, s, 78)]; },
+    '🌿 Nature': i => { const h = [95, 120, 140, 35, 25, 50, 0, 160][i % 8] + (i % 5) * 4; return i % 2 ? [czHex(h, 60, 30 + (i % 3) * 8), czHex(h + 15, 55, 55)] : [czHex(h, 70, 93), czHex(h + 10, 60, 85)]; },
+    '🎨 Solid': i => [czHex(i * 22, [80, 70, 90][i % 3], [45, 30, 92][i % 3])]
+  };
+  CZ_GROUPS.forEach(g => { const gen = CZ_GEN[g[0]], short = g[0].replace(/^\S+\s/, ''); let i = 0; while (gen && g[1].length < 50) { g[1].push([short + ' ' + (g[1].length + 1), gen(i)]); i++; } });
+  CZ_PRESETS.length = 0; CZ_GROUPS.forEach(g => g[1].forEach(x => CZ_PRESETS.push(x)));
+  // Smart colour assistant: builds a full matching theme for every part from one colour + a mood
+  const CZ_MOODS = [['premium', '💎 Premium'], ['fresh', '🌿 Fresh'], ['festive', '🎉 Festive'], ['pastel', '🍬 Soft pastel'], ['neon', '💡 Bold neon'], ['minimal', '⚪ Minimal']];
+  function czSmartTheme(baseHex, mood) {
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(baseHex || '#6d28d9'); let h = 270;
+    if (m) { const [r, g, b] = [1, 2, 3].map(i => parseInt(m[i], 16) / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; h = d === 0 ? 0 : mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); }
+    const P = { premium: [70, 12, 32, 96], fresh: [55, 20, 38, 96], festive: [85, 30, 50, 94], pastel: [60, 45, 60, 97], neon: [100, 18, 50, 95], minimal: [15, 15, 25, 99] }[mood] || [70, 12, 32, 96];
+    const [S, dl, ml, ll] = P, acc = mood === 'premium' ? czHex(45, 70, 42) : mood === 'fresh' ? czHex(140, 65, 30) : czHex(h + 150, 65, 34);
+    const dark = [czHex(h, S, dl), czHex(h + 15, S * 0.9, ml)], light = [czHex(h, Math.min(90, S + 10), ll)], mid = [czHex(h, Math.min(90, S), ll - 8)];
+    const btn = [czHex(h, S, Math.max(28, ml + 6)), czHex(h, S, Math.max(18, ml - 6))];
+    return {
+      page: { colors: light }, header: { colors: dark, angle: 180 }, welcome: { colors: light }, offers: { colors: mid }, bestsellers: { colors: light },
+      tiles: { colors: [czHex(h, Math.min(90, S), ll - 12)] }, sections: { colors: light }, card: { colors: ['#ffffff'] }, price: { colors: [acc] },
+      add: { colors: ['#ffffff'], text: btn[0] }, viewcart: { colors: btn }, bottomnav: { colors: ['#ffffff'] }, cathdr: { colors: ['#ffffff'] },
+      sidebar: { colors: ['#ffffff'] }, catbg: { colors: light }, sheet: { colors: [czHex(h, Math.min(90, S + 10), 98)] }, darkbar: { colors: dark },
+      lightbg: { colors: light }, mainbtn: { colors: btn, angle: 180 }, orderdone: { colors: [czHex(h, S, ml + 4), czHex(h, S, dl), czHex(h, S, 6)], angle: 180 }
+    };
+  }
   function renderAdminColors(el) {
     const st = sathyaSt(); if (!st) { el.innerHTML = '<div class="p-6">Store not found</div>'; return; }
     st.colorZones = st.colorZones || {};
@@ -1710,7 +1839,7 @@
     const W = { phone: [390, 760], tablet: [600, 800] }[ui.czDev];
     el.innerHTML = `
       <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div><h1 class="text-2xl font-bold text-slate-900">🎨 Colour Studio</h1>
+        <div><h1 class="text-2xl font-bold text-slate-900">🎨 Theme Studio</h1>
         <p class="text-sm text-slate-500">A to Z colour correction. <strong>Tap any part</strong> of the phone screen → choose one colour or many colours (gradient). Changes save automatically.</p></div>
         <div class="flex flex-wrap gap-2">
           <button id="czPickBtn" class="px-4 py-2 rounded-xl text-sm font-bold"></button>
@@ -1719,6 +1848,10 @@
           <button type="button" data-go-updates class="px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold">✅ Done → Update Manager</button>
         </div>
       </div>
+      <div class="flex flex-wrap items-center gap-1.5 mb-3 p-1.5 rounded-2xl bg-white border border-violet-200 w-fit max-w-full overflow-x-auto">
+        <span class="text-[11px] font-bold text-violet-700 px-2">GO TO PAGE:</span>
+        ${[['home', '🏠 Home'], ['category', '🗂️ Category page'], ['search', '🔍 Search'], ['account', '👤 My account'], ['cart', '🛒 Checkout'], ['pay', '💳 Payment'], ['done', '✅ Order placed']].map(([k, l]) => `<button data-cz-go="${k}" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold ${ui.czPage === k ? 'bg-violet-700 text-white' : 'bg-violet-50 text-violet-800 hover:bg-violet-100'}">${l}</button>`).join('')}
+      </div>
       <div class="flex flex-col xl:flex-row gap-5 items-start">
         <div class="mx-auto xl:mx-0 shrink-0 rounded-[32px] p-2.5 shadow-2xl" style="width:${W[0] + 20}px;background:linear-gradient(160deg,#160f26,#3b1670)">
           <iframe id="czFrame" src="index.html?preview=1&cz=1&t=${Date.now()}" class="block rounded-[24px] bg-white" style="width:${W[0]}px;height:${W[1]}px;border:0"></iframe>
@@ -1726,22 +1859,62 @@
         <div id="czPanel" class="flex-1 min-w-0 w-full"></div>
       </div>`;
     const frame = el.querySelector('#czFrame');
-    const push = () => { try { frame.contentWindow.__czApply && frame.contentWindow.__czApply(st.colorZones); frame.contentWindow.__czPick = ui.czPick; } catch {} };
-    frame.addEventListener('load', () => setTimeout(push, 300));
+    const push = () => { try { frame.contentWindow.__czApply && frame.contentWindow.__czApply(st.colorZones); frame.contentWindow.__czPick = ui.czDrag ? 'drag' : ui.czPick; frame.contentWindow.__czDecor && frame.contentWindow.__czDecor(st); } catch {} };
+    frame.addEventListener('load', () => setTimeout(() => { push(); if (ui.czPage && ui.czPage !== 'home') { try { frame.contentWindow.__czGo(ui.czPage); push(); } catch {} } }, 600));
+    el.querySelectorAll('[data-cz-go]').forEach(b => b.addEventListener('click', () => { ui.czPage = b.dataset.czGo; el.querySelectorAll('[data-cz-go]').forEach(x => { const on = x === b; x.classList.toggle('bg-violet-700', on); x.classList.toggle('text-white', on); x.classList.toggle('bg-violet-50', !on); x.classList.toggle('text-violet-800', !on); }); try { frame.contentWindow.__czGo(ui.czPage); push(); } catch {} }));
     const pickBtn = el.querySelector('#czPickBtn');
     const drawPick = () => { pickBtn.className = `px-4 py-2 rounded-xl text-sm font-bold ${ui.czPick ? 'bg-fuchsia-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-700'}`; pickBtn.textContent = ui.czPick ? '🎯 Pick mode ON — tap a part' : '👆 Browse mode (tap to open pages)'; };
     drawPick();
     pickBtn.addEventListener('click', () => { ui.czPick = !ui.czPick; drawPick(); push(); });
     el.querySelectorAll('[data-cz-dev]').forEach(b => b.addEventListener('click', () => { ui.czDev = b.dataset.czDev; renderAdminColors(el); }));
     el.querySelector('#czReload').addEventListener('click', () => { frame.src = 'index.html?preview=1&cz=1&t=' + Date.now(); });
+    const pushDecor = () => { try { frame.contentWindow.__czDecor && frame.contentWindow.__czDecor(st); } catch {} };
     const save = () => { saveState(); push(); };
+    window.__czStickerMoved = (i, x, y) => { if (st.stickers && st.stickers[i]) { st.stickers[i].x = +x.toFixed(1); st.stickers[i].y = +y.toFixed(1); saveState(); } };
     const panel = el.querySelector('#czPanel');
     const sw = z => { const bg = czBg(z); return bg ? `background:${bg}` : 'background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/10px 10px'; };
     function draw() {
       const id = ui.czZone, name = (CZ_ZONES.find(z => z[0] === id) || [id, id])[1];
       const z = st.colorZones[id] || { colors: [], angle: 135, text: '' };
       const cols = z.colors && z.colors.length ? z.colors : [];
+      const fest = FESTIVALS.find(x => x.id === st.festival);
       panel.innerHTML = `
+        <div class="bg-white rounded-2xl border border-amber-200 p-4 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-2"><div class="font-extrabold text-slate-900">🎊 Festival themes</div>${st.festival ? `<button id="czFestOff" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">Turn off festival</button>` : ''}</div>
+          <div class="text-xs text-slate-500 mb-2">One tap: festival colours + falling decorations (🎄❄️ / 🪔🎆 …) on the customer site.</div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${FESTIVALS.map(f => `<button data-cz-fest="${f.id}" class="shrink-0 text-left px-3 py-2 rounded-xl border ${st.festival === f.id ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-400' : 'border-slate-200 hover:bg-slate-50'}"><span class="block text-lg leading-none">${f.emo.split(' ').slice(0, 3).join('')}</span><span class="block text-xs font-bold text-slate-800 mt-1 whitespace-nowrap">${esc(f.name)}</span><span class="block text-[10px] text-slate-500">${esc(f.when)}</span></button>`).join('')}</div>
+          ${fest ? `<div class="mt-3"><div class="text-[11px] font-bold text-amber-800 mb-1.5">${esc(fest.name)} DESIGNS (60) — tap one</div><div class="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-[150px] overflow-y-auto pr-1">${FEST_DESIGNS(fest).map((d, i) => { const t = czSmartTheme(d[0], d[1]); return `<button data-cz-fd="${i}" title="${esc(d[1])}" class="h-11 rounded-lg overflow-hidden border border-slate-200 hover:ring-2 ring-amber-500 flex flex-col"><span class="h-1/2" style="background:${czBg(t.header)}"></span><span class="h-1/2 flex items-center justify-center text-[10px]" style="background:${czBg(t.page)}">${fest.emo.split(' ')[i % fest.emo.split(' ').length]}</span></button>`; }).join('')}</div></div>` : ''}
+          ${fest ? `<div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1"><div><strong>${esc(fest.name)} is ON.</strong> Emojis to use in notifications & ads: <span class="text-base">${fest.emo}</span></div><div>📸 Photo ideas for Ads: ${esc(fest.photos)}</div></div>` : ''}
+        </div>
+        <div class="bg-white rounded-2xl border border-fuchsia-200 p-4 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-1"><div class="font-extrabold text-slate-900">🎈 Decorations & animations</div>
+            <button id="czDragBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold ${ui.czDrag ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200'}">${ui.czDrag ? '✋ Drag mode ON — move stickers on the phone' : '✋ Move stickers with mouse'}</button></div>
+          <div class="text-xs text-slate-500 mb-3">Add emoji stickers, then drag them anywhere on the phone with the mouse. ${DECO_ANIMS.length} animations to choose from.</div>
+          ${st.festival ? `<div class="flex flex-wrap items-center gap-2 mb-3 p-2 rounded-xl bg-amber-50 border border-amber-200"><label class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><input id="czRain" type="checkbox" class="accent-amber-600" ${st.festRain !== false ? 'checked' : ''}> Festival emojis moving on screen</label>
+            <select id="czFestAnim" class="ml-auto text-xs border border-amber-300 rounded-lg px-2 py-1.5 bg-white max-w-[220px]">${DECO_MOVES.map(([k, n], mi) => `<optgroup label="${n}">${DECO_STYLES.map((x, si) => `<option value="${mi * 10 + si}" ${(st.festAnim == null ? 0 : +st.festAnim) === mi * 10 + si ? 'selected' : ''}>${mi * 10 + si + 1}. ${n} · ${x}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <button id="czStkAdd" class="px-3 py-2 rounded-xl border-2 border-dashed border-fuchsia-300 text-fuchsia-800 text-sm font-bold">＋ Add sticker (emoji)</button>
+            ${(st.stickers || []).length ? `<button id="czStkClear" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Remove all stickers</button>` : ''}
+          </div>
+          <div class="space-y-1.5 max-h-[220px] overflow-y-auto">${(st.stickers || []).map((k, i) => `<div class="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200">
+            <span class="text-2xl w-9 text-center">${k.emo}</span>
+            <select data-stk-anim="${i}" class="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white">${DECO_MOVES.map(([mk, n], mi) => `<optgroup label="${n}">${DECO_STYLES.map((x, si) => `<option value="${mi * 10 + si}" ${(+k.anim || 0) === mi * 10 + si ? 'selected' : ''}>${mi * 10 + si + 1}. ${n} · ${x}</option>`).join('')}</optgroup>`).join('')}</select>
+            <input data-stk-size="${i}" type="range" min="18" max="90" value="${k.size || 36}" class="w-20 accent-fuchsia-600" title="Size">
+            <button data-stk-del="${i}" class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600">✕</button></div>`).join('')}</div>
+        </div>
+        <div class="rounded-2xl p-4 mb-4 text-white shadow-lg" style="background:linear-gradient(135deg,#25094d,#6d28d9 60%,#c026d3)">
+          <div class="flex items-center justify-between gap-2 mb-2"><div class="font-extrabold">✨ Smart Colour Assistant</div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15">colours the whole site for you</span></div>
+          <div class="text-xs text-violet-100 mb-3">Pick one main colour and a mood — it chooses matching colours for all ${CZ_ZONES.length} parts (dark top, light background, buttons, price).</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="czAiBase" type="color" value="${esc(ui.czAiBase || '#6d28d9')}" class="w-11 h-11 rounded-xl cursor-pointer border-2 border-white/40 p-0 bg-transparent">
+            ${CZ_MOODS.map(([k, l]) => `<button data-cz-mood="${k}" class="px-3 py-2 rounded-xl text-xs font-bold ${(ui.czMood || 'premium') === k ? 'bg-white text-violet-800' : 'bg-white/15 text-white hover:bg-white/25'}">${l}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button id="czAiGo" class="px-4 py-2.5 rounded-xl bg-white text-violet-800 text-sm font-extrabold shadow">🪄 Design my site</button>
+            <button id="czAiRand" class="px-4 py-2.5 rounded-xl bg-white/15 text-white text-sm font-bold">🎲 Surprise me</button>
+            ${ui.czUndo ? '<button id="czAiUndo" class="px-4 py-2.5 rounded-xl bg-black/25 text-white text-sm font-bold">↶ Undo</button>' : ''}
+          </div>
+        </div>
         <div class="bg-white rounded-2xl border border-violet-200 shadow-sm p-4 mb-4">
           <div class="flex items-center gap-3 mb-4">
             <span class="w-12 h-12 rounded-xl border border-slate-200 shrink-0" style="${sw(z)}"></span>
@@ -1757,8 +1930,11 @@
           <div class="flex items-center gap-3 mb-4"><span class="text-xs font-bold text-slate-500 w-24">Text colour</span>
             <input id="czText" type="color" value="${esc(z.text || '#1d1d1f')}" class="w-10 h-10 rounded-lg cursor-pointer border-0 p-0">
             <label class="text-xs text-slate-600 flex items-center gap-1.5"><input id="czTextAuto" type="checkbox" class="accent-violet-600" ${z.text ? '' : 'checked'}> Keep original text colour</label></div>
-          <div class="text-xs font-bold text-slate-500 mb-2">✨ PREMIUM PALETTES — tap to apply</div>
-          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${CZ_PRESETS.map(([n, c], i) => `<button data-cz-pre="${i}" class="group text-left"><span class="block h-12 rounded-xl border border-slate-200 group-hover:ring-2 ring-violet-500" style="background:${c.length > 1 ? `linear-gradient(135deg,${c.join(',')})` : c[0]}"></span><span class="block text-[10px] font-semibold text-slate-600 mt-1 truncate">${n}</span></button>`).join('')}</div>
+          <div class="rounded-2xl border border-violet-200 bg-violet-50/50 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3 pt-2 text-[11px]"><span class="font-bold text-violet-800">${(CZ_GROUPS[ui.czGrp || 0][1]).length} designs · tap to use</span><label class="flex items-center gap-1.5 font-bold text-violet-800 cursor-pointer"><input id="czMix" type="checkbox" class="accent-violet-600" ${ui.czMix ? 'checked' : ''}> 🧪 Mix mode (tap adds colours)</label></div>
+            <div class="flex gap-1 overflow-x-auto no-scrollbar p-1.5 bg-white border-b border-violet-100">${CZ_GROUPS.map((g, gi) => `<button data-cz-grp="${gi}" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap ${gi === (ui.czGrp || 0) ? 'bg-violet-700 text-white' : 'text-violet-800 hover:bg-violet-50'}">${g[0]}</button>`).join('')}</div>
+            <div class="p-2.5 grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-2 max-h-[230px] overflow-y-auto">${CZ_GROUPS[ui.czGrp || 0][1].map(([n, c]) => `<button data-cz-pre="${CZ_PRESETS.findIndex(x => x[0] === n && x[1] === c)}" class="group text-left"><span class="block h-11 rounded-xl border border-slate-200 group-hover:ring-2 ring-violet-500" style="background:${c.length > 1 ? `linear-gradient(135deg,${c.join(',')})` : c[0]}"></span><span class="block text-[10px] font-semibold text-slate-600 mt-1 truncate">${n}</span></button>`).join('')}</div>
+          </div>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="flex items-center justify-between mb-2"><div class="text-xs font-bold text-slate-500">ALL PARTS (${CZ_ZONES.length}) — or tap on the phone</div><button id="czResetAll" class="text-xs font-bold text-rose-600">Reset all colours</button></div>
@@ -1773,7 +1949,26 @@
       panel.querySelector('#czAngle')?.addEventListener('input', e => { cur().angle = +e.target.value; panel.querySelector('#czAngleV').textContent = e.target.value + '°'; save(); });
       panel.querySelector('#czText').addEventListener('input', e => { cur().text = e.target.value; panel.querySelector('#czTextAuto').checked = false; save(); });
       panel.querySelector('#czTextAuto').addEventListener('change', e => { if (e.target.checked) { cur().text = ''; save(); } else { cur().text = panel.querySelector('#czText').value; save(); } });
-      panel.querySelectorAll('[data-cz-pre]').forEach(b => b.addEventListener('click', () => { cur().colors = CZ_PRESETS[+b.dataset.czPre][1].slice(); save(); draw(); }));
+      panel.querySelectorAll('[data-cz-grp]').forEach(b => b.addEventListener('click', () => { ui.czGrp = +b.dataset.czGrp; draw(); }));
+      panel.querySelectorAll('[data-cz-pre]').forEach(b => b.addEventListener('click', () => { const pc = CZ_PRESETS[+b.dataset.czPre][1]; const c = cur(); if (ui.czMix) { c.colors = (c.colors || []).concat(pc).slice(-5); } else c.colors = pc.slice(); save(); draw(); }));
+      panel.querySelector('#czMix')?.addEventListener('change', e => { ui.czMix = e.target.checked; });
+      panel.querySelector('#czAiBase')?.addEventListener('input', e => { ui.czAiBase = e.target.value; });
+      panel.querySelectorAll('[data-cz-mood]').forEach(b => b.addEventListener('click', () => { ui.czMood = b.dataset.czMood; draw(); }));
+      const aiApply = () => { ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.colorZones = czSmartTheme(ui.czAiBase || '#6d28d9', ui.czMood || 'premium'); save(); draw(); showToast('✨ New design applied to all parts — tweak any part, or Undo'); };
+      panel.querySelector('#czAiGo')?.addEventListener('click', aiApply);
+      panel.querySelectorAll('[data-cz-fest]').forEach(b => b.addEventListener('click', () => { const f = FESTIVALS.find(x => x.id === b.dataset.czFest); ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.festival = f.id; st.colorZones = czSmartTheme(f.base, f.mood); save(); pushDecor(); draw(); showToast(f.emo.split(' ')[0] + ' ' + f.name + ' theme on'); }));
+      panel.querySelector('#czDragBtn')?.addEventListener('click', () => { ui.czDrag = !ui.czDrag; push(); draw(); showToast(ui.czDrag ? 'Drag the stickers on the phone with your mouse' : 'Drag mode off'); });
+      panel.querySelector('#czRain')?.addEventListener('change', e => { st.festRain = e.target.checked; save(); });
+      panel.querySelector('#czFestAnim')?.addEventListener('change', e => { st.festAnim = +e.target.value; save(); });
+      panel.querySelector('#czStkAdd')?.addEventListener('click', e => openEmojiPicker(e.currentTarget, v => { if (String(v).startsWith('svg:')) return; st.stickers = st.stickers || []; st.stickers.push({ emo: v, x: 40 + Math.random() * 20, y: 30 + Math.random() * 30, size: 40, anim: 20 }); ui.czDrag = true; save(); draw(); showToast('Sticker added — drag it on the phone'); }));
+      panel.querySelector('#czStkClear')?.addEventListener('click', () => { st.stickers = []; save(); draw(); });
+      panel.querySelectorAll('[data-stk-anim]').forEach(sel => sel.addEventListener('change', () => { st.stickers[+sel.dataset.stkAnim].anim = +sel.value; save(); }));
+      panel.querySelectorAll('[data-stk-size]').forEach(r => r.addEventListener('input', () => { st.stickers[+r.dataset.stkSize].size = +r.value; save(); }));
+      panel.querySelectorAll('[data-stk-del]').forEach(b => b.addEventListener('click', () => { st.stickers.splice(+b.dataset.stkDel, 1); save(); draw(); }));
+      panel.querySelectorAll('[data-cz-fd]').forEach(b => b.addEventListener('click', () => { const d = FEST_DESIGNS(fest)[+b.dataset.czFd]; ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.colorZones = czSmartTheme(d[0], d[1]); save(); draw(); }));
+      panel.querySelector('#czFestOff')?.addEventListener('click', () => { st.festival = ''; save(); pushDecor(); draw(); });
+      panel.querySelector('#czAiRand')?.addEventListener('click', () => { ui.czAiBase = czHex(Math.floor(Math.random() * 360), 70, 45); ui.czMood = CZ_MOODS[Math.floor(Math.random() * CZ_MOODS.length)][0]; aiApply(); });
+      panel.querySelector('#czAiUndo')?.addEventListener('click', () => { st.colorZones = ui.czUndo || {}; ui.czUndo = null; save(); draw(); });
       panel.querySelector('#czResetOne').addEventListener('click', () => { delete st.colorZones[id]; save(); draw(); });
       panel.querySelector('#czResetAll').addEventListener('click', () => { if (!confirm('Reset all colours to the original design?')) return; st.colorZones = {}; save(); draw(); });
       panel.querySelectorAll('[data-cz-zone]').forEach(b => b.addEventListener('click', () => { ui.czZone = b.dataset.czZone; draw(); }));
@@ -2984,6 +3179,8 @@
   const SA_EMOJI = {
     'Offers': '🎉 🔥 ⚡ 💥 ✨ 🌟 ⭐ 💯 🏷️ 💰 💸 🪙 🎁 🎊 🛍️ 🛒 🆕 🆓 🔖 📢 📣 🔔 ⏰ ⌛ 🚚 🛵 📦 ✅ 👍 🙏 ❤️ 💚 👉 👇 ☝️ 🤩 😍 😋 🥳'.split(' '),
     'Grocery': '🍚 🌾 🫘 🥜 🌶️ 🧂 🧄 🧅 🫒 🥥 🍯 🧈 🥛 🧀 🥚 🍞 🥐 🍪 🍫 🍬 🍭 🧃 🥤 ☕ 🍵 🍎 🍌 🍊 🍇 🥭 🍍 🍋 🥕 🍅 🥔 🥦 🌽 🥒 🍆 🧴 🧼 🧽 🪥 🧻 🪔 🕯️'.split(' '),
+    'Christmas': '🎄 🎅 🤶 ❄️ ☃️ ⛄ 🎁 🔔 🦌 🌟 ⭐ 🕯️ 🍪 🥛 🧦 🎀 🛷 🍰 🎶 ✨'.split(' '),
+    'Festivals': '🪔 🎆 🎇 🧨 🌾 ☀️ 🍚 🐄 🍯 🎋 🌼 🥭 🍌 🌸 🐘 🌺 🦚 🧈 🪈 🌙 🕌 🤲 🎨 🌈 🇮🇳 🕉️ 🔱 📿 🥳 🎉 🍾 ❤️ 🌹 🍫 🛶 🔥 🌕'.split(' '),
     'Festive': '🪔 🎆 🎇 🧨 🌸 🌼 🌺 🌻 🍂 🎄 🎅 🐄 🌾 🌞 🌙 🎈 🎀 🏆 👑 💎 🕉️ 🙏 💐 🥭 🍬 🎂 🍰'.split(' ')
   };
   // small popup: pick an emoji (or a line icon when withIcons) → onPick(value)
@@ -3179,6 +3376,7 @@
     ['🌧️', 'Rainy day delivery', 'Stay home — we deliver your groceries to your door.'],
     ['🎂', 'Special day offer', 'Celebrate with us — special prices on sweets and snacks today.']
   ];
+  const NOTIF_ASK_DEFAULTS = { on: true, title: 'Get offers & order updates on your phone?', body: 'We will tell you when your order is on the way and when prices drop. No spam.', yes: 'Allow notifications', no: 'Not now', days: 3, max: 4 };
   const AUTO_MSG_DEFAULTS = {
     welcome: { on: true, every: 'daily', title: '👋 Welcome to Sathya Stores', body: 'Wholesale prices on every grocery item — door delivery in Erode.' },
     cart: { on: true, title: '🛒 Your cart is waiting', body: 'You left items in your cart. Tap to finish your order.' },
@@ -3194,7 +3392,12 @@
     const AUTO_LABEL = { welcome: ['Welcome message', 'Shown when a customer opens the site — choose how often below.'], cart: ['Cart reminder', 'When a customer comes back and still has items in the cart.'], combo: ['New combo alert', 'When you publish a combo the customer has not seen yet.'] };
     el.innerHTML = `
       <div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🔔 Notifications</h1>
-      <p class="text-sm text-slate-500">Write an offer message and see it on the phone above before it goes live.</p></div>
+      <p class="text-sm text-slate-500">Two kinds: <strong>In-app</strong> (shown inside the website) and <strong>Push</strong> (comes on the phone’s notification bar, even when the site is closed).</p></div>
+      <div class="inline-flex p-1 rounded-2xl bg-violet-100 mb-5 gap-1">
+        <button type="button" data-nt-tab="inapp" class="px-4 py-2.5 rounded-xl text-sm font-bold ${ui.ntTab !== 'push' ? 'bg-white text-violet-800 shadow' : 'text-violet-700'}">📱 In-app notifications <span class="block text-[10px] font-semibold opacity-70">inside the website</span></button>
+        <button type="button" data-nt-tab="push" class="px-4 py-2.5 rounded-xl text-sm font-bold ${ui.ntTab === 'push' ? 'bg-white text-violet-800 shadow' : 'text-violet-700'}">📲 Push notifications <span class="block text-[10px] font-semibold opacity-70">phone notification bar</span></button>
+      </div>
+      <style>.nt-push [data-ntsec="inapp"], .nt-inapp [data-ntsec="push"] { display:none !important; }</style>
       <div class="sticky top-0 z-20 -mx-4 sm:mx-0 px-4 sm:px-0 pb-3 pt-1 mb-4" style="background:linear-gradient(#f5f4f9 85%,transparent)">
         <div class="rounded-2xl border-2 border-dashed border-amber-300 bg-white p-3">
           <div class="text-xs font-extrabold text-amber-800 tracking-wide mb-2">👁️ LIVE PREVIEW</div>
@@ -3218,8 +3421,27 @@
         </div>
       </div>
       ${publishBoxHtml('these notifications')}
+      <div data-ntsec="push">${(() => { const na = { ...NOTIF_ASK_DEFAULTS, ...(st.notifAsk || {}) }; return `
+      <form id="naForm" class="bg-white rounded-2xl border border-violet-200 p-4 mb-5 space-y-3 text-sm">
+        <div class="flex items-center justify-between gap-3"><div><div class="font-bold text-slate-900">🔔 “Allow notifications” request + reminder</div><div class="text-xs text-slate-500">Push messages only reach customers who tapped Allow. This card asks them — and reminds them again if they said “Not now”.</div></div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" name="on" ${na.on ? 'checked' : ''} class="sr-only peer" /><span class="w-12 h-7 rounded-full bg-slate-300 peer-checked:bg-violet-600 transition"></span><span class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full transition peer-checked:translate-x-5"></span></label></div>
+        <div class="grid md:grid-cols-[1fr_260px] gap-4">
+          <div class="space-y-2">
+            <input name="title" value="${esc(na.title)}" maxlength="80" class="w-full border border-slate-300 rounded-xl px-3 py-2.5" placeholder="Question" />
+            <textarea name="body" maxlength="160" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2.5" placeholder="Small text">${esc(na.body)}</textarea>
+            <div class="grid grid-cols-2 gap-2"><input name="yes" value="${esc(na.yes)}" maxlength="30" class="border border-slate-300 rounded-xl px-3 py-2.5" placeholder="Allow button" /><input name="no" value="${esc(na.no)}" maxlength="30" class="border border-slate-300 rounded-xl px-3 py-2.5" placeholder="No button" /></div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs text-slate-600">If they say “Not now”, ask again after<select name="days" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white">${[1, 2, 3, 5, 7, 15, 30].map(d => `<option value="${d}" ${+na.days === d ? 'selected' : ''}>${d} day${d > 1 ? 's' : ''}</option>`).join('')}</select></label>
+              <label class="text-xs text-slate-600">Ask at most<select name="max" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white">${[1, 2, 3, 4, 6, 10].map(d => `<option value="${d}" ${+na.max === d ? 'selected' : ''}>${d} time${d > 1 ? 's' : ''}</option>`).join('')}</select></label>
+            </div>
+            <div class="flex gap-2"><button class="px-5 py-2.5 rounded-xl bg-violet-700 text-white font-bold">Save</button><button type="button" id="naPreview" class="px-4 py-2.5 rounded-xl bg-violet-50 border border-violet-200 text-violet-800 font-bold">▶ Preview on this screen</button></div>
+            <div class="text-[11px] text-slate-500">Customers who blocked notifications see a “How to turn on” help inside My account.</div>
+          </div>
+          <div class="rounded-2xl p-4 text-center" style="background:linear-gradient(160deg,#25094d,#4c1d95)"><div class="bg-white rounded-2xl p-4 shadow-xl"><div class="text-3xl mb-1">🔔</div><div class="font-extrabold text-slate-900 text-[15px] leading-snug">${esc(na.title)}</div><div class="text-[11px] text-slate-500 mt-1">${esc(na.body)}</div><div class="mt-3 py-2 rounded-xl bg-violet-700 text-white text-xs font-bold">${esc(na.yes)}</div><div class="mt-1 py-1.5 text-xs text-slate-500">${esc(na.no)}</div></div></div>
+        </div>
+      </form>`; })()}</div>
       <form id="ntForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
-        <div class="font-bold text-slate-900">✍️ New offer message</div>
+        <div class="font-bold text-slate-900"><span data-ntsec="inapp">✍️ New in-app message (banner inside the website)</span><span data-ntsec="push">📲 New push message (phone notification bar)</span></div>
         <div><div class="text-xs font-bold text-slate-500 mb-1.5">⚡ READY MESSAGES (${NT_TEMPLATES.length}) — tap one to fill, then change date & time</div>
           <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${NT_TEMPLATES.map(([ic, t], i) => `<button type="button" data-nt-tpl="${i}" class="shrink-0 px-3 py-2 rounded-xl border border-violet-200 bg-violet-50 text-violet-900 text-xs font-bold whitespace-nowrap hover:bg-violet-100">${ic} ${esc(t)}</button>`).join('')}</div></div>
         <div class="flex gap-2"><input name="title" required maxlength="60" placeholder="Title (e.g. 🎉 Diwali offer — 10% OFF)" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-3 text-base" /><button type="button" data-nt-emj="title" title="Add emoji" class="w-12 shrink-0 rounded-xl border border-slate-300 text-xl">😊</button></div>
@@ -3232,7 +3454,7 @@
             ${[['title', 'Title'], ['body', 'Message'], ['icon', 'Icon']].map(([k, l]) => `<label class="grid grid-cols-[64px_1fr] items-center gap-2"><span class="text-xs text-slate-600">${l}</span>${animSelect(`data-nt-anim="${k}"`, k === 'icon' ? 'tada' : k === 'title' ? 'slideUp' : 'fadeIn')}</label>`).join('')}</div>
         </div>
         <select name="cat" class="w-full border border-slate-300 rounded-xl px-3 py-3 bg-white"><option value="">When tapped: open home page</option><option value="__combo">When tapped: open Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}" ${catOff(c.id) ? 'disabled' : ''}>When tapped: open ${esc(c.name)}${catOff(c.id) ? ' (switched off)' : ''}</option>`).join('')}</select>
-        <div class="rounded-xl bg-violet-50 border border-violet-200 p-3 space-y-2">
+        <div data-ntsec="inapp" class="rounded-xl bg-violet-50 border border-violet-200 p-3 space-y-2">
           <div class="text-xs font-bold text-violet-800">⏰ WHEN TO SEND</div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
             <label class="text-xs text-slate-600">Date (calendar)<input type="date" name="sdate" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white text-base" /></label>
@@ -3242,16 +3464,16 @@
           <div class="text-[11px] text-violet-700">Leave date & time empty to send now. Example: set 8:00 AM → customers see it from 8:00 AM.</div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add to the shop</button>
-          <button type="button" id="ntPush" class="px-4 py-3 rounded-xl text-white font-bold" style="background:#e54b4d">📲 Send to all phones</button>
-          <button type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
+          <button data-ntsec="inapp" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add to the shop</button>
+          <button data-ntsec="push" type="button" id="ntPush" class="px-4 py-3 rounded-xl text-white font-bold" style="background:#e54b4d">📲 Send to all phones</button>
+          <button data-ntsec="push" type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
         </div>
         <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-1">
-          <div><strong>Add to the shop</strong> → shows inside the site and in My account (after the update from <strong>Update Manager</strong>).</div>
-          <div><strong>Send to all phones</strong> → copies your text and opens OneSignal. Paste the title and message there and press Send — it reaches customers who allowed notifications, even when the site is closed.</div>
+          <div data-ntsec="inapp"><strong>Add to the shop</strong> → shows inside the site and in My account (after the update from <strong>Update Manager</strong>).</div>
+          <div data-ntsec="push"><strong>Send to all phones</strong> → copies your text and opens OneSignal. Paste the title and message there and press Send — it reaches customers who allowed notifications, even when the site is closed.</div>
         </div>
       </form>
-      <form id="amForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
+      <form id="amForm" data-ntsec="inapp" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
         <div class="flex items-center justify-between"><div class="font-bold text-slate-900">⚡ Automatic messages</div><button class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">Save</button></div>
         ${Object.keys(AUTO_MSG_DEFAULTS).map(k => { const m = st.autoMsgs[k]; return `
           <div class="rounded-xl border ${m.on ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-slate-50'} p-3 space-y-2">
@@ -3265,13 +3487,21 @@
           </div>`; }).join('')}
         <div class="text-xs text-slate-500">These show inside the shop by themselves. Press Save, then open <strong>Update Manager</strong>.</div>
       </form>
-      <div class="font-bold text-slate-900 mb-2">Offer messages in the shop (${st.notices.length})</div>
+      <div data-ntsec="inapp"><div class="font-bold text-slate-900 mb-2">In-app messages in the shop (${st.notices.length})</div>
       <div class="space-y-2">${st.notices.map((n, i) => `
         <div class="bg-white rounded-xl border ${n.active === false ? 'border-slate-200 opacity-60' : 'border-amber-300'} p-3 flex items-start gap-3">
           <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 flex items-center justify-center">${saIcon(n.icon || '🔔', 20, '#92400e')}</span>
           <div class="flex-1 min-w-0"><div class="font-bold text-slate-900">${esc(n.title)}</div><div class="text-xs text-slate-600">${esc(n.body)}</div><div class="text-[11px] text-slate-400 mt-1">${n.repeat === 'daily' ? '🔁 Every day ' + new Date(n.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' (from ' + new Date(n.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ')' : (new Date(n.at) > new Date() ? '⏰ Scheduled: ' : '') + when(n.at)}${n.cat ? ' • opens ' + esc(n.cat === '__combo' ? 'Combo offers' : (state.categories.find(c => c.id === n.cat) || {}).name || '') : ''}</div></div>
           <div class="flex flex-col gap-1"><button data-nt-toggle="${i}" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${n.active === false ? 'Show' : 'Hide'}</button><button data-nt-del="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Delete</button></div>
-        </div>`).join('') || '<div class="text-sm text-slate-400">Nothing yet.</div>'}</div>`;
+        </div>`).join('') || '<div class="text-sm text-slate-400">Nothing yet.</div>'}</div></div>`;
+    el.classList.remove('nt-push', 'nt-inapp'); el.classList.add(ui.ntTab === 'push' ? 'nt-push' : 'nt-inapp');
+    el.querySelectorAll('[data-nt-tab]').forEach(b => b.addEventListener('click', () => { ui.ntTab = b.dataset.ntTab; renderAdminNotify(el); }));
+    el.querySelector('#naForm')?.addEventListener('submit', e => {
+      e.preventDefault(); const fd = new FormData(e.target);
+      st.notifAsk = { on: fd.get('on') === 'on', title: String(fd.get('title') || '').trim() || NOTIF_ASK_DEFAULTS.title, body: String(fd.get('body') || '').trim(), yes: String(fd.get('yes') || '').trim() || NOTIF_ASK_DEFAULTS.yes, no: String(fd.get('no') || '').trim() || NOTIF_ASK_DEFAULTS.no, days: +fd.get('days') || 3, max: +fd.get('max') || 4 };
+      saveState(); showToast('Saved — open Update Manager to send it live'); renderAdminNotify(el);
+    });
+    el.querySelector('#naPreview')?.addEventListener('click', () => showNotifAskCard({ ...NOTIF_ASK_DEFAULTS, ...(st.notifAsk || {}) }, () => {}));
     const f = el.querySelector('#ntForm');
     el.querySelectorAll('[data-nt-tpl]').forEach(b => b.addEventListener('click', () => {
       const [ic, t, bd] = NT_TEMPLATES[+b.dataset.ntTpl];
@@ -4363,34 +4593,48 @@
     };
     setTimeout(go, 1500);
   }
-  // "Want to be notified?" card — asked once, after the account sheet is done
+  // "Allow notifications" card (text from admin) — with reminder: asks again after N days if the customer said "Not now"
+  function showNotifAskCard(na, onAnswer) {
+    document.getElementById('sfNotifAsk')?.remove();
+    const w = document.createElement('div');
+    w.id = 'sfNotifAsk';
+    w.className = 'fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-4 sm:p-6';
+    w.innerHTML = `<div class="absolute inset-0 bg-[#14062e]/60 backdrop-blur-[2px]"></div>
+      <div class="relative w-full max-w-sm bg-white rounded-[28px] shadow-2xl overflow-hidden text-center" style="animation:sfSheetUp .35s cubic-bezier(.2,.9,.3,1.2)">
+        <style>@keyframes sfSheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes sfBell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-5deg)}}</style>
+        <div class="pt-7 pb-4" style="background:linear-gradient(160deg,#25094d,#5124a3)">
+          <span class="inline-flex w-20 h-20 rounded-full items-center justify-center bg-white/10 ring-4 ring-white/10">
+            <svg class="w-12 h-12" viewBox="0 0 64 64" style="animation:sfBell 1.2s ease-in-out .3s 3;transform-origin:32px 8px"><path d="M32 8a4 4 0 0 1 4 4v1.5c8 2 13 9 13 17.5v10l5 6H10l5-6V31c0-8.5 5-15.5 13-17.5V12a4 4 0 0 1 4-4Z" fill="#fcd34d" stroke="#f59e0b" stroke-width="2"/><path d="M26 50a6 6 0 0 0 12 0" fill="#f59e0b"/><circle cx="48" cy="14" r="7" fill="#ef4444"/></svg>
+          </span>
+          <div class="mt-3 flex justify-center gap-1.5 text-[10px] font-bold text-violet-100"><span class="px-2 py-1 rounded-full bg-white/10">🚚 Order updates</span><span class="px-2 py-1 rounded-full bg-white/10">🏷️ Price drops</span><span class="px-2 py-1 rounded-full bg-white/10">🎁 Offers</span></div>
+        </div>
+        <div class="px-6 pt-5 pb-2 text-[19px] font-extrabold text-slate-900 leading-snug">${esc(na.title)}</div>
+        ${na.body ? `<div class="px-6 pb-4 text-[13px] text-slate-500">${esc(na.body)}</div>` : ''}
+        <div class="px-5 pb-2"><button type="button" data-na="yes" class="w-full py-3.5 rounded-2xl text-white text-[16px] font-bold shadow-lg" style="background:linear-gradient(180deg,#6d28d9,#4c1d95)">${esc(na.yes)}</button></div>
+        <button type="button" data-na="no" class="w-full py-3 mb-2 text-[14px] font-semibold text-slate-500">${esc(na.no)}</button>
+      </div>`;
+    document.body.appendChild(w);
+    w.addEventListener('click', e => { const b = e.target.closest('[data-na]'); if (!b && e.target.closest('.relative')) return; w.remove(); onAnswer(b ? b.dataset.na : 'no'); });
+  }
   function maybeAskNotify() {
-    if (IS_ADMIN_LINK() || !('Notification' in window) || Notification.permission !== 'default') return;
-    try { if (localStorage.getItem('sathya_notif_asked')) return; } catch {}
+    if (IS_ADMIN_LINK() || IS_PREVIEW || !('Notification' in window) || Notification.permission !== 'default') return;
+    const store = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || {};
+    const na = { ...NOTIF_ASK_DEFAULTS, ...(store.notifAsk || {}) };
+    if (na.on === false) return;
+    let rec = {}; try { rec = JSON.parse(localStorage.getItem('sathya_notif_ask') || '{}') || {}; } catch {}
+    try { if (!rec.n && localStorage.getItem('sathya_notif_asked')) rec = { n: 1, last: 0 }; } catch {}
+    const n = rec.n || 0;
+    if (n >= (+na.max || 4)) return;
+    if (n && Date.now() - (rec.last || 0) < (+na.days || 3) * 864e5) return;
     const go = () => {
-      if (document.getElementById('introRoot') || ui.sfProfileOpen || ui.sfCartOpen || ui.sfPayOpen) return setTimeout(go, 800);
+      if (document.getElementById('introRoot') || ui.sfProfileOpen || ui.sfCartOpen || ui.sfPayOpen || document.getElementById('orderDone')) return setTimeout(go, 800);
       if (document.getElementById('sfNotifAsk')) return;
-      try { localStorage.setItem('sathya_notif_asked', '1'); } catch {}
-      const w = document.createElement('div');
-      w.id = 'sfNotifAsk';
-      w.className = 'fixed inset-0 z-[80] flex items-center justify-center p-6';
-      w.innerHTML = `<div class="absolute inset-0 bg-slate-900/50"></div>
-        <div class="relative w-full max-w-xs bg-white rounded-3xl shadow-2xl overflow-hidden text-center" style="animation:sfSheetUp .3s ease-out">
-          <style>@keyframes sfSheetUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}@keyframes sfBell{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}</style>
-          <div class="pt-7 pb-3 flex justify-center"><span class="w-24 h-24 rounded-full flex items-center justify-center" style="background:radial-gradient(circle,#ecfdf5 60%,transparent 61%)">
-            <svg class="w-16 h-16" viewBox="0 0 64 64" style="animation:sfBell 1.2s ease-in-out .3s 2;transform-origin:32px 8px"><path d="M32 8a4 4 0 0 1 4 4v1.5c8 2 13 9 13 17.5v10l5 6H10l5-6V31c0-8.5 5-15.5 13-17.5V12a4 4 0 0 1 4-4Z" fill="#fcd34d" stroke="#1f2937" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 51a7 7 0 0 0 14 0" fill="#fbbf24" stroke="#1f2937" stroke-width="2.5"/><path d="M24 22c1.5-3 4-4.5 6-5" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="12" cy="16" r="1.6" fill="#f59e0b"/><circle cx="53" cy="14" r="1.8" fill="#a78bfa"/><circle cx="56" cy="30" r="1.4" fill="#f97316"/><circle cx="8" cy="32" r="1.4" fill="#10b981"/></svg></span></div>
-          <div class="px-6 pb-5 text-[18px] font-extrabold text-slate-900 leading-snug">${Lx('Want to be notified about your orders and amazing offers?', 'உங்கள் ஆர்டர்கள் மற்றும் சிறந்த சலுகைகள் பற்றி தெரிந்துகொள்ள வேண்டுமா?')}</div>
-          <button type="button" data-na="yes" class="w-full py-3.5 border-t border-slate-100 text-[16px] font-bold" style="color:#0c831f">${Lx('Enable notifications', 'அறிவிப்புகளை இயக்கு')}</button>
-          <button type="button" data-na="no" class="w-full py-3.5 border-t border-slate-100 text-[15px] text-slate-500">${Lx('No, thanks', 'வேண்டாம், நன்றி')}</button>
-        </div>`;
-      document.body.appendChild(w);
-      w.addEventListener('click', async e => {
-        const b = e.target.closest('[data-na]'); if (!b) return;
-        w.remove();
-        if (b.dataset.na === 'yes') {
-          const ok = await askNotifyPermission();
-          showToast(ok ? Lx('Notifications on — we will tell you about offers', 'அறிவிப்புகள் இயக்கப்பட்டன') : Lx('Notifications are blocked in your browser settings', 'உலாவி அமைப்பில் அறிவிப்புகள் தடுக்கப்பட்டுள்ளன'), ok ? 'success' : 'error');
-        }
+      try { localStorage.setItem('sathya_notif_ask', JSON.stringify({ n: n + 1, last: Date.now() })); localStorage.setItem('sathya_notif_asked', '1'); } catch {}
+      showNotifAskCard(n ? { ...na, title: '🔔 ' + na.title } : na, async ans => {
+        if (ans !== 'yes') return;
+        const ok = await askNotifyPermission();
+        if (ok) { try { localStorage.setItem('sathya_notif_ask', JSON.stringify({ n: 99, last: Date.now() })); } catch {} }
+        showToast(ok ? Lx('Notifications on — we will tell you about offers', 'அறிவிப்புகள் இயக்கப்பட்டன') : Lx('Notifications are blocked — see My account to turn them on', 'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன — My account-ல் பார்க்கவும்'), ok ? 'success' : 'error');
       });
     };
     setTimeout(go, 1200);
@@ -4467,7 +4711,7 @@
 
     const isHome = ui.sfCategory === 'all' && !q;
     document.body.style.background = '#efe6ff';
-    applyColorZones((state.stores.find(x => x.id === LIVE_CONFIG.storeId) || {}).colorZones);
+    { const __st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || {}; applyColorZones(__st.colorZones); const __dk = JSON.stringify([__st.festival || '', __st.festAnim, __st.festRain, __st.stickers || []]); if (__dk !== window.__festOn) { window.__festOn = __dk; renderDecor(__st); } }
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const catView = !isHome && (ui.sfCatSearch ? ui.sfCategory !== 'all' : (!q && !ui.sfSearchOpen));
     const hasPhoto = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code]));
@@ -4789,6 +5033,11 @@
               </div>
               <button type="button" id="sfProfClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
             </div>
+            ${('Notification' in window) && Notification.permission !== 'granted' ? `<div class="mt-3 rounded-2xl border ${Notification.permission === 'denied' ? 'border-rose-200 bg-rose-50' : 'border-violet-200 bg-white'} p-3 flex items-center gap-3">
+              <span class="text-2xl">🔔</span>
+              <div class="flex-1 min-w-0 text-[12px] leading-snug ${Notification.permission === 'denied' ? 'text-rose-700' : 'text-slate-600'}">${Notification.permission === 'denied' ? Lx('Notifications are blocked. Tap 🔒 next to the website address → Notifications → Allow.', 'அறிவிப்புகள் தடுக்கப்பட்டுள்ளன. முகவரிக்கு அருகில் உள்ள 🔒 → Notifications → Allow.') : Lx('Get order updates and offers on your phone.', 'ஆர்டர் மற்றும் சலுகை அறிவிப்புகள் பெறுங்கள்.')}</div>
+              ${Notification.permission === 'default' ? `<button type="button" id="sfProfNotif" class="shrink-0 px-3 py-2 rounded-xl text-white text-xs font-bold" style="background:#6d28d9">${Lx('Turn on', 'இயக்கு')}</button>` : ''}
+            </div>` : ''}
             <div class="space-y-2.5 mt-3">
               <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
               <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
@@ -5045,6 +5294,7 @@
       const big = document.getElementById('sfProfAvatar'); if (big) big.innerHTML = avatarSvg(i, 'w-full h-full');
       const hb = document.querySelector('#btnSfProfile > span'); if (hb) hb.innerHTML = avatarSvg(i, 'w-full h-full');
     }));
+    document.getElementById('sfProfNotif')?.addEventListener('click', async () => { const ok = await askNotifyPermission(); showToast(ok ? Lx('Notifications on', 'அறிவிப்புகள் இயக்கப்பட்டன') : Lx('Blocked in browser settings', 'உலாவி அமைப்பில் தடுக்கப்பட்டது'), ok ? 'success' : 'error'); renderStorefront(); });
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
     document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => openNoticeTarget(liveNotices(store).find(n => n.id === b.dataset.notice))));
@@ -5642,7 +5892,7 @@
 
   // ---- Quick checkout: no form. Details come from My account, payment from "PAY USING". ----
   function goWhatsApp(store, order) {
-    if (!store.whatsappNumber) return;
+    if (!store.whatsappNumber || IS_PREVIEW) return;
     // let the customer see "Order Placed Successfully" first; after WhatsApp, the same screen comes back
     try { sessionStorage.setItem('sathya_done_order', order.id); } catch {}
     setTimeout(() => { location.href = orderWhatsAppLink(store, order); }, 2300);
@@ -5791,7 +6041,7 @@
   function upiLink(store, order) {
     // merchant (P2M) pay link: needs mc (merchant code) + tr (unique transaction ref), otherwise Paytm / GPay / PhonePe fail the payment
     const tr = ('SS' + String(order.id).replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).toUpperCase().slice(0, 35);
-    const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, mc: store.upiMc || LIVE_CONFIG.upiMc || '5411', tr, tn: `Order ${order.id}`, am: Number(order.totalAmount).toFixed(2), cu: 'INR' });
+    const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, ...((store.upiMc || LIVE_CONFIG.upiMc) ? { mc: store.upiMc || LIVE_CONFIG.upiMc } : {}), tr, tn: `Order ${order.id}`, am: Number(order.totalAmount).toFixed(2), cu: 'INR' });
     return `upi://pay?${p.toString().replace(/\+/g, '%20').replace(/%40/g, '@')}`;
   }
 
@@ -5890,7 +6140,7 @@
     const wa = el.querySelector('#btnWaSend');
     if (wa) {
       wa.addEventListener('click', () => { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } });
-      if (!opts.noAutoWa) { try { const w = window.open(wa.href, '_blank'); if (w) { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } } } catch {} }
+      if (!opts.noAutoWa && !opts.preview && !IS_PREVIEW) { try { const w = window.open(wa.href, '_blank'); if (w) { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } } } catch {} }
     }
   }
 
