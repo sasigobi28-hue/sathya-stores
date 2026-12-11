@@ -196,6 +196,11 @@
     body.adm #adminContent .divide-slate-100 > * + * { border-color:#f0eef5 !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 { background:linear-gradient(135deg,#faf7ff,#f3edff) !important; border:1px solid #e4d8fb !important; border-radius:18px !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 .text-emerald-900 { color:#3b1d6e !important; }
+    /* fix42: light purple inside the category page + frosted (see-through) search bar */
+    .zc, .zc > .flex-1 { background:#f6f0ff !important; }
+    .zc .zc-img { background:#fff; border-color:#e6dcf8; }
+    .zc-search { background:rgba(246,240,255,.55); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-bottom:1px solid rgba(125,43,196,.12); }
+    .zc-search input { background:rgba(255,255,255,.72); border:1px solid rgba(125,43,196,.25); box-shadow:0 6px 20px -12px rgba(91,33,182,.45); }
     /* fix41: category page — quick-commerce look */
     .zc-card { font-family:'Inter',system-ui,sans-serif; }
     .zc-img { border:1px solid #e6e8ee; border-radius:14px; background:#fff; }
@@ -4051,7 +4056,7 @@
     if (ui.sfSort === 'name_desc') catalog.sort((a, b) => sk(b).localeCompare(sk(a)));
     else if (ui.sfSort === 'name_asc') catalog.sort((a, b) => sk(a).localeCompare(sk(b)));
     // nothing found → show chocolates & biscuits instead of an empty page
-    const noHits = Boolean(q) && catalog.length === 0;
+    const noHits = Boolean(q) && (catalog.length === 0 || (exactCount === 0 && q.replace(/\s/g, '').length >= 5));
     const suggest = noHits ? (() => { const cs = storeCategories.filter(c => /chocolate|biscuit|cookie|snack|sweet/i.test(c.name)).map(c => c.id); return (ui.__allCat || []).filter(p => p.available && p.stock > 0 && (cs.includes(p.categoryId) || /chocolate|biscuit|cookie/i.test(p.name))).sort((a, b) => { const hp = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code])); return hp(b) - hp(a); }).slice(0, 24); })() : [];
     if (q) {
       const rank = p => { const n = (p.name || '').toLowerCase(); return n.startsWith(q) ? 0 : n.split(/[\s(]+/).some(w => w.startsWith(qWords[0])) ? 1 : 2; };
@@ -4061,7 +4066,7 @@
     const isHome = ui.sfCategory === 'all' && !q;
     document.body.style.background = '#fffaf2';
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
-    const catView = !isHome && !q && !ui.sfSearchOpen;
+    const catView = !isHome && (ui.sfCatSearch ? ui.sfCategory !== 'all' : (!q && !ui.sfSearchOpen));
     const hasPhoto = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code]));
     const locText = [ui.sfLocation.area, ui.sfLocation.city, ui.sfLocation.pincode].filter(Boolean).join(', ');
     const GREEN = '#0c831f';
@@ -4140,8 +4145,13 @@
         <div class="max-w-7xl mx-auto h-14 pl-1 pr-2 flex items-center gap-1">
           <button data-sf-cat="all" class="sf-cat-btn w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="${L('Back', 'பின்')}"><svg class="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
           <h1 class="flex-1 min-w-0 truncate text-[20px] font-semibold text-[#1d1d1f] tracking-[-.01em]">${ui.sfCategory === '__all' ? t('allProducts') : esc(catName(storeCategories.find(c => c.id === ui.sfCategory) || { name: '' }))}</h1>
-          <button id="btnSfSearchIcon" class="w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="Search"><svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg></button>
+          <button id="btnSfCatSearch" class="w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="Search"><svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg></button>
         </div>
+        ${ui.sfCatSearch ? `<div class="zc-search absolute left-0 right-0 top-full px-3 py-2.5">
+          <div class="relative"><svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6b6f78]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg>
+          <input id="sfSearchCat" type="text" enterkeyhint="search" autocomplete="off" value="${esc(ui.sfSearch)}" placeholder="${L('Search for atta, dal, sugar and more', 'ஆட்டா, பருப்பு, சர்க்கரை தேடுங்கள்')}" class="w-full h-12 rounded-xl pl-11 pr-11 text-[16px] text-[#1d1d1f] placeholder-[#8a8e97] focus:outline-none" />
+          <button id="btnSfCatSearchX" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#6b6f78] text-xl" aria-label="Close">×</button></div>
+        </div>` : ''}
       </header>` : `
       <!-- Storefront Header (quick-commerce style) -->
       <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#ffd23f 0%,#ffe27a 55%,#fff0b8 100%)">
@@ -4314,7 +4324,7 @@
           const curIds = new Set(catalog.map(p => p.id));
           return `
           <div class="flex zc">
-            <aside id="sfAside" class="w-[76px] sm:w-[92px] shrink-0 sticky top-14 self-start h-[calc(100vh-56px)] overflow-y-auto no-scrollbar bg-white border-r border-[#eceef2] pb-28 pt-2 px-1">
+            <aside id="sfAside" class="w-[76px] sm:w-[92px] shrink-0 sticky top-14 self-start h-[calc(100vh-56px)] overflow-y-auto no-scrollbar bg-white border-r border-[#eceef2] pb-28 ${ui.sfCatSearch ? 'pt-[76px]' : 'pt-2'} px-1">
               ${side.map(c => {
                 const on = ui.sfCategory === c.id;
                 const ph = c.id === '__all' ? null : (byCat[c.id] || []).find(hasPhoto);
@@ -4328,8 +4338,15 @@
             </aside>
             <div class="flex-1 min-w-0 bg-white">
               <div id="sfResults" class="scroll-mt-16"></div>
-              <div class="px-3 pt-4 pb-6">
-                ${catalog.length === 0 ? `<div class="p-10 text-center text-[#6b6f78] text-sm">${t('noMatch')}</div>` : `
+              <div class="px-3 ${ui.sfCatSearch ? 'pt-[78px]' : 'pt-4'} pb-6">
+                ${q ? `<div class="mb-3 text-[13px] text-[#6b6f78]">${catalog.length} ${t('products')} ${L('for', '')} “${esc(ui.sfSearch.trim())}”</div>` : ''}
+                ${q && noHits ? `<div class="mb-4 rounded-2xl border border-[#e4d6fb] bg-white p-3">
+                  <div class="text-[14px] font-semibold text-[#1d1d1f]">${L('Couldn’t find', 'கிடைக்கவில்லை')} “${esc(ui.sfSearch.trim())}” 🤔</div>
+                  <div class="text-[13px] text-[#6b6f78] mt-0.5">${L('Check the spelling. These are available — chocolates & biscuits 🍫🍪', 'எழுத்துப்பிழையை சரிபாருங்கள். இவை இருக்கின்றன — சாக்லேட் & பிஸ்கட் 🍫🍪')}</div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5 mb-6">${suggest.map(p => zcard(p)).join('')}</div>
+                ${catalog.length ? `<div class="mb-3 text-[15px] font-semibold text-[#1d1d1f]">${L('Similar names', 'இதே போன்ற பெயர்கள்')}</div>` : ''}` : ''}
+                ${catalog.length === 0 ? (q ? '' : `<div class="p-10 text-center text-[#6b6f78] text-sm">${t('noMatch')}</div>`) : `
                 <div id="sfGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5">${catalog.slice(0, ui.sfLimit).map(p => zcard(p)).join('')}</div>
                 ${catalog.length > ui.sfLimit ? `<div class="text-center mt-6"><button id="btnSfMore" class="px-5 py-2.5 rounded-xl bg-white border border-[#e2e4ea] text-sm font-semibold text-[#1d1d1f]">${t('showMore', catalog.length - ui.sfLimit)}</button></div>` : ''}`}
               </div>
@@ -4343,6 +4360,7 @@
           </div>
           <div id="sfResults" class="px-1 pb-2 text-xs text-slate-500 scroll-mt-32">${q ? `${catalog.length} ${t('products')}` : L('Type a product name above', 'மேலே பொருளின் பெயரை தட்டச்சு செய்யுங்கள்')}</div>
           ${q && fuzzyUsed && !exactCount && catalog.length ? `<div class="mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900">${L('No exact match — showing products with a similar name', 'சரியான பொருத்தம் இல்லை — இதே போன்ற பெயருள்ள பொருட்கள்')}</div>` : ''}
+          ${q && noHits && catalog.length ? `<div class="mb-2 rounded-xl bg-white border border-amber-200 p-3 text-[13px] text-slate-700">${L('Not found exactly — chocolates & biscuits are below 🍫🍪', 'சரியாக கிடைக்கவில்லை — சாக்லேட் & பிஸ்கட் கீழே 🍫🍪')}</div>` : ''}
           ${q ? (catalog.length === 0 ? `<div class="bg-white rounded-2xl p-6 text-center text-slate-500 text-sm">${t('noMatch')}</div>
           ${suggest.length ? `<h3 class="mt-4 mb-2 px-1 text-[16px] font-extrabold text-slate-900">${L('You may like these 🍫', 'இவை உங்களுக்கு பிடிக்கலாம் 🍫')}</h3><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">${suggest.map(p => card(p)).join('')}</div>` : ''}` : `
           <div id="sfGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">${catalog.slice(0, ui.sfLimit).map(p => card(p)).join('')}</div>
@@ -4572,7 +4590,7 @@
 
     root.querySelectorAll('.sf-cat-btn').forEach(b => b.addEventListener('click', () => {
       ui.sfCategory = b.dataset.sfCat;
-      ui.sfSearch = ''; ui.sfSearchOpen = false;
+      ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCatSearch = false;
       const asideTop = document.getElementById('sfAside')?.scrollTop || 0;
       ui.sfSidebarOpen = false;
       resetLimit();
@@ -4705,6 +4723,15 @@
       ui.sfSearchOpen = true; renderStorefront(); window.scrollTo(0, 0);
       const i = document.getElementById('sfSearchMobile'); if (i) i.focus();
     });
+    document.getElementById('btnSfCatSearch')?.addEventListener('click', () => {
+      ui.sfCatSearch = !ui.sfCatSearch; if (!ui.sfCatSearch) ui.sfSearch = ''; ui.sfLimit = 60; renderStorefront();
+      if (ui.sfCatSearch) document.getElementById('sfSearchCat')?.focus();
+    });
+    document.getElementById('btnSfCatSearchX')?.addEventListener('click', () => { ui.sfCatSearch = false; ui.sfSearch = ''; ui.sfLimit = 60; renderStorefront(); });
+    (() => { const inp = document.getElementById('sfSearchCat'); if (!inp) return;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); if (e.key === 'Escape') { ui.sfCatSearch = false; ui.sfSearch = ''; renderStorefront(); } });
+      inp.addEventListener('input', () => { ui.sfSearch = inp.value; ui.sfLimit = 60; clearTimeout(window.__sfCatT);
+        window.__sfCatT = setTimeout(() => { const pos = inp.selectionStart; renderStorefront(); window.scrollTo(0, 0); const a = document.getElementById('sfSearchCat'); if (a) { a.focus({ preventScroll: true }); try { a.setSelectionRange(pos, pos); } catch {} } }, 250); }); })();
     document.getElementById('btnSfShare')?.addEventListener('click', async () => {
       const url = location.origin + location.pathname, title = store.name;
       try { if (navigator.share) { await navigator.share({ title, text: `${title} — ${L('wholesale groceries in Erode', 'ஈரோட்டில் மொத்த விலை மளிகை')}`, url }); return; } } catch { return; }
