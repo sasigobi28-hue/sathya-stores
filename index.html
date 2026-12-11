@@ -3881,6 +3881,33 @@
 
   // ---- Customer: offer notifications from the owner (live.json → store.notices) ----
   const Lx = (en, ta) => ui.lang === 'ta' ? ta : en;
+  // ---- customer avatars (picture only, no labels) ----
+  const AVATARS = [
+    { bg: '#ede4ff', skin: '#f1c7a1', hair: '#2b1d14', kind: 'm1' },
+    { bg: '#dff5ea', skin: '#c98e62', hair: '#1a1210', kind: 'm2' },
+    { bg: '#fff1d6', skin: '#e0a979', hair: '#3b2a20', kind: 'm3' },
+    { bg: '#e3efff', skin: '#8d5a3b', hair: '#111', kind: 'm4' },
+    { bg: '#ffe4ec', skin: '#f1c7a1', hair: '#2b1d14', kind: 'f1' },
+    { bg: '#ffeedd', skin: '#c98e62', hair: '#1a1210', kind: 'f2' },
+    { bg: '#e8f7ff', skin: '#e0a979', hair: '#4a2c1c', kind: 'f3' },
+    { bg: '#f3e8ff', skin: '#8d5a3b', hair: '#111', kind: 'f4' }
+  ];
+  const getAvatar = () => { try { const v = localStorage.getItem('sathya_avatar'); return v === null ? -1 : Number(v); } catch { return -1; } };
+  function avatarSvg(i, cls) {
+    const a = AVATARS[i] || AVATARS[0], k = a.kind, H = a.hair, S = a.skin;
+    const shirt = { m1: '#6d28d9', m2: '#0f766e', m3: '#b45309', m4: '#1d4ed8', f1: '#db2777', f2: '#7c3aed', f3: '#059669', f4: '#e11d48' }[k];
+    let back = '', front = '', extra = '';
+    if (k === 'm1') front = `<path d="M21 27c0-8 5-12 11-12s11 4 11 12c-2-4-6-6-11-6s-9 2-11 6z" fill="${H}"/>`;
+    if (k === 'm2') { front = `<path d="M20 28c0-9 5-14 12-14s12 5 12 14l-2-1c-1-4-4-6-10-6s-9 2-10 6z" fill="${H}"/>`; extra = `<path d="M27 39c2 1.6 8 1.6 10 0" stroke="${H}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }
+    if (k === 'm3') { front = `<path d="M21 26c1-7 6-11 11-11 6 0 11 4 11 11-3-2-6-5-11-5-4 0-8 2-11 5z" fill="${H}"/>`; extra = `<rect x="24.5" y="29" width="6" height="4" rx="2" fill="none" stroke="#1f2937" stroke-width="1.4"/><rect x="33.5" y="29" width="6" height="4" rx="2" fill="none" stroke="#1f2937" stroke-width="1.4"/><path d="M30.5 31h3" stroke="#1f2937" stroke-width="1.4"/>`; }
+    if (k === 'm4') { front = `<path d="M21 26c0-7 5-11 11-11s11 4 11 11c-1-2-3-4-5-4-2 2-10 2-12 0-2 0-4 2-5 4z" fill="${H}"/>`; extra = `<path d="M24 36c1 6 4 9 8 9s7-3 8-9c-2 2-5 3-8 3s-6-1-8-3z" fill="${H}" opacity=".9"/>`; }
+    if (k === 'f1') { back = `<path d="M18 30c0-11 6-17 14-17s14 6 14 17v16H18z" fill="${H}"/>`; front = `<path d="M21 28c1-8 6-12 11-12s10 4 11 12c-4-1-8-4-10-7-2 3-7 6-12 7z" fill="${H}"/>`; }
+    if (k === 'f2') { back = `<circle cx="32" cy="12" r="6" fill="${H}"/>`; front = `<path d="M21 28c0-8 5-13 11-13s11 5 11 13c-3-3-6-6-11-6s-8 3-11 6z" fill="${H}"/>`; extra = `<circle cx="32" cy="18.5" r="1.6" fill="#e11d48"/>`; }
+    if (k === 'f3') { back = `<path d="M19 30c0-10 6-16 13-16s13 6 13 16c0 6-2 10-4 12H23c-2-2-4-6-4-12z" fill="${H}"/><path d="M42 36c3 3 3 9 0 12" stroke="${H}" stroke-width="4" fill="none" stroke-linecap="round"/>`; front = `<path d="M21 27c1-7 6-11 11-11s10 4 11 11c-3-3-7-5-11-5s-8 2-11 5z" fill="${H}"/>`; }
+    if (k === 'f4') { back = `<path d="M17 32c0-12 7-18 15-18s15 6 15 18c0 7-3 12-5 14H22c-2-2-5-7-5-14z" fill="${H}"/>`; front = `<path d="M21 28c2-8 6-12 11-12 6 0 10 4 11 12-5 0-9-3-11-6-2 3-6 6-11 6z" fill="${H}"/>`; extra = `<circle cx="32" cy="25" r="1.3" fill="#e11d48"/>`; }
+    const eyes = `<circle cx="27.5" cy="31" r="1.5" fill="#1f2937"/><circle cx="36.5" cy="31" r="1.5" fill="#1f2937"/><path d="M28.5 37c2 1.8 5 1.8 7 0" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    return `<svg viewBox="0 0 64 64" class="${cls || ''}" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${a.bg}"/>${back}<path d="M14 64c1-10 8-15 18-15s17 5 18 15z" fill="${shirt}"/><rect x="28" y="40" width="8" height="9" rx="3" fill="${S}"/><ellipse cx="32" cy="31" rx="10.5" ry="12" fill="${S}"/>${front}${eyes}${extra}</svg>`;
+  }
   const NOTICE_SEEN_KEY = 'sathya_notice_seen';
   const noticeSeen = () => { try { return JSON.parse(localStorage.getItem(NOTICE_SEEN_KEY) || '[]'); } catch { return []; } };
   // scheduled notices: shown only from their time; "daily" ones come back every day at that time (with a fresh id per day)
@@ -4064,7 +4091,7 @@
     }
 
     const isHome = ui.sfCategory === 'all' && !q;
-    document.body.style.background = '#fffaf2';
+    document.body.style.background = '#fffdf6';
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const catView = !isHome && (ui.sfCatSearch ? ui.sfCategory !== 'all' : (!q && !ui.sfSearchOpen));
     const hasPhoto = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code]));
@@ -4154,15 +4181,15 @@
         </div>` : ''}
       </header>` : `
       <!-- Storefront Header (quick-commerce style) -->
-      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#ffd23f 0%,#ffe27a 55%,#fff0b8 100%)">
+      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#25094d 0%,#3f1683 62%,#5124a3 100%)">
         <div class="max-w-7xl mx-auto px-4 pt-3 pb-2">
           <div id="sfHdrTop" class="flex items-start justify-between gap-3 overflow-hidden transition-all duration-200" style="max-height:140px">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <div class="text-[13px] font-bold text-slate-800 tracking-tight">${esc(store.name)}</div>
+                <div class="text-[13px] font-bold tracking-tight" style="color:#e9d9ff">${esc(store.name)}</div>
               </div>
-              <div class="font-black text-slate-900 leading-none mt-0.5 tracking-tight whitespace-nowrap overflow-hidden text-ellipsis" style="font-size:clamp(15px,calc((100vw - 186px) / 8.4),30px)">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
-              <button id="btnSfLoc" type="button" class="mt-1.5 flex items-center gap-1 max-w-full text-left text-[13px] text-slate-800">
+              <div class="font-black text-white leading-none mt-0.5 tracking-tight whitespace-nowrap overflow-hidden text-ellipsis" style="font-size:clamp(15px,calc((100vw - 186px) / 8.4),30px)">${store.wholesaleMode ? L('Wholesale Prices', 'மொத்த விலை') : L('Fresh Groceries', 'புதிய மளிகை')}</div>
+              <button id="btnSfLoc" type="button" class="mt-1.5 flex items-center gap-1 max-w-full text-left text-[13px] text-white/90">
                 <span class="font-extrabold uppercase shrink-0">${ui.sfLocation.area || ui.sfLocation.pincode ? L('Home', 'வீடு') : L('Deliver to', 'டெலிவரி')}</span>
                 <span class="truncate">- ${esc([ui.sfLocation.area, ui.sfLocation.city, ui.sfLocation.pincode].filter(Boolean).join(', ') || L('Set your location', 'உங்கள் இடத்தை அமைக்கவும்'))}</span>
                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9l6 6 6-6z"/></svg>
@@ -4172,8 +4199,7 @@
               ${langSwitchHtml()}
               ${(() => { let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {} const ini = String(me.customerName || '').trim().charAt(0).toUpperCase();
                 const dot = unreadNotices(store).length ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">${unreadNotices(store).length}</span>` : '';
-                return ini ? `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm flex items-center justify-center text-amber-950 text-lg font-black ring-2 ring-white" style="background:linear-gradient(135deg,#ffd54a,#f5a524)" aria-label="${L('My account', 'என் கணக்கு')}">${esc(ini)}${dot}</button>`
-                  : `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-800" aria-label="${L('My account', 'என் கணக்கு')}"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg>${dot}</button>`; })()}
+                return `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm ring-2 ring-white" aria-label="${L('My account', 'என் கணக்கு')}"><span class="block w-full h-full rounded-full overflow-hidden">${avatarSvg(Math.max(0, getAvatar()), 'w-full h-full')}</span>${dot}</button>`; })()}
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
                 ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
               </button>
@@ -4187,13 +4213,13 @@
             </button>
           </div>
         </div>
-        <nav class="max-w-7xl mx-auto flex gap-1 overflow-x-auto no-scrollbar px-2 border-b border-black/10" style="background:transparent">
+        <nav class="max-w-7xl mx-auto flex gap-1 overflow-x-auto no-scrollbar px-2 border-b border-white/10" style="background:transparent">
           ${[{ id: 'all', name: t('all') }, ...storeCategories].map(c => {
             const on = ui.sfCategory === c.id;
-            return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn shrink-0 flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${on ? 'border-slate-900 text-slate-900 font-bold' : 'border-transparent text-slate-600'}">
+            return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn shrink-0 flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${on ? 'border-[#f5cf5e] text-white font-bold' : 'border-transparent text-white/70'}">
               ${c.id === 'all' ? svgIcon('all', 'w-6 h-6') : catIcon(c, 'w-6 h-6')}
               <span class="text-[12px] whitespace-nowrap">${c.id === 'all' ? esc(c.name) : esc(catName(c))}</span>
-            </button>${c.id === 'all' ? `<button id="btnSfCombo" class="shrink-0 relative flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${ui.sfComboOpen ? 'border-slate-900 text-slate-900 font-bold' : 'border-transparent text-amber-900'}">
+            </button>${c.id === 'all' ? `<button id="btnSfCombo" class="shrink-0 relative flex flex-col items-center gap-1 px-3 pt-1 pb-2 border-b-[3px] ${ui.sfComboOpen ? 'border-[#f5cf5e] text-white font-bold' : 'border-transparent text-[#f5cf5e]'}">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8Zm0 0c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8Z"/></svg>
               <span class="text-[12px] whitespace-nowrap font-bold">${L('Combo', 'காம்போ')}</span>
               ${(store.combos || []).filter(cb => cb.active !== false).length ? `<span class="absolute top-0 right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">${(store.combos || []).filter(cb => cb.active !== false).length}</span>` : ''}
@@ -4269,26 +4295,26 @@
             </button>`;
           };
           return `
-          <section style="background:linear-gradient(180deg,#fff0b8 0%,#ffe6c7 100%)" class="pt-4 pb-5">
+          <section style="background:linear-gradient(180deg,#fff3cf 0%,#fffdf6 100%)" class="pt-4 pb-5">
             <div class="text-center">
               <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#8a6a2f">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
-              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#ffc94d;color:#5b3a06">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
+              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#f5cf5e;color:#4a2a05">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
             </div>
-            <div id="sfOffers" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 py-2.5 snap-x scroll-smooth" style="background:#ffc94d">
+            <div id="sfOffers" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 py-2.5 snap-x scroll-smooth" style="background:#f5cf5e">
               ${offers.map(o => `<div class="snap-start shrink-0 w-[70%] sm:w-72 bg-white rounded-2xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
-                <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fbe7a3">${o[0]}</div>
+                <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fff3c4">${o[0]}</div>
                 <div class="min-w-0"><div class="font-extrabold text-[13px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[11px] text-slate-600">${o[2]}</div></div>
               </div>`).join('')}
             </div>
           </section>
-          <section class="px-4 pt-5 pb-2" style="background:#fffaf2">
+          <section class="px-4 pt-5 pb-2" style="background:#fffdf6">
             <h2 class="text-xl font-extrabold text-slate-900 mb-3">${L('Bestsellers', 'அதிகம் விற்பவை')}</h2>
             <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
               ${best.map(c => {
                 const ps = pics(c), list = byCat[c.id];
                 const four = ps.concat(list.filter(p => !photoOf(p))).slice(0, 4);
                 const more = Math.max(0, list.length - 4);
-                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#ffe9d6">
+                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#ffe8dc">
                   <div class="grid grid-cols-2 gap-1">${four.map(p => thumb(p, 'aspect-square')).join('')}</div>
                   ${more ? `<div class="relative -mt-2.5 mx-auto w-fit px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] text-slate-600">+${more} ${L('more', 'மேலும்')}</div>` : ''}
                   <div class="mt-1 text-[13px] sm:text-sm font-semibold leading-tight text-slate-800">${esc(catName(c))}</div>
@@ -4298,16 +4324,16 @@
           </section>
           ${groups.map(([title, ids]) => {
             const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
-            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${groups.findIndex(g => g[0] === title) % 2 ? '#fffaf2' : '#fff1e6'}">
+            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${['#ebf8f1', '#fff1e8', '#fffdf6', '#fff6d9'][groups.findIndex(g => g[0] === title) % 4]}">
               <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
               <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
             </section>` : '';
           }).join('')}
-          <div class="px-4 py-6" style="background:#fff1e6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
+          <div class="px-4 py-6" style="background:#fffdf6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
           ${(() => {
             const ads = (store.ads || []).filter(a => a.active !== false && (a.title || a.img));
             if (!ads.length) return '';
-            return `<section class="py-4" style="background:#fff1e6">
+            return `<section class="py-4" style="background:#fff6d9">
               <div id="sfAds" class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x snap-mandatory scroll-smooth">
                 ${ads.map(a => adSlideHtml({ ...a, btn: a.btn || L('Shop now', 'இப்போது வாங்கு') }, 'button', `type="button" data-sf-cat="${esc(a.cat === '__combo' ? 'all' : (a.cat || 'all'))}" ${a.cat === '__combo' ? 'data-ad-combo="1"' : ''}`, 'sf-cat-btn snap-center w-[86%] sm:w-[440px] h-44 sm:h-48')).join('')}
               </div>
@@ -4379,13 +4405,14 @@
             <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4 sm:hidden"></div>
             <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-3">
-                <span id="sfProfAvatar" class="w-12 h-12 rounded-full flex items-center justify-center text-amber-950 text-lg font-black" style="background:linear-gradient(135deg,#ffd54a,#f5a524)">${esc((me.customerName || '?').trim().charAt(0).toUpperCase() || '?')}</span>
+                <span id="sfProfAvatar" class="w-14 h-14 rounded-full overflow-hidden shrink-0 ring-2 ring-white shadow">${avatarSvg(Math.max(0, getAvatar()), 'w-full h-full')}</span>
                 <div><h3 class="text-lg font-extrabold text-slate-900">${me.customerName ? L('Hi, ', 'வணக்கம், ') + esc(me.customerName) : L('My account', 'என் கணக்கு')}</h3>
                 <p class="text-xs text-slate-500">${L('Saved only on this phone — fills in automatically when you order', 'இந்த போனில் மட்டும் சேமிக்கப்படும் — ஆர்டர் செய்யும்போது தானாக நிரப்பப்படும்')}</p></div>
               </div>
               <button type="button" id="sfProfClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
             </div>
-            <div class="space-y-2.5 mt-4">
+            <div class="mt-4 flex gap-2 overflow-x-auto no-scrollbar py-1">${AVATARS.map((_, i) => `<button type="button" data-avatar="${i}" class="shrink-0 w-12 h-12 rounded-full overflow-hidden transition ${Math.max(0, getAvatar()) === i ? 'ring-[3px] ring-violet-600 scale-105' : 'ring-1 ring-slate-200'}" aria-label="Avatar ${i + 1}">${avatarSvg(i, 'w-full h-full')}</button>`).join('')}</div>
+            <div class="space-y-2.5 mt-3">
               <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
               <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
               <div class="flex items-center justify-between gap-2 pt-1">
@@ -4635,6 +4662,12 @@
     document.querySelectorAll('[data-ad-combo]').forEach(b => b.addEventListener('click', () => { setTimeout(() => { ui.sfComboOpen = true; renderStorefront(); }, 0); }));
     // offer notifications published by the owner
     if (!IS_ADMIN_LINK()) { checkNotices(store); if (!IS_PREVIEW) runAutoMsgs(store); if (!window.__ntTick) window.__ntTick = setInterval(() => { const s2 = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (s2 && ui.mode === 'storefront') checkNotices(s2); }, 60000); }
+    document.querySelectorAll('[data-avatar]').forEach(b => b.addEventListener('click', () => {
+      const i = Number(b.dataset.avatar); try { localStorage.setItem('sathya_avatar', String(i)); } catch {}
+      document.querySelectorAll('[data-avatar]').forEach(x => { const on = Number(x.dataset.avatar) === i; x.classList.toggle('ring-[3px]', on); x.classList.toggle('ring-violet-600', on); x.classList.toggle('scale-105', on); x.classList.toggle('ring-1', !on); x.classList.toggle('ring-slate-200', !on); });
+      const big = document.getElementById('sfProfAvatar'); if (big) big.innerHTML = avatarSvg(i, 'w-full h-full');
+      const hb = document.querySelector('#btnSfProfile > span'); if (hb) hb.innerHTML = avatarSvg(i, 'w-full h-full');
+    }));
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
     document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => openNoticeTarget(liveNotices(store).find(n => n.id === b.dataset.notice))));
