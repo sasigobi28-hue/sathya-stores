@@ -103,7 +103,7 @@
     #introRoot.v2 .rider img { width:100%; display:block; filter:drop-shadow(0 14px 18px rgba(20,0,40,.45)); }
     #introRoot.v2 .lines { position:absolute; right:88%; top:28%; width:70%; height:55%; opacity:0; animation: ivLines .9s 1.25s ease-out forwards; }
     #introRoot.v2 .lines i { position:absolute; right:0; height:3px; border-radius:3px; background:linear-gradient(90deg,transparent,#e9d5ff); box-shadow:0 0 8px #c084fc; }
-    #introRoot.v2 .honk { position:absolute; left:58%; top:-14%; font-size:clamp(14px,3.4vw,22px); font-weight:900; color:#fde047; text-shadow:0 2px 8px rgba(0,0,0,.4); opacity:0; animation: ivHonk .55s 1.1s ease-out both; white-space:nowrap; }
+    #introRoot.v2 .honk { position:absolute; left:66%; top:2%; font-size:clamp(14px,3.4vw,22px); font-weight:900; color:#fde047; text-shadow:0 2px 8px rgba(0,0,0,.4); opacity:0; animation: ivHonk .55s 1.1s ease-out both; white-space:nowrap; }
     #introRoot.v2 .tap { position:absolute; left:0; right:0; bottom:3%; text-align:center; color:rgba(255,255,255,.7); font-size:12px; }
     #introRoot.v2.leave { animation: fadeAway .45s ease-in forwards; }
     @keyframes ivBg { from { opacity:0; transform:scale(1.06); } to { opacity:1; transform:none; } }
@@ -196,6 +196,15 @@
     body.adm #adminContent .divide-slate-100 > * + * { border-color:#f0eef5 !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 { background:linear-gradient(135deg,#faf7ff,#f3edff) !important; border:1px solid #e4d8fb !important; border-radius:18px !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 .text-emerald-900 { color:#3b1d6e !important; }
+    /* fix40: colourful admin — bring the sidebar colours into the page */
+    body.adm { background:radial-gradient(900px 500px at 100% 0%,rgba(236,72,153,.16),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(124,58,237,.20),transparent 60%),linear-gradient(160deg,#ece4ff 0%,#f4eeff 45%,#fde9f3 100%) !important; background-attachment:fixed !important; }
+    body.adm #adminContent h1 { background:linear-gradient(90deg,#5b21b6,#c026d3 60%,#e11d48); -webkit-background-clip:text; background-clip:text; color:transparent !important; }
+    body.adm #adminContent .bg-white.border, body.adm #adminContent .bg-white.rounded-xl, body.adm #adminContent .bg-white.rounded-2xl { border-color:#ddd0fb !important; box-shadow:0 10px 30px -18px rgba(91,33,182,.45) !important; }
+    body.adm #adminContent table thead { background:linear-gradient(90deg,#2a1747,#4c1d95) !important; color:#e9ddff !important; }
+    body.adm #portalBar { background:linear-gradient(90deg,#160f26,#3b1670) !important; color:#fff !important; border-bottom:0 !important; }
+    body.adm #portalBar * { color:inherit; }
+    body.adm #btnGoAdmin { background:#a78bfa !important; color:#160f26 !important; }
+    body.adm #btnGoStorefront { background:rgba(255,255,255,.12) !important; color:#fff !important; border-color:rgba(255,255,255,.25) !important; }
     body.adm .adm-side { background:#160f26; background-image:radial-gradient(120% 60% at 0% 0%,rgba(124,58,237,.28),transparent 60%); }
     body.adm .adm-nav { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:11px; color:#b9b1cf; font-size:13.5px; font-weight:600; white-space:nowrap; transition:background .15s,color .15s; position:relative; }
     body.adm .adm-nav:hover { background:rgba(255,255,255,.06); color:#fff; }
@@ -651,10 +660,13 @@
     state.catFixV = CAT_FIX_V;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
+  const IS_PREVIEW = /[?&]preview=1/.test(location.search);
+  if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
   const IS_ADMIN_LINK = () => location.hash === '#admin' || /admin(\.html)?$/i.test(location.pathname);
 
   let saveWarned = false;
   function saveState() {
+    if (IS_PREVIEW) return; // admin preview never writes over the admin's data
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); saveWarned = false; }
     catch (err) {
       if (!saveWarned) {
@@ -790,7 +802,7 @@
       const ph = j.photos || {};
       PHOTO_LIST = Array.isArray(ph) ? Object.fromEntries(ph.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : ph;
       LIVE_WEIGHTS = j.weights || {};
-      if (j.store && !IS_ADMIN_LINK()) applyLiveStore(j.store);
+      if (j.store && !IS_ADMIN_LINK() && !IS_PREVIEW) applyLiveStore(j.store);
       render();
     }).catch(() => {});
   // Customer side: take prices, stock, products, settings and combos published from the admin (live.json)
@@ -823,6 +835,7 @@
     try { const me0 = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; ['area', 'city', 'pincode'].forEach(k => { if (me0[k] && !ui.sfLocation[k]) ui.sfLocation[k] = me0[k]; }); } catch {}
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) return;
+      if (IS_PREVIEW) return;
       fetch('live.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
         const ns = j && j.store && j.store.settings && j.store.settings.notices; const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
         if (Array.isArray(ns) && st) { st.notices = ns; if (Array.isArray(j.store.settings.ads)) st.ads = j.store.settings.ads; checkNotices(st); }
@@ -871,14 +884,9 @@
     showToast(`live.json downloaded (${Object.keys(photos).length} photos, prices of ${storeLive ? Object.keys(storeLive.items).length : 0} products, ${storeLive ? storeLive.combos.length : 0} combos). Now upload it to GitHub.`);
   }
   const LIVE_UPLOAD_URL = 'https://github.com/sasigobi28-hue/sathya-stores/upload/main';
-  const publishBoxHtml = what => `<div class="bg-emerald-50 border-2 border-emerald-300 rounded-xl p-4 mb-4">
-        <div class="font-bold text-emerald-900 mb-1">🌐 Put ${what} on the live site</div>
-        <div class="text-xs text-emerald-900 mb-3">Changes made here (photos, weights, prices, stock, new products, delivery charges, combo offers) are saved only in this browser. To show them to customers: 1) press <strong>Download live update</strong> 2) press <strong>Open GitHub upload page</strong>, drop the downloaded <span class="font-mono font-bold">live.json</span> there and press <strong>Commit changes</strong>. Customers see it in 1–2 minutes.</div>
-        <div class="flex flex-wrap gap-2">
-          <button data-publish-live class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">📤 Download live update (live.json)</button>
-          <a href="${LIVE_UPLOAD_URL}" target="_blank" rel="noopener" class="px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-bold">⬆️ Open GitHub upload page</a>
-          <button type="button" data-go-updates class="px-4 py-2.5 rounded-lg bg-white border border-emerald-400 text-emerald-800 text-sm font-bold">🔄 Update Manager</button>
-        </div>
+  const publishBoxHtml = what => `<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 mb-4">
+        <div class="text-sm text-violet-900"><span class="font-bold">🌐 To show ${what} to customers</span> — open <strong>Update Manager</strong> and download the update file there.</div>
+        <button type="button" data-go-updates class="px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">🔄 Update Manager</button>
       </div>`;
   document.addEventListener('click', e => { if (e.target.closest('[data-publish-live]')) { publishLive(); if (ui.adminTab === 'updates') setTimeout(() => render(), 300); } if (e.target.closest('[data-go-updates]')) { ui.adminTab = 'updates'; render(); window.scrollTo(0, 0); } });
   const PhotoDB = {
@@ -1199,9 +1207,9 @@
     const el = document.createElement('div');
     el.id = 'introRoot'; el.className = 'v2';
     el.innerHTML = `
-      <img class="fill" src="intro-bg.jpg" alt="" aria-hidden="true" />
+      <img class="fill" src="intro-bg.webp" alt="" aria-hidden="true" />
       <div class="stage">
-        <img class="bgimg" src="intro-bg.jpg" alt="${esc(store.name)}" />
+        <img class="bgimg" src="intro-bg.webp" alt="${esc(store.name)}" />
         <div class="rider">
           <div class="lines"><i style="top:10%;width:70%"></i><i style="top:32%;width:100%"></i><i style="top:58%;width:80%"></i><i style="top:80%;width:55%"></i></div>
           <span class="honk">📢 ${ui.lang === 'ta' ? 'பீப் பீப்!' : 'Beep beep!'}</span>
@@ -1364,6 +1372,7 @@
       ['charges', '💰', 'Charges'],
       ['ads', '📢', 'Ads'],
       ['notify', '🔔', 'Notifications'],
+      ['preview', '👁️', 'Preview'],
       ['updates', '🔄', 'Update Manager'],
       ['stores', '🏪', 'Store / Client Mgmt'],
       ['categories', '📂', 'Category Library'],
@@ -1384,6 +1393,7 @@
       charges: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
       ads: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
       notify: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+      preview: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
       updates: '<path d="M20 11A8 8 0 0 0 5.3 7M4 4v4h4M4 13a8 8 0 0 0 14.7 4M20 20v-4h-4"/>',
       stores: '<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9c0 1.7 1.3 3 3 3s3-1.3 3-3m0 0c0 1.7 1.3 3 3 3s3-1.3 3-3m0 0c0 1.7 1.3 3 3 3"/>',
       categories: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -1396,7 +1406,7 @@
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp', 'orders', 'customers']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -1444,6 +1454,25 @@
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
     else if (ui.adminTab === 'updates') renderAdminUpdates(content);
+    else if (ui.adminTab === 'preview') renderAdminPreview(content);
+  }
+
+  // Preview: the customer site with the changes saved in THIS browser (not yet live)
+  function renderAdminPreview(el) {
+    const dev = ui.pvDev || 'phone', W = { phone: [390, 780], tablet: [768, 900], laptop: [1280, 800] }[dev];
+    el.innerHTML = `
+      <div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">👁️ Preview</h1>
+      <p class="text-sm text-slate-500">Your site with everything you prepared here (products, prices, photos, ads, notifications, combos, charges) — <strong>before</strong> it goes live. Nothing here changes the live site.</p></div>
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        ${[['phone', '📱 Phone'], ['tablet', '📲 Tablet'], ['laptop', '💻 Laptop']].map(([k, l]) => `<button data-pv-dev="${k}" class="px-4 py-2 rounded-lg text-sm font-bold ${k === dev ? 'bg-violet-700 text-white' : 'bg-white border border-violet-200 text-violet-800'}">${l}</button>`).join('')}
+        <button id="pvReload" class="px-4 py-2 rounded-lg bg-white border border-violet-200 text-violet-800 text-sm font-bold">↻ Refresh</button>
+        <button type="button" data-go-updates class="ml-auto px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">✅ Looks good → Update Manager</button>
+      </div>
+      <div class="overflow-auto pb-4"><div class="mx-auto rounded-[28px] p-2.5 shadow-2xl" style="width:${W[0] + 20}px;background:linear-gradient(160deg,#160f26,#3b1670)">
+        <iframe id="pvFrame" src="index.html?preview=1&t=${Date.now()}" class="block rounded-[20px] bg-white" style="width:${W[0]}px;height:${W[1]}px;border:0"></iframe>
+      </div></div>`;
+    el.querySelectorAll('[data-pv-dev]').forEach(b => b.addEventListener('click', () => { ui.pvDev = b.dataset.pvDev; renderAdminPreview(el); }));
+    el.querySelector('#pvReload').addEventListener('click', () => { el.querySelector('#pvFrame').src = 'index.html?preview=1&t=' + Date.now(); });
   }
 
   function renderAdminOverview(el) {
@@ -2825,13 +2854,22 @@
             ${[['title', 'Title'], ['body', 'Message'], ['icon', 'Icon']].map(([k, l]) => `<label class="grid grid-cols-[64px_1fr] items-center gap-2"><span class="text-xs text-slate-600">${l}</span>${animSelect(`data-nt-anim="${k}"`, k === 'icon' ? 'tada' : k === 'title' ? 'slideUp' : 'fadeIn')}</label>`).join('')}</div>
         </div>
         <select name="cat" class="w-full border border-slate-300 rounded-xl px-3 py-3 bg-white"><option value="">When tapped: open home page</option><option value="__combo">When tapped: open Combo offers</option>${cats.map(c => `<option value="${esc(c.id)}" ${catOff(c.id) ? 'disabled' : ''}>When tapped: open ${esc(c.name)}${catOff(c.id) ? ' (switched off)' : ''}</option>`).join('')}</select>
+        <div class="rounded-xl bg-violet-50 border border-violet-200 p-3 space-y-2">
+          <div class="text-xs font-bold text-violet-800">⏰ WHEN TO SEND</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <label class="text-xs text-slate-600">Date (calendar)<input type="date" name="sdate" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white text-base" /></label>
+            <label class="text-xs text-slate-600">Time<input type="time" name="stime" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white text-base" /></label>
+            <label class="text-xs text-slate-600 col-span-2 sm:col-span-1">Repeat<select name="srep" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white"><option value="once">Only once</option><option value="daily">Every day at this time</option></select></label>
+          </div>
+          <div class="text-[11px] text-violet-700">Leave date & time empty to send now. Example: set 8:00 AM → customers see it from 8:00 AM.</div>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add to the shop</button>
           <button type="button" id="ntPush" class="px-4 py-3 rounded-xl text-white font-bold" style="background:#e54b4d">📲 Send to all phones</button>
           <button type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
         </div>
         <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2.5 space-y-1">
-          <div><strong>Add to the shop</strong> → shows inside the site and in My account (after <strong>Download live update</strong> + upload).</div>
+          <div><strong>Add to the shop</strong> → shows inside the site and in My account (after the update from <strong>Update Manager</strong>).</div>
           <div><strong>Send to all phones</strong> → copies your text and opens OneSignal. Paste the title and message there and press Send — it reaches customers who allowed notifications, even when the site is closed.</div>
         </div>
       </form>
@@ -2846,13 +2884,13 @@
             <input name="${k}_title" value="${esc(m.title)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
             <input name="${k}_body" value="${esc(m.body)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
           </div>`; }).join('')}
-        <div class="text-xs text-slate-500">These show inside the shop by themselves. Press Save, then <strong>Download live update</strong>.</div>
+        <div class="text-xs text-slate-500">These show inside the shop by themselves. Press Save, then open <strong>Update Manager</strong>.</div>
       </form>
       <div class="font-bold text-slate-900 mb-2">Offer messages in the shop (${st.notices.length})</div>
       <div class="space-y-2">${st.notices.map((n, i) => `
         <div class="bg-white rounded-xl border ${n.active === false ? 'border-slate-200 opacity-60' : 'border-amber-300'} p-3 flex items-start gap-3">
           <span class="w-10 h-10 shrink-0 rounded-xl bg-amber-100 flex items-center justify-center">${saIcon(n.icon || '🔔', 20, '#92400e')}</span>
-          <div class="flex-1 min-w-0"><div class="font-bold text-slate-900">${esc(n.title)}</div><div class="text-xs text-slate-600">${esc(n.body)}</div><div class="text-[11px] text-slate-400 mt-1">${when(n.at)}${n.cat ? ' • opens ' + esc(n.cat === '__combo' ? 'Combo offers' : (state.categories.find(c => c.id === n.cat) || {}).name || '') : ''}</div></div>
+          <div class="flex-1 min-w-0"><div class="font-bold text-slate-900">${esc(n.title)}</div><div class="text-xs text-slate-600">${esc(n.body)}</div><div class="text-[11px] text-slate-400 mt-1">${n.repeat === 'daily' ? '🔁 Every day ' + new Date(n.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) + ' (from ' + new Date(n.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ')' : (new Date(n.at) > new Date() ? '⏰ Scheduled: ' : '') + when(n.at)}${n.cat ? ' • opens ' + esc(n.cat === '__combo' ? 'Combo offers' : (state.categories.find(c => c.id === n.cat) || {}).name || '') : ''}</div></div>
           <div class="flex flex-col gap-1"><button data-nt-toggle="${i}" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${n.active === false ? 'Show' : 'Hide'}</button><button data-nt-del="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Delete</button></div>
         </div>`).join('') || '<div class="text-sm text-slate-400">Nothing yet.</div>'}</div>`;
     const f = el.querySelector('#ntForm');
@@ -2870,9 +2908,9 @@
       e.preventDefault();
       const fd = new FormData(f);
       const anim = {}; el.querySelectorAll('[data-nt-anim]').forEach(s => { anim[s.dataset.ntAnim] = s.value; });
-      st.notices.unshift({ id: 'n' + Date.now().toString(36), title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), icon: String(fd.get('icon') || '🔔'), anim, cat: String(fd.get('cat') || ''), at: new Date().toISOString(), active: true });
+      st.notices.unshift({ id: 'n' + Date.now().toString(36), title: String(fd.get('title')).trim(), body: String(fd.get('body')).trim(), icon: String(fd.get('icon') || '🔔'), anim, cat: String(fd.get('cat') || ''), at: (() => { const d = String(fd.get('sdate') || ''), t = String(fd.get('stime') || ''); if (!d && !t) return new Date().toISOString(); const day = d || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10); return new Date(day + 'T' + (t || '00:00')).toISOString(); })(), repeat: String(fd.get('srep') || 'once') === 'daily' ? 'daily' : '', active: true });
       st.notices = st.notices.slice(0, 30);
-      saveState(); renderAdminNotify(el); showToast('Added — now use “Download live update”');
+      saveState(); renderAdminNotify(el); showToast('Added — now open Update Manager');
     });
     el.querySelector('#ntPush').addEventListener('click', async () => {
       const t = f.elements.title.value.trim(), b = f.elements.body.value.trim();
@@ -2890,7 +2928,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { on: fd.get(k + '_on') === 'on', title: String(fd.get(k + '_title') || '').trim() || AUTO_MSG_DEFAULTS[k].title, body: String(fd.get(k + '_body') || '').trim() || AUTO_MSG_DEFAULTS[k].body }; });
-      saveState(); renderAdminNotify(el); showToast('Automatic messages saved — now use “Download live update”');
+      saveState(); renderAdminNotify(el); showToast('Automatic messages saved — now open Update Manager');
     });
     el.querySelectorAll('[data-nt-toggle]').forEach(b => b.addEventListener('click', () => { const n = st.notices[+b.dataset.ntToggle]; n.active = n.active === false; saveState(); renderAdminNotify(el); }));
     el.querySelectorAll('[data-nt-del]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this message?')) return; st.notices.splice(+b.dataset.ntDel, 1); saveState(); renderAdminNotify(el); }));
@@ -3044,7 +3082,7 @@
       const fd = new FormData(e.target), num = k => Math.max(0, Number(fd.get(k)) || 0);
       Object.assign(st, { freeDeliveryAbove: num('freeDeliveryAbove'), deliveryCharge: num('deliveryCharge'), smallOrderLimit: num('smallOrderLimit'), smallOrderCharge: num('smallOrderCharge'), deliveryType: fd.get('deliveryType') === 'free' ? 'free' : 'flat', smallOrderType: fd.get('smallOrderType') === 'free' ? 'free' : 'flat' });
       st.extraCharges = collect();
-      saveState(); showToast('Charges saved — use “Download live update” to show them to customers'); renderAdminCharges(el);
+      saveState(); showToast('Charges saved — open Update Manager to show them to customers'); renderAdminCharges(el);
     });
   }
 
@@ -3261,7 +3299,7 @@
       const data = { name, price, items: E.items };
       const ex = E.id && st.combos.find(c => c.id === E.id);
       if (ex) Object.assign(ex, data); else st.combos.push({ id: 'cmb' + Date.now().toString(36), active: true, ...data });
-      showToast('Combo saved — use “Download live update” to show it to customers');
+      showToast('Combo saved — open Update Manager to show it to customers');
       leave(); window.scrollTo({ top: 0 });
     });
     drawAll();
@@ -3830,7 +3868,17 @@
   const Lx = (en, ta) => ui.lang === 'ta' ? ta : en;
   const NOTICE_SEEN_KEY = 'sathya_notice_seen';
   const noticeSeen = () => { try { return JSON.parse(localStorage.getItem(NOTICE_SEEN_KEY) || '[]'); } catch { return []; } };
-  const liveNotices = store => (store.notices || []).filter(n => n && n.active !== false && n.title);
+  // scheduled notices: shown only from their time; "daily" ones come back every day at that time (with a fresh id per day)
+  const liveNotices = store => (store.notices || []).filter(n => n && n.active !== false && n.title).map(n => {
+    const at = new Date(n.at || 0), now = new Date();
+    if (n.repeat === 'daily') {
+      const today = new Date(now); today.setHours(at.getHours(), at.getMinutes(), 0, 0);
+      const occ = today > now ? new Date(today.getTime() - 864e5) : today;
+      if (occ < at) return null;
+      return { ...n, id: n.id + '@' + occ.toISOString().slice(0, 10), at: occ.toISOString() };
+    }
+    return at > now ? null : n;
+  }).filter(Boolean);
   function unreadNotices(store) { const seen = new Set(noticeSeen()); return liveNotices(store).filter(n => !seen.has(n.id)); }
   function markNoticesRead(store) { try { localStorage.setItem(NOTICE_SEEN_KEY, JSON.stringify(liveNotices(store).map(n => n.id).concat(noticeSeen()).slice(0, 200))); } catch {} }
   function openNoticeTarget(n) {
@@ -4557,7 +4605,7 @@
     autoSlide('sfAds', 2000, 'sfAdDots');
     document.querySelectorAll('[data-ad-combo]').forEach(b => b.addEventListener('click', () => { setTimeout(() => { ui.sfComboOpen = true; renderStorefront(); }, 0); }));
     // offer notifications published by the owner
-    if (!IS_ADMIN_LINK()) { checkNotices(store); runAutoMsgs(store); }
+    if (!IS_ADMIN_LINK()) { checkNotices(store); if (!IS_PREVIEW) runAutoMsgs(store); if (!window.__ntTick) window.__ntTick = setInterval(() => { const s2 = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (s2 && ui.mode === 'storefront') checkNotices(s2); }, 60000); }
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); }));
     document.getElementById('sfProfOrders')?.addEventListener('click', () => { ui.sfProfileOpen = false; renderStorefront(); openCustomerOrdersModal(store); });
     document.querySelectorAll('[data-notice]').forEach(b => b.addEventListener('click', () => openNoticeTarget(liveNotices(store).find(n => n.id === b.dataset.notice))));
@@ -4624,7 +4672,7 @@
     ['sfProfBackdrop', 'sfProfClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.__payAfterProfile = false; try { sessionStorage.setItem('sathya_prof_seen', '1'); } catch {} maybeAskNotify(); }));
     if (ui.__autoLoc && document.getElementById('sfProfLoc')) { ui.__autoLoc = false; setTimeout(() => document.getElementById('sfProfLoc')?.click(), 400); }
     // first visit: open "My account" by itself once the intro has finished
-    if (!ui.__profAuto && !IS_ADMIN_LINK()) {
+    if (!ui.__profAuto && !IS_ADMIN_LINK() && !IS_PREVIEW) {
       ui.__profAuto = true;
       let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
       let seen = false; try { seen = !!sessionStorage.getItem('sathya_prof_seen'); } catch {}
@@ -5543,7 +5591,7 @@
   });
 
   render();
-  if (!IS_ADMIN_LINK()) { const st0 = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (st0) playIntro(st0); }
+  if (!IS_ADMIN_LINK()) { const st0 = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (st0 && !IS_PREVIEW) playIntro(st0); }
   window.addEventListener('hashchange', () => { ui.mode = IS_ADMIN_LINK() ? 'admin' : 'storefront'; render(); window.scrollTo(0, 0); });
   PhotoDB.open().then(() => { if (Object.keys(PhotoDB.map).length) render(); });
 })();
