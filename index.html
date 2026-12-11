@@ -196,6 +196,15 @@
     body.adm #adminContent .divide-slate-100 > * + * { border-color:#f0eef5 !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 { background:linear-gradient(135deg,#faf7ff,#f3edff) !important; border:1px solid #e4d8fb !important; border-radius:18px !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 .text-emerald-900 { color:#3b1d6e !important; }
+    /* fix41: category page — quick-commerce look */
+    .zc-card { font-family:'Inter',system-ui,sans-serif; }
+    .zc-img { border:1px solid #e6e8ee; border-radius:14px; background:#fff; }
+    .zc-add { height:34px; min-width:96px; padding:0 10px; border-radius:9px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+    .zc-price { display:inline-block; background:#1f8b3b; color:#fff; font-weight:700; font-size:17px; line-height:1; padding:6px 7px 5px; border-radius:7px; box-shadow:inset 0 -3px 0 #0f6a27; letter-spacing:-.01em; }
+    .zc-name { font-size:16px; line-height:1.3; font-weight:500; color:#1d1d1f; letter-spacing:-.005em; }
+    .zc-size { font-size:13.5px; line-height:1.3; color:#6b6f78; font-weight:400; }
+    select.zc-size { appearance:auto; color:#6b6f78; font-size:13.5px; }
+    @media (max-width:380px){ .zc-add { min-width:84px; height:32px; } .zc-name { font-size:15px; } }
     /* fix40: colourful admin — bring the sidebar colours into the page */
     body.adm { background:radial-gradient(900px 500px at 100% 0%,rgba(236,72,153,.16),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(124,58,237,.20),transparent 60%),linear-gradient(160deg,#ece4ff 0%,#f4eeff 45%,#fde9f3 100%) !important; background-attachment:fixed !important; }
     body.adm #adminContent h1 { background:linear-gradient(90deg,#5b21b6,#c026d3 60%,#e11d48); -webkit-background-clip:text; background-clip:text; color:transparent !important; }
@@ -4088,6 +4097,33 @@
         <div class="mt-1 text-[14px] font-semibold text-slate-900 leading-snug line-clamp-2">${esc(pName(p))}</div>
       </div>`;
     };
+    // Category page card (same look as the big quick-commerce apps): photo box, pink ADD on the photo, green price, name, size
+    const zcard = p => {
+      const wopts = p.byWeight ? weightOptions(p) : [];
+      const grams = p.byWeight ? (wopts.includes(ui.sfWeight[p.id]) ? ui.sfWeight[p.id] : wopts[0]) : 0;
+      const key = cartKey(p.id, grams), inCart = cart[key] || 0, canBuy = p.available && p.stock > 0;
+      const showPrice = grams ? variantPrice(p.price, grams) : p.price;
+      const PINK = '#e9335b';
+      const btn = !canBuy
+        ? `<span class="zc-add flex items-center justify-center bg-white border-[1.5px] border-[#d6d8de] text-[#9a9ea8] text-[13px] font-semibold">${p.price > 0 ? t('outStock') : t('priceReq')}</span>`
+        : inCart
+          ? `<div class="zc-add flex items-center justify-between text-white font-semibold" style="background:${PINK};border:1.5px solid ${PINK}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-9 h-full text-[20px] leading-none" aria-label="Less">−</button><span class="text-[16px]">${inCart}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-9 h-full text-[20px] leading-none" aria-label="More">+</button></div>`
+          : `<button data-cart-add="${esc(key)}" class="btn-cart-add zc-add bg-white text-[16px] font-semibold tracking-[.02em]" style="border:1.5px solid ${PINK};color:${PINK}">${L('ADD', 'சேர்')}</button>`;
+      const size = p.byWeight
+        ? `<select data-wt-pid="${esc(p.id)}" class="sf-wt zc-size bg-transparent border-0 p-0 pr-4 max-w-full" aria-label="${t('chooseWeight')}">${wopts.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${g >= 1000 ? (g / 1000) + ' kg' : g + ' g'}</option>`).join('')}</select>`
+        : esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட் / பீஸ்' : p.unit);
+      return `<div class="zc-card min-w-0">
+        <div class="relative">
+          <div class="zc-img aspect-[1/0.94] overflow-hidden flex items-center justify-center">
+            <div class="w-full h-full ${canBuy ? '' : 'grayscale opacity-50'}">${photoHtml(p, 'w-full h-full object-contain p-2')}</div>
+          </div>
+          <div class="absolute right-2 -bottom-[17px]">${btn}</div>
+        </div>
+        <div class="mt-[26px]"><span class="zc-price">${formatMoney(showPrice)}</span></div>
+        <div class="zc-name mt-2 line-clamp-3">${esc(pName(p))}</div>
+        <div class="zc-size mt-1">${size}</div>
+      </div>`;
+    };
     // Related products: same categories first, photos first, not already in the cart
     const inCartIds = new Set(Object.keys(cart).map(k => parseCartKey(k).pid));
     const related = (cats, n, exclude = new Set()) => (ui.__allCat || [])
@@ -4100,15 +4136,11 @@
       </section>` : '';
     root.innerHTML = `
       ${catView ? `
-      <header class="sticky top-0 z-40 bg-white shadow-sm">
-        <div class="max-w-7xl mx-auto h-16 px-3 flex items-center gap-2">
-          <button data-sf-cat="all" class="sf-cat-btn w-10 h-10 shrink-0 rounded-full border border-slate-200 flex items-center justify-center" aria-label="${L('Back', 'பின்')}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button id="btnSfLoc" type="button" class="flex-1 min-w-0 text-left rounded-full border border-slate-200 px-4 py-1.5">
-            <div class="font-extrabold text-[15px] text-slate-900 truncate">${ui.sfCategory === '__all' ? t('allProducts') : esc(catName(storeCategories.find(c => c.id === ui.sfCategory) || { name: '' }))}</div>
-            <div class="text-[12px] text-slate-600 truncate flex items-center gap-1"><span class="font-semibold" style="color:${GREEN}">${L('Delivering to', 'டெலிவரி')}:</span><span class="truncate">${esc(locText || L('Set your location', 'இடத்தை அமைக்கவும்'))}</span><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9l6 6 6-6z"/></svg></div>
-          </button>
-          <button id="btnSfSearchIcon" class="w-10 h-10 shrink-0 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Search"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
-          <button id="btnSfShare" class="w-10 h-10 shrink-0 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Share"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+      <header class="zc-hdr sticky top-0 z-40 bg-white border-b border-[#eceef2]">
+        <div class="max-w-7xl mx-auto h-14 pl-1 pr-2 flex items-center gap-1">
+          <button data-sf-cat="all" class="sf-cat-btn w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="${L('Back', 'பின்')}"><svg class="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h1 class="flex-1 min-w-0 truncate text-[20px] font-semibold text-[#1d1d1f] tracking-[-.01em]">${ui.sfCategory === '__all' ? t('allProducts') : esc(catName(storeCategories.find(c => c.id === ui.sfCategory) || { name: '' }))}</h1>
+          <button id="btnSfSearchIcon" class="w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="Search"><svg class="w-[24px] h-[24px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16 16"/></svg></button>
         </div>
       </header>` : `
       <!-- Storefront Header (quick-commerce style) -->
@@ -4281,48 +4313,26 @@
           const caret = '<svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9l6 6 6-6z"/></svg>';
           const curIds = new Set(catalog.map(p => p.id));
           return `
-          <div class="flex">
-            <aside id="sfAside" class="w-[84px] sm:w-24 shrink-0 sticky top-16 self-start h-[calc(100vh-64px)] overflow-y-auto no-scrollbar bg-white border-r border-slate-200 pb-28 px-1.5 pt-1.5 space-y-1">
+          <div class="flex zc">
+            <aside id="sfAside" class="w-[76px] sm:w-[92px] shrink-0 sticky top-14 self-start h-[calc(100vh-56px)] overflow-y-auto no-scrollbar bg-white border-r border-[#eceef2] pb-28 pt-2 px-1">
               ${side.map(c => {
                 const on = ui.sfCategory === c.id;
                 const ph = c.id === '__all' ? null : (byCat[c.id] || []).find(hasPhoto);
-                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn sf-side w-full flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-2xl transition" style="${on ? 'background:#f3e8ff' : ''}">
-                  <span class="w-14 h-14 rounded-xl overflow-hidden flex items-center justify-center" style="background:${on ? '#fff' : '#f5f5f5'}">
-                    ${ph ? photoHtml(ph, 'w-full h-full object-contain', true) : `<span style="color:#7e22ce">${c.id === '__all' ? svgIcon('all', 'w-7 h-7') : catIcon(c, 'w-7 h-7')}</span>`}
+                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn sf-side w-full flex flex-col items-center gap-1.5 pt-2 pb-2.5 px-0.5 mb-3 rounded-[14px]" style="${on ? 'background:#f3ecfd' : ''}">
+                  <span class="w-[54px] h-[54px] rounded-[12px] overflow-hidden flex items-center justify-center" style="background:${on ? 'transparent' : '#f5f6f8'}">
+                    ${ph ? photoHtml(ph, 'w-full h-full object-contain', true) : `<span style="color:#8a2be2">${c.id === '__all' ? svgIcon('all', 'w-7 h-7') : catIcon(c, 'w-7 h-7')}</span>`}
                   </span>
-                  <span class="text-[11.5px] leading-tight text-center ${on ? 'font-extrabold' : 'text-slate-600'}" style="${on ? 'color:#7e22ce' : ''}">${c.id === '__all' ? esc(c.name) : esc(catName(c))}</span>
+                  <span class="text-[12.5px] leading-[1.25] text-center px-0.5 ${on ? 'font-semibold' : 'font-normal'}" style="color:${on ? '#7d2bc4' : '#4a4d55'}">${c.id === '__all' ? esc(c.name) : esc(catName(c))}</span>
                 </button>`;
               }).join('')}
             </aside>
             <div class="flex-1 min-w-0 bg-white">
-              <div class="sticky top-16 z-30 bg-white border-b border-slate-100 px-2 py-2 flex gap-2 overflow-x-auto no-scrollbar">
-                <label class="${chip}"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-                  <select id="sfSort" class="${sel}">
-                    <option value="name_asc" ${ui.sfSort === 'name_asc' ? 'selected' : ''}>${L('Sort', 'வரிசை')}: A–Z</option>
-                    <option value="name_desc" ${ui.sfSort === 'name_desc' ? 'selected' : ''}>${L('Sort', 'வரிசை')}: Z–A</option>
-                    <option value="price_asc" ${ui.sfSort === 'price_asc' ? 'selected' : ''}>${L('Price: Low to High', 'விலை: குறைவு → அதிகம்')}</option>
-                    <option value="price_desc" ${ui.sfSort === 'price_desc' ? 'selected' : ''}>${L('Price: High to Low', 'விலை: அதிகம் → குறைவு')}</option>
-                  </select>${caret}</label>
-                <label class="${chip} ${ui.sfQty ? 'border-emerald-600 bg-emerald-50' : ''}">
-                  <select id="sfQty" class="${sel}">
-                    <option value="" ${!ui.sfQty ? 'selected' : ''}>${L('Quantity', 'அளவு')}</option>
-                    <option value="loose" ${ui.sfQty === 'loose' ? 'selected' : ''}>${L('Loose (by kg)', 'லூஸ் (கிலோவில்)')}</option>
-                    <option value="pack" ${ui.sfQty === 'pack' ? 'selected' : ''}>${L('Packs / pieces', 'பாக்கெட் / பீஸ்')}</option>
-                  </select>${caret}</label>
-                <label class="${chip} ${ui.sfMaxPrice ? 'border-emerald-600 bg-emerald-50' : ''}">
-                  <select id="sfPriceChip" class="${sel}">
-                    <option value="" ${!ui.sfMaxPrice ? 'selected' : ''}>${L('Price', 'விலை')}</option>
-                    ${[50, 100, 200, 500, 1000].map(v => `<option value="${v}" ${String(ui.sfMaxPrice) === String(v) ? 'selected' : ''}>${L('Under', 'கீழ்')} ₹${v}</option>`).join('')}
-                  </select>${caret}</label>
-                <button id="sfInStockChip" class="${chip} pr-3 ${ui.sfInStockOnly ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : ''}">${ui.sfInStockOnly ? '✓ ' : ''}${L('In stock', 'இருப்பில்')}</button>
+              <div id="sfResults" class="scroll-mt-16"></div>
+              <div class="px-3 pt-4 pb-6">
+                ${catalog.length === 0 ? `<div class="p-10 text-center text-[#6b6f78] text-sm">${t('noMatch')}</div>` : `
+                <div id="sfGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-5">${catalog.slice(0, ui.sfLimit).map(p => zcard(p)).join('')}</div>
+                ${catalog.length > ui.sfLimit ? `<div class="text-center mt-6"><button id="btnSfMore" class="px-5 py-2.5 rounded-xl bg-white border border-[#e2e4ea] text-sm font-semibold text-[#1d1d1f]">${t('showMore', catalog.length - ui.sfLimit)}</button></div>` : ''}`}
               </div>
-              <div class="p-2">
-                <div id="sfResults" class="px-1 pb-2 text-xs text-slate-500 scroll-mt-32">${catalog.length} ${t('products')}${catalog.length > ui.sfLimit ? ` • ${t('showing')} ${ui.sfLimit}` : ''}</div>
-                ${catalog.length === 0 ? `<div class="bg-white rounded-2xl p-10 text-center text-slate-500 text-sm">${t('noMatch')}</div>` : `
-                <div id="sfGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2">${catalog.slice(0, ui.sfLimit).map(p => card(p)).join('')}</div>
-                ${catalog.length > ui.sfLimit ? `<div class="text-center mt-4"><button id="btnSfMore" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold">${t('showMore', catalog.length - ui.sfLimit)}</button></div>` : ''}`}
-              </div>
-              ${strip(L('People also bought', 'மற்றவர்கள் வாங்கியவை'), related(null, 12, curIds))}
             </div>
           </div>`;
         })() : `
