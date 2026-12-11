@@ -196,10 +196,25 @@
     body.adm #adminContent .divide-slate-100 > * + * { border-color:#f0eef5 !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 { background:linear-gradient(135deg,#faf7ff,#f3edff) !important; border:1px solid #e4d8fb !important; border-radius:18px !important; }
     body.adm #adminContent .bg-emerald-50.border-2.border-emerald-300 .text-emerald-900 { color:#3b1d6e !important; }
+    /* fix49: customer site — out-of-stock products fully red */
+    .sf-out { background:#fee2e2 !important; border-radius:16px; box-shadow:0 0 0 1.5px #ef4444; }
+    .zc-card.sf-out { padding:6px; }
+    .sf-out .zc-img, .sf-out .aspect-square { background:#fecaca !important; border-color:#ef4444 !important; }
+    .sf-out-img { opacity:.8; filter:saturate(.75); mix-blend-mode:multiply; }
+    .sf-out .zc-price, .sf-out [style*="background:#1a8a3a"] { background:#dc2626 !important; box-shadow:inset 0 -3px 0 #991b1b !important; }
+    .sf-out .zc-name, .sf-out .zc-size, .sf-out .text-slate-900, .sf-out .text-slate-800, .sf-out .text-slate-700, .sf-out .text-slate-500 { color:#b91c1c !important; }
+    .sf-out .zc-add, .sf-out span.h-8 { background:#dc2626 !important; border-color:#dc2626 !important; color:#fff !important; }
+    .sf-out .bg-slate-100 { background:#fff1f1 !important; }
+    /* fix46: customer screens — dark violet on top, light violet everywhere else */
+    .sf-dark { background:linear-gradient(135deg,#25094d 0%,#4c1d95 100%) !important; color:#fff; }
+    .sf-dark .text-slate-900, .sf-dark .text-slate-800, .sf-dark .text-slate-700 { color:#fff !important; }
+    .sf-dark .text-slate-500, .sf-dark .text-slate-600 { color:#e2d4ff !important; }
+    .sf-dark button { color:#fff; border-color:rgba(255,255,255,.28) !important; }
+    .sf-light .bg-amber-50 { background:#efe6ff !important; } .sf-light .text-amber-700 { color:#5b21b6 !important; }
     /* fix42: light purple inside the category page + frosted (see-through) search bar */
-    .zc, .zc > .flex-1 { background:#f6f0ff !important; }
+    .zc, .zc > .flex-1 { background:#efe6ff !important; }
     .zc .zc-img { background:#fff; border-color:#e6dcf8; }
-    .zc-search { background:rgba(246,240,255,.55); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-bottom:1px solid rgba(125,43,196,.12); }
+    .zc-search { background:rgba(239,230,255,.55); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-bottom:1px solid rgba(125,43,196,.12); }
     .zc-search input { background:rgba(255,255,255,.72); border:1px solid rgba(125,43,196,.25); box-shadow:0 6px 20px -12px rgba(91,33,182,.45); }
     /* fix41: category page — quick-commerce look */
     .zc-card { font-family:'Inter',system-ui,sans-serif; }
@@ -677,6 +692,49 @@
   }
   const IS_PREVIEW = /[?&]preview=1/.test(location.search);
   if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
+  // ===== Colour Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
+  const CZ_ZONES = [
+    ['page', 'Page background'], ['header', 'Top header'], ['welcome', 'Welcome band'], ['offers', 'Offers strip'],
+    ['bestsellers', 'Bestsellers section'], ['tiles', 'Category tiles'], ['sections', 'Home sections'], ['card', 'Product cards'],
+    ['price', 'Price badge'], ['add', 'ADD button'], ['viewcart', 'View cart bar'], ['bottomnav', 'Bottom menu'],
+    ['cathdr', 'Category page header'], ['sidebar', 'Category side list'], ['catbg', 'Category page background'],
+    ['sheet', 'My account sheet'], ['darkbar', 'Checkout & payment top bar'], ['lightbg', 'Checkout & payment background'],
+    ['mainbtn', 'Main buttons (Save / Pay)'], ['orderdone', 'Order placed screen']
+  ];
+  const czBg = z => { const cs = (z && z.colors || []).filter(Boolean); if (!cs.length) return ''; return cs.length === 1 ? cs[0] : `linear-gradient(${z.angle == null ? 135 : z.angle}deg,${cs.join(',')})`; };
+  function czCss(map) {
+    let css = '';
+    CZ_ZONES.forEach(([id]) => {
+      const z = map && map[id]; if (!z) return;
+      const sel = id === 'page' ? 'body' : `[data-cz="${id}"]`, bg = czBg(z);
+      if (bg) {
+        css += `${sel}{background:${bg} !important;}`;
+        if (id === 'catbg') css += `[data-cz="catbg"] > .flex-1{background:transparent !important;}`;
+        if (id === 'add') css += `${sel}{border-color:transparent !important;}`;
+      }
+      if (z.text) css += `${sel}, :where(${sel}) [class*="text-"], :where(${sel}) h1, :where(${sel}) h2, :where(${sel}) h3{color:${z.text} !important;}` + (id === 'add' && !bg ? `${sel}{border-color:${z.text} !important;}` : '');
+    });
+    return css;
+  }
+  function applyColorZones(map) {
+    let el = document.getElementById('czStyle');
+    if (!el) { el = document.createElement('style'); el.id = 'czStyle'; document.head.appendChild(el); }
+    el.textContent = czCss(map || {});
+  }
+  window.__czApply = applyColorZones;
+  if (IS_PREVIEW && /[?&]cz=1/.test(location.search)) {
+    let hov = null;
+    const zoneOf = t => (t && t.closest && t.closest('[data-cz]')) || document.body;
+    document.addEventListener('mouseover', e => { if (!window.__czPick) return; const z = zoneOf(e.target); if (hov && hov !== z) hov.style.outline = ''; hov = z; z.style.outline = '3px dashed #a855f7'; z.style.outlineOffset = '-3px'; }, true);
+    document.addEventListener('mouseout', () => { if (hov) { hov.style.outline = ''; hov = null; } }, true);
+    document.addEventListener('click', e => {
+      if (!window.__czPick) return;
+      e.preventDefault(); e.stopPropagation();
+      const z = zoneOf(e.target), id = z === document.body ? 'page' : z.dataset.cz;
+      z.animate && z.animate([{ boxShadow: '0 0 0 6px rgba(168,85,247,.7) inset' }, { boxShadow: '0 0 0 0 rgba(168,85,247,0) inset' }], { duration: 600 });
+      try { parent.__czPicked && parent.__czPicked(id); } catch {}
+    }, true);
+  }
   const IS_ADMIN_LINK = () => location.hash === '#admin' || /admin(\.html)?$/i.test(location.pathname);
 
   let saveWarned = false;
@@ -879,7 +937,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'colorZones', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1542,6 +1600,7 @@
       ['charges', '💰', 'Charges'],
       ['ads', '📢', 'Ads'],
       ['notify', '🔔', 'Notifications'],
+      ['colors', '🎨', 'Colour Studio'],
       ['preview', '👁️', 'Preview'],
       ['updates', '🔄', 'Update Manager'],
       ['stores', '🏪', 'Store / Client Mgmt'],
@@ -1562,6 +1621,7 @@
       whatsapp: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .9c-.2 1.2-1.2 2-2.4 1.8C11 15 9 13 8.5 10.4 8.3 9.2 9.1 8.2 10.3 8l.9 2-1.2 1"/>',
       combos: '<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9C9 9 7 4 9.5 4 11 4 12 9 12 9zm0 0c3 0 5-5 2.5-5C13 4 12 9 12 9z"/>',
       charges: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
+      colors: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
       ads: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
       notify: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
       preview: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -1577,7 +1637,7 @@
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -1627,12 +1687,101 @@
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
+    else if (ui.adminTab === 'colors') renderAdminColors(content);
     else if (ui.adminTab === 'updates') renderAdminUpdates(content);
     else if (ui.adminTab === 'preview') renderAdminPreview(content);
     else if (ui.adminTab === 'password') renderAdminPassword(content);
   }
 
   // Preview: the customer site with the changes saved in THIS browser (not yet live)
+  // Colour Studio (admin): tap a part of the phone preview, choose its colours
+  const CZ_PRESETS = [
+    ['Royal Violet', ['#25094d', '#5124a3']], ['Lavender Mist', ['#f6f0ff', '#e4d4ff']], ['Aurora', ['#7f00ff', '#e100ff']],
+    ['Midnight Gold', ['#1e1b4b', '#4c1d95', '#b8860b']], ['Rose Gold', ['#fde2e4', '#f6e7c1']], ['Champagne', ['#fffaf0', '#f3e3c3']],
+    ['Emerald Luxe', ['#064e3b', '#10b981']], ['Mint Fresh', ['#effcf6', '#c9f5e1']], ['Ocean Deep', ['#0f2027', '#203a43', '#2c5364']],
+    ['Sky', ['#e0f2fe', '#c7d2fe']], ['Sunset', ['#ff7e5f', '#feb47b']], ['Peach Cream', ['#fff4ec', '#ffe0cc']],
+    ['Berry Wine', ['#4a044e', '#be185d']], ['Charcoal', ['#111827', '#374151']], ['Pearl White', ['#ffffff']], ['Ivory', ['#fffdf6']],
+    ['Gold Leaf', ['#f7e7b4', '#e2c275', '#c9a227']], ['Rainbow Soft', ['#fde68a', '#fbcfe8', '#c7d2fe', '#a7f3d0']]
+  ];
+  function renderAdminColors(el) {
+    const st = sathyaSt(); if (!st) { el.innerHTML = '<div class="p-6">Store not found</div>'; return; }
+    st.colorZones = st.colorZones || {};
+    ui.czZone = ui.czZone || 'header'; ui.czDev = ui.czDev || 'phone'; if (ui.czPick == null) ui.czPick = true;
+    const W = { phone: [390, 760], tablet: [600, 800] }[ui.czDev];
+    el.innerHTML = `
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div><h1 class="text-2xl font-bold text-slate-900">🎨 Colour Studio</h1>
+        <p class="text-sm text-slate-500">A to Z colour correction. <strong>Tap any part</strong> of the phone screen → choose one colour or many colours (gradient). Changes save automatically.</p></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="czPickBtn" class="px-4 py-2 rounded-xl text-sm font-bold"></button>
+          ${[['phone', '📱 Phone'], ['tablet', '📲 Tablet']].map(([k, l]) => `<button data-cz-dev="${k}" class="px-4 py-2 rounded-xl text-sm font-bold ${k === ui.czDev ? 'bg-violet-700 text-white' : 'bg-white border border-violet-200 text-violet-800'}">${l}</button>`).join('')}
+          <button id="czReload" class="px-4 py-2 rounded-xl bg-white border border-violet-200 text-violet-800 text-sm font-bold">↻ Refresh</button>
+          <button type="button" data-go-updates class="px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold">✅ Done → Update Manager</button>
+        </div>
+      </div>
+      <div class="flex flex-col xl:flex-row gap-5 items-start">
+        <div class="mx-auto xl:mx-0 shrink-0 rounded-[32px] p-2.5 shadow-2xl" style="width:${W[0] + 20}px;background:linear-gradient(160deg,#160f26,#3b1670)">
+          <iframe id="czFrame" src="index.html?preview=1&cz=1&t=${Date.now()}" class="block rounded-[24px] bg-white" style="width:${W[0]}px;height:${W[1]}px;border:0"></iframe>
+        </div>
+        <div id="czPanel" class="flex-1 min-w-0 w-full"></div>
+      </div>`;
+    const frame = el.querySelector('#czFrame');
+    const push = () => { try { frame.contentWindow.__czApply && frame.contentWindow.__czApply(st.colorZones); frame.contentWindow.__czPick = ui.czPick; } catch {} };
+    frame.addEventListener('load', () => setTimeout(push, 300));
+    const pickBtn = el.querySelector('#czPickBtn');
+    const drawPick = () => { pickBtn.className = `px-4 py-2 rounded-xl text-sm font-bold ${ui.czPick ? 'bg-fuchsia-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-700'}`; pickBtn.textContent = ui.czPick ? '🎯 Pick mode ON — tap a part' : '👆 Browse mode (tap to open pages)'; };
+    drawPick();
+    pickBtn.addEventListener('click', () => { ui.czPick = !ui.czPick; drawPick(); push(); });
+    el.querySelectorAll('[data-cz-dev]').forEach(b => b.addEventListener('click', () => { ui.czDev = b.dataset.czDev; renderAdminColors(el); }));
+    el.querySelector('#czReload').addEventListener('click', () => { frame.src = 'index.html?preview=1&cz=1&t=' + Date.now(); });
+    const save = () => { saveState(); push(); };
+    const panel = el.querySelector('#czPanel');
+    const sw = z => { const bg = czBg(z); return bg ? `background:${bg}` : 'background:repeating-conic-gradient(#e5e7eb 0 25%,#fff 0 50%) 0 0/10px 10px'; };
+    function draw() {
+      const id = ui.czZone, name = (CZ_ZONES.find(z => z[0] === id) || [id, id])[1];
+      const z = st.colorZones[id] || { colors: [], angle: 135, text: '' };
+      const cols = z.colors && z.colors.length ? z.colors : [];
+      panel.innerHTML = `
+        <div class="bg-white rounded-2xl border border-violet-200 shadow-sm p-4 mb-4">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-12 h-12 rounded-xl border border-slate-200 shrink-0" style="${sw(z)}"></span>
+            <div class="flex-1 min-w-0"><div class="text-[11px] font-bold text-violet-600 uppercase tracking-wider">Selected part</div><div class="text-lg font-extrabold text-slate-900">${esc(name)}</div></div>
+            <button id="czResetOne" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">↺ Reset this</button>
+          </div>
+          <div class="text-xs font-bold text-slate-500 mb-2">BACKGROUND COLOURS ${cols.length > 1 ? '(multi-colour)' : ''}</div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            ${cols.map((c, i) => `<span class="inline-flex items-center gap-1 pl-1 pr-1.5 py-1 rounded-xl border border-slate-200 bg-slate-50"><input type="color" data-cz-col="${i}" value="${esc(c)}" class="w-10 h-10 rounded-lg cursor-pointer border-0 bg-transparent p-0"><input data-cz-hex="${i}" value="${esc(c)}" class="w-20 text-xs font-mono border border-slate-200 rounded px-1.5 py-1"><button data-cz-del="${i}" class="w-6 h-6 rounded-full text-slate-400 hover:text-rose-600" title="Remove">✕</button></span>`).join('')}
+            ${cols.length < 5 ? `<button id="czAdd" class="px-3 py-2.5 rounded-xl border-2 border-dashed border-violet-300 text-violet-700 text-sm font-bold">＋ ${cols.length ? 'Add colour' : 'Choose colour'}</button>` : ''}
+          </div>
+          ${cols.length > 1 ? `<div class="flex items-center gap-3 mb-3"><span class="text-xs font-bold text-slate-500 w-24">Direction</span><input id="czAngle" type="range" min="0" max="360" step="5" value="${z.angle == null ? 135 : z.angle}" class="flex-1 accent-violet-600"><span id="czAngleV" class="text-xs font-mono w-10 text-right">${z.angle == null ? 135 : z.angle}°</span></div>` : ''}
+          <div class="flex items-center gap-3 mb-4"><span class="text-xs font-bold text-slate-500 w-24">Text colour</span>
+            <input id="czText" type="color" value="${esc(z.text || '#1d1d1f')}" class="w-10 h-10 rounded-lg cursor-pointer border-0 p-0">
+            <label class="text-xs text-slate-600 flex items-center gap-1.5"><input id="czTextAuto" type="checkbox" class="accent-violet-600" ${z.text ? '' : 'checked'}> Keep original text colour</label></div>
+          <div class="text-xs font-bold text-slate-500 mb-2">✨ PREMIUM PALETTES — tap to apply</div>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">${CZ_PRESETS.map(([n, c], i) => `<button data-cz-pre="${i}" class="group text-left"><span class="block h-12 rounded-xl border border-slate-200 group-hover:ring-2 ring-violet-500" style="background:${c.length > 1 ? `linear-gradient(135deg,${c.join(',')})` : c[0]}"></span><span class="block text-[10px] font-semibold text-slate-600 mt-1 truncate">${n}</span></button>`).join('')}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="flex items-center justify-between mb-2"><div class="text-xs font-bold text-slate-500">ALL PARTS (${CZ_ZONES.length}) — or tap on the phone</div><button id="czResetAll" class="text-xs font-bold text-rose-600">Reset all colours</button></div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">${CZ_ZONES.map(([k, n]) => `<button data-cz-zone="${k}" class="flex items-center gap-2 p-2 rounded-xl border text-left ${k === id ? 'border-violet-500 bg-violet-50 ring-1 ring-violet-400' : 'border-slate-200 hover:bg-slate-50'}"><span class="w-7 h-7 rounded-lg border border-slate-200 shrink-0" style="${sw(st.colorZones[k])}"></span><span class="text-xs font-semibold text-slate-700 leading-tight">${esc(n)}</span></button>`).join('')}</div>
+        </div>`;
+      const cur = () => (st.colorZones[id] = st.colorZones[id] || { colors: [], angle: 135, text: '' });
+      panel.querySelectorAll('[data-cz-col]').forEach(inp => inp.addEventListener('input', () => { cur().colors[+inp.dataset.czCol] = inp.value; const h = panel.querySelector(`[data-cz-hex="${inp.dataset.czCol}"]`); if (h) h.value = inp.value; save(); }));
+      panel.querySelectorAll('[data-cz-col]').forEach(inp => inp.addEventListener('change', draw));
+      panel.querySelectorAll('[data-cz-hex]').forEach(inp => inp.addEventListener('change', () => { const v = inp.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) { cur().colors[+inp.dataset.czHex] = v[0] === '#' ? v : '#' + v; save(); draw(); } }));
+      panel.querySelectorAll('[data-cz-del]').forEach(b => b.addEventListener('click', () => { cur().colors.splice(+b.dataset.czDel, 1); save(); draw(); }));
+      panel.querySelector('#czAdd')?.addEventListener('click', () => { const c = cur(); c.colors.push(c.colors.length ? '#c4b5fd' : '#7c3aed'); save(); draw(); });
+      panel.querySelector('#czAngle')?.addEventListener('input', e => { cur().angle = +e.target.value; panel.querySelector('#czAngleV').textContent = e.target.value + '°'; save(); });
+      panel.querySelector('#czText').addEventListener('input', e => { cur().text = e.target.value; panel.querySelector('#czTextAuto').checked = false; save(); });
+      panel.querySelector('#czTextAuto').addEventListener('change', e => { if (e.target.checked) { cur().text = ''; save(); } else { cur().text = panel.querySelector('#czText').value; save(); } });
+      panel.querySelectorAll('[data-cz-pre]').forEach(b => b.addEventListener('click', () => { cur().colors = CZ_PRESETS[+b.dataset.czPre][1].slice(); save(); draw(); }));
+      panel.querySelector('#czResetOne').addEventListener('click', () => { delete st.colorZones[id]; save(); draw(); });
+      panel.querySelector('#czResetAll').addEventListener('click', () => { if (!confirm('Reset all colours to the original design?')) return; st.colorZones = {}; save(); draw(); });
+      panel.querySelectorAll('[data-cz-zone]').forEach(b => b.addEventListener('click', () => { ui.czZone = b.dataset.czZone; draw(); }));
+    }
+    window.__czPicked = zid => { ui.czZone = zid; draw(); panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+    draw();
+  }
+
   function renderAdminPreview(el) {
     const dev = ui.pvDev || 'phone', W = { phone: [390, 780], tablet: [768, 900], laptop: [1280, 800] }[dev];
     el.innerHTML = `
@@ -2530,6 +2679,7 @@
 
   // ---------------- PRODUCT PHOTOS (admin) ----------------
   function renderAdminPhotos(el) {
+    const __y = window.scrollY, __t = el.scrollTop; requestAnimationFrame(() => { if (__t) el.scrollTop = __t; if (__y) window.scrollTo(0, __y); });
     ui.photoSearch = ui.photoSearch || '';
     ui.photoFilter = ui.photoFilter || 'all';
     ui.photoLimit = ui.photoLimit || 120;
@@ -2599,7 +2749,7 @@
       <div class="text-xs text-slate-500 mb-2">${list.length} products${ui.photoCat !== 'all' ? ' in ' + esc((cats.find(c => c.id === ui.photoCat) || {}).name || '') : ''}${list.length > ui.photoLimit ? ` • showing ${ui.photoLimit}` : ''}</div>
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">
         ${list.slice(0, ui.photoLimit).map(p => `
-          <div class="bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col">
+          <div class="ph-card bg-white rounded-xl border border-slate-200 p-2.5 flex flex-col transition" data-pid="${esc(p.id)}" title="Drag & drop a photo here">
             <div class="aspect-square rounded-lg bg-slate-50 border flex items-center justify-center overflow-hidden mb-2">${photoHtml(p)}</div>
             <div class="flex items-center justify-between gap-1"><span class="text-[10px] font-mono font-bold text-emerald-700">${esc(p.code)}</span>${hasPh(p) ? '<span class="text-[9px] font-bold text-emerald-700">✓ photo</span>' : '<span class="text-[9px] font-bold text-amber-600">no photo</span>'}</div>
             <div class="text-xs font-semibold text-slate-800 leading-snug flex-1">${esc(p.name)}</div>
@@ -2629,6 +2779,14 @@
       try { PhotoDB.put(inp.dataset.pid, await shrinkImage(f, 480)); showToast('Photo saved'); renderAdminPhotos(el); }
       catch { showToast('Could not read that image', 'error'); }
     }));
+    el.querySelectorAll('.ph-card').forEach(card => {
+      const on = v => { card.classList.toggle('ring-4', v); card.classList.toggle('ring-violet-400', v); card.classList.toggle('bg-violet-50', v); };
+      ['dragenter', 'dragover'].forEach(t => card.addEventListener(t, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); on(true); } }));
+      card.addEventListener('dragleave', e => { if (!card.contains(e.relatedTarget)) on(false); });
+      card.addEventListener('drop', async e => { e.preventDefault(); on(false); const f = e.dataTransfer?.files?.[0];
+        if (!f || !/^image\//.test(f.type)) { showToast('Please drop an image file', 'error'); return; }
+        try { PhotoDB.put(card.dataset.pid, await shrinkImage(f, 480)); showToast('Photo saved'); renderAdminPhotos(el); } catch { showToast('Could not read that image', 'error'); } });
+    });
     el.querySelectorAll('.ph-del').forEach(b => b.addEventListener('click', () => {
       const p = state.products.find(x => x.id === b.dataset.pid);
       PhotoDB.del(b.dataset.pid); if (p) p.imageUrl = ''; saveState();
@@ -2691,10 +2849,18 @@
               <label class="block font-semibold mb-1">Fallback Emoji Icon</label>
               <input name="icon" value="${esc(existing?.icon || '🛍️')}" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-lg" />
             </div>
-            <div>
-              <label class="block font-semibold mb-1">Upload Product Image</label>
-              <input id="prodImgFile" type="file" accept="image/*" class="w-full text-xs border border-slate-300 rounded-lg p-1.5" />
-            </div>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Product Image</label>
+            <label id="prodDrop" class="flex items-center gap-3 p-3 rounded-xl border-2 border-dashed border-violet-300 bg-violet-50/60 cursor-pointer transition">
+              <span id="prodDropPrev" class="w-20 h-20 shrink-0 rounded-lg bg-white border border-slate-200 overflow-hidden flex items-center justify-center text-3xl">${existing ? photoHtml(existing, 'w-full h-full object-contain') : '🖼️'}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block font-bold text-violet-900">Drag & drop the photo here</span>
+                <span class="block text-xs text-slate-500 mt-0.5">or click to choose a file · you can also paste (Ctrl+V)</span>
+                <span id="prodDropMsg" class="block text-xs font-semibold text-emerald-700 mt-1"></span>
+              </span>
+              <input id="prodImgFile" type="file" accept="image/*" class="hidden" />
+            </label>
           </div>
           <div>
             <label class="block font-semibold mb-1">…or Product Image Link (URL)</label>
@@ -2720,11 +2886,23 @@
     `);
 
     document.getElementById('prodCancel').addEventListener('click', closeModal);
-    document.getElementById('prodImgFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      shrinkImage(file, 480).then(url => { uploadedImg = url; showToast('Image loaded'); }).catch(() => showToast('Could not read that image', 'error'));
-    });
+    const takeProdImg = file => {
+      if (!file || !/^image\//.test(file.type)) { showToast('Please drop an image file', 'error'); return; }
+      shrinkImage(file, 480).then(url => {
+        uploadedImg = url;
+        const pv = document.getElementById('prodDropPrev'); if (pv) pv.innerHTML = `<img src="${url}" class="w-full h-full object-contain" alt="">`;
+        const m = document.getElementById('prodDropMsg'); if (m) m.textContent = '✓ New photo ready — press Save Product';
+        const ln = document.querySelector('#prodForm [name=imageLink]'); if (ln) ln.value = '';
+      }).catch(() => showToast('Could not read that image', 'error'));
+    };
+    document.getElementById('prodImgFile').addEventListener('change', e => takeProdImg(e.target.files[0]));
+    (() => { const dz = document.getElementById('prodDrop'); if (!dz) return;
+      const on = v => { dz.classList.toggle('border-violet-600', v); dz.classList.toggle('bg-violet-100', v); };
+      ['dragenter', 'dragover'].forEach(t => dz.addEventListener(t, e => { e.preventDefault(); on(true); }));
+      ['dragleave', 'dragend'].forEach(t => dz.addEventListener(t, () => on(false)));
+      dz.addEventListener('drop', e => { e.preventDefault(); on(false); takeProdImg(e.dataTransfer?.files?.[0]); });
+      document.getElementById('prodForm')?.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) { e.preventDefault(); takeProdImg(it.getAsFile()); } });
+    })();
     document.getElementById('prodForm').addEventListener('submit', e => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -2979,8 +3157,30 @@
   }
 
   // ---------------- NOTIFICATIONS (offer messages + automatic messages) ----------------
+  const NT_TEMPLATES = [
+    ['👋', 'Welcome to Sathya Stores', 'Wholesale prices on every grocery item — door delivery in Erode.'],
+    ['🌅', 'Good morning! Fresh stock is in', 'Milk, curd, bread and vegetables just arrived. Order before 10 AM.'],
+    ['🎉', 'Weekend offer — extra savings', 'Extra discount on dals, oils and rice this Saturday & Sunday.'],
+    ['🛢️', 'Oil price drop', 'Groundnut, sunflower and gingelly oil at new low prices today.'],
+    ['🍚', 'Rice bags in stock', 'Ponni, Sona Masoori and Basmati — 5 kg, 10 kg and 25 kg bags available.'],
+    ['🎁', 'New combo offer', 'Monthly grocery combo — save more when you buy together.'],
+    ['🚚', 'Free delivery today', 'No delivery charge on orders above ₹500 in Erode today.'],
+    ['⏰', 'Last few hours!', 'Today’s offer ends at 9 PM. Order now to save.'],
+    ['🛒', 'Your cart is waiting', 'Items in your cart are still available. Finish your order now.'],
+    ['🔁', 'Time to restock?', 'It has been a while — reorder your monthly groceries in one tap.'],
+    ['🪔', 'Festival special', 'Pooja items, ghee, sugar and sweets ready for the festival.'],
+    ['🍫', 'Chocolates & biscuits', 'Kids’ favourites at wholesale prices — stock up now.'],
+    ['🧴', 'Personal care sale', 'Soaps, shampoo and toothpaste at special prices this week.'],
+    ['🧹', 'Household essentials', 'Detergents, cleaners and dishwash — buy in bulk and save.'],
+    ['📦', 'Back in stock', 'Items that were sold out are back. Order before they run out again.'],
+    ['💳', 'Pay your way', 'UPI (GPay, PhonePe, Paytm) or cash on delivery — your choice.'],
+    ['🏷️', 'Price drop alert', 'Prices reduced on 20+ items today. Check the shop now.'],
+    ['🙏', 'Thank you for shopping', 'Thanks for ordering with Sathya Stores. See you again!'],
+    ['🌧️', 'Rainy day delivery', 'Stay home — we deliver your groceries to your door.'],
+    ['🎂', 'Special day offer', 'Celebrate with us — special prices on sweets and snacks today.']
+  ];
   const AUTO_MSG_DEFAULTS = {
-    welcome: { on: true, title: '👋 Welcome to Sathya Stores', body: 'Wholesale prices on every grocery item — door delivery in Erode.' },
+    welcome: { on: true, every: 'daily', title: '👋 Welcome to Sathya Stores', body: 'Wholesale prices on every grocery item — door delivery in Erode.' },
     cart: { on: true, title: '🛒 Your cart is waiting', body: 'You left items in your cart. Tap to finish your order.' },
     combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
   };
@@ -2991,7 +3191,7 @@
     Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { ...AUTO_MSG_DEFAULTS[k], ...(st.autoMsgs[k] || {}) }; });
     const cats = state.categories.filter(c => state.products.some(p => p.categoryId === c.id));
     const when = iso => { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
-    const AUTO_LABEL = { welcome: ['Welcome message', 'Shown once to every new customer.'], cart: ['Cart reminder', 'When a customer comes back and still has items in the cart.'], combo: ['New combo alert', 'When you publish a combo the customer has not seen yet.'] };
+    const AUTO_LABEL = { welcome: ['Welcome message', 'Shown when a customer opens the site — choose how often below.'], cart: ['Cart reminder', 'When a customer comes back and still has items in the cart.'], combo: ['New combo alert', 'When you publish a combo the customer has not seen yet.'] };
     el.innerHTML = `
       <div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🔔 Notifications</h1>
       <p class="text-sm text-slate-500">Write an offer message and see it on the phone above before it goes live.</p></div>
@@ -3020,6 +3220,8 @@
       ${publishBoxHtml('these notifications')}
       <form id="ntForm" class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3 text-sm">
         <div class="font-bold text-slate-900">✍️ New offer message</div>
+        <div><div class="text-xs font-bold text-slate-500 mb-1.5">⚡ READY MESSAGES (${NT_TEMPLATES.length}) — tap one to fill, then change date & time</div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${NT_TEMPLATES.map(([ic, t], i) => `<button type="button" data-nt-tpl="${i}" class="shrink-0 px-3 py-2 rounded-xl border border-violet-200 bg-violet-50 text-violet-900 text-xs font-bold whitespace-nowrap hover:bg-violet-100">${ic} ${esc(t)}</button>`).join('')}</div></div>
         <div class="flex gap-2"><input name="title" required maxlength="60" placeholder="Title (e.g. 🎉 Diwali offer — 10% OFF)" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-3 text-base" /><button type="button" data-nt-emj="title" title="Add emoji" class="w-12 shrink-0 rounded-xl border border-slate-300 text-xl">😊</button></div>
         <div class="flex gap-2"><textarea name="body" required maxlength="160" rows="2" placeholder="Message (e.g. On all dals and oils till Sunday)" class="flex-1 min-w-0 border border-slate-300 rounded-xl px-3 py-3 text-base"></textarea><button type="button" data-nt-emj="body" title="Add emoji" class="w-12 shrink-0 rounded-xl border border-slate-300 text-xl">😊</button></div>
         <div class="grid sm:grid-cols-2 gap-3 rounded-xl bg-slate-50 border border-slate-200 p-3">
@@ -3057,6 +3259,7 @@
               <div><div class="font-bold text-slate-900">${AUTO_LABEL[k][0]}</div><div class="text-xs text-slate-500">${AUTO_LABEL[k][1]}</div></div>
               <label class="relative inline-flex items-center cursor-pointer shrink-0"><input type="checkbox" name="${k}_on" ${m.on ? 'checked' : ''} class="sr-only peer" /><span class="w-12 h-7 rounded-full bg-slate-300 peer-checked:bg-emerald-600 transition"></span><span class="absolute left-1 top-1 w-5 h-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span><span class="ml-2 text-xs font-bold w-7">${m.on ? 'ON' : 'OFF'}</span></label>
             </div>
+            ${k === 'welcome' ? `<label class="flex items-center gap-2 text-xs text-slate-600">Show it: <select name="welcome_every" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white text-sm"><option value="always" ${m.every === 'always' ? 'selected' : ''}>Every time the site opens</option><option value="daily" ${m.every === 'daily' || !m.every ? 'selected' : ''}>Once a day</option><option value="first" ${m.every === 'first' ? 'selected' : ''}>Only the first visit</option></select></label>` : ''}
             <input name="${k}_title" value="${esc(m.title)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
             <input name="${k}_body" value="${esc(m.body)}" data-am-prev class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white" />
           </div>`; }).join('')}
@@ -3070,6 +3273,13 @@
           <div class="flex flex-col gap-1"><button data-nt-toggle="${i}" class="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-bold">${n.active === false ? 'Show' : 'Hide'}</button><button data-nt-del="${i}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Delete</button></div>
         </div>`).join('') || '<div class="text-sm text-slate-400">Nothing yet.</div>'}</div>`;
     const f = el.querySelector('#ntForm');
+    el.querySelectorAll('[data-nt-tpl]').forEach(b => b.addEventListener('click', () => {
+      const [ic, t, bd] = NT_TEMPLATES[+b.dataset.ntTpl];
+      f.querySelector('[name=title]').value = ic + ' ' + t; f.querySelector('[name=body]').value = bd;
+      const ih = f.querySelector('[name=icon]'); if (ih) ih.value = ic; const is = el.querySelector('#ntIconShow'); if (is) is.innerHTML = saIcon(ic, 20, '#5b21b6');
+      f.querySelector('[name=title]').dispatchEvent(new Event('input', { bubbles: true })); f.querySelector('[name=body]').dispatchEvent(new Event('input', { bubbles: true }));
+      f.querySelector('[name=sdate]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }));
     const pv = (t, b) => { ['ntPvT', 'ntPvT2'].forEach(id => { el.querySelector('#' + id).textContent = t || 'Title'; }); ['ntPvB', 'ntPvB2'].forEach(id => { el.querySelector('#' + id).textContent = b || 'Message'; }); };
     f.addEventListener('input', () => pv(f.elements.title.value, f.elements.body.value));
     const ntAnimApply = () => { const m = { title: 'ntPvT2', body: 'ntPvB2', icon: 'ntPvI2' }; el.querySelectorAll('[data-nt-anim]').forEach(s => { const x = el.querySelector('#' + m[s.dataset.ntAnim]); if (x) x.className = saCls(s.value) || 'sa'; }); replayAnims(el.querySelector('#ntPvT2')?.closest('.rounded-2xl')); };
@@ -3103,7 +3313,7 @@
     el.querySelector('#amForm').addEventListener('submit', e => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { on: fd.get(k + '_on') === 'on', title: String(fd.get(k + '_title') || '').trim() || AUTO_MSG_DEFAULTS[k].title, body: String(fd.get(k + '_body') || '').trim() || AUTO_MSG_DEFAULTS[k].body }; });
+      Object.keys(AUTO_MSG_DEFAULTS).forEach(k => { st.autoMsgs[k] = { on: fd.get(k + '_on') === 'on', title: String(fd.get(k + '_title') || '').trim() || AUTO_MSG_DEFAULTS[k].title, body: String(fd.get(k + '_body') || '').trim() || AUTO_MSG_DEFAULTS[k].body, ...(k === 'welcome' ? { every: String(fd.get('welcome_every') || 'daily') } : {}) }; });
       saveState(); renderAdminNotify(el); showToast('Automatic messages saved — now open Update Manager');
     });
     el.querySelectorAll('[data-nt-toggle]').forEach(b => b.addEventListener('click', () => { const n = st.notices[+b.dataset.ntToggle]; n.active = n.active === false; saveState(); renderAdminNotify(el); }));
@@ -4042,6 +4252,7 @@
 
   // ---- Customer: offer notifications from the owner (live.json → store.notices) ----
   const Lx = (en, ta) => ui.lang === 'ta' ? ta : en;
+  const PROFILE_IMG = 'data:image/webp;base64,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';
   // ---- customer avatars (picture only, no labels) ----
   const AVATARS = [
     { bg: '#ede4ff', skin: '#f1c7a1', hair: '#2b1d14', kind: 'm1' },
@@ -4139,7 +4350,10 @@
     const firstTime = !get('sathya_welcomed');
     const go = () => {
       if (document.getElementById('introRoot') || ui.sfProfileOpen || document.getElementById('sfNotifAsk')) return setTimeout(go, 800);
-      if (firstTime) { set('sathya_welcomed', '1'); if (on('welcome')) showTopBanner(am.welcome.title, am.welcome.body, '', null, '👋'); }
+      const today = new Date().toDateString(), ev = am.welcome.every || 'daily';
+      const showW = firstTime || ev === 'always' || (ev === 'daily' && get('sathya_welcome_day') !== today);
+      if (firstTime) set('sathya_welcomed', '1');
+      if (showW && on('welcome')) { set('sathya_welcome_day', today); showTopBanner(am.welcome.title, am.welcome.body, '', null, '👋'); }
       const cart = getStoreCart(store.id), n = Object.keys(cart || {}).length;
       if (!firstTime && on('cart') && n && prevVisit && Date.now() - prevVisit > 3600e3) showTopBanner(am.cart.title, am.cart.body, n + ' ' + Lx('items in cart', 'பொருட்கள் கூடையில்'), () => { ui.sfCartOpen = true; renderStorefront(); }, '🛒');
       const ids = (store.combos || []).filter(c => c.active !== false).map(c => c.id);
@@ -4252,7 +4466,8 @@
     }
 
     const isHome = ui.sfCategory === 'all' && !q;
-    document.body.style.background = '#fffdf6';
+    document.body.style.background = '#efe6ff';
+    applyColorZones((state.stores.find(x => x.id === LIVE_CONFIG.storeId) || {}).colorZones);
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const catView = !isHome && (ui.sfCatSearch ? ui.sfCategory !== 'all' : (!q && !ui.sfSearchOpen));
     const hasPhoto = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code]));
@@ -4272,12 +4487,13 @@
         ? `<span class="px-2.5 h-8 rounded-lg bg-white/95 border border-slate-200 text-[11px] font-bold text-slate-400 flex items-center">${p.price > 0 ? t('outStock') : t('priceReq')}</span>`
         : inCart
           ? `<div class="flex items-center h-9 rounded-xl text-white font-extrabold shadow-md" style="background:${GREEN}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-8 h-full text-lg leading-none" aria-label="Less">−</button><span class="min-w-[18px] text-center text-[15px]">${inCart}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-8 h-full text-lg leading-none" aria-label="More">+</button></div>`
-          : `<button data-cart-add="${esc(key)}" class="btn-cart-add h-9 min-w-[76px] px-4 rounded-xl bg-white border-[1.5px] font-bold text-[14px] tracking-wide shadow-sm" style="border-color:#e0245e;color:#e0245e">${L('ADD', 'சேர்')}</button>`;
-      return `<div class="bg-white rounded-2xl p-1.5 flex flex-col min-w-0 ${mini ? 'w-[148px] shrink-0 snap-start' : ''}">
+          : `<button data-cz="add" data-cart-add="${esc(key)}" class="btn-cart-add h-9 min-w-[76px] px-4 rounded-xl bg-white border-[1.5px] font-bold text-[14px] tracking-wide shadow-sm" style="border-color:#e0245e;color:#e0245e">${L('ADD', 'சேர்')}</button>`;
+      const isOutR = !canBuy && p.price > 0;
+      return `<div data-cz="card" class="${isOutR ? 'sf-out' : ''} bg-white rounded-2xl p-1.5 flex flex-col min-w-0 ${mini ? 'w-[148px] shrink-0 snap-start' : ''}">
         <div class="relative mb-4">
           <div class="aspect-square rounded-2xl overflow-hidden flex items-center justify-center border border-slate-200 relative" style="background:#f6f7f9">
-            <div class="w-full h-full ${canBuy ? '' : 'grayscale opacity-50'}">${photoHtml(p, 'w-full h-full object-contain p-1')}</div>
-            ${!canBuy && p.price > 0 ? `<span class="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-fit px-2.5 py-1 rounded-md bg-slate-800/85 text-white text-[11px] font-bold">${t('outStock')}</span>` : ''}
+            <div class="w-full h-full ${canBuy ? '' : (isOutR ? 'sf-out-img' : 'grayscale opacity-50')}">${photoHtml(p, 'w-full h-full object-contain p-1')}</div>
+            ${isOutR ? `<span class="absolute inset-x-0 top-1/2 -translate-y-1/2 mx-auto w-fit px-2.5 py-1 rounded-md text-white text-[11px] font-bold" style="background:#dc2626">${t('outStock')}</span>` : ''}
           </div>
           <div class="absolute -bottom-3 right-1.5">${btn}</div>
         </div>
@@ -4285,7 +4501,7 @@
           ? `<select data-wt-pid="${esc(p.id)}" class="sf-wt text-[12px] font-semibold rounded-lg bg-slate-100 border-0 pl-2 pr-6 py-1 max-w-full" aria-label="${t('chooseWeight')}">${wopts.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${gramsLabel(g)}</option>`).join('')}</select>`
           : `<span class="inline-block text-[12px] font-semibold rounded-lg bg-slate-100 px-2 py-1 text-slate-700">${esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட் / பீஸ்' : p.unit)}</span>`}</div>
         ${p.byWeight ? `<div class="mt-1 text-[11px] text-slate-500">${formatMoney(p.price)}${t('perKg')}</div>` : ''}
-        <div class="mt-1 flex items-center flex-wrap gap-x-1.5"><span class="inline-block px-1.5 py-0.5 rounded-md text-white text-[15px] font-extrabold leading-tight" style="background:#1a8a3a">${formatMoney(showPrice)}</span>${retail > showPrice ? `<span class="text-[12px] text-slate-400 line-through">${formatMoney(retail)}</span>` : ''}</div>
+        <div class="mt-1 flex items-center flex-wrap gap-x-1.5"><span data-cz="price" class="inline-block px-1.5 py-0.5 rounded-md text-white text-[15px] font-extrabold leading-tight" style="background:#1a8a3a">${formatMoney(showPrice)}</span>${retail > showPrice ? `<span class="text-[12px] text-slate-400 line-through">${formatMoney(retail)}</span>` : ''}</div>
         ${savePct ? `<div class="text-[12px] font-bold text-blue-600 leading-tight">${savePct}% OFF ${L('on retail', 'சில்லறை விலையில்')}</div>` : ''}
         <div class="mt-1 text-[14px] font-semibold text-slate-900 leading-snug line-clamp-2">${esc(pName(p))}</div>
       </div>`;
@@ -4301,18 +4517,19 @@
         ? `<span class="zc-add flex items-center justify-center bg-white border-[1.5px] border-[#d6d8de] text-[#9a9ea8] text-[13px] font-semibold">${p.price > 0 ? t('outStock') : t('priceReq')}</span>`
         : inCart
           ? `<div class="zc-add flex items-center justify-between text-white font-semibold" style="background:${PINK};border:1.5px solid ${PINK}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-9 h-full text-[20px] leading-none" aria-label="Less">−</button><span class="text-[16px]">${inCart}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-9 h-full text-[20px] leading-none" aria-label="More">+</button></div>`
-          : `<button data-cart-add="${esc(key)}" class="btn-cart-add zc-add bg-white text-[16px] font-semibold tracking-[.02em]" style="border:1.5px solid ${PINK};color:${PINK}">${L('ADD', 'சேர்')}</button>`;
+          : `<button data-cz="add" data-cart-add="${esc(key)}" class="btn-cart-add zc-add bg-white text-[16px] font-semibold tracking-[.02em]" style="border:1.5px solid ${PINK};color:${PINK}">${L('ADD', 'சேர்')}</button>`;
       const size = p.byWeight
         ? `<select data-wt-pid="${esc(p.id)}" class="sf-wt zc-size bg-transparent border-0 p-0 pr-4 max-w-full" aria-label="${t('chooseWeight')}">${wopts.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${g >= 1000 ? (g / 1000) + ' kg' : g + ' g'}</option>`).join('')}</select>`
         : esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட் / பீஸ்' : p.unit);
-      return `<div class="zc-card min-w-0">
+      const isOutR = !canBuy && p.price > 0;
+      return `<div class="zc-card min-w-0 ${isOutR ? 'sf-out' : ''}">
         <div class="relative">
-          <div class="zc-img aspect-[1/0.94] overflow-hidden flex items-center justify-center">
-            <div class="w-full h-full ${canBuy ? '' : 'grayscale opacity-50'}">${photoHtml(p, 'w-full h-full object-contain p-2')}</div>
+          <div data-cz="card" class="zc-img aspect-[1/0.94] overflow-hidden flex items-center justify-center">
+            <div class="w-full h-full ${canBuy ? '' : (isOutR ? 'sf-out-img' : 'grayscale opacity-50')}">${photoHtml(p, 'w-full h-full object-contain p-2')}</div>
           </div>
           <div class="absolute right-2 -bottom-[17px]">${btn}</div>
         </div>
-        <div class="mt-[26px]"><span class="zc-price">${formatMoney(showPrice)}</span></div>
+        <div class="mt-[26px]"><span data-cz="price" class="zc-price">${formatMoney(showPrice)}</span></div>
         <div class="zc-name mt-2 line-clamp-3">${esc(pName(p))}</div>
         <div class="zc-size mt-1">${size}</div>
       </div>`;
@@ -4329,7 +4546,7 @@
       </section>` : '';
     root.innerHTML = `
       ${catView ? `
-      <header class="zc-hdr sticky top-0 z-40 bg-white border-b border-[#eceef2]">
+      <header data-cz="cathdr" class="zc-hdr sticky top-0 z-40 bg-white border-b border-[#eceef2]">
         <div class="max-w-7xl mx-auto h-14 pl-1 pr-2 flex items-center gap-1">
           <button data-sf-cat="all" class="sf-cat-btn w-11 h-11 shrink-0 flex items-center justify-center text-[#1d1d1f]" aria-label="${L('Back', 'பின்')}"><svg class="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
           <h1 class="flex-1 min-w-0 truncate text-[20px] font-semibold text-[#1d1d1f] tracking-[-.01em]">${ui.sfCategory === '__all' ? t('allProducts') : esc(catName(storeCategories.find(c => c.id === ui.sfCategory) || { name: '' }))}</h1>
@@ -4342,7 +4559,7 @@
         </div>` : ''}
       </header>` : `
       <!-- Storefront Header (quick-commerce style) -->
-      <header class="sticky top-0 z-40" style="background:linear-gradient(180deg,#25094d 0%,#3f1683 62%,#5124a3 100%)">
+      <header class="sticky top-0 z-40" data-cz="header" style="background:linear-gradient(180deg,#25094d 0%,#3f1683 62%,#5124a3 100%)">
         <div class="max-w-7xl mx-auto px-4 pt-3 pb-2">
           <div id="sfHdrTop" class="flex items-start justify-between gap-3 overflow-hidden transition-all duration-200" style="max-height:140px">
             <div class="min-w-0">
@@ -4360,7 +4577,7 @@
               ${langSwitchHtml()}
               ${(() => { let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {} const ini = String(me.customerName || '').trim().charAt(0).toUpperCase();
                 const dot = unreadNotices(store).length ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">${unreadNotices(store).length}</span>` : '';
-                return `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm ring-2 ring-white" aria-label="${L('My account', 'என் கணக்கு')}"><span class="block w-full h-full rounded-full overflow-hidden">${avatarSvg(Math.max(0, getAvatar()), 'w-full h-full')}</span>${dot}</button>`; })()}
+                return `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm" aria-label="${L('My account', 'என் கணக்கு')}"><span class="block w-full h-full rounded-full overflow-hidden"><img src="${PROFILE_IMG}" alt="" class="w-full h-full object-cover"></span>${dot}</button>`; })()}
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
                 ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
               </button>
@@ -4427,7 +4644,7 @@
           const pics = c => (byCat[c.id] || []).filter(photoOf);
           const thumb = (p, cls) => photoOf(p)
             ? `<div class="${cls} rounded-xl bg-white overflow-hidden flex items-center justify-center">${photoHtml(p, 'w-full h-full object-cover', true)}</div>`
-            : `<div class="${cls} rounded-xl overflow-hidden flex items-center justify-center text-emerald-800/70" style="background:#e3f1ef">${catIcon({ id: p.categoryId }, 'w-1/2 h-1/2')}</div>`;
+            : `<div class="${cls} rounded-xl overflow-hidden flex items-center justify-center text-violet-800/70" data-cz="tiles" style="background:#e3d4fb">${catIcon({ id: p.categoryId }, 'w-1/2 h-1/2')}</div>`;
           const best = catsWith.filter(c => pics(c).length).sort((a, b) => pics(b).length - pics(a).length || (byCat[b.id].length - byCat[a.id].length)).slice(0, 6);
           const offers = [
             store.wholesaleMode ? [svgIcon('bag', 'w-6 h-6'), L('All prices are wholesale', 'எல்லா விலையும் மொத்த விலை'), L('Lowest rates in Erode', 'ஈரோட்டில் குறைந்த விலை')] : null,
@@ -4447,7 +4664,7 @@
           const tile = c => {
             const ps = pics(c);
             return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-left">
-              <div class="aspect-square rounded-2xl overflow-hidden flex items-center justify-center relative" style="background:#e3f1ef">
+              <div class="aspect-square rounded-2xl overflow-hidden flex items-center justify-center relative" data-cz="tiles" style="background:#e3d4fb">
                 ${ps.length >= 2 ? `<div class="absolute inset-0 p-2 grid grid-cols-2 gap-1.5">${thumb(ps[0], '')}${thumb(ps[1], '')}</div>`
                   : ps.length === 1 ? `<div class="absolute inset-2">${thumb(ps[0], 'w-full h-full')}</div>`
                   : `<span class="text-emerald-800">${catIcon(c, 'w-12 h-12')}</span>`}
@@ -4456,26 +4673,26 @@
             </button>`;
           };
           return `
-          <section style="background:linear-gradient(180deg,#fff3cf 0%,#fffdf6 100%)" class="pt-4 pb-5">
+          <section data-cz="welcome" style="background:#efe6ff" class="pt-4 pb-5">
             <div class="text-center">
-              <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#8a6a2f">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
-              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" style="background:#f5cf5e;color:#4a2a05">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
+              <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#5b21b6">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
+              <div class="inline-block mt-1 px-6 py-1 rounded-t-xl text-[12px] font-extrabold tracking-[.2em]" data-cz="offers" style="background:#d9c6fb;color:#3b1670">${L('OFFERS FOR YOU', 'உங்களுக்கான சலுகைகள்')}</div>
             </div>
-            <div id="sfOffers" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 py-2.5 snap-x scroll-smooth" style="background:#f5cf5e">
+            <div id="sfOffers" class="flex gap-2.5 overflow-x-auto no-scrollbar px-4 py-2.5 snap-x scroll-smooth" data-cz="offers" style="background:#d9c6fb">
               ${offers.map(o => `<div class="snap-start shrink-0 w-[70%] sm:w-72 bg-white rounded-2xl px-3 py-2.5 flex items-center gap-2.5 shadow-sm">
-                <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#fff3c4">${o[0]}</div>
+                <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-slate-900" style="background:#f3ecff">${o[0]}</div>
                 <div class="min-w-0"><div class="font-extrabold text-[13px] text-slate-900 leading-tight">${o[1]}</div><div class="text-[11px] text-slate-600">${o[2]}</div></div>
               </div>`).join('')}
             </div>
           </section>
-          <section class="px-4 pt-5 pb-2" style="background:#fffdf6">
+          <section data-cz="bestsellers" class="px-4 pt-5 pb-2" style="background:#efe6ff">
             <h2 class="text-xl font-extrabold text-slate-900 mb-3">${L('Bestsellers', 'அதிகம் விற்பவை')}</h2>
             <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
               ${best.map(c => {
                 const ps = pics(c), list = byCat[c.id];
                 const four = ps.concat(list.filter(p => !photoOf(p))).slice(0, 4);
                 const more = Math.max(0, list.length - 4);
-                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" style="background:#ffe8dc">
+                return `<button data-sf-cat="${esc(c.id)}" class="sf-cat-btn text-center rounded-2xl p-1.5 pb-2" data-cz="tiles" style="background:#e3d4fb">
                   <div class="grid grid-cols-2 gap-1">${four.map(p => thumb(p, 'aspect-square')).join('')}</div>
                   ${more ? `<div class="relative -mt-2.5 mx-auto w-fit px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] text-slate-600">+${more} ${L('more', 'மேலும்')}</div>` : ''}
                   <div class="mt-1 text-[13px] sm:text-sm font-semibold leading-tight text-slate-800">${esc(catName(c))}</div>
@@ -4485,16 +4702,16 @@
           </section>
           ${groups.map(([title, ids]) => {
             const cs = ids.map(id => catsWith.find(c => c.id === id)).filter(Boolean);
-            return cs.length ? `<section class="px-4 pt-5 pb-2" style="background:${['#ebf8f1', '#fff1e8', '#fffdf6', '#fff6d9'][groups.findIndex(g => g[0] === title) % 4]}">
+            return cs.length ? `<section class="px-4 pt-5 pb-2" data-cz="sections" style="background:#efe6ff">
               <h2 class="text-xl font-extrabold text-slate-900 mb-3">${title}</h2>
               <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
             </section>` : '';
           }).join('')}
-          <div class="px-4 py-6" style="background:#fffdf6"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
+          <div class="px-4 py-6" data-cz="sections" style="background:#efe6ff"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
           ${(() => {
             const ads = (store.ads || []).filter(a => a.active !== false && (a.title || a.img));
             if (!ads.length) return '';
-            return `<section class="py-4" style="background:#fff6d9">
+            return `<section class="py-4" data-cz="sections" style="background:#efe6ff">
               <div id="sfAds" class="flex gap-3 overflow-x-auto no-scrollbar px-4 snap-x snap-mandatory scroll-smooth">
                 ${ads.map(a => adSlideHtml({ ...a, btn: a.btn || L('Shop now', 'இப்போது வாங்கு') }, 'button', `type="button" data-sf-cat="${esc(a.cat === '__combo' ? 'all' : (a.cat || 'all'))}" ${a.cat === '__combo' ? 'data-ad-combo="1"' : ''}`, 'sf-cat-btn snap-center w-[86%] sm:w-[440px] h-44 sm:h-48')).join('')}
               </div>
@@ -4510,8 +4727,8 @@
           const caret = '<svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M6 9l6 6 6-6z"/></svg>';
           const curIds = new Set(catalog.map(p => p.id));
           return `
-          <div class="flex zc">
-            <aside id="sfAside" class="w-[76px] sm:w-[92px] shrink-0 sticky top-14 self-start h-[calc(100vh-56px)] overflow-y-auto no-scrollbar bg-white border-r border-[#eceef2] pb-28 ${ui.sfCatSearch ? 'pt-[76px]' : 'pt-2'} px-1">
+          <div class="flex zc" data-cz="catbg">
+            <aside id="sfAside" data-cz="sidebar" class="w-[76px] sm:w-[92px] shrink-0 sticky top-14 self-start h-[calc(100vh-56px)] overflow-y-auto no-scrollbar bg-white border-r border-[#eceef2] pb-28 ${ui.sfCatSearch ? 'pt-[76px]' : 'pt-2'} px-1">
               ${side.map(c => {
                 const on = ui.sfCategory === c.id;
                 const ph = c.id === '__all' ? null : (byCat[c.id] || []).find(hasPhoto);
@@ -4540,7 +4757,7 @@
             </div>
           </div>`;
         })() : `
-        <div class="px-3 sm:px-4 pt-3 pb-4" style="background:#fff4e8">
+        <div data-cz="sections" class="px-3 sm:px-4 pt-3 pb-4" style="background:#efe6ff">
           <div class="flex items-center gap-2 mb-3">
             <button data-sf-cat="all" class="sf-cat-btn w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center" aria-label="${L('Back', 'பின்')}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
             <h2 class="text-lg font-extrabold text-slate-900 truncate">${q ? L('Results for ', '') + '“' + esc(ui.sfSearch.trim()) + '”' + L('', ' தேடல் முடிவுகள்') : L('Search', 'தேடல்')}</h2>
@@ -4561,24 +4778,23 @@
         const inp = 'w-full border border-slate-300 rounded-xl px-3 py-3 text-base focus:outline-none focus:border-emerald-500 bg-white';
         return `<div class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center">
           <div id="sfProfBackdrop" class="absolute inset-0 bg-slate-900/50"></div>
-          <form id="sfProfForm" class="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:#fffaf2;animation:sfSheetUp .32s cubic-bezier(.2,.9,.3,1)">
+          <form id="sfProfForm" data-cz="sheet" class="relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto" style="background:#f6f0ff;animation:sfSheetUp .32s cubic-bezier(.2,.9,.3,1)">
             <style>@keyframes sfSheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}</style>
             <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4 sm:hidden"></div>
             <div class="flex items-center justify-between mb-1">
               <div class="flex items-center gap-3">
-                <span id="sfProfAvatar" class="w-14 h-14 rounded-full overflow-hidden shrink-0 ring-2 ring-white shadow">${avatarSvg(Math.max(0, getAvatar()), 'w-full h-full')}</span>
+                <span id="sfProfAvatar" class="w-14 h-14 rounded-full overflow-hidden shrink-0 shadow"><img src="${PROFILE_IMG}" alt="" class="w-full h-full object-cover"></span>
                 <div><h3 class="text-lg font-extrabold text-slate-900">${me.customerName ? L('Hi, ', 'வணக்கம், ') + esc(me.customerName) : L('My account', 'என் கணக்கு')}</h3>
                 <p class="text-xs text-slate-500">${L('Saved only on this phone — fills in automatically when you order', 'இந்த போனில் மட்டும் சேமிக்கப்படும் — ஆர்டர் செய்யும்போது தானாக நிரப்பப்படும்')}</p></div>
               </div>
               <button type="button" id="sfProfClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
             </div>
-            <div class="mt-4 flex gap-2 overflow-x-auto no-scrollbar py-1">${AVATARS.map((_, i) => `<button type="button" data-avatar="${i}" class="shrink-0 w-12 h-12 rounded-full overflow-hidden transition ${Math.max(0, getAvatar()) === i ? 'ring-[3px] ring-violet-600 scale-105' : 'ring-1 ring-slate-200'}" aria-label="Avatar ${i + 1}">${avatarSvg(i, 'w-full h-full')}</button>`).join('')}</div>
             <div class="space-y-2.5 mt-3">
               <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
               <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
               <div class="flex items-center justify-between gap-2 pt-1">
                 <div class="text-xs font-bold text-slate-600">${L('Delivery address', 'டெலிவரி முகவரி')}</div>
-                <button type="button" id="sfProfLoc" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-bold text-white shadow-sm" style="background:${GREEN}"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><span id="sfProfLocTx">${L('Detect my location', 'என் இடத்தைக் கண்டுபிடி')}</span></button>
+                <button type="button" id="sfProfLoc" class="flex items-center gap-1.5 px-3 py-2 rounded-full text-[12px] font-bold text-white shadow-sm" style="background:#6d28d9"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg><span id="sfProfLocTx">${L('Detect my location', 'என் இடத்தைக் கண்டுபிடி')}</span></button>
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <input name="doorNo" value="${esc(me.doorNo || '')}" placeholder="${L('Door no', 'கதவு எண்')}" class="${inp}" />
@@ -4588,7 +4804,7 @@
                 <input name="city" value="${esc(me.city || '')}" placeholder="${L('City', 'நகரம்')}" class="${inp} col-span-3" />
               </div>
             </div>
-            <button class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:${GREEN}">${L('Save', 'சேமி')}</button>
+            <button data-cz="mainbtn" class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:linear-gradient(180deg,#5b21b6,#3f1683)">${L('Save', 'சேமி')}</button>
             <button type="button" id="sfProfOrders" class="mt-2 w-full py-3 rounded-2xl border border-slate-300 bg-white font-bold text-slate-800 flex items-center justify-center gap-2">${svgIcon('receipt', 'w-4 h-4')}${t('myOrders')}</button>
             ${(() => { const ns = liveNotices(store).slice(0, 10), un = new Set(unreadNotices(store).map(n => n.id)); if (!ns.length) return '';
               setTimeout(() => markNoticesRead(store), 0);
@@ -4618,12 +4834,12 @@
             </div>
             <div class="mt-3 text-xs">${T.inZone === true ? `<span class="inline-block px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">${t('doorOk', esc(store.zoneName))}</span>`
               : T.inZone === false ? `<span class="inline-block px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-semibold">${t('courierNote', esc(store.zoneName))}</span>` : ''}</div>
-            <button id="sfLocDone" class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:${esc(store.brandColor)}">${L('Confirm location', 'இடத்தை உறுதி செய்')}</button>
+            <button id="sfLocDone" class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:linear-gradient(135deg,#25094d,#4c1d95)">${L('Confirm location', 'இடத்தை உறுதி செய்')}</button>
           </div>
         </div>` : ''}
 
       <!-- Bottom navigation (phones) -->
-      <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)] ${ui.sfCartOpen ? 'hidden' : ''}">
+      <nav data-cz="bottomnav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)] ${ui.sfCartOpen ? 'hidden' : ''}">
         ${[
           ['home', L('Home', 'முகப்பு'), '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/>', !ui.sfCartOpen && ui.sfCategory === 'all' && !q],
           ['cats', L('Categories', 'வகைகள்'), '<circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/>', ui.sfSidebarOpen],
@@ -4668,7 +4884,7 @@
 
       ${cartCount > 0 && !ui.sfCartOpen ? (() => {
         const thumbs = Object.keys(cart).map(k => parseCartKey(k).pid).filter(pid => !pid.startsWith('combo:')).map(pid => (ui.__allCat || []).find(p => p.id === pid)).filter(Boolean).slice(0, 3);
-        return `<button id="btnCartBar" class="fixed bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-40 pl-2 pr-2 py-2 rounded-full text-white shadow-2xl flex items-center gap-3 min-w-[230px]" style="background:${GREEN}">
+        return `<button id="btnCartBar" data-cz="viewcart" class="fixed bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-40 pl-2 pr-2 py-2 rounded-full text-white shadow-2xl flex items-center gap-3 min-w-[230px]" style="background:${GREEN}">
           <span class="flex -space-x-3">${(thumbs.length ? thumbs : [null]).map(p => `<span class="w-10 h-10 rounded-full bg-white border-2 border-white overflow-hidden flex items-center justify-center text-slate-700">${p ? photoHtml(p, 'w-full h-full object-cover', true) : svgIcon('bag', 'w-5 h-5')}</span>`).join('')}</span>
           <span class="text-left leading-tight flex-1 whitespace-nowrap"><span class="block text-[17px] font-extrabold">${L('View cart', 'கூடையைப் பார்')}</span><span class="block text-[13px] opacity-90">${t('items', cartCount)}</span></span>
           <span class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
@@ -5079,7 +5295,7 @@
   }
 
   function renderCartDrawer(store, cart, H) {
-    const { card, related, strip, L, GREEN } = H;
+    const { card, related, strip, L } = H; const GREEN = '#4c1d95';
     const T = computeTotals(store, cart, ui.sfLocation);
     const entries = T.entries.map(e => { const mp = state.products.find(p => p.id === e.productId); return { ...e, id: e.key, mp, displayName: mp ? pName(mp) : e.name }; });
     let last = {}; try { last = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
@@ -5089,15 +5305,15 @@
     const addr = [last.doorNo, last.street, ui.sfLocation.area || last.area, ui.sfLocation.city || last.city, ui.sfLocation.pincode || last.pincode].filter(Boolean).join(', ');
     const stepper = item => `<div class="flex items-center h-9 rounded-xl text-white font-extrabold" style="background:${GREEN}"><button data-cart-dec="${esc(item.id)}" class="btn-cart-dec w-8 h-full text-lg leading-none">−</button><span class="min-w-[18px] text-center">${item.qty}</span><button data-cart-inc="${esc(item.id)}" class="btn-cart-inc w-8 h-full text-lg leading-none">+</button></div>`;
     return `
-      <div class="fixed inset-0 z-50 overflow-y-auto" style="background:#fff4e8">
-        <div class="sticky top-0 z-10 bg-white shadow-sm">
-          <div class="max-w-2xl mx-auto h-16 px-3 flex items-center gap-3">
+      <div class="fixed inset-0 z-50 overflow-y-auto sf-light" data-cz="lightbg" style="background:#efe6ff">
+        <div class="sticky top-0 z-10 shadow-sm" style="background:#f6f0ff">
+          <div class="sf-dark" data-cz="darkbar"><div class="max-w-2xl mx-auto h-16 px-3 flex items-center gap-3">
             <button id="btnCloseCart" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Back"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <div class="flex-1 text-[17px] font-bold text-slate-900">${L('Checkout', 'செக்அவுட்')}</div>
             <button id="btnCartSearch" class="w-10 h-10 rounded-full border border-slate-200 flex items-center justify-center" aria-label="Search"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
             <button id="btnCartShare" class="h-10 px-4 rounded-full border border-slate-200 flex items-center gap-1.5 text-sm font-bold"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>${L('Share', 'பகிர்')}</button>
-          </div>
-          ${entries.length ? `<div class="border-t border-slate-100"><div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-3">
+          </div></div>
+          ${entries.length ? `<div class="border-t border-violet-100"><div class="max-w-2xl mx-auto px-3 py-2.5 flex items-center gap-3">
             <span class="w-9 h-9 shrink-0 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg></span>
             <div class="flex-1 min-w-0">
               <div class="text-[14px] font-bold text-slate-900 truncate">${last.customerName ? `${esc(last.customerName)}${last.phone ? ', ' + esc(last.phone) : ''}` : L('Add your name & phone number', 'உங்கள் பெயர் & போன் சேர்க்கவும்')}</div>
@@ -5159,7 +5375,7 @@
                 ${app ? payLogo(app, 'w-9 h-7 sm:w-10 sm:h-8') : `<span class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-slate-100 flex items-center justify-center">${svgIcon('receipt', 'w-4 h-4')}</span>`}
                 <span class="min-w-0 leading-tight"><span class="flex items-center gap-0.5 text-[9px] sm:text-[10px] font-bold text-slate-500 tracking-wide whitespace-nowrap">${L('PAY USING', 'செலுத்தும் முறை')} <svg class="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15l6-6 6 6z"/></svg></span><span class="block font-extrabold text-slate-900 truncate" style="font-size:clamp(11px,3.6vw,13px)">${app ? esc(L(app.name, app.ta || app.name)) : L('Select', 'தேர்வு செய்')}</span></span>
               </button>
-              <button id="btnProceedCheckout" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between gap-2 px-3 sm:px-4" style="background:${GREEN}">
+              <button id="btnProceedCheckout" data-cz="mainbtn" class="flex-1 min-w-0 py-3 rounded-2xl text-white flex items-center justify-between gap-2 px-3 sm:px-4" style="background:${GREEN}">
                 <span class="text-left leading-tight"><span class="block font-extrabold whitespace-nowrap" style="font-size:clamp(13px,4.2vw,15px)">${formatMoney(T.total)}</span><span class="block text-[10px] opacity-90 tracking-wide">${L('TOTAL', 'மொத்தம்')}</span></span>
                 <span class="font-bold flex items-center gap-0.5 whitespace-nowrap" style="font-size:clamp(12px,3.9vw,15px)">${ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்து')}<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
               </button>
@@ -5175,8 +5391,8 @@
               <span class="flex-1 min-w-0"><span class="block text-[16px] text-slate-800 ${on ? 'font-bold' : 'font-medium'}">${esc(L(a.name, a.ta || a.name))}</span>${off && a.id === 'cod' ? `<span class="block text-[12px] text-rose-600 font-semibold">${L('Not available outside ', 'வெளியே கிடைக்காது: ') + esc(store.zoneName || 'Erode')} — ${L('please pay by UPI', 'UPI மூலம் செலுத்தவும்')}</span>` : a.note ? `<span class="block text-[12px] text-slate-500">${esc(L(a.note, a.noteTa || a.note))}</span>` : ''}</span>
               <span class="w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center" style="border-color:${on ? GREEN : '#94a3b8'}">${on ? `<span class="w-3 h-3 rounded-full" style="background:${GREEN}"></span>` : ''}</span>
             </button>`; };
-          return `<div class="fixed inset-0 z-[60] overflow-y-auto" style="background:#f3f4f6">
-            <div class="sticky top-0 bg-white z-10"><div class="max-w-2xl mx-auto px-3 py-3 flex items-center gap-3">
+          return `<div class="fixed inset-0 z-[60] overflow-y-auto sf-light" data-cz="lightbg" style="background:#efe6ff">
+            <div class="sticky top-0 z-10 sf-dark" data-cz="darkbar"><div class="max-w-2xl mx-auto px-3 py-3 flex items-center gap-3">
               <button id="btnPayBack" class="w-10 h-10 rounded-full flex items-center justify-center" aria-label="Back"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
               <div class="flex-1"><div class="text-[18px] font-extrabold text-slate-900">${L('Select UPI', 'UPI தேர்வு செய்')}</div><div class="text-[16px] font-bold text-slate-900">${L('Amount payable', 'செலுத்த வேண்டியது')}: ${formatMoney(T.total)}</div></div>
             </div></div>
@@ -5633,9 +5849,9 @@
     document.getElementById('orderDone')?.remove();
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const el = document.createElement('div');
-    el.id = 'orderDone';
+    el.id = 'orderDone'; el.dataset.cz = 'orderdone';
     el.className = 'fixed inset-0 z-[90] flex flex-col items-center justify-center text-center px-6 overflow-y-auto';
-    el.style.cssText = 'background:radial-gradient(70% 55% at 50% 40%,#0b4a16 0%,#06300d 45%,#021806 100%)';
+    el.style.cssText = 'background:radial-gradient(70% 55% at 50% 40%,#5124a3 0%,#2e0f66 48%,#14062e 100%)';
     el.innerHTML = `
       <style>
         @keyframes odPop { 0% { transform:scale(.3); opacity:0 } 60% { transform:scale(1.08); opacity:1 } 100% { transform:scale(1) } }
