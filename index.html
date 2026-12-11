@@ -670,7 +670,9 @@
     whatsappNumber: '9790667222',
     upiId: '9087030178@okbizaxis',
     upiName: 'Sasi Kumar',
-    upiMc: ''                // merchant category code (5411 = grocery store) — merchant UPI IDs need mc + tr in the pay link
+    upiMc: '',
+    // exact text inside the shop's own GPay Business QR (merchant code, aid, mode…) — the pay link copies it so GPay accepts website payments
+    upiQr: 'upi://pay?pa=9087030178@okbizaxis&pn=Aiposterfactory%20&mc=7333&aid=uGICAgJCys8zgJw&ver=01&mode=01&tr=BCR2DN6DRKM65TQ4'                // merchant category code (5411 = grocery store) — merchant UPI IDs need mc + tr in the pay link
   };
   (() => {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
@@ -1025,7 +1027,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'colorZones', 'notifAsk', 'festival', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -3304,6 +3306,17 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button data-ntsec="inapp" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Add to the shop</button>
+          <div data-ntsec="push" class="w-full rounded-xl bg-violet-50 border border-violet-200 p-3 space-y-2">
+            <div class="text-xs font-bold text-violet-800">⏰ SEND TO PHONES — even when the site is closed</div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs text-slate-600">Date (empty = now)<input type="date" id="psDate" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white text-base" /></label>
+              <label class="text-xs text-slate-600">Time<input type="time" id="psTime" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white text-base" /></label>
+            </div>
+            <label class="block text-xs text-slate-600">OneSignal REST API key <span class="text-slate-400">(OneSignal → Settings → Keys & IDs · saved only in this browser, never on the website)</span>
+              <input type="password" id="psKey" autocomplete="off" value="${esc((() => { try { return localStorage.getItem('sathya_os_key') || ''; } catch { return ''; } })())}" placeholder="paste the key once" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2.5 bg-white font-mono text-xs" /></label>
+            <button type="button" id="psSend" class="w-full py-3 rounded-xl text-white font-bold" style="background:linear-gradient(180deg,#6d28d9,#4c1d95)">🚀 Send / schedule to all phones</button>
+            <div id="psMsg" class="text-xs"></div>
+          </div>
           <button data-ntsec="push" type="button" id="ntPush" class="px-4 py-3 rounded-xl text-white font-bold" style="background:#e54b4d">📲 Send to all phones</button>
           <button data-ntsec="push" type="button" id="ntTest" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-800 font-bold">Test on this device</button>
         </div>
@@ -3372,6 +3385,24 @@
       if (!t || !b) { showToast('Type the title and message first', 'error'); return; }
       try { await navigator.clipboard.writeText(t + '\n' + b); showToast('Text copied — paste it in OneSignal and press Send'); } catch {}
       window.open('https://dashboard.onesignal.com/apps/' + (window.ONESIGNAL_APP_ID || '') + '/push/new', '_blank', 'noopener');
+    });
+    el.querySelector('#psSend')?.addEventListener('click', async () => {
+      const t = f.elements.title.value.trim(), b = f.elements.body.value.trim(), msg = el.querySelector('#psMsg');
+      if (!t || !b) { showToast('Type the title and message first', 'error'); return; }
+      const key = el.querySelector('#psKey').value.trim(); try { if (key) localStorage.setItem('sathya_os_key', key); } catch {}
+      const d = el.querySelector('#psDate').value, tm = el.querySelector('#psTime').value;
+      const when = (d || tm) ? new Date((d || new Date().toISOString().slice(0, 10)) + 'T' + (tm || '09:00')) : null;
+      const fallback = why => { msg.innerHTML = `<span class="text-amber-800">${why} Opening OneSignal — your text is copied. Paste it, then choose <strong>${when ? 'Schedule → ' + when.toLocaleString('en-IN') : 'Send now'}</strong>.</span>`; try { navigator.clipboard.writeText(t + '\n' + b); } catch {} window.open('https://dashboard.onesignal.com/apps/' + (window.ONESIGNAL_APP_ID || '') + '/push/new', '_blank', 'noopener'); };
+      if (!key) { fallback('No API key saved.'); return; }
+      msg.innerHTML = '<span class="text-slate-500">Sending…</span>';
+      try {
+        const body = { app_id: window.ONESIGNAL_APP_ID, target_channel: 'push', included_segments: ['Total Subscriptions'], headings: { en: t }, contents: { en: b }, url: 'https://sasigobi28-hue.github.io/sathya-stores/' };
+        if (when && when > new Date()) body.send_after = when.toString();
+        const r = await fetch('https://api.onesignal.com/notifications', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: (key.startsWith('os_') ? 'Key ' : 'Basic ') + key }, body: JSON.stringify(body) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.id) msg.innerHTML = `<span class="text-emerald-700 font-bold">✓ ${body.send_after ? 'Scheduled for ' + when.toLocaleString('en-IN') : 'Sent'} — reaches every phone that allowed notifications.</span>`;
+        else fallback('OneSignal said: ' + esc((j.errors && j.errors.join ? j.errors.join(', ') : '') || r.status) + '.');
+      } catch { fallback('Could not reach OneSignal from this page.'); }
     });
     el.querySelector('#ntTest').addEventListener('click', async () => {
       const ok = await askNotifyPermission();
@@ -4422,7 +4453,7 @@
       const today = new Date().toDateString(), ev = am.welcome.every || 'daily';
       const showW = firstTime || ev === 'always' || (ev === 'daily' && get('sathya_welcome_day') !== today);
       if (firstTime) set('sathya_welcomed', '1');
-      if (showW && on('welcome')) { set('sathya_welcome_day', today); showTopBanner(am.welcome.title, am.welcome.body, '', null, '👋'); }
+      if (showW && on('welcome')) { set('sathya_welcome_day', today); showTopBanner(am.welcome.title, am.welcome.body, '', null, '👋'); showPhoneNotice({ id: 'welcome-' + today, title: am.welcome.title, body: am.welcome.body }); }
       const cart = getStoreCart(store.id), n = Object.keys(cart || {}).length;
       if (!firstTime && on('cart') && n && prevVisit && Date.now() - prevVisit > 3600e3) showTopBanner(am.cart.title, am.cart.body, n + ' ' + Lx('items in cart', 'பொருட்கள் கூடையில்'), () => { ui.sfCartOpen = true; renderStorefront(); }, '🛒');
       const ids = (store.combos || []).filter(c => c.active !== false).map(c => c.id);
@@ -5378,7 +5409,7 @@
       <div class="flex justify-between text-slate-600"><span>${T.charge ? t('addCharge', formatMoney(store.freeDeliveryAbove)) : t('addCharges')}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : T.chargeFree ? L('FREE', 'இலவசம்') : t('none')}</span></div>
       ${(T.extras || []).map(x => `<div class="flex justify-between text-slate-600"><span>${esc(x.name)}</span><span class="font-semibold ${x.free ? 'text-emerald-700' : ''}">${x.free ? L('FREE', 'இலவசம்') : formatMoney(x.amount)}</span></div>`).join('')}
       ${T.courier ? `<div class="flex justify-between text-amber-800"><span>${t('courierCharges', esc(store.zoneName))}</span><span class="font-semibold">${t('storeInform')}</span></div>` : ''}
-      ${T.needForFree > 0 && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">${t('addMore', formatMoney(T.needForFree), formatMoney(store.freeDeliveryAbove))}</div>` : ''}
+      ${T.needForFree > 0 && T.entries.length && ((+store.deliveryCharge || 0) + (+store.smallOrderCharge || 0) + (store.extraCharges || []).filter(c => c.active !== false).reduce((a, c) => a + (+c.amount || 0), 0)) > 0 ? `<div class="text-[11px] p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">${t('addMore', formatMoney(T.needForFree), formatMoney(store.freeDeliveryAbove))}</div>` : ''}
       ${T.nextSlab && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">${t('slabMore', formatMoney(round2(T.nextSlab.min - T.subtotal)), T.nextSlab.pct)}</div>` : ''}
     `;
   }
@@ -5878,6 +5909,11 @@
     return base;
   }
   function upiLink(store, order) {
+    // if we have the shop's own merchant QR for this UPI ID, use exactly those details + the amount (same as scanning the shop QR)
+    const qr = store.upiQr || LIVE_CONFIG.upiQr;
+    if (qr) { try { const q = new URLSearchParams(qr.split('?')[1] || ''); if ((q.get('pa') || '').toLowerCase() === String(store.upiId || '').toLowerCase()) {
+      q.set('am', Number(order.totalAmount).toFixed(2)); q.set('cu', 'INR'); q.set('tn', `Order ${order.id}`);
+      return `upi://pay?${q.toString().replace(/\+/g, '%20').replace(/%40/g, '@')}`; } } catch {} }
     // merchant (P2M) pay link: needs mc (merchant code) + tr (unique transaction ref), otherwise Paytm / GPay / PhonePe fail the payment
     const tr = ('SS' + String(order.id).replace(/[^A-Za-z0-9]/g, '') + Date.now().toString(36)).toUpperCase().slice(0, 35);
     const p = new URLSearchParams({ pa: store.upiId, pn: store.upiName || store.name, ...((store.upiMc || LIVE_CONFIG.upiMc) ? { mc: store.upiMc || LIVE_CONFIG.upiMc } : {}), tr, tn: `Order ${order.id}`, am: Number(order.totalAmount).toFixed(2), cu: 'INR' });
