@@ -217,7 +217,13 @@
     .zc-search { background:rgba(239,230,255,.55); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-bottom:1px solid rgba(125,43,196,.12); }
     .zc-search input { background:rgba(255,255,255,.72); border:1px solid rgba(125,43,196,.25); box-shadow:0 6px 20px -12px rgba(91,33,182,.45); }
     /* fix41: category page — quick-commerce look */
-    .zc-card { font-family:'Inter',system-ui,sans-serif; }
+    .steal-grid { scroll-padding-left:12px; }
+.steal-grid .zc-add { min-width:0; width:74px; height:30px; font-size:14px !important; }
+.steal-grid .zc-name { font-size:13.5px; line-height:1.25; -webkit-line-clamp:2 !important; }
+.steal-grid .zc-price { font-size:14px; padding:4px 5px 3px; }
+.steal-grid .zc-size { font-size:12px; }
+.steal-grid .zc-card .absolute.right-2 { right:4px; }
+.zc-card { font-family:'Inter',system-ui,sans-serif; }
     .zc-img { border:1px solid #e6e8ee; border-radius:14px; background:#fff; }
     .zc-add { height:34px; min-width:96px; padding:0 10px; border-radius:9px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
     .zc-price { display:inline-block; background:#1f8b3b; color:#fff; font-weight:700; font-size:17px; line-height:1; padding:6px 7px 5px; border-radius:7px; box-shadow:inset 0 -3px 0 #0f6a27; letter-spacing:-.01em; }
@@ -5012,7 +5018,7 @@
                 ${tiers.map((x, i) => `<button type="button" data-steal="${x.t}" class="shrink-0 min-w-[88px] px-3 pt-1 pb-2 text-center ${i ? 'border-l border-slate-300/70' : ''} ${x.t === cur.t ? 'rounded-t-xl' : ''}" style="${x.t === cur.t ? 'background:#fff;color:#e9335b' : 'color:#1d1d1f'}">
                   <span class="block text-[26px] font-black leading-tight">₹${x.t}</span><span class="block text-[13px] ${x.t === cur.t ? 'font-bold' : 'text-slate-600'}">${L('Store', 'ஸ்டோர்')}</span></button>`).join('')}
               </div>
-              <div id="sfStealRow" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pt-4 pb-2 snap-x">${list.map(p => `<div class="w-[150px] shrink-0 snap-start">${zcard(p)}</div>`).join('')}</div>
+              <div id="sfStealRow" class="steal-grid grid grid-rows-2 grid-flow-col auto-cols-[30%] sm:auto-cols-[160px] gap-x-2.5 gap-y-5 overflow-x-auto no-scrollbar px-3 pt-4 pb-3 snap-x snap-mandatory">${list.map(p => `<div class="min-w-0 snap-start">${zcard(p)}</div>`).join('')}</div>
             </section>`;
           })()}
           <div class="px-4 py-6" data-cz="sections" style="background:#efe6ff"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
@@ -5179,7 +5185,7 @@
               const key = 'combo:' + c.id, n = cart[key] || 0, mrp = Number(c.mrp) || 0;
               return `<div class="bg-white rounded-3xl shadow-sm overflow-hidden">
                 <div class="relative cursor-pointer" data-cmb-open="${esc(c.id)}">
-                  <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar bg-white">
+                  <div class="cmb-auto flex overflow-x-auto snap-x snap-mandatory no-scrollbar bg-white">
                     ${lines.map(l => `<div class="w-full shrink-0 snap-center aspect-[4/3] flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-contain p-5', true)}</div>`).join('')}
                   </div>
                   ${lines.length > 1 ? `<span class="absolute bottom-2 right-3 px-2 py-0.5 rounded-full bg-slate-900/70 text-white text-[11px] font-bold">${lines.length} ${L('photos', 'படங்கள்')} ›</span>` : ''}
@@ -5211,7 +5217,7 @@
         const pcs = lines.reduce((a, l) => a + (l.it.qty || 1), 0);
         return `<div id="sfCmbPage" class="fixed inset-0 z-[57] overflow-y-auto" style="background:#f3edff">
           <div class="relative bg-white">
-            <div id="sfCmbGal" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
+            <div id="sfCmbGal" class="cmb-auto flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
               ${lines.map(l => `<div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] flex items-center justify-center bg-white">${photoHtml(l.mp, 'w-full h-full object-contain p-6')}</div>`).join('')}
             </div>
             <button id="sfCmbBack" type="button" class="absolute top-3 left-3 w-11 h-11 rounded-full bg-white/90 shadow flex items-center justify-center text-2xl text-slate-800" aria-label="Back">‹</button>
@@ -5498,6 +5504,14 @@
     document.getElementById('sfCmbCart')?.addEventListener('click', () => { ui.sfComboView = null; ui.sfComboOpen = false; ui.sfCartOpen = true; renderStorefront(); });
     { const g = document.getElementById('sfCmbGal'); if (g) { if (ui.__cmbGal) g.scrollLeft = ui.__cmbGal * g.clientWidth; const dots = document.querySelectorAll('#sfCmbDots span');
       g.addEventListener('scroll', () => { const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)); ui.__cmbGal = i; dots.forEach((d, j) => { d.className = 'h-2 rounded-full transition-all ' + (j === i ? 'w-5 bg-slate-800' : 'w-2 bg-slate-300'); }); }, { passive: true }); } }
+    clearInterval(window.__cmbAuto);
+    { const gs = [...document.querySelectorAll('.cmb-auto')].filter(g => g.children.length > 1);
+      gs.forEach(g => { const hold = () => { g.__hold = Date.now(); }; g.addEventListener('touchstart', hold, { passive: true }); g.addEventListener('pointerdown', hold); g.addEventListener('wheel', hold, { passive: true }); });
+      if (gs.length) window.__cmbAuto = setInterval(() => gs.forEach(g => {
+        if (!g.isConnected || (g.__hold && Date.now() - g.__hold < 4000)) return;
+        const w = g.clientWidth || 1, n = g.children.length, i = Math.round(g.scrollLeft / w);
+        g.scrollTo({ left: ((i + 1) % n) * w, behavior: 'smooth' });
+      }), 2000); }
     root.querySelectorAll('[data-steal]').forEach(b => b.addEventListener('click', () => { ui.sfStealT = Number(b.dataset.steal); ui.__stealX = 0; renderStorefront(); }));
     { const r = document.getElementById('sfStealRow'); if (r) { r.scrollLeft = ui.__stealX || 0; r.addEventListener('scroll', () => { ui.__stealX = r.scrollLeft; }, { passive: true }); } }
     ['sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
