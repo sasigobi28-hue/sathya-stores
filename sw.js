@@ -1,6 +1,8 @@
 // Sathya Stores — phone notifications (OneSignal push + offers shown by the site)
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 self.addEventListener('install', () => self.skipWaiting());
+// lets phones install the site as an app; every request still goes to the network as normal
+self.addEventListener('fetch', () => {});
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('notificationclick', e => {
   const d = e.notification.data || {};
