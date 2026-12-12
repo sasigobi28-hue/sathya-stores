@@ -692,6 +692,17 @@
     state.catFixV = CAT_FIX_V;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
+  // One-time fix (12 Dec): all charges free + theme colours back to the original violet
+  if ((state.mig51 || 0) < 1) {
+    const st = (state.stores || []).find(x => x.id === LIVE_CONFIG.storeId);
+    if (st) {
+      st.deliveryCharge = 0; st.smallOrderCharge = 0;
+      (st.extraCharges || []).forEach(x => { x.amount = 0; x.active = false; });
+      st.colorZones = {};
+    }
+    state.mig51 = 1;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
   const IS_PREVIEW = /[?&]preview=1/.test(location.search);
   if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
   // ===== Theme Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
@@ -743,6 +754,17 @@
     { id: 'karthigai', name: 'Karthigai Deepam', when: 'Nov / Dec', emo: '🪔 🔥 ✨ 🌕', base: '#b45309', mood: 'premium', photos: 'Rows of lamps, pori urundai, ghee & oil' }
   ];
   const FEST_DESIGNS = f => { const m = /^#(..)(..)(..)$/.exec(f.base), [r, g, b] = m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [0.5, 0.2, 0.8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn || 1; const h0 = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); const moods = ['festive', 'premium', 'pastel', 'fresh', 'neon', 'minimal']; return Array.from({ length: 60 }, (_, i) => [czHex(h0 + [0, 12, -12, 25, -25, 40, -40, 60, 180, 200][i % 10], 70, 40), moods[Math.floor(i / 10) % 6]]); };
+  const FEST_GREET = { christmas: ['🎄', 'Merry Christmas!', 'Warm wishes from Sathya Stores'], newyear: ['🎆', 'Happy New Year!', 'Wishing you a prosperous year'], pongal: ['🌾', 'Happy Pongal!', 'Pongalo Pongal — wishes from Sathya Stores'], republic: ['🇮🇳', 'Happy Republic Day!', 'Proud to be Indian'], valentine: ['❤️', 'Happy Valentine’s Day!', 'Share the love'], shivaratri: ['🔱', 'Happy Maha Shivaratri', 'Om Namah Shivaya'], holi: ['🎨', 'Happy Holi!', 'A colourful festival to you'], ramzan: ['🌙', 'Eid Mubarak!', 'Wishes from Sathya Stores'], tamilny: ['🌼', 'Happy Tamil New Year!', 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துகள்'], independence: ['🇮🇳', 'Happy Independence Day!', 'Jai Hind'], krishna: ['🦚', 'Happy Krishna Jayanthi!', 'Wishes from Sathya Stores'], vinayagar: ['🐘', 'Happy Vinayagar Chathurthi!', 'Wishes from Sathya Stores'], onam: ['🌸', 'Happy Onam!', 'Wishes from Sathya Stores'], ayudha: ['🪔', 'Happy Ayudha Pooja & Navaratri!', 'Wishes from Sathya Stores'], diwali: ['🪔', 'Happy Deepavali!', 'இனிய தீபாவளி நல்வாழ்த்துகள்'], karthigai: ['🪔', 'Happy Karthigai Deepam!', 'Wishes from Sathya Stores'] };
+  function festBannerHtml(st) {
+    const f = FESTIVALS.find(x => x.id === st.festival); if (!f) return '';
+    const g = FEST_GREET[f.id] || ['🎉', 'Happy ' + f.name + '!', 'Wishes from Sathya Stores'];
+    const title = (st.festTitle || '').trim() || g[1], sub = (st.festSub || '').trim() || g[2];
+    return `<div class="px-4 pt-3" style="background:#efe6ff"><div class="relative overflow-hidden rounded-2xl px-4 py-4 flex items-center gap-3 shadow-sm" style="background:linear-gradient(120deg,#3b1670,#6d28d9 55%,#a21caf)">
+      <span class="text-4xl shrink-0">${g[0]}</span>
+      <div class="min-w-0"><div class="text-[20px] font-black text-white leading-tight">${esc(title)}</div><div class="text-[13px] text-violet-100 mt-0.5">${esc(sub)}</div></div>
+      <span class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-white/10"></span><span class="absolute right-10 -bottom-8 w-16 h-16 rounded-full bg-white/10"></span>
+    </div></div>`;
+  }
   function festDecor(fid) {
     document.getElementById('sfFest')?.remove();
     const f = FESTIVALS.find(x => x.id === fid); if (!f) return;
@@ -770,6 +792,7 @@
   const decoAnimCss = id => { const a = DECO_ANIMS[id] || DECO_ANIMS[0]; return `animation:dk-${a.move} ${a.dur}s ${a.move === 'bounce' ? 'ease-in-out' : 'linear'} infinite;--a:${a.amp}`; };
   // decorations layer: falling festival emojis (with chosen animation) + stickers the owner placed by dragging
   function renderDecor(st) {
+    document.getElementById('sfFest')?.remove(); return; // decorations (moving emojis / stickers) switched off — festival shows a greeting banner instead
     document.getElementById('sfFest')?.remove();
     const f = FESTIVALS.find(x => x.id === st.festival), stickers = Array.isArray(st.stickers) ? st.stickers : [];
     if (!f && !stickers.length) return;
@@ -795,6 +818,7 @@
   window.__czApply = applyColorZones;
   window.__czFest = festDecor;
   window.__czDecor = renderDecor;
+  window.__czReload = () => { try { const fresh = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (fresh) { const a = fresh.stores.find(x => x.id === LIVE_CONFIG.storeId), b = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (a && b) ['festival', 'festTitle', 'festSub', 'colorZones'].forEach(k => b[k] = a[k]); } } catch {} renderStorefront(); };
   window.__czGo = page => {
     try {
       const store = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
@@ -1027,7 +1051,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1883,26 +1907,12 @@
       panel.innerHTML = `
         <div class="bg-white rounded-2xl border border-amber-200 p-4 mb-4">
           <div class="flex items-center justify-between gap-2 mb-2"><div class="font-extrabold text-slate-900">🎊 Festival themes</div>${st.festival ? `<button id="czFestOff" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">Turn off festival</button>` : ''}</div>
-          <div class="text-xs text-slate-500 mb-2">One tap: festival colours + falling decorations (🎄❄️ / 🪔🎆 …) on the customer site.</div>
+          <div class="text-xs text-slate-500 mb-2">Tap a festival → a greeting banner (like “Merry Christmas!”) shows on the home page. Your colours do not change.</div>
           <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${FESTIVALS.map(f => `<button data-cz-fest="${f.id}" class="shrink-0 text-left px-3 py-2 rounded-xl border ${st.festival === f.id ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-400' : 'border-slate-200 hover:bg-slate-50'}"><span class="block text-lg leading-none">${f.emo.split(' ').slice(0, 3).join('')}</span><span class="block text-xs font-bold text-slate-800 mt-1 whitespace-nowrap">${esc(f.name)}</span><span class="block text-[10px] text-slate-500">${esc(f.when)}</span></button>`).join('')}</div>
-          ${fest ? `<div class="mt-3"><div class="text-[11px] font-bold text-amber-800 mb-1.5">${esc(fest.name)} DESIGNS (60) — tap one</div><div class="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-[150px] overflow-y-auto pr-1">${FEST_DESIGNS(fest).map((d, i) => { const t = czSmartTheme(d[0], d[1]); return `<button data-cz-fd="${i}" title="${esc(d[1])}" class="h-11 rounded-lg overflow-hidden border border-slate-200 hover:ring-2 ring-amber-500 flex flex-col"><span class="h-1/2" style="background:${czBg(t.header)}"></span><span class="h-1/2 flex items-center justify-center text-[10px]" style="background:${czBg(t.page)}">${fest.emo.split(' ')[i % fest.emo.split(' ').length]}</span></button>`; }).join('')}</div></div>` : ''}
-          ${fest ? `<div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1"><div><strong>${esc(fest.name)} is ON.</strong> Emojis to use in notifications & ads: <span class="text-base">${fest.emo}</span></div><div>📸 Photo ideas for Ads: ${esc(fest.photos)}</div></div>` : ''}
-        </div>
-        <div class="bg-white rounded-2xl border border-fuchsia-200 p-4 mb-4">
-          <div class="flex items-center justify-between gap-2 mb-1"><div class="font-extrabold text-slate-900">🎈 Decorations & animations</div>
-            <button id="czDragBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold ${ui.czDrag ? 'bg-fuchsia-600 text-white' : 'bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200'}">${ui.czDrag ? '✋ Drag mode ON — move stickers on the phone' : '✋ Move stickers with mouse'}</button></div>
-          <div class="text-xs text-slate-500 mb-3">Add emoji stickers, then drag them anywhere on the phone with the mouse. ${DECO_ANIMS.length} animations to choose from.</div>
-          ${st.festival ? `<div class="flex flex-wrap items-center gap-2 mb-3 p-2 rounded-xl bg-amber-50 border border-amber-200"><label class="text-xs font-bold text-amber-900 flex items-center gap-1.5"><input id="czRain" type="checkbox" class="accent-amber-600" ${st.festRain !== false ? 'checked' : ''}> Festival emojis moving on screen</label>
-            <select id="czFestAnim" class="ml-auto text-xs border border-amber-300 rounded-lg px-2 py-1.5 bg-white max-w-[220px]">${DECO_MOVES.map(([k, n], mi) => `<optgroup label="${n}">${DECO_STYLES.map((x, si) => `<option value="${mi * 10 + si}" ${(st.festAnim == null ? 0 : +st.festAnim) === mi * 10 + si ? 'selected' : ''}>${mi * 10 + si + 1}. ${n} · ${x}</option>`).join('')}</optgroup>`).join('')}</select></div>` : ''}
-          <div class="flex flex-wrap items-center gap-2 mb-2">
-            <button id="czStkAdd" class="px-3 py-2 rounded-xl border-2 border-dashed border-fuchsia-300 text-fuchsia-800 text-sm font-bold">＋ Add sticker (emoji)</button>
-            ${(st.stickers || []).length ? `<button id="czStkClear" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Remove all stickers</button>` : ''}
-          </div>
-          <div class="space-y-1.5 max-h-[220px] overflow-y-auto">${(st.stickers || []).map((k, i) => `<div class="flex items-center gap-2 p-1.5 rounded-xl border border-slate-200">
-            <span class="text-2xl w-9 text-center">${k.emo}</span>
-            <select data-stk-anim="${i}" class="flex-1 min-w-0 text-xs border border-slate-300 rounded-lg px-2 py-1.5 bg-white">${DECO_MOVES.map(([mk, n], mi) => `<optgroup label="${n}">${DECO_STYLES.map((x, si) => `<option value="${mi * 10 + si}" ${(+k.anim || 0) === mi * 10 + si ? 'selected' : ''}>${mi * 10 + si + 1}. ${n} · ${x}</option>`).join('')}</optgroup>`).join('')}</select>
-            <input data-stk-size="${i}" type="range" min="18" max="90" value="${k.size || 36}" class="w-20 accent-fuchsia-600" title="Size">
-            <button data-stk-del="${i}" class="w-7 h-7 rounded-full text-slate-400 hover:text-rose-600">✕</button></div>`).join('')}</div>
+          ${fest ? `<div class="mt-3 grid sm:grid-cols-2 gap-2"><label class="text-xs text-slate-600">Banner title<input id="czFestTitle" value="${esc(st.festTitle || '')}" placeholder="${esc((FEST_GREET[fest.id] || [])[1] || '')}" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></label><label class="text-xs text-slate-600">Small line<input id="czFestSub" value="${esc(st.festSub || '')}" placeholder="${esc((FEST_GREET[fest.id] || [])[2] || '')}" class="mt-1 w-full border border-slate-300 rounded-xl px-3 py-2 text-sm"></label></div>
+          <div class="mt-2 rounded-xl overflow-hidden border border-violet-100">${festBannerHtml(st)}</div>` : ''}
+          ${fest ? `<details class="mt-3"><summary class="text-[11px] font-bold text-amber-800 cursor-pointer">Optional: ${esc(fest.name)} colour designs (60)</summary><div class="mt-1.5"><div class="grid grid-cols-6 sm:grid-cols-10 gap-1.5 max-h-[150px] overflow-y-auto pr-1">${FEST_DESIGNS(fest).map((d, i) => { const t = czSmartTheme(d[0], d[1]); return `<button data-cz-fd="${i}" title="${esc(d[1])}" class="h-11 rounded-lg overflow-hidden border border-slate-200 hover:ring-2 ring-amber-500 flex flex-col"><span class="h-1/2" style="background:${czBg(t.header)}"></span><span class="h-1/2 flex items-center justify-center text-[10px]" style="background:${czBg(t.page)}">${fest.emo.split(' ')[i % fest.emo.split(' ').length]}</span></button>`; }).join('')}</div></div></details>` : ''}
+          ${fest ? `<div class="mt-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-900 space-y-1"><div><strong>${esc(fest.name)} is ON.</strong> Greeting banner is ON for the home page.</div><div>📸 Photo ideas for Ads: ${esc(fest.photos)}</div></div>` : ''}
         </div>
         <div class="rounded-2xl p-4 mb-4 text-white shadow-lg" style="background:linear-gradient(135deg,#25094d,#6d28d9 60%,#c026d3)">
           <div class="flex items-center justify-between gap-2 mb-2"><div class="font-extrabold">✨ Smart Colour Assistant</div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15">colours the whole site for you</span></div>
@@ -1958,7 +1968,7 @@
       panel.querySelectorAll('[data-cz-mood]').forEach(b => b.addEventListener('click', () => { ui.czMood = b.dataset.czMood; draw(); }));
       const aiApply = () => { ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.colorZones = czSmartTheme(ui.czAiBase || '#6d28d9', ui.czMood || 'premium'); save(); draw(); showToast('✨ New design applied to all parts — tweak any part, or Undo'); };
       panel.querySelector('#czAiGo')?.addEventListener('click', aiApply);
-      panel.querySelectorAll('[data-cz-fest]').forEach(b => b.addEventListener('click', () => { const f = FESTIVALS.find(x => x.id === b.dataset.czFest); ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.festival = f.id; st.colorZones = czSmartTheme(f.base, f.mood); save(); pushDecor(); draw(); showToast(f.emo.split(' ')[0] + ' ' + f.name + ' theme on'); }));
+      panel.querySelectorAll('[data-cz-fest]').forEach(b => b.addEventListener('click', () => { const f = FESTIVALS.find(x => x.id === b.dataset.czFest); st.festival = f.id; st.festTitle = ''; st.festSub = ''; save(); try { frame.contentWindow.__czReload && frame.contentWindow.__czReload(); } catch {} pushDecor(); draw(); showToast(f.emo.split(' ')[0] + ' ' + f.name + ' theme on'); }));
       panel.querySelector('#czDragBtn')?.addEventListener('click', () => { ui.czDrag = !ui.czDrag; push(); draw(); showToast(ui.czDrag ? 'Drag the stickers on the phone with your mouse' : 'Drag mode off'); });
       panel.querySelector('#czRain')?.addEventListener('change', e => { st.festRain = e.target.checked; save(); });
       panel.querySelector('#czFestAnim')?.addEventListener('change', e => { st.festAnim = +e.target.value; save(); });
@@ -1968,7 +1978,8 @@
       panel.querySelectorAll('[data-stk-size]').forEach(r => r.addEventListener('input', () => { st.stickers[+r.dataset.stkSize].size = +r.value; save(); }));
       panel.querySelectorAll('[data-stk-del]').forEach(b => b.addEventListener('click', () => { st.stickers.splice(+b.dataset.stkDel, 1); save(); draw(); }));
       panel.querySelectorAll('[data-cz-fd]').forEach(b => b.addEventListener('click', () => { const d = FEST_DESIGNS(fest)[+b.dataset.czFd]; ui.czUndo = JSON.parse(JSON.stringify(st.colorZones || {})); st.colorZones = czSmartTheme(d[0], d[1]); save(); draw(); }));
-      panel.querySelector('#czFestOff')?.addEventListener('click', () => { st.festival = ''; save(); pushDecor(); draw(); });
+      ['czFestTitle', 'czFestSub'].forEach(id => panel.querySelector('#' + id)?.addEventListener('change', e => { st[id === 'czFestTitle' ? 'festTitle' : 'festSub'] = e.target.value; save(); try { frame.contentWindow.__czReload && frame.contentWindow.__czReload(); } catch {} draw(); }));
+      panel.querySelector('#czFestOff')?.addEventListener('click', () => { st.festival = ''; save(); try { frame.contentWindow.__czReload && frame.contentWindow.__czReload(); } catch {} draw(); });
       panel.querySelector('#czAiRand')?.addEventListener('click', () => { ui.czAiBase = czHex(Math.floor(Math.random() * 360), 70, 45); ui.czMood = CZ_MOODS[Math.floor(Math.random() * CZ_MOODS.length)][0]; aiApply(); });
       panel.querySelector('#czAiUndo')?.addEventListener('click', () => { st.colorZones = ui.czUndo || {}; ui.czUndo = null; save(); draw(); });
       panel.querySelector('#czResetOne').addEventListener('click', () => { delete st.colorZones[id]; save(); draw(); });
@@ -2783,9 +2794,9 @@
       renderAdminProducts(el);
     }));
     document.getElementById('inpProdSearch').addEventListener('input', e => { ui.prodSearch = e.target.value; renderAdminProducts(el); });
-    document.getElementById('selProdCat').addEventListener('change', e => { ui.prodCatFilter = e.target.value; renderAdminProducts(el); });
+    document.getElementById('selProdCat').addEventListener('change', e => { ui.prodCatFilter = e.target.value; renderAdminProducts(el); const __m = document.getElementById('adminContent'); if (__m) __m.scrollTop = 0; window.scrollTo(0, 0); });
     document.getElementById('inpProdMaxP').addEventListener('input', e => { ui.prodMaxPrice = e.target.value; renderAdminProducts(el); });
-    document.getElementById('selProdStock').addEventListener('change', e => { ui.prodStockFilter = e.target.value; renderAdminProducts(el); });
+    document.getElementById('selProdStock').addEventListener('change', e => { ui.prodStockFilter = e.target.value; renderAdminProducts(el); const __m = document.getElementById('adminContent'); if (__m) __m.scrollTop = 0; window.scrollTo(0, 0); });
     document.getElementById('btnAddProd').addEventListener('click', () => openProductModal(null));
     el.querySelectorAll('.btn-edit-prod').forEach(b => b.addEventListener('click', () => openProductModal(b.dataset.editProd)));
     el.querySelectorAll('.btn-del-prod').forEach(b => b.addEventListener('click', () => {
@@ -2876,7 +2887,7 @@
 
   // ---------------- PRODUCT PHOTOS (admin) ----------------
   function renderAdminPhotos(el) {
-    const __y = window.scrollY, __t = el.scrollTop; requestAnimationFrame(() => { if (__t) el.scrollTop = __t; if (__y) window.scrollTo(0, __y); });
+    const __y = window.scrollY, __t = el.scrollTop, __top = ui.__phTop; ui.__phTop = false; if (!__top) requestAnimationFrame(() => { if (__t) el.scrollTop = __t; if (__y) window.scrollTo(0, __y); });
     ui.photoSearch = ui.photoSearch || '';
     ui.photoFilter = ui.photoFilter || 'all';
     ui.photoLimit = ui.photoLimit || 120;
@@ -2968,7 +2979,7 @@
     });
     document.getElementById('phFilter').addEventListener('change', e => { ui.photoFilter = e.target.value; ui.photoLimit = 120; renderAdminPhotos(el); });
     document.getElementById('phSort').addEventListener('change', e => { ui.photoSort = e.target.value; renderAdminPhotos(el); });
-    el.querySelectorAll('[data-ph-cat]').forEach(b => b.addEventListener('click', () => { ui.photoCat = b.dataset.phCat; ui.photoLimit = 120; renderAdminPhotos(el); }));
+    el.querySelectorAll('[data-ph-cat]').forEach(b => b.addEventListener('click', () => { ui.photoCat = b.dataset.phCat; ui.photoLimit = 120; ui.__phTop = true; renderAdminPhotos(el); const __m = document.getElementById('adminContent'); if (__m) __m.scrollTop = 0; window.scrollTo(0, 0); }));
     const more = document.getElementById('phMore');
     if (more) more.addEventListener('click', () => { ui.photoLimit += 120; renderAdminPhotos(el); });
     el.querySelectorAll('.ph-one').forEach(inp => inp.addEventListener('change', async () => {
@@ -3778,7 +3789,7 @@
               <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${c.active === false ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-800'}">${c.active === false ? 'Hidden' : 'Showing'}</span>
             </div>
             <ul class="mt-2 text-xs text-slate-600 space-y-0.5">${(c.items || []).map(it => `<li>• ${esc(prodOf(it.pid)?.name || it.pid)}${it.grams ? ' — ' + gramsLabel(it.grams) : ''} × ${it.qty || 1} <span class="text-slate-400">(${formatMoney(priceOf(it))})</span></li>`).join('')}</ul>
-            <div class="mt-2 text-sm"><strong>${formatMoney(c.price)}</strong> <span class="text-slate-400 line-through text-xs">${formatMoney(worth)}</span> <span class="text-xs font-bold text-blue-600">${worth > c.price ? 'saves ' + formatMoney(round2(worth - c.price)) : ''}</span></div>
+            <div class="mt-2 text-sm"><strong>${formatMoney(c.price)}</strong> ${c.mrp ? `<span class="text-slate-400 line-through text-xs">${formatMoney(c.mrp)}</span> <span class="text-xs font-bold text-blue-600">${c.mrp > c.price ? 'saves ' + formatMoney(round2(c.mrp - c.price)) : ''}</span>` : '<span class="text-xs text-amber-600">no actual rate — Edit to add</span>'}</div>
             <div class="flex gap-2 mt-3">
               <button data-combo-edit="${esc(c.id)}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">Edit</button>
               <button data-combo-toggle="${esc(c.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${c.active === false ? 'Show' : 'Hide'}</button>
@@ -3803,6 +3814,7 @@
       id: existing ? existing.id : null,
       name: existing ? existing.name : '',
       price: existing ? existing.price : '',
+      mrp: existing && existing.mrp ? existing.mrp : '',
       items: existing ? JSON.parse(JSON.stringify(existing.items || [])) : [],
       q: '', cat: 'all', flt: 'all', srt: 'az', done
     };
@@ -3856,6 +3868,7 @@
       <div class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,.06)]">
         <div class="max-w-5xl mx-auto px-3 py-3 flex flex-wrap sm:flex-nowrap items-center gap-2">
           <div id="cmbSum" class="w-full sm:w-auto sm:flex-1 text-xs text-slate-600"></div>
+          <label class="flex-1 sm:flex-none flex items-center gap-1 border border-slate-300 rounded-xl px-3 py-2 bg-white"><span class="text-xs font-bold text-slate-500 whitespace-nowrap">Actual ₹</span><input id="cmbMrp" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(E.mrp ?? ''))}" placeholder="MRP" class="w-full sm:w-24 outline-none text-base font-bold line-through decoration-slate-400" /></label>
           <label class="flex-1 sm:flex-none flex items-center gap-1 border border-slate-300 rounded-xl px-3 py-2 bg-white"><span class="text-xs font-bold text-slate-500 whitespace-nowrap">Offer ₹</span><input id="cmbPrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(E.price ?? ''))}" placeholder="Price" class="w-full sm:w-24 outline-none text-base font-bold" /></label>
           <button type="button" id="cmbSave" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">Save combo</button>
         </div>
@@ -3910,9 +3923,9 @@
           <button type="button" data-cmb-rm="${i}" class="text-rose-600 text-xs font-bold px-1">✕</button>
         </div>`;
       }).join('') : '<div class="text-xs text-slate-400 p-2">Nothing yet — tap products above to add them.</div>';
-      document.getElementById('cmbWorth').textContent = E.items.length ? `Normally ${formatMoney(worth)}` : '';
-      const pr = Number(E.price) || 0;
-      document.getElementById('cmbSum').innerHTML = E.items.length ? `<strong class="text-slate-900">${E.items.length} item${E.items.length > 1 ? 's' : ''}</strong> • worth ${formatMoney(worth)}${pr && worth > pr ? ` • <span class="text-blue-700 font-bold">customer saves ${formatMoney(round2(worth - pr))}</span>` : ''}` : 'No items selected yet';
+      document.getElementById('cmbWorth').textContent = '';
+      const pr = Number(E.price) || 0, mr = Number(E.mrp) || 0;
+      document.getElementById('cmbSum').innerHTML = E.items.length ? `<strong class="text-slate-900">${E.items.length} item${E.items.length > 1 ? 's' : ''}</strong>${mr ? ` • actual ${formatMoney(mr)}` : ' • type the actual rate'}${pr ? ` • offer ${formatMoney(pr)}` : ''}${pr && mr > pr ? ` • <span class="text-blue-700 font-bold">customer saves ${formatMoney(round2(mr - pr))}</span>` : ''}` : 'No items selected yet';
       document.querySelectorAll('[data-cmb-g]').forEach(s => s.addEventListener('change', () => { E.items[+s.dataset.cmbG].grams = Number(s.value); drawItems(); }));
       document.querySelectorAll('[data-cmb-q]').forEach(s => s.addEventListener('change', () => { E.items[+s.dataset.cmbQ].qty = Math.max(1, Number(s.value) || 1); drawItems(); drawPick(); }));
       document.querySelectorAll('[data-cmb-rm]').forEach(s => s.addEventListener('click', () => { E.items.splice(+s.dataset.cmbRm, 1); drawAll(); }));
@@ -3936,6 +3949,7 @@
     document.getElementById('cmbSort').addEventListener('change', e => { E.srt = e.target.value; drawPick(); });
     document.getElementById('cmbName').addEventListener('input', e => { E.name = e.target.value; });
     document.getElementById('cmbPrice').addEventListener('input', e => { E.price = e.target.value; drawItems(); });
+    document.getElementById('cmbMrp').addEventListener('input', e => { E.mrp = e.target.value; drawItems(); });
     const leave = () => { const d = E.done; ui.cmbEdit = null; d ? d() : renderAdminCombos(el); };
     document.getElementById('cmbBack').addEventListener('click', () => { if (E.items.length && !confirm('Leave without saving this combo?')) return; ui.cmbEdit = null; renderAdminCombos(el); window.scrollTo({ top: 0 }); });
     document.getElementById('cmbSave').addEventListener('click', () => {
@@ -3943,7 +3957,9 @@
       if (!name) { showToast('Type a combo name', 'error'); document.getElementById('cmbName').focus(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
       if (!E.items.length) { showToast('Add at least one product', 'error'); return; }
       if (!(price > 0)) { showToast('Type the combo offer price', 'error'); document.getElementById('cmbPrice').focus(); return; }
-      const data = { name, price, items: E.items };
+      const mrp = round2(E.mrp) || 0;
+      if (mrp && mrp < price) { showToast('Actual rate should be more than the offer rate', 'error'); document.getElementById('cmbMrp').focus(); return; }
+      const data = { name, price, mrp, items: E.items };
       const ex = E.id && st.combos.find(c => c.id === E.id);
       if (ex) Object.assign(ex, data); else st.combos.push({ id: 'cmb' + Date.now().toString(36), active: true, ...data });
       showToast('Combo saved — open Update Manager to show it to customers');
@@ -4948,6 +4964,7 @@
             </button>`;
           };
           return `
+          ${festBannerHtml(store)}
           <section data-cz="welcome" style="background:#efe6ff" class="pt-4 pb-5">
             <div class="text-center">
               <div class="text-[30px] sm:text-4xl font-black tracking-[.12em]" style="font-family:Georgia,'Times New Roman',serif;color:#5b21b6">· ${L('WELCOME', 'வரவேற்கிறோம்')} ·</div>
@@ -4982,6 +4999,22 @@
               <div class="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-x-3 gap-y-4">${cs.map(tile).join('')}</div>
             </section>` : '';
           }).join('')}
+          ${(() => {
+            const TIERS = [9, 19, 29, 49, 99, 199];
+            const pool = (ui.__allCat || []).filter(p => !p.byWeight && p.price > 0 && p.available && p.stock > 0);
+            const tiers = TIERS.map((t, i) => ({ t, list: pool.filter(p => p.price <= t && p.price > (i ? TIERS[i - 1] : 0)) })).filter(x => x.list.length);
+            if (!tiers.length) return '';
+            const cur = tiers.find(x => x.t === ui.sfStealT) || tiers[0];
+            const list = cur.list.slice().sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || b.price - a.price).slice(0, 80);
+            return `<section data-cz="sections" class="pt-5 pb-3" style="background:#efe6ff">
+              <h2 class="px-4 text-xl font-extrabold text-slate-900 mb-2">${L('Steal Deals', 'அதிரடி விலை')}</h2>
+              <div class="flex overflow-x-auto no-scrollbar px-2 border-b-2" style="border-color:#e9335b">
+                ${tiers.map((x, i) => `<button type="button" data-steal="${x.t}" class="shrink-0 min-w-[88px] px-3 pt-1 pb-2 text-center ${i ? 'border-l border-slate-300/70' : ''} ${x.t === cur.t ? 'rounded-t-xl' : ''}" style="${x.t === cur.t ? 'background:#fff;color:#e9335b' : 'color:#1d1d1f'}">
+                  <span class="block text-[26px] font-black leading-tight">₹${x.t}</span><span class="block text-[13px] ${x.t === cur.t ? 'font-bold' : 'text-slate-600'}">${L('Store', 'ஸ்டோர்')}</span></button>`).join('')}
+              </div>
+              <div id="sfStealRow" class="flex gap-3 overflow-x-auto no-scrollbar px-4 pt-4 pb-2 snap-x">${list.map(p => `<div class="w-[150px] shrink-0 snap-start">${zcard(p)}</div>`).join('')}</div>
+            </section>`;
+          })()}
           <div class="px-4 py-6" data-cz="sections" style="background:#efe6ff"><button data-sf-cat="__all" class="sf-cat-btn w-full py-3 rounded-2xl border border-slate-300 text-sm font-bold text-slate-800">${L('Browse all ', 'அனைத்து ') + (ui.__allCat || []).length + L(' products', ' பொருட்களையும் பார்க்க')} →</button></div>
           ${(() => {
             const ads = (store.ads || []).filter(a => a.active !== false && (a.title || a.img));
@@ -5148,16 +5181,59 @@
                 const key = 'combo:' + c.id, n = cart[key] || 0;
                 return `<div class="rounded-2xl border border-amber-200 p-3.5" style="background:linear-gradient(135deg,#fffbeb,#fff)">
                   <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0"><div class="font-extrabold text-slate-900">${esc(c.name)}</div>
+                    <div class="min-w-0 cursor-pointer" data-cmb-open="${esc(c.id)}"><div class="font-extrabold text-slate-900">${esc(c.name)} <span class="text-violet-600 text-sm">›</span></div>
                       <div class="text-[12px] text-slate-600 mt-0.5">${lines.map(l => esc(pName(l.mp)) + (l.it.grams ? ' ' + gramsLabel(l.it.grams) : '') + (l.it.qty > 1 ? ' ×' + l.it.qty : '')).join(' + ')}</div></div>
                     ${n ? `<div class="flex items-center h-9 rounded-xl text-white font-extrabold shadow-md shrink-0" style="background:${GREEN}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-8 h-full text-lg leading-none">−</button><span class="min-w-[18px] text-center">${n}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-8 h-full text-lg leading-none">+</button></div>`
                       : `<button data-cart-add="${esc(key)}" class="btn-cart-add shrink-0 h-9 px-5 rounded-xl bg-white border-[1.5px] font-extrabold text-sm shadow-md" style="border-color:${GREEN};color:${GREEN}">${L('ADD', 'சேர்')}</button>`}
                   </div>
-                  <div class="flex gap-1.5 mt-2.5">${lines.slice(0, 5).map(l => `<span class="w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-cover', true)}</span>`).join('')}</div>
-                  <div class="mt-2 flex items-baseline gap-2"><span class="text-lg font-extrabold">${formatMoney(c.price)}</span>${worth > c.price ? `<span class="text-xs line-through text-slate-400">${formatMoney(worth)}</span><span class="text-xs font-bold text-blue-600">${L('Save', 'சேமிப்பு')} ${formatMoney(round2(worth - c.price))}</span>` : ''}</div>
+                  <div class="flex gap-1.5 mt-2.5 cursor-pointer" data-cmb-open="${esc(c.id)}">${lines.slice(0, 5).map(l => `<span class="w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-cover', true)}</span>`).join('')}</div>
+                  <div class="mt-2 flex items-baseline gap-2"><span class="text-lg font-extrabold">${formatMoney(c.price)}</span>${(Number(c.mrp) || 0) > c.price ? `<span class="text-xs line-through text-slate-400">${formatMoney(c.mrp)}</span><span class="text-xs font-bold text-blue-600">${L('Save', 'சேமிப்பு')} ${formatMoney(round2(c.mrp - c.price))}</span>` : ''}</div>
                 </div>`;
               }).join('') : `<div class="text-center py-10 text-sm text-slate-500">${L('No combo offers right now — check back soon!', 'இப்போது காம்போ சலுகைகள் இல்லை — விரைவில் வரும்!')}</div>`}
             </div>
+          </div>
+        </div>`;
+      })() : ''}
+
+      ${ui.sfComboView ? (() => {
+        const c = (store.combos || []).find(x => x.id === ui.sfComboView && x.active !== false);
+        if (!c) return '';
+        const lines = (c.items || []).map(it => { const mp = (ui.__allCat || []).find(p => p.id === it.pid); return mp ? { mp, it } : null; }).filter(Boolean);
+        const key = 'combo:' + c.id, n = cart[key] || 0, mrp = Number(c.mrp) || 0, PINK = '#e9335b';
+        const pcs = lines.reduce((a, l) => a + (l.it.qty || 1), 0);
+        return `<div id="sfCmbPage" class="fixed inset-0 z-[57] overflow-y-auto" style="background:#f3edff">
+          <div class="relative bg-white">
+            <div id="sfCmbGal" class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
+              ${lines.map(l => `<div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] flex items-center justify-center bg-white">${photoHtml(l.mp, 'w-full h-full object-contain p-6')}</div>`).join('')}
+            </div>
+            <button id="sfCmbBack" type="button" class="absolute top-3 left-3 w-11 h-11 rounded-full bg-white/90 shadow flex items-center justify-center text-2xl text-slate-800" aria-label="Back">‹</button>
+            ${lines.length > 1 ? `<div id="sfCmbDots" class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">${lines.map((_, i) => `<span class="h-2 rounded-full transition-all ${i ? 'w-2 bg-slate-300' : 'w-5 bg-slate-800'}"></span>`).join('')}</div>` : ''}
+          </div>
+          <div class="max-w-2xl mx-auto px-3 pb-32">
+            <div class="mt-3 bg-white rounded-3xl p-4 shadow-sm">
+              <div class="inline-block px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-xs font-bold">🎁 ${L('Combo offer', 'காம்போ சலுகை')}</div>
+              <h2 class="mt-2 text-[21px] font-bold text-slate-900 leading-snug">${esc(c.name)}</h2>
+              <div class="text-[15px] text-slate-500 mt-0.5">${L('Contains', 'உள்ளவை')}: ${lines.length} ${L('products', 'பொருட்கள்')}${pcs > lines.length ? ` (${pcs} ${L('pcs', 'எண்ணிக்கை')})` : ''}</div>
+              <div class="mt-3"><span class="inline-block px-2.5 py-1 rounded-lg text-white text-[26px] font-extrabold leading-tight" style="background:#1f8b3b;box-shadow:inset 0 -3px 0 #14692a">${formatMoney(c.price)}</span></div>
+              ${mrp > c.price ? `<div class="mt-2 text-[17px] text-slate-500">MRP <span class="line-through">${formatMoney(mrp)}</span> <span class="text-[14px]">(${L('incl. of all taxes', 'அனைத்து வரிகளும் உட்பட')})</span> <span class="font-extrabold" style="color:#1f8b3b">${formatMoney(round2(mrp - c.price))} OFF</span></div>` : ''}
+            </div>
+            <div class="mt-3 bg-white rounded-3xl p-4 shadow-sm">
+              <h3 class="text-[17px] font-extrabold text-slate-900 mb-2">${L('Products in this combo', 'இந்த காம்போவில் உள்ள பொருட்கள்')}</h3>
+              <div class="divide-y divide-slate-100">
+                ${lines.map((l, i) => `<div class="flex items-center gap-3 py-2.5">
+                  <span class="w-6 text-sm font-bold text-slate-400">${i + 1}</span>
+                  <span class="w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-white flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-contain p-1', true)}</span>
+                  <span class="flex-1 min-w-0"><span class="block text-[15px] font-semibold text-slate-900 leading-snug">${esc(pName(l.mp))}</span>
+                    <span class="block text-[13px] text-slate-500">${l.it.grams ? gramsLabel(l.it.grams) : esc(l.mp.unit || '')}</span></span>
+                  <span class="shrink-0 px-2.5 py-1 rounded-lg bg-slate-100 text-sm font-bold text-slate-700">× ${l.it.qty || 1}</span>
+                </div>`).join('')}
+              </div>
+            </div>
+          </div>
+          <div class="fixed bottom-0 inset-x-0 z-[58] bg-white border-t border-slate-200 px-4 py-3 flex items-center gap-3">
+            <button id="sfCmbCart" type="button" class="relative w-[72px] h-14 shrink-0 rounded-2xl border border-slate-300 flex items-center justify-center text-slate-800" aria-label="Cart">${svgIcon('bag', 'w-7 h-7')}${cartCount ? `<span class="absolute -top-1.5 right-2 min-w-[22px] h-[22px] px-1 rounded-full text-white text-xs font-bold flex items-center justify-center" style="background:${PINK}">${cartCount}</span>` : ''}</button>
+            ${n ? `<div class="flex-1 h-14 rounded-2xl flex items-center justify-between text-white text-xl font-extrabold" style="background:${PINK}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-16 h-full text-2xl">−</button><span>${n} ${L('in cart', 'கூடையில்')}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-16 h-full text-2xl">+</button></div>`
+              : `<button data-cart-add="${esc(key)}" class="btn-cart-add flex-1 h-14 rounded-2xl text-white text-xl font-extrabold" style="background:${PINK}">${L('Add to Cart', 'கூடையில் சேர்')}</button>`}
           </div>
         </div>`;
       })() : ''}
@@ -5409,6 +5485,13 @@
       } else maybeAskNotify();
     }
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
+    root.querySelectorAll('[data-cmb-open]').forEach(b => b.addEventListener('click', () => { ui.sfComboView = b.dataset.cmbOpen; ui.__cmbGal = 0; renderStorefront(); }));
+    document.getElementById('sfCmbBack')?.addEventListener('click', () => { ui.sfComboView = null; renderStorefront(); });
+    document.getElementById('sfCmbCart')?.addEventListener('click', () => { ui.sfComboView = null; ui.sfComboOpen = false; ui.sfCartOpen = true; renderStorefront(); });
+    { const g = document.getElementById('sfCmbGal'); if (g) { if (ui.__cmbGal) g.scrollLeft = ui.__cmbGal * g.clientWidth; const dots = document.querySelectorAll('#sfCmbDots span');
+      g.addEventListener('scroll', () => { const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)); ui.__cmbGal = i; dots.forEach((d, j) => { d.className = 'h-2 rounded-full transition-all ' + (j === i ? 'w-5 bg-slate-800' : 'w-2 bg-slate-300'); }); }, { passive: true }); } }
+    root.querySelectorAll('[data-steal]').forEach(b => b.addEventListener('click', () => { ui.sfStealT = Number(b.dataset.steal); ui.__stealX = 0; renderStorefront(); }));
+    { const r = document.getElementById('sfStealRow'); if (r) { r.scrollLeft = ui.__stealX || 0; r.addEventListener('scroll', () => { ui.__stealX = r.scrollLeft; }, { passive: true }); } }
     ['sfComboBackdrop', 'sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
     document.getElementById('btnSfSearchIcon')?.addEventListener('click', () => {
       ui.sfSearchOpen = true; renderStorefront(); window.scrollTo(0, 0);
@@ -5433,7 +5516,7 @@
     document.getElementById('sfInStockChip')?.addEventListener('click', () => { ui.sfInStockOnly = !ui.sfInStockOnly; renderStorefront(); });
     root.querySelectorAll('[data-bnav]').forEach(b => b.addEventListener('click', () => {
       const k = b.dataset.bnav;
-      if (k === 'home') { ui.sfCategory = 'all'; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCartOpen = false; ui.sfComboOpen = false; ui.sfProfileOpen = false; ui.sfSidebarOpen = false; renderStorefront(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      if (k === 'home') { ui.sfCategory = 'all'; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCartOpen = false; ui.sfComboOpen = false; ui.sfComboView = null; ui.sfProfileOpen = false; ui.sfSidebarOpen = false; renderStorefront(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
       else if (k === 'orders') openCustomerOrdersModal(store);
       else if (k === 'cats') { ui.sfCartOpen = false; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCategory = ui.sfCategory === 'all' ? '__all' : ui.sfCategory; renderStorefront(); window.scrollTo(0, 0); }
       else if (k === 'cart') { ui.sfCartOpen = true; renderStorefront(); }
