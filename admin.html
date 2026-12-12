@@ -994,15 +994,21 @@
   // Only photos listed in Photos/photos.json are loaded (one request), so missing photos never cause hundreds of failed requests
   // live.json (uploaded to the repo by the owner) carries photos + per-product weight choices for every customer
   let PHOTO_LIST = {}, LIVE_WEIGHTS = {};
-  fetch('live.json', { cache: 'no-cache' })
-    .then(r => r.ok ? r.json() : fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r2 => r2.ok ? r2.json().then(ph => ({ photos: ph })) : null))
-    .then(j => {
-      if (!j || typeof j !== 'object') return;
-      const ph = j.photos || {};
-      PHOTO_LIST = Array.isArray(ph) ? Object.fromEntries(ph.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : ph;
+  // live.json is small (prices, stock, settings) so the shop opens fast; product photos come from photos.json just after.
+  // photos.json?v=<photosV> is cached by the phone, so it is downloaded again only when the photos really change.
+  const setPhotoList = ph => { PHOTO_LIST = Array.isArray(ph) ? Object.fromEntries(ph.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : (ph || {}); };
+  function loadPhotosJson(v, fresh) {
+    return fetch('photos.json' + (fresh ? '?t=' + Date.now() : '?v=' + encodeURIComponent(v || 'x')), { cache: fresh ? 'no-store' : 'force-cache' })
+      .then(r => r.ok ? r.json() : null).then(ph => { if (ph && typeof ph === 'object') { setPhotoList(ph); try { render(); } catch {} } return ph; }).catch(() => null);
+  }
+  window.__liveP = fetch('live.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  window.__liveP.then(j => {
+      if (!j || typeof j !== 'object') { fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r2 => r2.ok ? r2.json() : null).then(ph => { if (ph) { setPhotoList(ph); render(); } }).catch(() => {}); return; }
+      if (j.photos) setPhotoList(j.photos);
       LIVE_WEIGHTS = j.weights || {};
       if (j.store && !IS_ADMIN_LINK() && !IS_PREVIEW) applyLiveStore(j.store);
       render();
+      if (!j.photos) loadPhotosJson(j.photosV || j.updated, IS_ADMIN_LINK());
     }).catch(() => {});
   // Customer side: take prices, stock, products, settings and combos published from the admin (live.json)
   function applyLiveStore(ls) {
@@ -1072,22 +1078,30 @@
       });
       storeLive = { settings: Object.fromEntries(keys.filter(k => st[k] !== undefined).map(k => [k, st[k]])), combos: st.combos || [], items, masters, categories: state.categories };
     }
-    return { updated: new Date().toISOString(), photos, weights, store: storeLive };
+    return { updated: new Date().toISOString(), photosV: photosHash(photos), photos, weights, store: storeLive };
   }
-  function publishLive() {
-    const data = buildLiveData(), { photos } = data, storeLive = data.store;
-    try { localStorage.setItem('sathya_last_publish', new Date().toISOString()); } catch {}
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'live.json';
+  function photosHash(ph) { let h = 2166136261; const str = Object.keys(ph).sort().map(k => k + ':' + String(ph[k]).length + ':' + String(ph[k]).slice(-24)).join('|'); for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '-' + Object.keys(ph).length; }
+  function downloadJson(name, obj) {
+    const blob = new Blob([JSON.stringify(obj)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    showToast(`live.json downloaded (${Object.keys(photos).length} photos, prices of ${storeLive ? Object.keys(storeLive.items).length : 0} products, ${storeLive ? storeLive.combos.length : 0} combos). Now upload it to GitHub.`);
+  }
+  // two files: live.json (small — prices, stock, settings) and photos.json (all product photos)
+  function publishLive(which) {
+    const data = buildLiveData(), { photos, ...rest } = data, storeLive = data.store;
+    try { localStorage.setItem('sathya_last_publish', new Date().toISOString()); } catch {}
+    if (which !== 'photos') downloadJson('live.json', rest);
+    if (which !== 'live') setTimeout(() => downloadJson('photos.json', photos), which === 'photos' ? 0 : 900);
+    showToast(which === 'photos' ? `photos.json downloaded (${Object.keys(photos).length} photos). Upload it to GitHub.`
+      : which === 'live' ? `live.json downloaded (prices of ${storeLive ? Object.keys(storeLive.items).length : 0} products, ${storeLive ? storeLive.combos.length : 0} combos). Upload it to GitHub.`
+      : `live.json + photos.json downloaded (${Object.keys(photos).length} photos). Upload BOTH to GitHub.`);
   }
   const LIVE_UPLOAD_URL = 'https://github.com/sasigobi28-hue/sathya-stores/upload/main';
   const publishBoxHtml = what => `<div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 mb-4">
         <div class="text-sm text-violet-900"><span class="font-bold">🌐 To show ${what} to customers</span> — open <strong>Update Manager</strong> and download the update file there.</div>
         <button type="button" data-go-updates class="px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">🔄 Update Manager</button>
       </div>`;
-  document.addEventListener('click', e => { if (e.target.closest('[data-publish-live]')) { publishLive(); if (ui.adminTab === 'updates') setTimeout(() => render(), 300); } if (e.target.closest('[data-go-updates]')) { ui.adminTab = 'updates'; render(); window.scrollTo(0, 0); } });
+  document.addEventListener('click', e => { if (e.target.closest('[data-publish-live]')) { publishLive(e.target.closest('[data-publish-live]').dataset.publishLive); if (ui.adminTab === 'updates') setTimeout(() => render(), 300); } if (e.target.closest('[data-go-updates]')) { ui.adminTab = 'updates'; render(); window.scrollTo(0, 0); } });
   const PhotoDB = {
     db: null, map: {},
     open() {
@@ -3664,10 +3678,13 @@
       <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4">
         <div class="font-bold text-emerald-900 mb-1">📤 One file with all changes</div>
         <div class="text-xs text-emerald-900 mb-3">${last ? 'Last downloaded on this device: <strong>' + esc(fmt(last)) + '</strong>' : 'Not downloaded from this device yet.'}</div>
-        <button data-publish-live class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">📤 Download update file (live.json)</button>
+        <div class="flex flex-wrap gap-2">
+          <button data-publish-live="live" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">📤 live.json <span class="font-normal text-xs opacity-90">(prices, stock, settings)</span></button>
+          <button data-publish-live="photos" class="flex-1 sm:flex-none px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold">🖼️ photos.json <span class="font-normal text-xs opacity-90">(only when photos changed)</span></button>
+        </div>
         <div class="mt-3 text-xs text-emerald-900 space-y-1">
           <div><strong>Then either:</strong></div>
-          <div>• Send the <span class="font-mono font-bold">live.json</span> file to Claude in the chat — it will put it on GitHub for you, or</div>
+          <div>• If <b>Product photos</b> above shows changes, download <span class="font-mono font-bold">photos.json</span> too and upload both.</div>
           <div>• <a href="${LIVE_UPLOAD_URL}" target="_blank" rel="noopener" class="underline font-bold">Open GitHub upload page</a>, drop the file there and press <strong>Commit changes</strong>.</div>
           <div>Customers see the changes 1–2 minutes later.</div>
         </div>
@@ -3679,6 +3696,7 @@
       let live = null;
       try { const r = await fetch('live.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) live = await r.json(); } catch {}
       const mine = buildLiveData();
+      if (live && !live.photos) live.photos = live.photosV && live.photosV === mine.photosV ? mine.photos : ((await loadPhotosJson('', true)) || {});
       let total = 0;
       box.innerHTML = (live ? `<div class="text-[11px] text-slate-500 mb-1">Live site last updated: <strong>${esc(fmt(live.updated || ''))}</strong></div>` : '<div class="text-xs text-amber-700 mb-1">Could not read the live site — showing your sections only.</div>') + LIVE_SECTIONS.map(([id, ic, name, get]) => {
         const n = live ? liveDiffCount(get(mine), get(live)) : 0; total += n;
@@ -4699,6 +4717,47 @@
     setTimeout(go, 1200);
   }
 
+  // ===== Phone back button: closes the top screen (cart → page you came from, category → home, …); only exits on home =====
+  const SF_LAYERS = [
+    [() => !!document.getElementById('orderDone'), () => { document.getElementById('orderDone')?.remove(); Object.assign(ui, { sfCartOpen: false, sfPayOpen: false, sfCategory: 'all', sfSearch: '', sfSearchOpen: false }); }],
+    [() => !!document.getElementById('appInstallBar'), () => document.getElementById('appInstallBar')?.remove()],
+    [() => !!ui.sfAboutOpen, () => { ui.sfAboutOpen = false; }],
+    [() => !!ui.sfLocOpen, () => { ui.sfLocOpen = false; }],
+    [() => !!ui.sfSidebarOpen, () => { ui.sfSidebarOpen = false; }],
+    [() => !!ui.sfComboView, () => { ui.sfComboView = null; }],
+    [() => !!ui.sfComboOpen, () => { ui.sfComboOpen = false; ui.sfCmbSec = 'all'; }],
+    [() => !!ui.sfPayOpen, () => { ui.sfPayOpen = false; }],
+    [() => !!ui.sfCartOpen, () => { ui.sfCartOpen = false; }],
+    [() => !!ui.sfProfileOpen, () => { ui.sfProfileOpen = false; }],
+    [() => !!(ui.sfSearchOpen || ui.sfSearch), () => { ui.sfSearchOpen = false; ui.sfSearch = ''; ui.sfCatSearch = false; }],
+    [() => (ui.sfCategory || 'all') !== 'all', () => { ui.sfCategory = 'all'; ui.__goTop = true; }]
+  ];
+  const sfDepth = () => SF_LAYERS.reduce((n, l) => n + (l[0]() ? 1 : 0), 0);
+  let sfBackIgnore = 0, sfBackSyncQ = false;
+  function sfBackSync() {
+    if (sfBackSyncQ) return; sfBackSyncQ = true;
+    setTimeout(() => {
+      sfBackSyncQ = false;
+      if (ui.mode !== 'storefront' || sfBackIgnore) return;
+      const d = sfDepth(), cur = (history.state && history.state.sfd) || 0;
+      if (d > cur) { for (let i = cur + 1; i <= d; i++) history.pushState({ sfd: i }, ''); }
+      else if (d < cur) { sfBackIgnore++; history.go(d - cur); }
+    }, 0);
+  }
+  if (!IS_ADMIN_LINK() && !IS_PREVIEW && window.history && history.pushState) {
+    try { history.scrollRestoration = 'manual'; } catch {}
+    if (!(history.state && history.state.sfd)) history.replaceState({ sfd: 0 }, '');
+    window.addEventListener('popstate', e => {
+      if (sfBackIgnore) { sfBackIgnore--; return; }
+      const target = (e.state && e.state.sfd) || 0;
+      let guard = 20;
+      while (sfDepth() > target && guard--) { const top = SF_LAYERS.find(l => l[0]()); if (!top) break; top[1](); }
+      try { renderStorefront(); } catch {}
+      if (ui.__goTop) { ui.__goTop = false; window.scrollTo(0, 0); }
+    });
+    const startObs = () => { const r = document.getElementById('appRoot'); if (!r) return setTimeout(startObs, 300); new MutationObserver(sfBackSync).observe(r, { childList: true }); new MutationObserver(sfBackSync).observe(document.body, { childList: true }); sfBackSync(); };
+    startObs();
+  }
   function renderStorefront() {
     const store = state.stores.find(s => s.id === ui.activeStoreId) || state.stores[0];
     const root = document.getElementById('appRoot');
