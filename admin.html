@@ -5165,36 +5165,44 @@
         </button>`).join('')}
       </nav>
 
-      ${ui.sfComboOpen ? (() => {
+      ${ui.sfComboOpen && !ui.sfComboView ? (() => {
         const combos = (store.combos || []).filter(c => c.active !== false);
-        return `<div class="fixed inset-0 z-[55] flex items-end sm:items-center justify-center">
-          <div id="sfComboBackdrop" class="absolute inset-0 bg-slate-900/50"></div>
-          <div class="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[86vh] flex flex-col">
-            <div class="p-5 pb-3 flex items-center justify-between">
-              <div><h3 class="text-xl font-extrabold text-slate-900">🎁 ${L('Combo Offers', 'காம்போ சலுகைகள்')}</h3><p class="text-xs text-slate-500">${L('Save more when you buy together', 'சேர்த்து வாங்கினால் கூடுதல் சேமிப்பு')}</p></div>
-              <button id="sfComboClose" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 text-lg leading-none">&times;</button>
-            </div>
-            <div class="px-4 pb-5 overflow-y-auto space-y-3">
-              ${combos.length ? combos.map(c => {
-                const lines = (c.items || []).map(it => { const mp = (ui.__allCat || []).find(p => p.id === it.pid); return mp ? { mp, it, price: round2((it.grams ? variantPrice(mp.price, it.grams) : mp.price) * (it.qty || 1)) } : null; }).filter(Boolean);
-                const worth = round2(lines.reduce((a, l) => a + l.price, 0));
-                const key = 'combo:' + c.id, n = cart[key] || 0;
-                return `<div class="rounded-2xl border border-amber-200 p-3.5" style="background:linear-gradient(135deg,#fffbeb,#fff)">
-                  <div class="flex items-start justify-between gap-3">
-                    <div class="min-w-0 cursor-pointer" data-cmb-open="${esc(c.id)}"><div class="font-extrabold text-slate-900">${esc(c.name)} <span class="text-violet-600 text-sm">›</span></div>
-                      <div class="text-[12px] text-slate-600 mt-0.5">${lines.map(l => esc(pName(l.mp)) + (l.it.grams ? ' ' + gramsLabel(l.it.grams) : '') + (l.it.qty > 1 ? ' ×' + l.it.qty : '')).join(' + ')}</div></div>
-                    ${n ? `<div class="flex items-center h-9 rounded-xl text-white font-extrabold shadow-md shrink-0" style="background:${GREEN}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-8 h-full text-lg leading-none">−</button><span class="min-w-[18px] text-center">${n}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-8 h-full text-lg leading-none">+</button></div>`
-                      : `<button data-cart-add="${esc(key)}" class="btn-cart-add shrink-0 h-9 px-5 rounded-xl bg-white border-[1.5px] font-extrabold text-sm shadow-md" style="border-color:${GREEN};color:${GREEN}">${L('ADD', 'சேர்')}</button>`}
+        const PINK = '#e9335b';
+        return `<div id="sfComboList" class="fixed inset-0 z-[55] overflow-y-auto" style="background:#f3edff">
+          <div class="sticky top-0 z-10 flex items-center gap-3 px-3 py-3 text-white" style="background:linear-gradient(135deg,#25094d,#3f1683 55%,#5124a3)">
+            <button id="sfComboClose" type="button" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-2xl" aria-label="Back">‹</button>
+            <div><div class="text-lg font-extrabold leading-tight">🎁 ${L('Combo Offers', 'காம்போ சலுகைகள்')}</div><div class="text-xs opacity-80">${L('Save more when you buy together', 'சேர்த்து வாங்கினால் கூடுதல் சேமிப்பு')}</div></div>
+          </div>
+          <div class="max-w-2xl mx-auto p-3 pb-28 space-y-4">
+            ${combos.length ? combos.map(c => {
+              const lines = (c.items || []).map(it => { const mp = (ui.__allCat || []).find(p => p.id === it.pid); return mp ? { mp, it } : null; }).filter(Boolean);
+              const key = 'combo:' + c.id, n = cart[key] || 0, mrp = Number(c.mrp) || 0;
+              return `<div class="bg-white rounded-3xl shadow-sm overflow-hidden">
+                <div class="relative cursor-pointer" data-cmb-open="${esc(c.id)}">
+                  <div class="flex overflow-x-auto snap-x snap-mandatory no-scrollbar bg-white">
+                    ${lines.map(l => `<div class="w-full shrink-0 snap-center aspect-[4/3] flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-contain p-5', true)}</div>`).join('')}
                   </div>
-                  <div class="flex gap-1.5 mt-2.5 cursor-pointer" data-cmb-open="${esc(c.id)}">${lines.slice(0, 5).map(l => `<span class="w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-white flex items-center justify-center">${photoHtml(l.mp, 'w-full h-full object-cover', true)}</span>`).join('')}</div>
-                  <div class="mt-2 flex items-baseline gap-2"><span class="text-lg font-extrabold">${formatMoney(c.price)}</span>${(Number(c.mrp) || 0) > c.price ? `<span class="text-xs line-through text-slate-400">${formatMoney(c.mrp)}</span><span class="text-xs font-bold text-blue-600">${L('Save', 'சேமிப்பு')} ${formatMoney(round2(c.mrp - c.price))}</span>` : ''}</div>
-                </div>`;
-              }).join('') : `<div class="text-center py-10 text-sm text-slate-500">${L('No combo offers right now — check back soon!', 'இப்போது காம்போ சலுகைகள் இல்லை — விரைவில் வரும்!')}</div>`}
-            </div>
+                  ${lines.length > 1 ? `<span class="absolute bottom-2 right-3 px-2 py-0.5 rounded-full bg-slate-900/70 text-white text-[11px] font-bold">${lines.length} ${L('photos', 'படங்கள்')} ›</span>` : ''}
+                </div>
+                <div class="p-4 pt-3">
+                  <div class="cursor-pointer" data-cmb-open="${esc(c.id)}">
+                    <div class="text-[19px] font-bold text-slate-900 leading-snug">${esc(c.name)}</div>
+                    <div class="text-[14px] text-slate-500">${lines.length} ${L('products', 'பொருட்கள்')} · <span class="text-violet-700 font-semibold">${L('View details', 'விவரங்கள் பார்க்க')} ›</span></div>
+                  </div>
+                  <div class="mt-3 flex items-end justify-between gap-3">
+                    <div><span class="inline-block px-2.5 py-1 rounded-lg text-white text-[22px] font-extrabold leading-tight" style="background:#1f8b3b;box-shadow:inset 0 -3px 0 #14692a">${formatMoney(c.price)}</span>
+                      ${mrp > c.price ? `<div class="mt-1 text-[14px] text-slate-500">MRP <span class="line-through">${formatMoney(mrp)}</span> <span class="font-extrabold" style="color:#1f8b3b">${formatMoney(round2(mrp - c.price))} OFF</span></div>` : ''}</div>
+                    ${n ? `<div class="flex items-center h-11 rounded-xl text-white font-extrabold shrink-0" style="background:${PINK}"><button data-cart-dec="${esc(key)}" class="btn-cart-dec w-10 h-full text-xl">−</button><span class="min-w-[22px] text-center">${n}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc w-10 h-full text-xl">+</button></div>`
+                      : `<button data-cart-add="${esc(key)}" class="btn-cart-add shrink-0 h-11 px-6 rounded-xl text-white font-extrabold" style="background:${PINK}">${L('Add to Cart', 'சேர்')}</button>`}
+                  </div>
+                </div>
+              </div>`;
+            }).join('') : `<div class="text-center py-16 text-sm text-slate-500">${L('No combo offers right now — check back soon!', 'இப்போது காம்போ சலுகைகள் இல்லை — விரைவில் வரும்!')}</div>`}
           </div>
         </div>`;
       })() : ''}
 
+      ${(() => { if (ui.sfComboOpen && !ui.sfComboView) { const on = (store.combos || []).filter(c => c.active !== false); if (on.length === 1) { ui.sfComboView = on[0].id; ui.__cmbSolo = true; } } return ''; })()}
       ${ui.sfComboView ? (() => {
         const c = (store.combos || []).find(x => x.id === ui.sfComboView && x.active !== false);
         if (!c) return '';
@@ -5486,13 +5494,13 @@
     }
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
     root.querySelectorAll('[data-cmb-open]').forEach(b => b.addEventListener('click', () => { ui.sfComboView = b.dataset.cmbOpen; ui.__cmbGal = 0; renderStorefront(); }));
-    document.getElementById('sfCmbBack')?.addEventListener('click', () => { ui.sfComboView = null; renderStorefront(); });
+    document.getElementById('sfCmbBack')?.addEventListener('click', () => { ui.sfComboView = null; if (ui.__cmbSolo) { ui.sfComboOpen = false; ui.__cmbSolo = false; } renderStorefront(); });
     document.getElementById('sfCmbCart')?.addEventListener('click', () => { ui.sfComboView = null; ui.sfComboOpen = false; ui.sfCartOpen = true; renderStorefront(); });
     { const g = document.getElementById('sfCmbGal'); if (g) { if (ui.__cmbGal) g.scrollLeft = ui.__cmbGal * g.clientWidth; const dots = document.querySelectorAll('#sfCmbDots span');
       g.addEventListener('scroll', () => { const i = Math.round(g.scrollLeft / Math.max(1, g.clientWidth)); ui.__cmbGal = i; dots.forEach((d, j) => { d.className = 'h-2 rounded-full transition-all ' + (j === i ? 'w-5 bg-slate-800' : 'w-2 bg-slate-300'); }); }, { passive: true }); } }
     root.querySelectorAll('[data-steal]').forEach(b => b.addEventListener('click', () => { ui.sfStealT = Number(b.dataset.steal); ui.__stealX = 0; renderStorefront(); }));
     { const r = document.getElementById('sfStealRow'); if (r) { r.scrollLeft = ui.__stealX || 0; r.addEventListener('scroll', () => { ui.__stealX = r.scrollLeft; }, { passive: true }); } }
-    ['sfComboBackdrop', 'sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
+    ['sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
     document.getElementById('btnSfSearchIcon')?.addEventListener('click', () => {
       ui.sfSearchOpen = true; renderStorefront(); window.scrollTo(0, 0);
       const i = document.getElementById('sfSearchMobile'); if (i) i.focus();
