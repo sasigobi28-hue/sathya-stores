@@ -7,11 +7,13 @@
 <meta name="theme-color" content="#3f1683" />
 <meta name="robots" content="noindex" />
 <link rel="icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <style>
   :root { --v9:#190126; --v8:#3f1683; --v7:#5b21b6; --v6:#7c3aed; --v1:#ede9fe; --v0:#f6f3ff; --g:#15803d; --g1:#dcfce7; --r:#e11d48; --am:#f59e0b; --tx:#1d1b26; --mu:#6b6780; --bd:#e6e1f2; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; background: var(--v0); color: var(--tx); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif; }
+  html, body { margin: 0; background: var(--v0); color: var(--tx); font: 15px/1.45 "Inter", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; border: 0; background: none; }
   .hide { display: none !important; }
@@ -100,6 +102,38 @@
   .spin { width: 18px; height: 18px; border: 3px solid #fff6; border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; }
   @keyframes sp { to { transform: rotate(360deg); } }
   .offl { background: #fee2e2; color: #991b1b; text-align: center; font-size: 12px; font-weight: 700; padding: 4px; }
+  /* premium refinements */
+  :root { --g:#0f7a3a; --g1:#e3f6ea; --bd:#e9e5f2; --mu:#6e6a7c; }
+  .card { border-radius: 14px; border-color: #ece8f4; box-shadow: 0 1px 2px #1d1b260a, 0 4px 14px #3f16830a; }
+  .h { font-weight: 700; font-size: 14px; letter-spacing: .01em; color: #2a2438; }
+  .h svg { width: 18px; height: 18px; color: var(--v6); }
+  .btn { font-weight: 600; font-size: 14px; border-radius: 11px; letter-spacing: .005em; }
+  .btn svg, .tab svg, .tag svg, .ico { width: 17px; height: 17px; flex: none; }
+  .b-g { background: var(--g); }
+  .b-wa { background: #128c4a; color: #fff; } .b-own { background: #0f5f5a; color: #fff; }
+  .b-o { border-width: 1px; color: #3b2f63; }
+  .tab { font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .tab b { background: #fff; color: #3b0764; }
+  .tag { font-weight: 600; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 4px; border-radius: 8px; padding: 3px 8px; }
+  .tag svg { width: 13px; height: 13px; }
+  .t-late { background: #fdecef; color: #b4233f; }
+  .t-up { background: #eef2ff; color: #3730a3; }
+  .pill { font-weight: 600; letter-spacing: .02em; }
+  .ttl { font-weight: 700; }
+  .add { font-weight: 700; border-width: 1px; }
+  .seg button { font-weight: 600; border-width: 1px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .subtabs { display: flex; background: #fff; border: 1px solid var(--bd); border-radius: 12px; padding: 4px; margin-bottom: 12px; gap: 4px; }
+  .subtabs button { flex: 1; padding: 9px 6px; border-radius: 9px; font-weight: 600; font-size: 13.5px; color: var(--mu); display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .subtabs button.on { background: var(--v8); color: #fff; }
+  .subtabs b { font-size: 11px; background: #ede9fe; color: #3f1683; border-radius: 8px; padding: 0 6px; }
+  .subtabs button.on b { background: #ffffff33; color: #fff; }
+  .row-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: var(--mu); font-size: 12.5px; margin-top: 6px; }
+  .amt { font-weight: 700; font-size: 17px; color: #1d1b26; }
+  .due { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; background: #fdecef; border-radius: 10px; padding: 8px 10px; color: #b4233f; font-weight: 700; font-size: 13.5px; }
+  .done .ok svg { width: 36px; height: 36px; }
+  .gpsok { display: inline-flex; align-items: center; gap: 4px; }
+  .seg svg, .mic svg { width: 18px; height: 18px; flex: none; }
+  .itemsum { margin-top: 8px; border-top: 1px dashed var(--bd); }
 </style>
 </head>
 <body>
@@ -123,7 +157,7 @@
       <img src="upi-qr.png" alt="UPI QR" style="width:220px;max-width:80%;margin:8px auto;display:block;border-radius:12px;background:#fff" />
       ${id ? `<div style="font-weight:700">UPI: ${esc(id)}</div>` : ''}<div class="muted">${L('Amount', 'தொகை')}: <b id="upiAmt">${money(amt)}</b> · ${L('check the payment message before confirming', 'பணம் வந்த message-ஐ பார்த்து உறுதி பண்ணுங்க')}</div></div>`; };
   const daysSince = s => { if (!s) return 0; const [y, m, d] = String(s).split('-').map(Number); const t = new Date(); return Math.max(0, Math.round((new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(y, m - 1, d)) / 86400000)); };
-  const pendBadge = o => { const n = daysSince(o.orderDate); return o.status === 'delivered' || o._queued || !n ? '' : `<span class="tag" style="background:#fee2e2;color:#b91c1c;margin-left:4px">⏳ ${n} ${n === 1 ? L('day pending', 'நாள் pending') : L('days pending', 'நாள் pending')}</span>`; };
+  const pendBadge = o => { const n = daysSince(o.orderDate); return o.status === 'delivered' || o._queued || !n ? '' : `<span class="tag t-late">${I.clock} ${n} ${n === 1 ? L('day pending', 'நாள் pending') : L('days pending', 'நாள் pending')}</span>`; };
   const r2 = n => Math.round(n * 100) / 100;
   const money = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
   const gramsLabel = g => g >= 1000 ? `${g / 1000} kg` : `${g} g`;
@@ -132,6 +166,21 @@
   const L = (en, ta) => lang === 'ta' && ta ? ta : en;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const toast = (m, err) => { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+  const SV = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const I = {
+    plus: SV('<path d="M12 5v14M5 12h14"/>'), list: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    truck: SV('<path d="M3 6h11v10H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>'),
+    chat: SV('<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/>'), user: SV('<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>'),
+    download: SV('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'), share: SV('<circle cx="18" cy="5.5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="18.5" r="2.3"/><path d="M8 11l8-4.3M8 13l8 4.3"/>'),
+    edit: SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'), refresh: SV('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'),
+    nav: SV('<path d="M12 3l7 18-7-4-7 4z"/>'), phone: SV('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+    wallet: SV('<path d="M4 7h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-3v3M16 13h.01"/>'), clock: SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    check: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), undo: SV('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'), pin: SV('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    store: SV('<path d="M4 9l1.5-5h13L20 9M4 9h16M4 9v11h16V9M9 20v-6h6v6"/>'), cart: SV('<circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M3 4h2.5l2.2 11h10.6l2-8H6.4"/>'),
+    cash: SV('<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/>'), qr: SV('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>'),
+    credit: SV('<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'), eye: SV('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+    logout: SV('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'), done: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>')
+  };
   const ICON = {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
   };
@@ -200,6 +249,22 @@
     try { const j = await fetch('photos.json?v=' + encodeURIComponent(v || ''), { cache: 'force-cache' }).then(r => r.json()); S.photos = j || {}; if (S.tab === 'order' && S.sess) renderBody(); } catch {}
   }
   const FS = () => (S.settings && S.settings.field) || {};
+  const PERM_DEF = { order: true, orders: true, edit: true, credit: true, collect: true, completed: true, whatsapp: true, receipt: true, directions: true, undo: true, gstZero: false };
+  const can = k => { const pm = (FS().perms || {})[S.sess && S.sess.id] || {}; return pm[k] === undefined ? PERM_DEF[k] : !!pm[k]; };
+  // GST is inside the price — work out the GST part of a bill
+  const GSTC = () => (S.settings && S.settings.gst) || null;
+  const gstRate = pid => { const g = GSTC(); if (!g || g.enabled === false || !g.map) return null; const grp = (g.groups || []).find(x => x.id === g.map[pid]); return grp ? Number(grp.rate) || 0 : null; };
+  const gstOf = o => {
+    const g = GSTC(); if (!g || g.enabled === false || !(g.groups || []).length || /^\[GST0\]/.test(o.note || '') || o.gstZero) return null;
+    const by = {}; (o.items || []).forEach(it => { const r = gstRate(it.pid || (S.cat.find(p => p.code === it.code) || {}).id); if (r === null || !(it.amount > 0)) return; by[r] = (by[r] || 0) + Number(it.amount); });
+    const slabs = Object.keys(by).map(Number).sort((a, b) => a - b).map(r => { const tax = r2(by[r] * r / (100 + r)), half = r2(tax / 2); return { rate: r, gross: r2(by[r]), tax, cgst: half, sgst: r2(tax - half) }; });
+    if (!slabs.length) return null;
+    return { slabs, total: r2(slabs.reduce((a, x) => a + x.tax, 0)), cgst: r2(slabs.reduce((a, x) => a + x.cgst, 0)), sgst: r2(slabs.reduce((a, x) => a + x.sgst, 0)) };
+  };
+  const noteText = o => String(o.note || '').replace(/^\[GST0\]\s*/, '');
+  const gstHtml = (o, open) => { const G = gstOf(o); if (/^\[GST0\]/.test(o.note || '') || o.gstZero) return `<div class="muted" style="font-size:12.5px;margin-top:2px">GST 0% ${L('on this bill', 'இந்த பில்லுக்கு')}</div>`; if (!G) return '';
+    return `<div style="margin-top:4px"><button type="button" data-gsttog class="muted" style="display:flex;width:100%;justify-content:space-between;align-items:center;font-weight:600;color:#3b2f63"><span style="display:inline-flex;align-items:center;gap:4px">${L('GST included', 'GST (விலையில் சேர்ந்தது)')} <svg viewBox="0 0 24 24" style="width:15px;height:15px;transition:.2s;${open ? 'transform:rotate(180deg)' : ''}" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span><span>${money(G.total)}</span></button>
+      ${open ? `<div style="background:#f6f4fb;border-radius:10px;padding:8px 10px;margin-top:6px;font-size:12.5px;color:#4b4760">${G.slabs.map(x => `<div style="display:flex;justify-content:space-between;font-weight:600"><span>GST ${x.rate}% ${L('on', 'on')} ${money(x.gross)}</span><span>${money(x.tax)}</span></div>${x.rate ? `<div style="display:flex;justify-content:space-between;padding-left:10px"><span>CGST ${x.rate / 2}%</span><span>${money(x.cgst)}</span></div><div style="display:flex;justify-content:space-between;padding-left:10px"><span>SGST ${x.rate / 2}%</span><span>${money(x.sgst)}</span></div>` : ''}`).join('')}</div>` : ''}</div>`; };
   const appName = () => FS().appName || 'Sathya Field';
   const pName = p => (lang === 'ta' && p.nameTa) ? p.nameTa : p.name;
 
@@ -304,7 +369,7 @@
   // ---------------------------------------------------------------- receipt (PNG image the staff can download / share)
   function receiptCanvas(o) {
     const items = o.items || [], W = 760, rowH = 54;
-    const H = 520 + items.length * rowH + (o.note ? 50 : 0);
+    const H = 600 + items.length * rowH + (o.note ? 50 : 0) + ((gstOf(o) || { slabs: [] }).slabs.length * 26);
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const F = (w, s) => `${w} ${s}px system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif`;
     x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
@@ -331,7 +396,10 @@
     y += 16; x.fillStyle = '#dcfce7'; x.fillRect(24, y, W - 48, 60); x.fillStyle = '#15803d'; x.font = F(900, 26);
     x.fillText(L('TOTAL', 'மொத்தம்'), 40, y + 40); x.textAlign = 'right'; x.fillText(money(o.total), W - 40, y + 40); x.textAlign = 'left'; y += 86;
     x.font = F(500, 17); x.fillStyle = '#4b4760';
-    if (o.note) { x.fillText(L('Note: ', 'குறிப்பு: ') + String(o.note).slice(0, 70), 36, y); y += 30; }
+    const G = gstOf(o);
+    if (G) { x.fillText(`${L('GST included', 'GST சேர்ந்தது')}: ${money(G.total)}  (CGST ${money(G.cgst)} + SGST ${money(G.sgst)})`, 36, y); y += 26; G.slabs.forEach(sl => { if (sl.rate) { x.fillText(`   GST ${sl.rate}% on ${money(sl.gross)} = ${money(sl.tax)}`, 36, y); y += 24; } }); y += 4; }
+    else if (/^\[GST0\]/.test(o.note || '')) { x.fillText('GST 0%', 36, y); y += 28; }
+    if (noteText(o)) { x.fillText(L('Note: ', 'குறிப்பு: ') + noteText(o).slice(0, 70), 36, y); y += 30; }
     x.fillText(`${L('Order taken by', 'ஆர்டர் எடுத்தவர்')}: ${o.staffName || (S.sess && S.sess.name) || ''}`, 36, y); y += 28;
     x.fillText(`${items.length} ${L('items', 'பொருட்கள்')} · ${FS().receiptFooter || L('Thank you!', 'நன்றி!')}`, 36, y);
     return c;
@@ -341,15 +409,15 @@
     receiptCanvas(o).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = receiptName(o); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast(L('Receipt downloaded ✓', 'ரசீது download ஆனது ✓')); }, 'image/png');
   }
   const waNum = n => { const d = String(n || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; };
-  const orderText = o => `*${appName()} — Sathya Stores*\n${L('Order', 'ஆர்டர்')}: ${o.id || '-'}\n${L('Shop', 'கடை')}: ${o.shop}${o.shopPhone ? ' (' + o.shopPhone + ')' : ''}\n` + (o.address ? o.address + '\n' : '') + (o.lat && o.lng ? `📍 https://maps.google.com/?q=${o.lat},${o.lng}\n` : '') + `\n` +
+  const orderText = (o, who) => `*${appName()} — Sathya Stores*\n${L('Order', 'ஆர்டர்')}: ${o.id || '-'}\n${L('Shop', 'கடை')}: ${o.shop}${o.shopPhone ? ' (' + o.shopPhone + ')' : ''}\n` + (o.address ? o.address + '\n' : '') + (who === 'owner' && o.lat && o.lng ? `Location: https://maps.google.com/?q=${o.lat},${o.lng}\n` : '') + `\n` +
     (o.items || []).map((it, i) => `${i + 1}. ${it.name} (${it.unit}) × ${it.qty} = ${money(it.amount)}`).join('\n') +
-    `\n\n*${L('Total', 'மொத்தம்')}: ${money(o.total)}*\n${L('Delivery', 'டெலிவரி')}: ${fmtDate(o.deliveryDate)}\n${L('Order taken by', 'ஆர்டர் எடுத்தவர்')}: ${o.staffName || (S.sess && S.sess.name) || ''}` + (o.note ? `\n${L('Note', 'குறிப்பு')}: ${o.note}` : '');
+    `\n\n*${L('Total', 'மொத்தம்')}: ${money(o.total)}*\n${L('Delivery', 'டெலிவரி')}: ${fmtDate(o.deliveryDate)}\n${L('Order taken by', 'ஆர்டர் எடுத்தவர்')}: ${o.staffName || (S.sess && S.sess.name) || ''}` + (gstOf(o) ? `\nGST included: ${money(gstOf(o).total)} (CGST ${money(gstOf(o).cgst)} + SGST ${money(gstOf(o).sgst)})` : (/^\[GST0\]/.test(o.note || '') ? '\nGST 0%' : '')) + (noteText(o) ? `\n${L('Note', 'குறிப்பு')}: ${noteText(o)}` : '');
   function sendWa(o, who) {
     const n = who === 'shop' ? waNum(o.shopPhone) : waNum(FS().ownerWa || S.settings.whatsappNumber);
     if (!n) { toast(who === 'shop' ? L('No shop phone number in this order', 'இந்த ஆர்டரில் கடை நம்பர் இல்லை') : L('Owner WhatsApp number is not set — ask admin', 'Owner WhatsApp நம்பர் இல்லை — admin-இடம் கேளுங்கள்'), 1); return; }
-    window.open(`https://wa.me/${n}?text=${encodeURIComponent(orderText(o))}`, '_blank');
+    window.open(`https://wa.me/${n}?text=${encodeURIComponent(orderText(o, who))}`, '_blank');
   }
-  const waBtns = (k, o) => `<button class="btn b-g" data-wa="shop" data-o="${k}">💬 ${L('Shop WhatsApp', 'கடை WhatsApp')}</button><button class="btn b-g" style="background:#0f766e" data-wa="owner" data-o="${k}">💬 ${esc(FS().ownerName || L('Owner', 'Owner'))}</button>`;
+  const waBtns = (k, o) => !can('whatsapp') ? '' : `<button class="btn b-wa" data-wa="shop" data-o="${k}">${I.chat} ${L('Shop WhatsApp', 'கடை WhatsApp')}</button><button class="btn b-own" data-wa="owner" data-o="${k}">${I.user} ${esc(FS().ownerName || L('Owner', 'Owner'))}</button>`;
   function shareReceipt(o) {
     receiptCanvas(o).toBlob(async b => {
       const f = new File([b], receiptName(o), { type: 'image/png' });
@@ -377,12 +445,12 @@
         <label class="lbl" for="lid">${L('User ID', 'User ID')}</label>
         <input id="lid" class="in" autocomplete="username" autocapitalize="none" spellcheck="false" required />
         <label class="lbl" for="lpw">${L('Password', 'Password')}</label>
-        <div class="wrap"><input id="lpw" class="in" type="password" autocomplete="current-password" required /><button type="button" class="mic" id="pwEye" aria-label="Show password">👁️</button></div>
+        <div class="wrap"><input id="lpw" class="in" type="password" autocomplete="current-password" required /><button type="button" class="mic" id="pwEye" aria-label="Show password">${I.eye}</button></div>
         <button class="btn b-p b-w" style="margin-top:16px" id="lbtn">${L('Log in', 'Login')}</button>
       </form>
       <button class="btn b-w" style="color:#5b21b6;margin-top:6px" id="forgot">${L('Forgot password?', 'Password மறந்துவிட்டதா?')}</button>
       <div id="fgBox" class="note hide" style="margin-top:8px">${L('Only the admin can reset staff passwords. Ask the admin — they will give you a new password.', 'Staff password-ஐ admin மட்டுமே மாற்ற முடியும். Admin-இடம் கேளுங்கள் — புது password தருவார்.')}
-        ${wa ? `<a class="btn b-g b-w" style="margin-top:8px;text-decoration:none" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}?text=${encodeURIComponent('Staff app: please reset my password. My user ID: ')}" target="_blank">💬 ${L('Message admin on WhatsApp', 'Admin-க்கு WhatsApp')}</a>` : ''}</div>
+        ${wa ? `<a class="btn b-wa b-w" style="margin-top:8px;text-decoration:none" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}?text=${encodeURIComponent('Staff app: please reset my password. My user ID: ')}" target="_blank">${I.chat} ${L('Message admin on WhatsApp', 'Admin-க்கு WhatsApp')}</a>` : ''}</div>
     </div></div>`;
   }
   function bindLogin() {
@@ -401,19 +469,22 @@
   function counts() {
     const d = S.day || { taken: [], deliveries: [] };
     const qOrders = S.queue.filter(j => j.type === 'order').length;
-    const pend = (d.deliveries || []).filter(o => (o.status !== 'delivered' && !S.queue.some(j => j.type === 'deliver' && j.body.id === o.id)) || dueOf(o) > 0).length;
-    return { taken: (d.taken || []).length + qOrders, del: pend };
+    return { taken: openOrders().length, del: doneOrders().length };
   }
+  function fixTab() { const ok = { order: can('order'), today: can('orders'), del: can('completed') }; if (!ok[S.tab]) S.tab = ['order', 'today', 'del'].find(k => ok[k]) || 'order'; }
   function renderHdr() {
+    fixTab();
     const h = $('#hdr'); if (!h) return; const c = counts();
-    h.innerHTML = `<div class="hdr"><div class="hrow"><img class="logo" src="icon-192.png" alt="" /><div><div class="ttl">${esc(S.sess.name)}</div><div class="sub">${fmtDate(todayStr())} · ${esc(appName())}</div></div><span class="sp"></span>${lgBtn()}<button class="pill" id="lo">${L('Logout', 'வெளியேறு')}</button></div>
-      <div class="tabs"><button class="tab ${S.tab === 'order' ? 'on' : ''}" data-tab="order">＋ ${L('New order', 'புது ஆர்டர்')}</button><button class="tab ${S.tab === 'today' ? 'on' : ''}" data-tab="today">${L('Orders', 'ஆர்டர்கள்')}${c.taken ? `<b>${c.taken}</b>` : ''}</button><button class="tab ${S.tab === 'del' ? 'on' : ''}" data-tab="del">${L('Delivery', 'டெலிவரி')}${c.del ? `<b>${c.del}</b>` : ''}</button></div></div>`;
+    h.innerHTML = `<div class="hdr"><div class="hrow"><img class="logo" src="icon-192.png" alt="" /><div><div class="ttl">${esc(S.sess.name)}</div><div class="sub">${fmtDate(todayStr())} · ${esc(appName())}</div></div><span class="sp"></span>${lgBtn()}<button class="pill" id="lo" style="display:inline-flex;align-items:center;gap:4px">${I.logout}${L('Logout', 'வெளியேறு')}</button></div>
+      <div class="tabs">${can('order') ? `<button class="tab ${S.tab === 'order' ? 'on' : ''}" data-tab="order">${I.plus}${L('New order', 'புது ஆர்டர்')}</button>` : ''}${can('orders') ? `<button class="tab ${S.tab === 'today' ? 'on' : ''}" data-tab="today">${I.list}${L('Orders', 'ஆர்டர்கள்')}${c.taken ? `<b>${c.taken}</b>` : ''}</button>` : ''}${can('completed') ? `<button class="tab ${S.tab === 'del' ? 'on' : ''}" data-tab="del">${I.truck}${L('Completed', 'முடிந்தது')}${c.del ? `<b>${c.del}</b>` : ''}</button>` : ''}</div></div>`;
     $('#lo').onclick = () => { if (confirm(L('Log out?', 'வெளியேறவா?'))) logout(); };
     $$('[data-tab]', h).forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.done = null; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab !== 'order') refreshDay(true); });
   }
   function renderBody() {
     const el = $('#body'); if (!el) return;
-    if (S.tab === 'order') el.innerHTML = S.done ? doneView() : orderView();
+    fixTab();
+    if (!can('order') && !can('orders') && !can('completed')) el.innerHTML = `<div class="empty">${L('No access yet — ask admin.', 'அனுமதி இல்லை — admin-இடம் கேளுங்கள்.')}</div>`;
+    else if (S.tab === 'order') el.innerHTML = S.done ? doneView() : orderView();
     else if (S.tab === 'today') el.innerHTML = todayView();
     else el.innerHTML = delView();
     renderBar(); bindBody();
@@ -432,7 +503,7 @@
     const shops = (S.day && S.day.shops) || [];
     const sug = S.shopSug && d.shop.trim().length >= 1 ? shops.filter(s => (s.shop + ' ' + s.shopPhone).toLowerCase().includes(d.shop.trim().toLowerCase())).slice(0, 6) : [];
     return `
-      <div class="card"><div class="h">🏪 ${L('Shop details', 'கடை விவரம்')}</div>
+      <div class="card"><div class="h">${I.store} ${L('Shop details', 'கடை விவரம்')}</div>
         <label class="lbl" for="fShop">${L('Shop name', 'கடை பெயர்')} *</label>
         <div class="wrap"><input id="fShop" class="in" value="${esc(d.shop)}" autocomplete="off" placeholder="${L('Type or speak the shop name', 'கடை பெயரை டைப் அல்லது பேசுங்கள்')}" />${micBtn('fShop')}
           ${sug.length ? `<div class="sugg">${sug.map((s, i) => `<button type="button" data-sug="${i}"><b>${esc(s.shop)}</b><br><small>${esc([s.shopPhone, s.area].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : ''}</div>
@@ -440,11 +511,11 @@
           <div><label class="lbl" for="fArea">${L('Area', 'பகுதி')}</label><div class="wrap"><input id="fArea" class="in" value="${esc(d.area)}" />${micBtn('fArea')}</div></div></div>
         <label class="lbl" for="fAddr">${L('Address', 'முகவரி')}</label>
         <div class="wrap"><input id="fAddr" class="in" value="${esc(d.address)}" placeholder="${L('Comes automatically from GPS — you can edit', 'GPS-ல் தானாக வரும் — மாற்றலாம்')}" />${micBtn('fAddr')}</div>
-        <div class="gps"><button type="button" class="btn b-o" id="btnGps">📍 ${d.lat ? L('Update shop GPS', 'GPS மீண்டும் எடு') : L('Get shop GPS location', 'கடை GPS location எடு')}</button>
-          ${d.lat ? `<span class="gpsok">✓ ${L('GPS saved', 'GPS சேமிக்கப்பட்டது')}</span> <a class="muted" href="${pinLink(d)}" target="_blank">${L('See on map', 'Map-ல் பார்')}</a>` : `<span class="muted">${L('Stand inside the shop and tap — used for live directions on delivery day', 'கடைக்குள் நின்று தொடுங்கள் — டெலிவரி அன்று directions-க்கு')}</span>`}</div>
+        <div class="gps"><button type="button" class="btn b-o" id="btnGps">${I.pin} ${d.lat ? L('Update shop GPS', 'GPS மீண்டும் எடு') : L('Get shop GPS location', 'கடை GPS location எடு')}</button>
+          ${d.lat ? `<span class="gpsok">${I.check} ${L('GPS saved', 'GPS சேமிக்கப்பட்டது')}</span> <a class="muted" href="${pinLink(d)}" target="_blank">${L('See on map', 'Map-ல் பார்')}</a>` : `<span class="muted">${L('Stand inside the shop and tap — used for live directions on delivery day', 'கடைக்குள் நின்று தொடுங்கள் — டெலிவரி அன்று directions-க்கு')}</span>`}</div>
         <div class="row2"><div><label class="lbl" for="fDate">${L('Delivery date', 'டெலிவரி தேதி')}</label><input id="fDate" type="date" class="in" min="${todayStr()}" value="${esc(d.deliveryDate)}" /></div><div></div></div>
       </div>
-      <div class="card"><div class="h">🛒 ${L('Add products', 'பொருட்கள் சேர்')}</div>
+      <div class="card"><div class="h">${I.cart} ${L('Add products', 'பொருட்கள் சேர்')}</div>
         <div class="wrap"><input id="fQ" class="in" type="search" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" placeholder="${L('Search atta, dal, sugar… or tap the mic', 'ஆட்டா, பருப்பு, சர்க்கரை… தேடுங்கள் அல்லது மைக்')}" />${micBtn('fQ')}</div>
         ${S.q ? '' : `<div class="chips"><button class="chip ${S.catSel === 'all' ? 'on' : ''}" data-cat="all">${L('All', 'எல்லாம்')}</button>${S.cats.map(c => `<button class="chip ${S.catSel === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''} ${esc(c.name)}</button>`).join('')}</div>`}
         <div class="plist">${S.cat.length ? (shown.length ? shown.map(row).join('') : `<div class="empty">${L('No product found for', 'கிடைக்கவில்லை')} “${esc(S.q)}”</div>`) : `<div class="empty"><span class="spin" style="display:inline-block;border-color:#7c3aed44;border-top-color:#7c3aed"></span><br>${L('Loading products…', 'பொருட்கள் வருகிறது…')}</div>`}</div>
@@ -453,41 +524,66 @@
   }
   function doneView() {
     const o = S.done;
-    return `<div class="card done"><div class="ok">✓</div><div style="font-weight:900;font-size:20px">${L('Order saved!', 'ஆர்டர் சேமிக்கப்பட்டது!')}</div>
+    return `<div class="card done"><div class="ok">${I.done}</div><div style="font-weight:900;font-size:20px">${L('Order saved!', 'ஆர்டர் சேமிக்கப்பட்டது!')}</div>
       <div class="muted" style="margin:4px 0 12px">${esc(o.shop)} · ${o.items.length} ${L('items', 'பொருட்கள்')} · ${money(o.total)}<br>${o.id ? esc(o.id) : L('Will be sent when internet comes', 'இணையம் வந்ததும் அனுப்பப்படும்')} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(o.deliveryDate)}</div>
       <div class="acts" style="margin-top:0">${waBtns('done', o)}</div>
       <div class="muted" style="margin:6px 0 10px;font-size:12px">${L('1st: shop owner’s WhatsApp', '1: கடைக்காரர் WhatsApp')} ${esc(o.shopPhone || '—')} · ${L('2nd', '2')}: ${esc(FS().ownerName || 'Owner')} ${esc(FS().ownerWa || S.settings.whatsappNumber || '—')}</div>
-      <button class="btn b-p b-w" data-dl="done">⬇️ ${L('Download receipt', 'ரசீது Download')}</button>
-      <button class="btn b-o b-w" style="margin-top:8px" data-share="done">📤 ${L('Share receipt image', 'ரசீது படம் பகிர்')}</button>
-      <button class="btn b-o b-w" style="margin-top:8px" id="newOrder">＋ ${L('Take next order', 'அடுத்த ஆர்டர்')}</button></div>`;
+      ${can('receipt') ? `<button class="btn b-p b-w" data-dl="done">${I.download} ${L('Download receipt', 'ரசீது Download')}</button>
+      <button class="btn b-o b-w" style="margin-top:8px" data-share="done">${I.share} ${L('Share receipt image', 'ரசீது படம் பகிர்')}</button>` : ''}
+      <button class="btn b-o b-w" style="margin-top:8px" id="newOrder">${I.plus} ${L('Take next order', 'அடுத்த ஆர்டர்')}</button></div>`;
   }
-  const allToday = () => {
-    const d = S.day || { taken: [] };
+  // find an order (by id) in any list we hold
+  const allKnown = () => { const d = S.day || {}; const m = new Map(); [...(d.deliveries || []), ...(d.taken || [])].forEach(o => o && o.id && !m.has(o.id) && m.set(o.id, o)); return m; };
+  const findO = id => allKnown().get(id);
+  const isDone = o => { const q = S.queue.find(j => j.type === 'deliver' && j.body.id === o.id); return q ? !q.body.undo : o.status === 'delivered'; };
+  // Orders tab: everything not delivered yet (plus delivered orders that still have a balance), newest first
+  const openOrders = () => {
     const q = S.queue.filter(j => j.type === 'order').map(j => ({ ...j.order, _queued: true }));
-    return [...q, ...(d.taken || []).slice().reverse()];
+    const me = S.sess && S.sess.id;
+    const list = [...allKnown().values()].filter(o => o.status !== 'cancelled' && (!isDone(o) || dueOf(o) > 0) && (String(o.staffId || me) === me || String(o.assignedTo || '') === me));
+    list.sort((x, y) => String(y.createdAt || y.orderDate).localeCompare(String(x.createdAt || x.orderDate)));
+    return [...q, ...list];
   };
+  // Delivery completed tab: delivered today + any delivered order still carrying a balance
+  const doneOrders = () => [...allKnown().values()].filter(o => isDone(o) && (dueOf(o) > 0 || String(o.deliveredAt || '').slice(0, 10) === todayStr() || S.queue.some(j => j.type === 'deliver' && j.body.id === o.id)));
+  const allToday = () => openOrders();
+  function delList() { return doneOrders(); }
+  const metaLine = o => `<div class="row-meta"><span>${esc(o.id || L('Not sent yet', 'இன்னும் அனுப்பவில்லை'))}</span><span>${(o.items || []).length} ${L('items', 'பொருட்கள்')}</span><span>${L('Ordered', 'ஆர்டர்')} ${fmtDate(o.orderDate || todayStr())}</span><span>${L('Delivery', 'டெலிவரி')} ${fmtDate(o.deliveryDate)}</span></div>`;
+  const itemsBlock = o => `<details class="itemsum"><summary class="muted" style="padding-top:8px">${L('View items', 'பொருட்களை பார்')}</summary>${(o.items || []).map(it => `<div class="li"><span class="n">${esc(lang === 'ta' && it.nameTa ? it.nameTa : it.name)} <small class="muted">${esc(it.unit)}</small></span><b>× ${it.qty}</b><span style="min-width:64px;text-align:right">${money(it.amount)}</span></div>`).join('')}</details>`;
   function todayView() {
-    const list = allToday();
-    return `<div class="note">${L('Today’s orders and every order not yet delivered. An order leaves this list only after it is marked delivered.', 'இன்றைய ஆர்டர்களும், இன்னும் டெலிவரி ஆகாத எல்லா ஆர்டர்களும். டெலிவரி ஆனது போட்ட பிறகு தான் இந்த list-ல இருந்து போகும்.')}</div>
-      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">↻ ${L('Refresh', 'புதுப்பி')}</button></div>
-      ${list.length ? list.map((o, i) => `<div class="card"><div class="oc"><div class="top"><div><div style="font-weight:800">${esc(o.shop)}</div><div class="muted">${esc([o.shopPhone, o.area].filter(Boolean).join(' · '))}</div></div>
-        <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag ${o._queued ? 't-q' : o.status === 'delivered' ? 't-d' : 't-p'}">${o._queued ? L('Waiting for internet', 'அனுப்ப காத்திருக்கிறது') : o.status === 'delivered' ? L('Delivered', 'டெலிவரி ஆனது') : L('Pending', 'டெலிவரி ஆகவில்லை')}</span>${pendBadge(o)}</span></div>
-        <div class="muted" style="margin-top:6px">${o.orderDate && o.orderDate !== todayStr() ? `<b style="color:#b45309">${L('Ordered', 'ஆர்டர்')} ${fmtDate(o.orderDate)}</b> · ` : ''}${esc(o.id || '')} · ${(o.items || []).length} ${L('items', 'பொருட்கள்')} · ${money(o.total)} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(o.deliveryDate)}</div>
-        <div class="acts">${waBtns('t' + i, o)}</div><div class="acts" style="margin-top:6px"><button class="btn b-p" data-dl="t${i}">⬇️ ${L('Receipt', 'ரசீது')}</button><button class="btn b-o" data-share="t${i}">📤 ${L('Share image', 'படம் பகிர்')}</button></div></div></div>`).join('')
-      : `<div class="empty">${L('No orders yet today. Tap “New order” to start.', 'இன்று ஆர்டர் இல்லை. “புது ஆர்டர்” தொடுங்கள்.')}</div>`}`;
+    const list = openOrders();
+    return `<div class="note">${L('Orders waiting for delivery. Tap Edit → choose Cash / UPI / Credit → Delivery completed. Delivered orders move to “Completed”.', 'டெலிவரி ஆகாத ஆர்டர்கள். Edit தொட்டு → கேஷ் / UPI / கடன் தேர்ந்தெடுத்து → டெலிவரி முடிந்தது போடுங்க. அப்புறம் “முடிந்தது” tab-க்கு போகும்.')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">${I.refresh} ${L('Refresh', 'புதுப்பி')}</button></div>
+      ${list.length ? list.map(o => { const due = isDone(o) && dueOf(o) > 0; return `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+          <div style="min-width:0"><div style="font-weight:700;font-size:15.5px">${esc(o.shop)}</div><div class="muted">${esc([o.shopPhone, o.area].filter(Boolean).join(' · '))}</div></div>
+          <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">${o._queued ? `<span class="tag t-q">${L('Waiting for internet', 'அனுப்ப காத்திருக்கிறது')}</span>` : due ? `<span class="tag t-late">${L('Balance due', 'பாக்கி')}</span>` : `<span class="tag t-p">${L('Pending', 'டெலிவரி ஆகவில்லை')}</span>`}${pendBadge(o)}</span></div>
+        ${metaLine(o)}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><span class="amt">${money(o.total)}</span></div>
+        ${gstHtml(o, S.gstOpenId === o.id).replace('data-gsttog', `data-gsttog="${esc(o.id)}"`)}
+        ${due ? `<div class="due"><span>${L('Balance due', 'பாக்கி')} ${money(dueOf(o))}</span>${daysSince(String(o.deliveredAt || '').slice(0, 10)) ? `<span style="display:inline-flex;gap:4px;align-items:center">${I.clock} ${daysSince(String(o.deliveredAt || '').slice(0, 10))} ${L('day(s)', 'நாள்')}</span>` : ''}</div>` : ''}
+        ${itemsBlock(o)}
+        <div class="acts">${waBtns('id:' + (o.id || o.clientId), o)}</div>
+        ${can('receipt') ? `<div class="acts" style="margin-top:6px"><button class="btn b-o" data-dl="id:${esc(o.id || o.clientId)}">${I.download} ${L('Receipt', 'ரசீது')}</button><button class="btn b-o" data-share="id:${esc(o.id || o.clientId)}">${I.share} ${L('Share image', 'படம் பகிர்')}</button></div>` : ''}
+        ${can('directions') ? `<div class="acts" style="margin-top:6px"><a class="btn b-o" style="text-decoration:none" href="${mapsLink(o)}" target="_blank">${I.nav} ${L('Directions', 'வழி')}</a>${o.shopPhone ? `<a class="btn b-o" style="text-decoration:none" href="tel:${esc(o.shopPhone)}">${I.phone} ${L('Call', 'அழை')}</a>` : ''}</div>` : ''}
+        ${o._queued || !(due ? can('collect') : can('edit')) ? '' : `<button class="btn b-p b-w" style="margin-top:10px" data-edit="${esc(o.id)}">${I.edit} ${due ? L('Edit · collect balance', 'Edit · பாக்கி வாங்கு') : L('Edit · payment & delivery', 'Edit · பணம் & டெலிவரி')}</button>`}</div>`; }).join('')
+      : `<div class="empty">${L('No pending orders. Tap “New order” to start.', 'Pending ஆர்டர் இல்லை. “புது ஆர்டர்” தொடுங்கள்.')}</div>`}`;
   }
   function delView() {
-    const d = S.day || { deliveries: [] }, list = (d.deliveries || []);
-    const qd = id => S.queue.find(j => j.type === 'deliver' && j.body.id === id);
-    return `<div class="note">${L('All pending deliveries (today and earlier) stay here until you mark them delivered. Tap Directions for live navigation.', 'இன்றைய மற்றும் முன்பு டெலிவரி ஆகாத எல்லாம் இங்கே இருக்கும் — டெலிவரி ஆனது போடும் வரை. வழி தொட்டால் கடைக்கு வழி காட்டும்.')}</div>
-      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">↻ ${L('Refresh', 'புதுப்பி')}</button></div>
-      ${list.length ? list.map((o, i) => { const q = qd(o.id), done = q ? !q.body.undo : o.status === 'delivered'; return `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-weight:800;font-size:16px">${esc(o.shop)}</div><div class="muted">${esc(o.address || o.area || '')}</div>${!done && daysSince(o.orderDate) ? `<div style="color:#e11d48;font-weight:800;font-size:12px;margin-top:3px">⏳ ${daysSince(o.orderDate)} ${L('day(s) pending', 'நாள் pending')} · ${L('ordered', 'ஆர்டர்')} ${fmtDate(o.orderDate)}${o.deliveryDate < todayStr() ? ' · ' + L('due', 'டெலிவரி தேதி') + ' ' + fmtDate(o.deliveryDate) : ''}</div>` : ''}</div><span class="tag ${done && !dueOf(o) ? 't-d' : 't-p'}">${done ? (dueOf(o) ? L('Delivered · due', 'டெலிவரி · பாக்கி') : L('Delivered', 'டெலிவரி ஆனது')) : L('To deliver', 'டெலிவரி செய்ய')}</span></div>
-        <details style="margin-top:8px"><summary class="muted">${(o.items || []).length} ${L('items', 'பொருட்கள்')} · ${esc(o.id)}</summary>${(o.items || []).map(it => `<div class="li"><span class="n">${esc(lang === 'ta' && it.nameTa ? it.nameTa : it.name)} <small class="muted">${esc(it.unit)}</small></span><b>× ${it.qty}</b></div>`).join('')}</details>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><b style="font-size:18px">${money(o.total)}</b></div>
-        ${done && (q ? q.body.payMode : o.payMode) ? `<div class="muted">${L('Received', 'பெற்றது')}: ${esc(q ? q.body.payMode : o.payMode)} ${(q ? q.body.paid : o.paid) !== '' ? money(q ? q.body.paid : o.paid) : ''}</div>` : ''}${done && dueOf(o) > 0 ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;background:#fff1f2;border:1px solid #fecdd3;border-radius:10px;padding:8px 10px"><b style="color:#be123c">${L('Balance due', 'பாக்கி')} ${money(dueOf(o))}</b>${daysSince(String(o.deliveredAt || '').slice(0, 10)) ? `<span style="color:#be123c;font-size:12px;font-weight:700">⏳ ${daysSince(String(o.deliveredAt || '').slice(0, 10))} ${L('day(s) pending', 'நாள் pending')}</span>` : ''}</div>` : ''}
-        <div class="acts"><a class="btn b-p" style="text-decoration:none" href="${mapsLink(o)}" target="_blank">🧭 ${L('Directions', 'வழி')}</a>${o.shopPhone ? `<a class="btn b-o" style="text-decoration:none" href="tel:${esc(o.shopPhone)}">📞 ${L('Call', 'அழை')}</a>` : ''}
-          ${done ? (dueOf(o) > 0 ? `<button class="btn b-g" data-collect="${i}">💰 ${L('Collect payment', 'பணம் வாங்கு')}</button>` : '') + (String(o.deliveredAt || '').slice(0, 10) === todayStr() || q ? `<button class="btn b-r" data-undo="${i}">↩ ${L('Undo', 'திரும்ப')}</button>` : '') : `<button class="btn b-g" data-deliver="${i}">✓ ${L('Delivered', 'டெலிவரி ஆனது')}</button>`}</div></div>`; }).join('')
-      : `<div class="empty">${L('No deliveries for today.', 'இன்று டெலிவரி இல்லை.')}</div>`}`;
+    const list = doneOrders();
+    return `<div class="note">${L('Delivery completed — today’s deliveries and any order with a balance still to collect.', 'டெலிவரி முடிந்தவை — இன்றைய டெலிவரிகளும், பாக்கி இருக்கும் ஆர்டர்களும்.')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">${I.refresh} ${L('Refresh', 'புதுப்பி')}</button></div>
+      ${list.length ? list.map(o => { const q = S.queue.find(j => j.type === 'deliver' && j.body.id === o.id), mode = q ? q.body.payMode : o.payMode, paid = q ? q.body.paid : o.paid, due = dueOf(o); return `<div class="card">
+        <div class="top" style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div style="min-width:0"><div style="font-weight:700;font-size:15.5px">${esc(o.shop)}</div><div class="muted">${esc(o.address || o.area || '')}</div></div>
+          <span class="tag ${due ? 't-late' : 't-d'}">${I.check} ${due ? L('Delivered · due', 'டெலிவரி · பாக்கி') : L('Completed', 'முடிந்தது')}</span></div>
+        ${metaLine(o)}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><span class="amt">${money(o.total)}</span></div>
+        ${mode ? `<div class="muted" style="margin-top:2px">${L('Received', 'பெற்றது')}: ${esc(mode)} ${paid !== '' && paid !== undefined ? money(paid) : ''}</div>` : ''}
+        ${due ? `<div class="due"><span>${L('Balance due', 'பாக்கி')} ${money(due)}</span>${daysSince(String(o.deliveredAt || '').slice(0, 10)) ? `<span style="display:inline-flex;gap:4px;align-items:center">${I.clock} ${daysSince(String(o.deliveredAt || '').slice(0, 10))} ${L('day(s)', 'நாள்')}</span>` : ''}</div>` : ''}
+        ${itemsBlock(o)}
+        ${can('receipt') ? `<div class="acts"><button class="btn b-p" data-dl="id:${esc(o.id)}">${I.download} ${L('Receipt', 'ரசீது')}</button><button class="btn b-o" data-share="id:${esc(o.id)}">${I.share} ${L('Share image', 'படம் பகிர்')}</button></div>` : ''}
+        <div class="acts" style="margin-top:6px">${waBtns('id:' + o.id, o)}</div>
+        <div class="acts" style="margin-top:6px">${due && can('collect') ? `<button class="btn b-g" data-collect="${esc(o.id)}">${I.wallet} ${L('Collect balance', 'பாக்கி வாங்கு')}</button>` : ''}${can('undo') && (String(o.deliveredAt || '').slice(0, 10) === todayStr() || q) ? `<button class="btn b-r" data-undo="${esc(o.id)}">${I.undo} ${L('Undo delivery', 'டெலிவரி திரும்ப')}</button>` : ''}</div></div>`; }).join('')
+      : `<div class="empty">${L('No deliveries completed yet today.', 'இன்று இன்னும் டெலிவரி முடியவில்லை.')}</div>`}`;
   }
   function renderBar() {
     const b = $('#bar'); if (!b) return;
@@ -502,14 +598,18 @@
       <div class="muted">${esc(d.shop || L('(no shop name)', '(கடை பெயர் இல்லை)'))} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(d.deliveryDate)}</div>
       ${lines.map(l => `<div class="li"><span class="n"><b>${esc(lang === 'ta' && l.nameTa ? l.nameTa : l.name)}</b><br><small class="muted">${esc(l.unit)} · ${money(l.rate)}</small></span><span class="stp"><button data-dec="${l.key}">−</button><input inputmode="numeric" data-qi="${l.key}" value="${l.qty}" /><button data-inc="${l.key}">+</button></span><b style="min-width:70px;text-align:right">${money(l.amount)}</b></div>`).join('')}
       <div class="tot"><span>${L('Total', 'மொத்தம்')}</span><span>${money(draftTotal())}</span></div>
+      ${gstHtml({ items: lines.map(l => ({ pid: l.pid, code: l.code, amount: l.amount })), gstZero: d.gstZero }, S.gstOpen)}
+      ${can('gstZero') ? `<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13.5px;font-weight:600"><input type="checkbox" id="gst0" ${d.gstZero ? 'checked' : ''} style="width:18px;height:18px;accent-color:#5b21b6" /> ${L('GST 0% on this bill', 'இந்த பில்லுக்கு GST 0%')}</label>` : ''}
       <label class="lbl" for="fNote">${L('Note (optional)', 'குறிப்பு')}</label><div class="wrap"><input id="fNote" class="in" value="${esc(d.note)}" />${micBtn('fNote')}</div>
-      <button class="btn b-g b-w" style="margin-top:14px" id="save">✓ ${L('Save order', 'ஆர்டர் சேமி')}</button>
+      <button class="btn b-g b-w" style="margin-top:14px" id="save">${I.check} ${L('Save order', 'ஆர்டர் சேமி')}</button>
       <button class="btn b-r b-w" style="margin-top:8px" id="clr">${L('Clear all items', 'எல்லாம் நீக்கு')}</button></div></div>`;
     const sh = $('#sheet');
     $('#shX').onclick = closeSheet; $('#shBg').onclick = e => { if (e.target.id === 'shBg') closeSheet(); };
     bindQty(sh, () => { if (!Object.keys(S.draft.items).length) { closeSheet(); return; } openReview(); });
     bindMics(sh);
     $('#fNote').oninput = e => { S.draft.note = e.target.value; saveDraft(); };
+    $('#gst0') && ($('#gst0').onchange = e => { S.draft.gstZero = e.target.checked; saveDraft(); openReview(); });
+    $$('[data-gsttog]', sh).forEach(b => b.onclick = () => { S.gstOpen = !S.gstOpen; openReview(); });
     $('#clr').onclick = () => { if (confirm(L('Remove all items?', 'எல்லா பொருட்களையும் நீக்கவா?'))) { S.draft.items = {}; saveDraft(); closeSheet(); } };
     $('#save').onclick = saveOrder;
   }
@@ -521,7 +621,7 @@
     if (FS().requireGps && !d.lat) { closeSheet(); toast(L('Take the shop GPS location first', 'முதலில் கடை GPS location எடுங்கள்'), 1); return; }
     if (d.shopPhone && String(d.shopPhone).replace(/\D/g, '').length < 10) { closeSheet(); toast(L('Phone number looks wrong', 'Phone நம்பர் தவறாக உள்ளது'), 1); $('#fPhone')?.focus(); return; }
     const lines = draftLines(); if (!lines.length) return;
-    const order = { clientId: d.clientId, shop: d.shop.trim(), shopPhone: d.shopPhone.trim(), area: d.area.trim(), address: d.address.trim(), lat: d.lat, lng: d.lng, deliveryDate: d.deliveryDate || tomorrowStr(), note: d.note.trim(),
+    const order = { clientId: d.clientId, shop: d.shop.trim(), shopPhone: d.shopPhone.trim(), area: d.area.trim(), address: d.address.trim(), lat: d.lat, lng: d.lng, deliveryDate: d.deliveryDate || tomorrowStr(), note: (d.gstZero && can('gstZero') ? '[GST0] ' : '') + d.note.trim(),
       items: lines.map(l => ({ code: l.code, pid: l.pid, name: l.name, nameTa: l.nameTa, unit: l.unit, grams: l.grams, qty: l.qty, rate: l.rate, amount: l.amount })), total: draftTotal() };
     const b = $('#save'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
     let saved = null;
@@ -532,17 +632,17 @@
     $('#sheet').innerHTML = ''; renderHdr(); renderBody(); window.scrollTo(0, 0);
   }
   function openDeliver(o) {
-    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:17px">${L('Mark delivered', 'டெலிவரி ஆனது')}</b><button class="x" id="shX">✕</button></div>
-      <div class="muted">${esc(o.shop)} · ${L('Bill', 'பில்')} <b>${money(o.total)}</b></div>
-      <label class="lbl">${L('Payment', 'பணம்')}</label><div class="seg" id="pm"><button data-pm="Cash" class="on">💵 ${L('Cash', 'கேஷ்')}</button><button data-pm="UPI">📱 UPI</button><button data-pm="Credit">🧾 ${L('Credit', 'கடன்')}</button></div>
+    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:17px">${L('Payment & delivery', 'பணம் & டெலிவரி')}</b><button class="x" id="shX">✕</button></div>
+      <div class="muted">${esc(o.shop)} · ${esc(o.id || '')}</div><div style="display:flex;justify-content:space-between;margin-top:6px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><span class="amt">${money(o.total)}</span></div>${itemsBlock(o)}
+      <label class="lbl">${L('Payment', 'பணம்')}</label><div class="seg" id="pm"><button data-pm="Cash" class="on">${I.cash} ${L('Cash', 'கேஷ்')}</button><button data-pm="UPI">${I.qr} UPI</button>${can('credit') ? `<button data-pm="Credit">${I.credit} ${L('Credit', 'கடன்')}</button>` : ''}</div>
       <div id="pmExtra"></div>
       <label class="lbl" for="pAmt">${L('Amount received now', 'இப்போ பெற்ற தொகை')}</label><input id="pAmt" class="in" inputmode="decimal" value="${o.total}" />
-      <div class="muted" style="margin-top:6px;font-size:12px">${L('If less than the bill is received, the balance stays on your Delivery list until it is fully paid.', 'பில் தொகைக்கு குறைவா வாங்கினா, பாக்கி முழுசா வரும் வரை டெலிவரி list-ல இருக்கும்.')}</div>
+      <div class="muted" style="margin-top:6px;font-size:12px">${L('If less than the bill is received, the balance stays on your Orders list until it is fully paid.', 'பில் தொகைக்கு குறைவா வாங்கினா, பாக்கி முழுசா வரும் வரை ஆர்டர்கள் list-ல இருக்கும்.')}</div>
       <label class="lbl" for="pNote">${L('Note (optional)', 'குறிப்பு')}</label><div class="wrap"><input id="pNote" class="in" />${micBtn('pNote')}</div>
-      <button class="btn b-g b-w" style="margin-top:14px" id="pOk">✓ ${L('Confirm delivered', 'டெலிவரி உறுதி')}</button></div></div>`;
+      <button class="btn b-g b-w" style="margin-top:14px" id="pOk">${I.check} ${L('Delivery completed', 'டெலிவரி முடிந்தது')}</button></div></div>`;
     let pm = 'Cash';
     $$('#pm button').forEach(b => b.onclick = () => { pm = b.dataset.pm; $$('#pm button').forEach(x => x.classList.toggle('on', x === b)); $('#pAmt').value = pm === 'Credit' ? '0' : o.total;
-      $('#pmExtra').innerHTML = pm === 'UPI' ? upiBox(o.total) : pm === 'Credit' ? `<div class="note" style="margin:10px 0 0">${L('Credit: the full bill stays as balance due. The order stays on the Delivery list until the shop pays it all.', 'கடன்: முழு பில் தொகையும் பாக்கியா இருக்கும். கடைக்காரர் முழுசா கொடுக்கும் வரை டெலிவரி list-லயே இருக்கும்.')}</div>` : ''; });
+      $('#pmExtra').innerHTML = pm === 'UPI' ? upiBox(o.total) : pm === 'Credit' ? `<div class="note" style="margin:10px 0 0">${L('Credit: the full bill stays as balance due. The order stays on the Orders list until the shop pays it all.', 'கடன்: முழு பில் தொகையும் பாக்கியா இருக்கும். கடைக்காரர் முழுசா கொடுக்கும் வரை ஆர்டர்கள் list-லயே இருக்கும்.')}</div>` : ''; });
     $('#shX').onclick = closeSheet; $('#shBg').onclick = e => { if (e.target.id === 'shBg') closeSheet(); };
     bindMics($('#sheet'));
     $('#pOk').onclick = () => sendDeliver({ id: o.id, payMode: pm, paid: Number($('#pAmt').value) || 0, note: $('#pNote').value.trim() });
@@ -553,10 +653,10 @@
       <div class="muted">${esc(o.shop)} · ${L('Bill', 'பில்')} ${money(o.total)} · ${L('Paid', 'கொடுத்தது')} ${money(Number(o.paid) || 0)}</div>
       <div style="font-weight:900;font-size:20px;color:#be123c;margin-top:6px">${L('Balance due', 'பாக்கி')} ${money(due)}</div>
       ${(o.payLog || []).length ? `<div class="muted" style="margin-top:6px;font-size:12px">${(o.payLog || []).map(p => `${esc(String(p.at).slice(0, 10))} · ${esc(p.mode)} ${money(p.amount)}`).join('<br>')}</div>` : ''}
-      <label class="lbl">${L('Payment', 'பணம்')}</label><div class="seg" id="pm"><button data-pm="Cash" class="on">💵 ${L('Cash', 'கேஷ்')}</button><button data-pm="UPI">📱 UPI</button></div>
+      <label class="lbl">${L('Payment', 'பணம்')}</label><div class="seg" id="pm"><button data-pm="Cash" class="on">${I.cash} ${L('Cash', 'கேஷ்')}</button><button data-pm="UPI">${I.qr} UPI</button></div>
       <div id="pmExtra"></div>
       <label class="lbl" for="pAmt">${L('Amount received now', 'இப்போ பெற்ற தொகை')}</label><input id="pAmt" class="in" inputmode="decimal" value="${due}" />
-      <button class="btn b-g b-w" style="margin-top:14px" id="pOk">✓ ${L('Save payment', 'பணம் சேமி')}</button></div></div>`;
+      <button class="btn b-g b-w" style="margin-top:14px" id="pOk">${I.check} ${L('Save payment', 'பணம் சேமி')}</button></div></div>`;
     let pm = 'Cash';
     $$('#pm button').forEach(b => b.onclick = () => { pm = b.dataset.pm; $$('#pm button').forEach(x => x.classList.toggle('on', x === b)); $('#pmExtra').innerHTML = pm === 'UPI' ? upiBox(due) : ''; });
     $('#shX').onclick = closeSheet; $('#shBg').onclick = e => { if (e.target.id === 'shBg') closeSheet(); };
@@ -571,9 +671,9 @@
   }
   async function sendDeliver(body) {
     S.queue = S.queue.filter(j => !(j.type === 'deliver' && j.body.id === body.id));
-    try { if (!navigator.onLine) throw new Error('offline'); const jr = await api('deliver', body); const o = (S.day.deliveries || []).find(x => x.id === body.id); if (o) Object.assign(o, jr.order || (body.undo ? { status: 'pending', payMode: '', paid: '' } : { status: 'delivered', payMode: body.payMode, paid: body.paid, deliveredAt: todayStr() })); LS.set(K.day, S.day); }
+    try { if (!navigator.onLine) throw new Error('offline'); const jr = await api('deliver', body); let o = (S.day.deliveries || []).find(x => x.id === body.id); if (!o) { o = (S.day.taken || []).find(x => x.id === body.id); if (o) { S.day.deliveries = S.day.deliveries || []; S.day.deliveries.push(o); } } if (o) Object.assign(o, jr.order || (body.undo ? { status: 'pending', payMode: '', paid: '' } : { status: 'delivered', payMode: body.payMode, paid: body.paid, deliveredAt: todayStr() })); LS.set(K.day, S.day); }
     catch (e) { if (e.silent) return; if (e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 1); return; } S.queue.push({ type: 'deliver', body }); }
-    LS.set(K.q, S.queue); $('#sheet').innerHTML = ''; renderHdr(); renderBody(); toast(body.undo ? L('Undone', 'திரும்பப் பெறப்பட்டது') : L('Marked delivered ✓', 'டெலிவரி ஆனது ✓'));
+    LS.set(K.q, S.queue); $('#sheet').innerHTML = ''; if (!body.undo) S.tab = 'del'; renderHdr(); renderBody(); toast(body.undo ? L('Undone', 'திரும்பப் பெறப்பட்டது') : L('Delivery completed', 'டெலிவரி முடிந்தது'));
   }
 
   // ---------------------------------------------------------------- events
@@ -597,14 +697,15 @@
     $$('[data-w]').forEach(s => s.onchange = () => { S.wsel = S.wsel || {}; S.wsel[s.dataset.w] = Number(s.value); renderBody(); });
     $('#more') && ($('#more').onclick = () => { S.limit += 60; const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
     bindQty(el, () => { const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
-    const pick = k => k === 'done' ? S.done : k[0] === 't' ? allToday()[Number(k.slice(1))] : null;
+    const pick = k => k === 'done' ? S.done : k.startsWith('id:') ? (findO(k.slice(3)) || S.queue.map(j => j.order).find(o => o && o.clientId === k.slice(3))) : null;
     $$('[data-dl]').forEach(b => b.onclick = () => { const o = pick(b.dataset.dl); if (o) downloadReceipt({ staffName: S.sess.name, ...o }); });
     $$('[data-share]').forEach(b => b.onclick = () => { const o = pick(b.dataset.share); if (o) shareReceipt({ staffName: S.sess.name, ...o }); });
     $$('[data-wa]').forEach(b => b.onclick = () => { const o = pick(b.dataset.o); if (o) sendWa({ staffName: S.sess.name, ...o }, b.dataset.wa); });
     $('#newOrder') && ($('#newOrder').onclick = () => { S.done = null; renderBody(); window.scrollTo(0, 0); });
-    $$('[data-deliver]').forEach(b => b.onclick = () => openDeliver(S.day.deliveries[Number(b.dataset.deliver)]));
-    $$('[data-collect]').forEach(b => b.onclick = () => openCollect(S.day.deliveries[Number(b.dataset.collect)]));
-    $$('[data-undo]').forEach(b => b.onclick = () => { if (confirm(L('Undo delivered?', 'டெலிவரியை திரும்பப் பெறவா?'))) sendDeliver({ id: S.day.deliveries[Number(b.dataset.undo)].id, undo: true }); });
+    $$('[data-edit]').forEach(b => b.onclick = () => { const o = findO(b.dataset.edit); if (!o) return; isDone(o) ? openCollect(o) : openDeliver(o); });
+    $$('[data-gsttog]').forEach(b => b.onclick = () => { S.gstOpenId = S.gstOpenId === b.dataset.gsttog ? '' : b.dataset.gsttog; const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
+    $$('[data-collect]').forEach(b => b.onclick = () => { const o = findO(b.dataset.collect); if (o) openCollect(o); });
+    $$('[data-undo]').forEach(b => b.onclick = () => { if (confirm(L('Undo delivered?', 'டெலிவரியை திரும்பப் பெறவா?'))) sendDeliver({ id: b.dataset.undo, undo: true }); });
   }
 
   // ---------------------------------------------------------------- start

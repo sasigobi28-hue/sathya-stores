@@ -769,6 +769,21 @@
     state.mig53 = 1;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
+  // admin: adopt GST + Sathya Field settings already published in live.json when this browser has none
+  if (location.hash === '#admin' || /admin(\.html)?$/i.test(location.pathname)) {
+    fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+      const st = (state.stores || []).find(x => x.id === LIVE_CONFIG.storeId), s = j && j.store && j.store.settings; if (!st || !s) return;
+      let ch = false;
+      if (s.gst && s.gst.map && (!st.gst || !st.gst.map || !Object.keys(st.gst.map).length)) { st.gst = JSON.parse(JSON.stringify(s.gst)); ch = true; }
+      if (s.field && s.field.apiUrl && (!st.field || !st.field.apiUrl)) { st.field = { ...(st.field || {}), ...s.field }; ch = true; }
+      if (s.field && s.field.perms && st.field && !st.field.perms) { st.field.perms = s.field.perms; ch = true; }
+      // combos added outside this browser (published in live.json) — add each new one once
+      st.comboSeen = st.comboSeen || (st.combos || []).map(c => c.id);
+      (j.store.combos || []).forEach(c => { if (!st.comboSeen.includes(c.id)) { st.comboSeen.push(c.id); if (!(st.combos || []).some(x => x.id === c.id)) { st.combos = st.combos || []; st.combos.push(JSON.parse(JSON.stringify(c))); } ch = true; } });
+      if (ch) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    }).catch(() => {});
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-sf-gst]')) { ui.sfGstOpen = !ui.sfGstOpen; renderStorefront(); } });
   const IS_PREVIEW = /[?&]preview=1/.test(location.search);
   if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
   // ===== Theme Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
@@ -1123,7 +1138,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1565,6 +1580,31 @@
     }).filter(Boolean);
   }
 
+  // GST is inside the price; this works out how much of a bill is GST (CGST + SGST halves)
+  function gstRateOf(store, pid) { const g = store && store.gst; if (!g || g.enabled === false || !g.map) return null; const grp = (g.groups || []).find(x => x.id === g.map[pid]); return grp ? Number(grp.rate) || 0 : null; }
+  function gstBreakdown(store, entries, discount, subtotal) {
+    const g = store && store.gst; if (!g || g.enabled === false || !(g.groups || []).length) return null;
+    const f = subtotal > 0 ? (subtotal - (discount || 0)) / subtotal : 1, by = {};
+    const add = (rate, amt) => { if (rate === null || !(amt > 0)) return; by[rate] = (by[rate] || 0) + amt; };
+    entries.forEach(e => {
+      if (String(e.key || '').startsWith('combo:')) {
+        const c = (store.combos || []).find(x => 'combo:' + x.id === e.key); if (!c) return;
+        const parts = (c.items || []).map(it => { const sp = store.products[it.pid]; return { pid: it.pid, val: sp ? (it.grams ? variantPrice(sp.price, it.grams) : sp.price) * (it.qty || 1) : 0 }; });
+        const tv = parts.reduce((a, b) => a + b.val, 0) || 1; parts.forEach(pt => add(gstRateOf(store, pt.pid), e.lineTotal * pt.val / tv * f)); return;
+      }
+      add(gstRateOf(store, e.productId), e.lineTotal * f);
+    });
+    const slabs = Object.keys(by).map(Number).sort((a, b) => a - b).map(r => { const gross = round2(by[r]), tax = round2(by[r] * r / (100 + r)), half = round2(tax / 2); return { rate: r, gross, tax, cgst: half, sgst: round2(tax - half) }; });
+    if (!slabs.length) return null;
+    const total = round2(slabs.reduce((a, s) => a + s.tax, 0));
+    return { slabs, total, cgst: round2(slabs.reduce((a, s) => a + s.cgst, 0)), sgst: round2(slabs.reduce((a, s) => a + s.sgst, 0)) };
+  }
+  function gstBillHtml(T) {
+    const L = (e, t) => (ui.lang === 'ta' ? t : e);
+    const G = T && T.gst; if (!G) return '';
+    return `<div class="pt-1"><button type="button" data-sf-gst class="w-full flex justify-between items-center text-[14px] font-bold text-slate-700"><span class="inline-flex items-center gap-1.5">${L('GST included', 'GST (விலையில் சேர்ந்தது)')}<svg viewBox="0 0 24 24" class="w-4 h-4 transition ${ui.sfGstOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span><span>${formatMoney(G.total)}</span></button>
+      ${ui.sfGstOpen ? `<div class="mt-1.5 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] text-slate-600 space-y-0.5">${G.slabs.map(s => `<div class="flex justify-between font-semibold text-slate-700"><span>GST ${s.rate}% ${L('on', 'on')} ${formatMoney(s.gross)}</span><span>${formatMoney(s.tax)}</span></div>${s.rate ? `<div class="flex justify-between pl-3"><span>CGST ${s.rate / 2}%</span><span>${formatMoney(s.cgst)}</span></div><div class="flex justify-between pl-3"><span>SGST ${s.rate / 2}%</span><span>${formatMoney(s.sgst)}</span></div>` : ''}`).join('')}</div>` : ''}</div>`;
+  }
   function computeTotals(store, cart, loc) {
     const entries = cartLines(store, cart);
     const subtotal = round2(entries.reduce((a, b) => a + b.lineTotal, 0));
@@ -1589,7 +1629,7 @@
       .filter(c => c.free || c.amount > 0);
     const extraTotal = round2(extras.reduce((a, c) => a + c.amount, 0));
     const total = round2(subtotal - discount + charge + extraTotal);
-    return { entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, chargeFree, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
+    return { gst: gstBreakdown(store, entries, discount, subtotal), entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, chargeFree, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
   }
 
   function showToast(msg, type = 'success') {
@@ -1652,6 +1692,7 @@
       ['stores', '🏪', 'Store / Client Mgmt'],
       ['categories', '📂', 'Category Library'],
       ['products', '📦', 'Product Library'],
+      ['gst', '🧾', 'GST'],
       ['orders', '🧾', 'Orders'],
       ['customers', '👥', 'Customers'],
       ['reports', '📈', 'Sales Reports'],
@@ -1668,6 +1709,7 @@
       charges: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
       colors: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
       ads: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+      gst: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
       field: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
       notify: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
       preview: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -1683,7 +1725,7 @@
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -1731,6 +1773,7 @@
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
     else if (ui.adminTab === 'field') renderAdminField(content);
+    else if (ui.adminTab === 'gst') renderAdminGst(content);
     else if (ui.adminTab === 'colors') renderAdminColors(content);
     else if (ui.adminTab === 'updates') renderAdminUpdates(content);
     else if (ui.adminTab === 'preview') renderAdminPreview(content);
@@ -3326,7 +3369,8 @@
     combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
   };
   // ---------------- SATHYA FIELD (staff order-taking & delivery app: field.html) ----------------
-  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [] };
+  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [], perms: {} };
+  const FIELD_PERMS = [['order', 'Take new orders', true], ['orders', 'See Orders list', true], ['edit', 'Edit · payment & delivery (mark delivered)', true], ['credit', 'Give credit (கடன்)', true], ['collect', 'Collect balance', true], ['completed', 'See Completed tab', true], ['whatsapp', 'WhatsApp buttons', true], ['receipt', 'Receipt download / share', true], ['directions', 'Directions & call', true], ['undo', 'Undo delivery', true], ['gstZero', 'Put GST 0% on a bill', false]];
   function fieldCfg() {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.field = { ...FIELD_DEF, ...(st.field || {}) };
@@ -3456,9 +3500,15 @@
         list.innerHTML = staff.length ? `<div class="divide-y">${staff.map(s => `<div class="py-3 flex flex-wrap items-center gap-2">
           <div class="flex-1 min-w-[160px]"><div class="font-bold text-slate-900">${esc(s.name)} <span class="text-xs font-mono text-violet-700">@${esc(s.id)}</span></div><div class="text-xs text-slate-500">${esc(s.phone || '')}</div></div>
           <span class="px-2 py-0.5 rounded-full text-xs font-bold ${s.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.active ? 'Active' : 'Off'}</span>
+          <button class="${btnO} ${ui.fdPermOpen === s.id ? '!bg-violet-700 !text-white' : ''}" data-fd-perm="${esc(s.id)}">🔐 Access</button>
           <button class="${btnO}" data-fd-reset="${esc(s.id)}">🔑 New password</button>
           <button class="${btnO}" data-fd-act="${esc(s.id)}" data-on="${s.active ? 0 : 1}">${s.active ? 'Turn off' : 'Turn on'}</button>
-          <button class="${btnO} text-rose-700" data-fd-del="${esc(s.id)}">Delete</button></div>`).join('')}</div>` : '<div class="text-sm text-slate-500">No staff yet — add the first one above.</div>';
+          <button class="${btnO} text-rose-700" data-fd-del="${esc(s.id)}">Delete</button>
+          ${ui.fdPermOpen === s.id ? (() => { const pm = (f.perms || {})[s.id] || {}; const on = k => pm[k] === undefined ? FIELD_PERMS.find(x => x[0] === k)[2] : !!pm[k]; return `<div class="w-full mt-2 p-3 rounded-xl bg-violet-50 border border-violet-200"><div class="text-sm font-bold text-slate-800 mb-2">What can ${esc(s.name)} see and do?</div>
+            <div class="grid sm:grid-cols-2 gap-1.5">${FIELD_PERMS.map(([k, label]) => `<label class="flex items-center gap-2 text-sm"><input type="checkbox" data-fd-pk="${esc(s.id)}|${k}" ${on(k) ? 'checked' : ''} class="w-4 h-4 accent-violet-700" /> ${label}</label>`).join('')}</div>
+            <div class="text-xs text-slate-500 mt-2">Saved here at once. Publish <b>live.json</b> in Update Manager so it reaches the staff phone.</div></div>`; })() : ''}</div>`).join('')}</div>` : '<div class="text-sm text-slate-500">No staff yet — add the first one above.</div>';
+        list.querySelectorAll('[data-fd-perm]').forEach(b => b.addEventListener('click', () => { ui.fdPermOpen = ui.fdPermOpen === b.dataset.fdPerm ? '' : b.dataset.fdPerm; draw(ui.fdStaff || []); }));
+        list.querySelectorAll('[data-fd-pk]').forEach(cb => cb.addEventListener('change', () => { const [id, k] = cb.dataset.fdPk.split('|'); f.perms = f.perms || {}; f.perms[id] = f.perms[id] || {}; f.perms[id][k] = cb.checked; saveState(); showToast('Saved — publish live.json to apply on the phone'); }));
         list.querySelectorAll('[data-fd-reset]').forEach(b => b.addEventListener('click', async () => { const p = prompt(`New password for @${b.dataset.fdReset} (min 4 characters):`); if (!p) return; try { draw((await fieldApi('staffReset', { id: b.dataset.fdReset, pass: p })).staff); showToast('Password changed — tell the staff the new password'); } catch (e) { fail(e); } }));
         list.querySelectorAll('[data-fd-act]').forEach(b => b.addEventListener('click', async () => { try { draw((await fieldApi('staffActive', { id: b.dataset.fdAct, active: b.dataset.on === '1' })).staff); } catch (e) { fail(e); } }));
         list.querySelectorAll('[data-fd-del]').forEach(b => b.addEventListener('click', async () => { if (!confirm(`Delete @${b.dataset.fdDel}? Their old orders stay in the sheet.`)) return; try { draw((await fieldApi('staffDelete', { id: b.dataset.fdDel })).staff); } catch (e) { fail(e); } }));
@@ -3523,6 +3573,61 @@
     body.querySelector('#fdPend').addEventListener('click', async () => { out.innerHTML = '<div class="text-sm text-slate-500">Loading…</div>'; try { const a = await fieldApi('orders', { from: '2000-01-01', to: '2999-12-31' }); orders = (a.orders || []).filter(o => o.status === 'pending' || (o.status === 'delivered' && (Number(o.total) || 0) - (Number(o.paid) || 0) > 0.01)); if (!staff.length) { staff = (await fieldApi('staffList')).staff || []; ui.fdStaff = staff; } draw(); } catch (e) { out.innerHTML = `<div class="${box} text-sm text-rose-700">${esc(e.message)}</div>`; } });
     who.addEventListener('change', () => { ui.fdWho = who.value; draw(); });
     load();
+  }
+
+  // ---------------- GST (price already includes GST; only the split is shown on the bill) ----------------
+  function gstStore() { const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0]; st.gst = st.gst || {}; if (!Array.isArray(st.gst.groups)) st.gst.groups = [{ id: 'g0', name: 'Nil (0%)', rate: 0 }, { id: 'g5', name: 'GST 5%', rate: 5 }, { id: 'g18', name: 'GST 18%', rate: 18 }, { id: 'g40', name: 'GST 40%', rate: 40 }]; st.gst.map = st.gst.map || {}; if (st.gst.enabled === undefined) st.gst.enabled = true; return st; }
+  function renderAdminGst(el) {
+    const st = gstStore(), g = st.gst;
+    const box = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4';
+    const inp = 'border border-slate-300 rounded-xl px-3 py-2 text-sm';
+    const btnP = 'px-4 py-2 rounded-xl bg-violet-700 text-white text-sm font-bold', btnO = 'px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold';
+    const prods = state.products.filter(p => st.products && st.products[p.id]);
+    const count = gid => prods.filter(p => g.map[p.id] === gid).length;
+    const unset = prods.filter(p => !g.groups.some(x => x.id === g.map[p.id]));
+    const sel = ui.gstSel && g.groups.some(x => x.id === ui.gstSel) ? ui.gstSel : (ui.gstSel === '__unset' ? '__unset' : g.groups[0] && g.groups[0].id);
+    const catName = id => ((state.categories || []).find(c => c.id === id) || {}).name || '';
+    const q = (ui.gstQ || '').trim().toLowerCase();
+    const inGroup = sel === '__unset' ? unset : prods.filter(p => g.map[p.id] === sel);
+    const shown = inGroup.filter(p => !q || (p.name + ' ' + (p.code || '') + ' ' + catName(p.categoryId)).toLowerCase().includes(q));
+    const addList = ui.gstAddQ ? prods.filter(p => g.map[p.id] !== sel && (p.name + ' ' + (p.code || '')).toLowerCase().includes(ui.gstAddQ.toLowerCase())).slice(0, 30) : [];
+    const grp = g.groups.find(x => x.id === sel);
+    el.innerHTML = `
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h1 class="text-2xl font-bold text-slate-900">🧾 GST</h1>
+        <p class="text-sm text-slate-500">Prices stay the same — GST is inside the price. The bill shows how much of it is GST (CGST + SGST). Used by Sathya Stores and Sathya Field.</p></div>
+        <label class="flex items-center gap-2 font-semibold text-sm"><input type="checkbox" id="gstOn" ${g.enabled ? 'checked' : ''} class="w-5 h-5 accent-violet-700" /> Show GST on bills</label></div>
+      <div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-900">GST categories</div>
+        <div class="text-xs ${unset.length ? 'text-rose-700 font-bold' : 'text-emerald-700'}">${unset.length ? `${unset.length} of ${prods.length} products have no GST category yet` : `All ${prods.length} products have a GST category ✓`}</div></div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">${g.groups.map(x => `<div class="p-3 rounded-xl border ${sel === x.id ? 'border-violet-500 bg-violet-50' : 'border-slate-200'}">
+            <button data-gst-sel="${x.id}" class="w-full text-left"><div class="font-bold text-slate-900">${esc(x.name)}</div><div class="text-xs text-slate-500">GST ${x.rate}% = CGST ${x.rate / 2}% + SGST ${x.rate / 2}% · ${count(x.id)} products</div></button>
+            <div class="flex gap-2 mt-2"><button class="${btnO} !py-1 !px-2 text-xs" data-gst-edit="${x.id}">✏️ Edit</button><button class="${btnO} !py-1 !px-2 text-xs text-rose-700" data-gst-del="${x.id}">Delete</button></div></div>`).join('')}
+          <button data-gst-sel="__unset" class="p-3 rounded-xl border text-left ${sel === '__unset' ? 'border-rose-400 bg-rose-50' : 'border-dashed border-slate-300'}"><div class="font-bold text-slate-900">Not set</div><div class="text-xs text-slate-500">${unset.length} products — no GST shown for these</div></button></div>
+        <form id="gstNew" class="flex flex-wrap gap-2 mt-3 items-end"><label class="text-sm font-semibold">Name<input name="name" required placeholder="e.g. Spices 5%" class="${inp} block mt-1" /></label>
+          <label class="text-sm font-semibold">GST %<input name="rate" type="number" min="0" max="100" step="0.01" required value="5" class="${inp} block mt-1 w-24" /></label><button class="${btnP}">＋ New GST category</button></form></div>
+      <div class="${box}"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div class="font-bold text-slate-900">${sel === '__unset' ? 'Products without GST category' : `Products in “${esc(grp ? grp.name : '')}”`} <span class="text-slate-500 font-normal">(${inGroup.length})</span></div>
+          <input id="gstQ" value="${esc(ui.gstQ || '')}" placeholder="Search in this list…" class="${inp} w-56" /></div>
+        ${sel !== '__unset' ? `<div class="flex flex-wrap gap-2 mb-3 items-center p-3 rounded-xl bg-slate-50">
+            <div class="relative"><input id="gstAdd" value="${esc(ui.gstAddQ || '')}" placeholder="Add product — type its name" class="${inp} w-64" />
+              ${addList.length ? `<div class="absolute z-20 mt-1 w-80 max-h-64 overflow-auto bg-white border rounded-xl shadow-lg">${addList.map(p => `<button data-gst-add="${p.id}" class="block w-full text-left px-3 py-2 text-sm border-b hover:bg-violet-50">${esc(p.name)} <span class="text-xs text-slate-400">${esc(catName(p.categoryId))}${g.map[p.id] ? ' · now ' + esc((g.groups.find(x => x.id === g.map[p.id]) || {}).name || '') : ''}</span></button>`).join('')}</div>` : ''}</div>
+            <span class="text-slate-400 text-sm">or</span>
+            <select id="gstCat" class="${inp}"><option value="">Add a whole shop category…</option>${(state.categories || []).filter(c => prods.some(p => p.categoryId === c.id)).map(c => `<option value="${c.id}">${esc(c.name)} (${prods.filter(p => p.categoryId === c.id).length})</option>`).join('')}</select>
+            <button class="${btnO}" id="gstCatAdd">Add category</button></div>` : ''}
+        <div class="divide-y max-h-[520px] overflow-auto">${shown.slice(0, 400).map(p => `<div class="flex items-center gap-2 py-2 text-sm"><span class="flex-1">${esc(p.name)} <span class="text-xs text-slate-400">${esc(catName(p.categoryId))}</span></span>
+            <select data-gst-move="${p.id}" class="border border-slate-300 rounded-lg px-2 py-1 text-xs"><option value="">Not set</option>${g.groups.map(x => `<option value="${x.id}" ${g.map[p.id] === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+            ${sel !== '__unset' ? `<button data-gst-rm="${p.id}" class="text-rose-700 text-xs font-bold px-2">Remove</button>` : ''}</div>`).join('') || '<div class="text-sm text-slate-500 py-3">No products here.</div>'}</div></div>
+      ${publishBoxHtml('GST')}`;
+    const save = () => { saveState(); renderAdminGst(el); };
+    el.querySelector('#gstOn').addEventListener('change', e => { g.enabled = e.target.checked; save(); showToast('Saved — publish live.json to update the site'); });
+    el.querySelectorAll('[data-gst-sel]').forEach(b => b.addEventListener('click', () => { ui.gstSel = b.dataset.gstSel; ui.gstQ = ''; ui.gstAddQ = ''; renderAdminGst(el); }));
+    el.querySelectorAll('[data-gst-edit]').forEach(b => b.addEventListener('click', () => { const x = g.groups.find(y => y.id === b.dataset.gstEdit); const n = prompt('Name', x.name); if (n === null) return; const r = prompt('GST % (0 allowed)', x.rate); if (r === null) return; const rv = Number(r); if (!(rv >= 0 && rv <= 100)) { showToast('Enter a GST % between 0 and 100', 'error'); return; } x.name = n.trim() || x.name; x.rate = rv; save(); }));
+    el.querySelectorAll('[data-gst-del]').forEach(b => b.addEventListener('click', () => { const id = b.dataset.gstDel, n = count(id); if (!confirm(`Delete this GST category?${n ? ` Its ${n} products become “Not set”.` : ''}`)) return; g.groups = g.groups.filter(y => y.id !== id); Object.keys(g.map).forEach(k => { if (g.map[k] === id) delete g.map[k]; }); ui.gstSel = ''; save(); }));
+    el.querySelector('#gstNew').addEventListener('submit', e => { e.preventDefault(); const fd = new FormData(e.target); const rate = Number(fd.get('rate')); if (!(rate >= 0 && rate <= 100)) return; const id = 'g' + Date.now().toString(36); g.groups.push({ id, name: String(fd.get('name')).trim(), rate }); ui.gstSel = id; save(); });
+    const qi = el.querySelector('#gstQ'); qi.addEventListener('input', () => { ui.gstQ = qi.value; clearTimeout(ui.__gq); ui.__gq = setTimeout(() => { renderAdminGst(el); const n = el.querySelector('#gstQ'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
+    const ai = el.querySelector('#gstAdd'); if (ai) ai.addEventListener('input', () => { ui.gstAddQ = ai.value; clearTimeout(ui.__ga); ui.__ga = setTimeout(() => { renderAdminGst(el); const n = el.querySelector('#gstAdd'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
+    el.querySelectorAll('[data-gst-add]').forEach(b => b.addEventListener('click', () => { g.map[b.dataset.gstAdd] = sel; ui.gstAddQ = ''; save(); showToast('Added'); }));
+    const ca = el.querySelector('#gstCatAdd'); if (ca) ca.addEventListener('click', () => { const cid = el.querySelector('#gstCat').value; if (!cid) return; const list = prods.filter(p => p.categoryId === cid); if (!confirm(`Put all ${list.length} products of this shop category into “${grp.name}”?`)) return; list.forEach(p => g.map[p.id] = sel); save(); showToast(`${list.length} products added`); });
+    el.querySelectorAll('[data-gst-move]').forEach(s => s.addEventListener('change', () => { if (s.value) g.map[s.dataset.gstMove] = s.value; else delete g.map[s.dataset.gstMove]; save(); }));
+    el.querySelectorAll('[data-gst-rm]').forEach(b => b.addEventListener('click', () => { delete g.map[b.dataset.gstRm]; save(); }));
   }
 
   function renderAdminNotify(el) {
@@ -5974,6 +6079,7 @@
             <h3 class="text-lg font-extrabold text-slate-900 mb-1">${L('Bill details', 'பில் விவரம்')}</h3>
             ${chargeSummaryHtml(store, T)}
             <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t"><span>${t('finalTotal')}${T.courier ? ` <span class="text-[10px] font-semibold text-amber-700">${t('plusCourier')}</span>` : ''}</span><span>${formatMoney(T.total)}</span></div>
+            ${gstBillHtml(T)}
           </div>
           ${deals.length ? `<div class="bg-white rounded-2xl py-4">
             <h3 class="px-4 text-lg font-extrabold text-slate-900 mb-3">${L('Special deals for you!', 'உங்களுக்கான சிறப்பு சலுகைகள்!')}</h3>
@@ -6229,6 +6335,7 @@
         deliveryCharge: T2.charge,
         extraCharges: T2.extras || [],
         totalAmount: T2.total,
+        gst: T2.gst || null,
         status: 'New Order',
         items: entries
       };
@@ -6342,6 +6449,7 @@
       `Additional charge: ₹${order.deliveryCharge}`,
       ...(order.extraCharges || []).map(x => `${x.name}: ${x.free ? 'FREE' : '₹' + x.amount}`),
       `*Total: ₹${order.totalAmount}*${order.deliveryMode === 'courier' ? ' + courier' : ''}`,
+      order.gst && order.gst.total > 0 ? `GST included: ₹${order.gst.total} (CGST ₹${order.gst.cgst} + SGST ₹${order.gst.sgst})` : '',
       `Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}${order.utr ? ' (UTR ' + order.utr + ')' : ''}`,
       ...(order.paymentMethod === 'UPI' && store.upiId ? ['', '\u200b', '\u200b', `*💳 Pay ₹${order.totalAmount} by UPI / GPay*`, `UPI ID: ${store.upiId}`, `GPay number: ${upiPhone(store)}`, '', '👇 *இந்த லிங்கைத் தொட்டு பணம் செலுத்தவும்*', '(Tap this link to pay)', upiQrUrl(), '', 'பணம் செலுத்திவிட்டு ஸ்க்ரீன்ஷாட்டை இங்கே WhatsApp-ல் அனுப்புங்கள்.', 'After paying, please send the payment screenshot here on WhatsApp.'] : [])
     ];
