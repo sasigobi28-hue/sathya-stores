@@ -779,6 +779,7 @@
       if (s.field && s.field.perms && st.field && !st.field.perms) { st.field.perms = s.field.perms; ch = true; }
       // combos added outside this browser (published in live.json) — add each new one once
       st.comboSeen = st.comboSeen || (st.combos || []).map(c => c.id);
+      (j.store.combos || []).forEach(c => { const mine = (st.combos || []).find(x => x.id === c.id); if (mine && c.img && (mine.img !== c.img || !mine.cover)) { mine.img = c.img; if (c.cover) mine.cover = c.cover; ch = true; } });
       (j.store.combos || []).forEach(c => { if (!st.comboSeen.includes(c.id)) { st.comboSeen.push(c.id); if (!(st.combos || []).some(x => x.id === c.id)) { st.combos = st.combos || []; st.combos.push(JSON.parse(JSON.stringify(c))); } ch = true; } });
       if (ch) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     }).catch(() => {});
@@ -1063,6 +1064,17 @@
   // Only photos listed in Photos/photos.json are loaded (one request), so missing photos never cause hundreds of failed requests
   // live.json (uploaded to the repo by the owner) carries photos + per-product weight choices for every customer
   let PHOTO_LIST = {}, LIVE_WEIGHTS = {};
+  // HD photos: small photos.json shows first, then sharp 480px photos load in parts (hd/hNN.json) only for products on screen
+  let HD = {}, HD_CFG = null; const HD_REQ = {};
+  const hdChunk = code => { const m = /^S(\d+)$/.exec(code || ''); return m ? Math.floor(+m[1] / 40) : -1; };
+  function hdFor(code) { const h = HD[code], t = PHOTO_LIST[code]; return h && t && h[1] === String(t).length ? h[0] : ''; }
+  function upgradeHd() {
+    if (!HD_CFG) return;
+    const need = new Set();
+    document.querySelectorAll('img[data-hd]').forEach(img => { const c = img.dataset.hd, h = hdFor(c); if (h) { img.removeAttribute('data-hd'); if (img.getAttribute('src') !== h) img.src = h; } else { const k = hdChunk(c); if (k >= 0 && !(k in HD_REQ)) need.add(k); } });
+    need.forEach(k => { HD_REQ[k] = fetch('hd/h' + String(k).padStart(2, '0') + '.json?v=' + encodeURIComponent(HD_CFG.v), { cache: 'force-cache' }).then(r => r.ok ? r.json() : null).then(j => { if (j) Object.assign(HD, j); upgradeHd(); }).catch(() => {}); });
+  }
+  try { new MutationObserver(() => { clearTimeout(upgradeHd.t); upgradeHd.t = setTimeout(upgradeHd, 80); }).observe(document.documentElement, { childList: true, subtree: true }); } catch {}
   // live.json is small (prices, stock, settings) so the shop opens fast; product photos come from photos.json just after.
   // photos.json?v=<photosV> is cached by the phone, so it is downloaded again only when the photos really change.
   const setPhotoList = ph => { PHOTO_LIST = Array.isArray(ph) ? Object.fromEntries(ph.map(f => [String(f).replace(/\.[a-z0-9]+$/i, '').toUpperCase(), String(f)])) : (ph || {}); };
@@ -1075,6 +1087,7 @@
       if (!j || typeof j !== 'object') { fetch(PHOTO_FOLDER + 'photos.json', { cache: 'no-cache' }).then(r2 => r2.ok ? r2.json() : null).then(ph => { if (ph) { setPhotoList(ph); render(); } }).catch(() => {}); return; }
       if (j.photos) setPhotoList(j.photos);
       LIVE_WEIGHTS = j.weights || {};
+      HD_CFG = j.hd && j.hd.v ? j.hd : null;
       if (j.store && !IS_ADMIN_LINK() && !IS_PREVIEW) applyLiveStore(j.store);
       render();
       if (!j.photos) loadPhotosJson(j.photosV || j.updated, IS_ADMIN_LINK());
@@ -1208,7 +1221,7 @@
     const own = PhotoDB.map[p.id] || p.imageUrl;
     if (own) return `<img src="${esc(own)}" decoding="async" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
     const file = p.code && PHOTO_LIST[p.code];
-    if (file) return `<img src="${/^(data:|https?:)/.test(file) ? esc(file) : PHOTO_FOLDER + esc(file)}" decoding="async" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" onerror="window.__photoFallback(this)" />`;
+    if (file) { const hd = hdFor(p.code); return `<img src="${hd ? hd : /^(data:|https?:)/.test(file) ? esc(file) : PHOTO_FOLDER + esc(file)}" decoding="async" class="${extraClass}" alt="${esc(p.name)}" data-pid="${esc(p.id)}" ${hd || small ? '' : `data-hd="${esc(p.code)}"`} onerror="window.__photoFallback(this)" />`; }
     return monoHtml(p, small);
   }
   // Premium placeholder for products without a photo: gold serif monogram on a deep emerald seal + category label
@@ -5506,7 +5519,7 @@
             <span class="text-[11px] leading-tight ${sec === key ? 'font-bold text-slate-900' : 'text-slate-600'}">${label}</span></button>`;
         const live = c => { const pic = firstPic(c), key = 'combo:' + c.id, n = cart[key] || 0, mrp = Number(c.mrp) || 0, cnt = (c.items || []).length;
           return `<div class="bg-white rounded-2xl p-2 shadow-sm flex flex-col">
-            <div class="relative aspect-square rounded-xl overflow-hidden bg-white border border-slate-100 cursor-pointer" data-cmb-open="${esc(c.id)}">${pic ? photoHtml(pic, 'w-full h-full object-contain p-2') : '<span class="w-full h-full flex items-center justify-center text-5xl">🎁</span>'}
+            <div class="relative aspect-square rounded-xl overflow-hidden bg-white border border-slate-100 cursor-pointer" data-cmb-open="${esc(c.id)}">${c.img ? `<img src="${esc(c.img)}" decoding="async" class="w-full h-full object-cover" alt="${esc(c.name)}" />` : pic ? photoHtml(pic, 'w-full h-full object-contain p-2') : '<span class="w-full h-full flex items-center justify-center text-5xl">🎁</span>'}
               <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-violet-700 text-white text-[10px] font-bold">${cnt} ${L('items', 'பொருட்கள்')}</span>${mrp > c.price ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-white text-[11px] font-extrabold" style="background:#e9335b">${Math.floor((mrp - c.price) / mrp * 100)}% OFF</span>` : ''}</div>
             <div class="mt-1.5"><span class="inline-block px-1.5 py-0.5 rounded-md text-white text-[15px] font-extrabold" style="background:#1f8b3b">${formatMoney(c.price)}</span>${mrp > c.price ? ` <span class="text-[11px] text-slate-400 line-through">${formatMoney(mrp)}</span>` : ''}</div>
             <div class="mt-1 text-[13.5px] font-semibold text-slate-900 leading-snug line-clamp-2 cursor-pointer" data-cmb-open="${esc(c.id)}">${esc(c.name)}</div>
@@ -5531,7 +5544,7 @@
           <div class="flex-1 flex min-h-0">
             <aside class="w-[84px] shrink-0 overflow-y-auto no-scrollbar border-r border-violet-200/70" style="background:#e6d9fc">
               ${side('all', '<span class="text-2xl">🎁</span>', L('All combos', 'அனைத்தும்'))}
-              ${combos.map(c => { const p = firstPic(c); return side(c.id, p ? photoHtml(p, 'w-full h-full object-contain p-1', true) : '<span class="text-2xl">🎁</span>', esc(c.name)); }).join('')}
+              ${combos.map(c => { const p = firstPic(c); return side(c.id, c.img ? `<img src="${esc(c.img)}" class="w-full h-full object-cover" alt="" />` : p ? photoHtml(p, 'w-full h-full object-contain p-1', true) : '<span class="text-2xl">🎁</span>', esc(c.name)); }).join('')}
               ${SOON.map((x, i) => side('soon-' + i, `<span class="text-2xl">${x[0]}</span>`, L(x[1], x[2]), true)).join('')}
             </aside>
             <div class="flex-1 overflow-y-auto p-2.5 pb-28"><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">${grid}</div></div>
@@ -5545,13 +5558,14 @@
         const lines = (c.items || []).map(it => { const mp = (ui.__allCat || []).find(p => p.id === it.pid); return mp ? { mp, it } : null; }).filter(Boolean);
         const key = 'combo:' + c.id, n = cart[key] || 0, mrp = Number(c.mrp) || 0, PINK = '#e9335b';
         const pcs = lines.reduce((a, l) => a + (l.it.qty || 1), 0);
+        const galL = c.img ? [{ art: c.img }, ...(Array.isArray(c.cover) && c.cover.length ? lines.filter(l => c.cover.includes(l.mp.id)) : [])] : lines;
         return `<div id="sfCmbPage" class="fixed inset-0 z-[57] overflow-y-auto" style="background:#f3edff">
           <div class="relative bg-white">
             <div id="sfCmbGal" class="cmb-auto flex overflow-x-auto snap-x snap-mandatory no-scrollbar">
-              ${lines.map(l => `<div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] flex items-center justify-center bg-white">${photoHtml(l.mp, 'w-full h-full object-contain p-6')}</div>`).join('')}
+              ${galL.map(l => l.art ? `<div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] flex items-center justify-center bg-white"><img src="${esc(l.art)}" class="w-full h-full object-contain" alt="${esc(c.name)}" /></div>` : `<div class="w-full shrink-0 snap-center aspect-square sm:aspect-[4/3] flex items-center justify-center bg-white">${photoHtml(l.mp, 'w-full h-full object-contain p-6')}</div>`).join('')}
             </div>
             <button id="sfCmbBack" type="button" class="absolute top-3 left-3 w-11 h-11 rounded-full bg-white/90 shadow flex items-center justify-center text-2xl text-slate-800" aria-label="Back">‹</button>
-            ${lines.length > 1 ? `<div id="sfCmbDots" class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">${lines.map((_, i) => `<span class="h-2 rounded-full transition-all ${i ? 'w-2 bg-slate-300' : 'w-5 bg-slate-800'}"></span>`).join('')}</div>` : ''}
+            ${galL.length > 1 ? `<div id="sfCmbDots" class="absolute bottom-3 inset-x-0 flex justify-center gap-1.5">${galL.map((_, i) => `<span class="h-2 rounded-full transition-all ${i ? 'w-2 bg-slate-300' : 'w-5 bg-slate-800'}"></span>`).join('')}</div>` : ''}
           </div>
           <div class="max-w-2xl mx-auto px-3 pb-32">
             <div class="mt-3 bg-white rounded-3xl p-4 shadow-sm">
