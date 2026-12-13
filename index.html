@@ -272,6 +272,7 @@
     .zc-name { font-size:16px; line-height:1.3; font-weight:500; color:#1d1d1f; letter-spacing:-.005em; }
     .zc-size { font-size:13.5px; line-height:1.3; color:#6b6f78; font-weight:400; }
     select.zc-size { appearance:auto; color:#6b6f78; font-size:13.5px; }
+    select.sf-wt { -webkit-appearance:none !important; appearance:none !important; border:1.5px solid #7c3aed !important; background:#f5f3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b21b6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px !important; color:#3f1683 !important; font-weight:700 !important; border-radius:8px !important; padding:4px 24px 4px 8px !important; box-shadow:0 1px 3px #7c3aed33 !important; line-height:1.2 !important; }
     @media (max-width:380px){ .zc-add { min-width:84px; height:32px; } .zc-name { font-size:15px; } }
     /* fix40: colourful admin — bring the sidebar colours into the page */
     body.adm { background:radial-gradient(900px 500px at 100% 0%,rgba(236,72,153,.16),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(124,58,237,.20),transparent 60%),linear-gradient(160deg,#ece4ff 0%,#f4eeff 45%,#fde9f3 100%) !important; background-attachment:fixed !important; }
@@ -757,6 +758,17 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
   }
+  if ((state.mig53 || 0) < 1) {
+    const st = (state.stores || []).find(x => x.id === LIVE_CONFIG.storeId);
+    (state.products || []).forEach(p => {
+      if (Number(p.mrp) > 0 || p.byWeight) return;
+      const m = String(p.name || '').match(/₹\s*(\d+(?:\.\d+)?)/); if (!m) return;
+      const mrp = Number(m[1]), sp = st && st.products && st.products[p.id], price = Number(sp ? sp.price : p.defaultPrice) || 0;
+      if (mrp > price && price > 0 && mrp <= price * 3) p.mrp = mrp;
+    });
+    state.mig53 = 1;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
   const IS_PREVIEW = /[?&]preview=1/.test(location.search);
   if (IS_PREVIEW) (fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : setTimeout(fn, 0))(() => { const b = document.createElement('div'); b.textContent = '👁️ PREVIEW — not live yet'; b.style.cssText = 'position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:99999;background:#5b21b6;color:#fff;font:700 11px system-ui;padding:5px 12px;border-radius:999px;pointer-events:none;opacity:.9'; document.body.appendChild(b); });
   // ===== Theme Studio: per-section colours (solid or multi-colour) set from admin, shipped in live.json =====
@@ -1111,7 +1123,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1508,6 +1520,8 @@
   });
 
   // ---- Wholesale pricing & delivery engine ----
+  // real MRP typed in the product (per pack, or per kg for loose items)
+  function mrpOf(p, grams) { const m = Number(p && p.mrp) || 0; return m > 0 ? (grams ? round2(m * grams / 1000) : m) : 0; }
   function retailPrice(store, price) {
     const m = Number(store.retailMarkupPct || 0);
     return m > 0 ? Math.round(price * (1 + m / 100)) : 0;
@@ -1627,6 +1641,7 @@
     const navItems = [
       ['overview', '📊', 'Overview'],
       ['whatsapp', '💬', 'WhatsApp Orders'],
+      ['field', '🧭', 'Sathya Field'],
       ['combos', '🎁', 'Combo Offers'],
       ['charges', '💰', 'Charges'],
       ['ads', '📢', 'Ads'],
@@ -1653,6 +1668,7 @@
       charges: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
       colors: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
       ads: '<path d="M3 11v3a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+      field: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
       notify: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
       preview: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
       updates: '<path d="M20 11A8 8 0 0 0 5.3 7M4 4v4h4M4 13a8 8 0 0 0 14.7 4M20 20v-4h-4"/>',
@@ -1667,7 +1683,7 @@
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -1714,6 +1730,7 @@
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
+    else if (ui.adminTab === 'field') renderAdminField(content);
     else if (ui.adminTab === 'colors') renderAdminColors(content);
     else if (ui.adminTab === 'updates') renderAdminUpdates(content);
     else if (ui.adminTab === 'preview') renderAdminPreview(content);
@@ -2945,7 +2962,11 @@
               <input name="unit" required value="${esc(existing?.unit || '1 kg')}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
             </div>
           </div>
-          <div class="grid grid-cols-3 gap-3">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block font-semibold mb-1">MRP (${state.platform.currency}) <span class="font-normal text-slate-500">${existing?.byWeight ? 'per kg' : 'printed'}</span></label>
+              <input name="mrp" type="number" min="0" step="0.01" value="${existing && existing.mrp ? existing.mrp : ''}" placeholder="0 = none" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
             <div>
               <label class="block font-semibold mb-1">Default Price (${state.platform.currency})</label>
               <input name="defaultPrice" type="number" min="0" step="0.01" required value="${existing ? existing.defaultPrice : 50}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
@@ -3034,6 +3055,7 @@
         existing.categoryId = String(fd.get('categoryId'));
         existing.unit = String(fd.get('unit')).trim();
         existing.defaultPrice = round2(fd.get('defaultPrice'));
+        existing.mrp = round2(fd.get('mrp')) || 0;
         existing.costPrice = round2(fd.get('costPrice'));
         existing.stock = Number(fd.get('stock')) || 0;
         existing.icon = String(fd.get('icon')).trim() || '🛍️';
@@ -3047,6 +3069,7 @@
           categoryId: String(fd.get('categoryId')),
           unit: String(fd.get('unit')).trim(),
           defaultPrice: round2(fd.get('defaultPrice')),
+          mrp: round2(fd.get('mrp')) || 0,
           costPrice: round2(fd.get('costPrice')),
           stock: Number(fd.get('stock')) || 0,
           icon: String(fd.get('icon')).trim() || '🛍️',
@@ -3302,6 +3325,196 @@
     cart: { on: true, title: '🛒 Your cart is waiting', body: 'You left items in your cart. Tap to finish your order.' },
     combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
   };
+  // ---------------- SATHYA FIELD (staff order-taking & delivery app: field.html) ----------------
+  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [] };
+  function fieldCfg() {
+    const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+    st.field = { ...FIELD_DEF, ...(st.field || {}) };
+    if (!Array.isArray(st.field.hideCats)) st.field.hideCats = [];
+    return st.field;
+  }
+  const fieldKey = () => { try { return localStorage.getItem('sathya_field_key') || ''; } catch { return ''; } };
+  const fieldLink = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'field.html';
+  async function fieldApi(action, body = {}) {
+    const f = fieldCfg();
+    if (!f.apiUrl) throw new Error('First paste the Google Web app URL in Setup');
+    const r = await fetch(f.apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key: fieldKey(), ...body }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Error');
+    return j;
+  }
+  const fdToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  function renderAdminField(el) {
+    const f = fieldCfg();
+    const tab = ui.fdTab || (f.apiUrl && fieldKey() ? 'staff' : 'setup');
+    const tabs = [['staff', '👥 Staff'], ['orders', '🧾 Orders'], ['cats', '📂 Categories'], ['settings', '⚙️ Settings'], ['setup', '🔌 Setup']];
+    const box = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4';
+    const inp = 'w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm';
+    const btnP = 'px-4 py-2.5 rounded-xl bg-violet-700 text-white text-sm font-bold';
+    const btnO = 'px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold';
+    el.innerHTML = `
+      <div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🧭 Sathya Field</h1>
+        <p class="text-sm text-slate-500">Staff app for taking shop orders and next-day delivery. Same products & prices as Sathya Stores — one Update Manager for both.</p></div>
+      <div class="${box} flex flex-wrap items-center gap-2"><span class="text-sm font-semibold text-slate-700">Staff link:</span>
+        <code class="px-2 py-1 rounded bg-violet-50 text-violet-800 text-xs break-all">${esc(fieldLink())}</code>
+        <button class="${btnO}" id="fdCopy">📋 Copy</button><a class="${btnO}" href="${esc(fieldLink())}" target="_blank">↗ Open</a>
+        <a class="${btnO}" target="_blank" href="https://wa.me/?text=${encodeURIComponent(f.appName + ' — staff app: ' + fieldLink())}">💬 Share</a></div>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar mb-4">${tabs.map(([k, l]) => `<button data-fd-tab="${k}" class="shrink-0 px-4 py-2 rounded-xl text-sm font-bold ${tab === k ? 'bg-violet-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}">${l}</button>`).join('')}</div>
+      <div id="fdBody"></div>`;
+    el.querySelectorAll('[data-fd-tab]').forEach(b => b.addEventListener('click', () => { ui.fdTab = b.dataset.fdTab; renderAdminField(el); }));
+    el.querySelector('#fdCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(fieldLink()); showToast('Link copied'); } catch { showToast(fieldLink()); } });
+    const body = el.querySelector('#fdBody');
+    const fail = e => showToast(e.message || String(e), 'error');
+    const saveCfg = msg => { saveState(); showToast(msg || 'Saved — publish live.json in Update Manager to send it to staff phones'); };
+
+    if (tab === 'setup') {
+      body.innerHTML = `
+        <div class="${box}"><div class="font-bold text-slate-900 mb-2">One-time setup (free, uses your Google account)</div>
+          <ol class="list-decimal pl-5 text-sm text-slate-700 space-y-1.5">
+            <li>Open <a class="text-violet-700 underline" href="https://sheets.new" target="_blank">sheets.new</a> → name it <b>Sathya Field Orders</b>.</li>
+            <li>In that sheet: <b>Extensions → Apps Script</b>. Delete what is there, then paste the script (button below).</li>
+            <li><b>Deploy → New deployment</b> → type <b>Web app</b> → Execute as <b>Me</b> → Who has access <b>Anyone</b> → <b>Deploy</b> → allow access.</li>
+            <li>Copy the <b>Web app URL</b> and paste it below. Choose your own admin key (min 6 letters) — the first key you save becomes the key.</li>
+            <li>Click <b>Save & test</b>, then publish <b>live.json</b> in Update Manager so staff phones get the URL.</li>
+          </ol>
+          <button class="${btnO} mt-3" id="fdScript">📋 Copy Apps Script code</button></div>
+        <form id="fdSetup" class="${box} space-y-3">
+          <label class="block text-sm font-semibold">Google Web app URL<input name="apiUrl" value="${esc(f.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec" class="${inp} mt-1" /></label>
+          <label class="block text-sm font-semibold">Admin key <span class="font-normal text-slate-500">(saved only on this computer)</span><input name="key" type="password" value="${esc(fieldKey())}" autocomplete="off" class="${inp} mt-1" /></label>
+          <div class="flex gap-2 items-center"><button class="${btnP}">Save & test</button><span id="fdTest" class="text-sm"></span></div>
+        </form>`;
+      body.querySelector('#fdScript').addEventListener('click', async () => {
+        try { const t = await fetch('field-backend.gs', { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.text(); }); await navigator.clipboard.writeText(t); showToast('Script copied — paste it in Apps Script'); }
+        catch { window.open('field-backend.gs', '_blank'); }
+      });
+      body.querySelector('#fdSetup').addEventListener('submit', async e => {
+        e.preventDefault(); const fd = new FormData(e.target);
+        f.apiUrl = String(fd.get('apiUrl') || '').trim(); try { localStorage.setItem('sathya_field_key', String(fd.get('key') || '')); } catch {}
+        saveState(); const t = body.querySelector('#fdTest'); t.textContent = 'Testing…'; t.className = 'text-sm text-slate-500';
+        try { await fieldApi('adminCheck'); t.textContent = '✓ Connected'; t.className = 'text-sm font-bold text-emerald-700'; showToast('Connected — now publish live.json in Update Manager'); }
+        catch (er) { t.textContent = '✕ ' + er.message; t.className = 'text-sm font-bold text-rose-700'; }
+      });
+      return;
+    }
+
+    if (tab === 'settings') {
+      body.innerHTML = `<form id="fdSet" class="${box} space-y-3 text-sm">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <label class="block font-semibold">App name<input name="appName" value="${esc(f.appName)}" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">Receipt footer<input name="receiptFooter" value="${esc(f.receiptFooter)}" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">2nd WhatsApp — name<input name="ownerName" value="${esc(f.ownerName)}" placeholder="Owner" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">2nd WhatsApp — number<input name="ownerWa" value="${esc(f.ownerWa)}" inputmode="tel" placeholder="10-digit number" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">Default delivery after (days)<input name="deliveryDays" type="number" min="0" max="7" value="${Number(f.deliveryDays ?? 1)}" class="${inp} mt-1" /></label>
+        </div>
+        <p class="text-xs text-slate-500">After each order the staff gets two WhatsApp buttons: <b>1st</b> = the shop's own number (from the order), <b>2nd</b> = the number above.</p>
+        <label class="flex items-center gap-2"><input type="checkbox" name="requirePhone" ${f.requirePhone !== false ? 'checked' : ''} class="accent-violet-700" /> Shop phone number is required</label>
+        <label class="flex items-center gap-2"><input type="checkbox" name="requireGps" ${f.requireGps ? 'checked' : ''} class="accent-violet-700" /> Shop GPS location is required</label>
+        <button class="${btnP}">Save</button></form>
+        ${publishBoxHtml('Sathya Field settings')}`;
+      body.querySelector('#fdSet').addEventListener('submit', e => {
+        e.preventDefault(); const fd = new FormData(e.target);
+        Object.assign(f, { appName: String(fd.get('appName') || '').trim() || 'Sathya Field', receiptFooter: String(fd.get('receiptFooter') || '').trim(), ownerName: String(fd.get('ownerName') || '').trim() || 'Owner',
+          ownerWa: String(fd.get('ownerWa') || '').replace(/[^\d+]/g, ''), deliveryDays: Math.max(0, Math.min(7, Number(fd.get('deliveryDays')) || 0)), requirePhone: fd.get('requirePhone') === 'on', requireGps: fd.get('requireGps') === 'on' });
+        saveCfg();
+      });
+      return;
+    }
+
+    if (tab === 'cats') {
+      const cats = (state.categories || []).filter(c => c.enabled !== false);
+      const cnt = id => state.products.filter(p => p.categoryId === id).length;
+      body.innerHTML = `<div class="${box}"><div class="flex items-center justify-between gap-2 mb-3"><div><div class="font-bold text-slate-900">Categories in ${esc(f.appName)}</div><div class="text-xs text-slate-500">Same categories as Sathya Stores. Switch off any you don't want staff to see.</div></div>
+        <div class="flex gap-2"><button class="${btnO}" data-fd-all="1">All on</button><button class="${btnO}" data-fd-all="0">All off</button></div></div>
+        <div class="grid sm:grid-cols-2 gap-2">${cats.map(c => { const on = !f.hideCats.includes(c.id); return `<label class="flex items-center gap-3 p-3 rounded-xl border ${on ? 'border-violet-300 bg-violet-50' : 'border-slate-200 bg-white'} cursor-pointer">
+          <input type="checkbox" data-fd-cat="${esc(c.id)}" ${on ? 'checked' : ''} class="w-5 h-5 accent-violet-700" /><span class="text-xl">${c.icon || '📦'}</span><span class="flex-1 font-semibold text-sm">${esc(c.name)}</span><span class="text-xs text-slate-500">${cnt(c.id)}</span></label>`; }).join('')}</div></div>
+        ${publishBoxHtml('Sathya Field categories')}`;
+      body.querySelectorAll('[data-fd-cat]').forEach(cb => cb.addEventListener('change', () => { const id = cb.dataset.fdCat; f.hideCats = f.hideCats.filter(x => x !== id); if (!cb.checked) f.hideCats.push(id); saveCfg('Saved'); renderAdminField(el); }));
+      body.querySelectorAll('[data-fd-all]').forEach(b => b.addEventListener('click', () => { f.hideCats = b.dataset.fdAll === '1' ? [] : cats.map(c => c.id); saveCfg('Saved'); renderAdminField(el); }));
+      return;
+    }
+
+    if (tab === 'staff') {
+      body.innerHTML = `<form id="fdAdd" class="${box} grid sm:grid-cols-5 gap-2 items-end text-sm">
+          <label class="font-semibold">User ID<input name="id" required pattern="[A-Za-z0-9._-]{3,30}" placeholder="ravi" autocapitalize="none" class="${inp} mt-1" /></label>
+          <label class="font-semibold">Name<input name="name" required class="${inp} mt-1" /></label>
+          <label class="font-semibold">Phone<input name="phone" inputmode="tel" class="${inp} mt-1" /></label>
+          <label class="font-semibold">Password<input name="pass" required minlength="4" autocomplete="new-password" class="${inp} mt-1" /></label>
+          <button class="${btnP}">＋ Add staff</button></form>
+        <div id="fdList" class="${box}"><div class="text-sm text-slate-500">Loading staff…</div></div>`;
+      const list = body.querySelector('#fdList');
+      const draw = staff => {
+        ui.fdStaff = staff;
+        list.innerHTML = staff.length ? `<div class="divide-y">${staff.map(s => `<div class="py-3 flex flex-wrap items-center gap-2">
+          <div class="flex-1 min-w-[160px]"><div class="font-bold text-slate-900">${esc(s.name)} <span class="text-xs font-mono text-violet-700">@${esc(s.id)}</span></div><div class="text-xs text-slate-500">${esc(s.phone || '')}</div></div>
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold ${s.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${s.active ? 'Active' : 'Off'}</span>
+          <button class="${btnO}" data-fd-reset="${esc(s.id)}">🔑 New password</button>
+          <button class="${btnO}" data-fd-act="${esc(s.id)}" data-on="${s.active ? 0 : 1}">${s.active ? 'Turn off' : 'Turn on'}</button>
+          <button class="${btnO} text-rose-700" data-fd-del="${esc(s.id)}">Delete</button></div>`).join('')}</div>` : '<div class="text-sm text-slate-500">No staff yet — add the first one above.</div>';
+        list.querySelectorAll('[data-fd-reset]').forEach(b => b.addEventListener('click', async () => { const p = prompt(`New password for @${b.dataset.fdReset} (min 4 characters):`); if (!p) return; try { draw((await fieldApi('staffReset', { id: b.dataset.fdReset, pass: p })).staff); showToast('Password changed — tell the staff the new password'); } catch (e) { fail(e); } }));
+        list.querySelectorAll('[data-fd-act]').forEach(b => b.addEventListener('click', async () => { try { draw((await fieldApi('staffActive', { id: b.dataset.fdAct, active: b.dataset.on === '1' })).staff); } catch (e) { fail(e); } }));
+        list.querySelectorAll('[data-fd-del]').forEach(b => b.addEventListener('click', async () => { if (!confirm(`Delete @${b.dataset.fdDel}? Their old orders stay in the sheet.`)) return; try { draw((await fieldApi('staffDelete', { id: b.dataset.fdDel })).staff); } catch (e) { fail(e); } }));
+      };
+      body.querySelector('#fdAdd').addEventListener('submit', async e => {
+        e.preventDefault(); const fd = new FormData(e.target), b = e.target.querySelector('button'); b.disabled = true;
+        try { draw((await fieldApi('staffAdd', Object.fromEntries(fd))).staff); e.target.reset(); showToast('Staff added'); } catch (er) { fail(er); }
+        b.disabled = false;
+      });
+      fieldApi('staffList').then(j => draw(j.staff)).catch(e => { list.innerHTML = `<div class="text-sm text-rose-700">${esc(e.message)}${/URL|key/i.test(e.message) ? ' — open the Setup tab.' : ''}</div>`; });
+      return;
+    }
+
+    // orders
+    ui.fdFrom = ui.fdFrom || fdToday(); ui.fdTo = ui.fdTo || ui.fdFrom;
+    body.innerHTML = `<div class="${box} flex flex-wrap items-end gap-2 text-sm">
+        <label class="font-semibold">From<input id="fdFrom" type="date" value="${ui.fdFrom}" class="${inp} mt-1" /></label>
+        <label class="font-semibold">To<input id="fdTo" type="date" value="${ui.fdTo}" class="${inp} mt-1" /></label>
+        <label class="font-semibold">Staff<select id="fdWho" class="${inp} mt-1"><option value="">All staff</option></select></label>
+        <button class="${btnP}" id="fdGo">Show</button><button class="${btnO}" id="fdCsv">⬇️ CSV</button></div>
+      <div id="fdOut"><div class="text-sm text-slate-500">Loading…</div></div>`;
+    const out = body.querySelector('#fdOut'), who = body.querySelector('#fdWho');
+    let orders = [], staff = ui.fdStaff || [];
+    const money = n => formatMoney(Number(n) || 0);
+    const draw = () => {
+      who.innerHTML = '<option value="">All staff</option>' + staff.map(s => `<option value="${esc(s.id)}" ${ui.fdWho === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+      const list = orders.filter(o => !ui.fdWho || o.staffId === ui.fdWho || o.assignedTo === ui.fdWho).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const live = list.filter(o => o.status !== 'cancelled'), del = live.filter(o => o.status === 'delivered');
+      const sum = (a, k) => a.reduce((t, o) => t + (Number(o[k]) || 0), 0);
+      const byMode = m => sum(del.filter(o => o.payMode === m), 'paid');
+      body.querySelector('#fdCsv').onclick = () => {
+        const rows = [['Order', 'Order date', 'Delivery date', 'Staff', 'Delivery by', 'Shop', 'Phone', 'Area', 'Address', 'GPS', 'Items', 'Total', 'Status', 'Pay mode', 'Paid']].concat(list.map(o => [o.id, o.orderDate, o.deliveryDate, o.staffName, o.assignedTo || o.staffId, o.shop, o.shopPhone, o.area, o.address, o.lat ? o.lat + ',' + o.lng : '', (o.items || []).map(i => `${i.name} (${i.unit}) x${i.qty}`).join('; '), o.total, o.status, o.payMode, o.paid]));
+        const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = `sathya-field-${ui.fdFrom}_to_${ui.fdTo}.csv`; a.click();
+      };
+      out.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          ${[['Orders', live.length], ['Order value', money(sum(live, 'total'))], ['Delivered', `${del.length} / ${live.length}`], ['Collected', money(sum(del, 'paid'))]].map(([k, v]) => `<div class="bg-white rounded-2xl border border-violet-200 p-3"><div class="text-xs text-slate-500">${k}</div><div class="text-lg font-extrabold text-slate-900">${v}</div></div>`).join('')}</div>
+        <div class="text-xs text-slate-600 mb-3">Cash ${money(byMode('Cash'))} · UPI ${money(byMode('UPI'))} · Credit (to collect) ${money(sum(del.filter(o => o.payMode === 'Credit'), 'total') - byMode('Credit'))}</div>
+        ${list.length ? list.map(o => `<div class="${box} !mb-3 ${o.status === 'cancelled' ? 'opacity-60' : ''}"><div class="flex flex-wrap justify-between gap-2"><div>
+            <div class="font-bold text-slate-900">${esc(o.shop)} <span class="text-xs font-mono text-violet-700">${esc(o.id)}</span></div>
+            <div class="text-xs text-slate-500">${esc([o.shopPhone, o.area, o.address].filter(Boolean).join(' · '))} ${o.lat ? `· <a class="text-violet-700 underline" target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}">📍 map</a>` : ''}</div>
+            <div class="text-xs text-slate-500">Taken by <b>${esc(o.staffName)}</b> on ${esc(o.orderDate)} · Delivery ${esc(o.deliveryDate)}</div></div>
+            <div class="text-right"><div class="text-lg font-extrabold">${money(o.total)}</div><span class="px-2 py-0.5 rounded-full text-xs font-bold ${o.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'cancelled' ? 'bg-slate-200 text-slate-600' : 'bg-amber-100 text-amber-800'}">${o.status}${o.status === 'delivered' ? ` · ${esc(o.payMode)} ${o.paid !== '' ? money(o.paid) : ''}` : ''}</span></div></div>
+          <details class="mt-2 text-sm"><summary class="cursor-pointer text-slate-600">${(o.items || []).length} items</summary>${(o.items || []).map(i => `<div class="flex justify-between py-1 border-b border-dashed"><span>${esc(i.name)} <span class="text-slate-500">${esc(i.unit)}</span> × ${i.qty}</span><span>${money(i.amount)}</span></div>`).join('')}${o.note ? `<div class="text-xs text-slate-500 mt-1">Note: ${esc(o.note)}</div>` : ''}${o.deliveryNote ? `<div class="text-xs text-slate-500">Delivery note: ${esc(o.deliveryNote)}</div>` : ''}</details>
+          <div class="flex flex-wrap gap-2 mt-3 text-sm items-center">
+            <label class="flex items-center gap-1">Deliver by <select data-fd-asg="${esc(o.id)}" class="border border-slate-300 rounded-lg px-2 py-1">${staff.map(s => `<option value="${esc(s.id)}" ${(o.assignedTo || o.staffId) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+            <label class="flex items-center gap-1">on <input type="date" data-fd-dd="${esc(o.id)}" value="${esc(o.deliveryDate)}" class="border border-slate-300 rounded-lg px-2 py-1" /></label>
+            ${o.status === 'cancelled' ? `<button class="${btnO}" data-fd-st="${esc(o.id)}" data-v="pending">Restore</button>` : `<button class="${btnO} text-rose-700" data-fd-st="${esc(o.id)}" data-v="cancelled">Cancel order</button>`}</div></div>`).join('') : '<div class="text-sm text-slate-500">No orders in these dates.</div>'}`;
+      const upd = (o, j) => { Object.assign(o, j.order); draw(); showToast('Updated'); };
+      out.querySelectorAll('[data-fd-asg]').forEach(s => s.addEventListener('change', async () => { const o = orders.find(x => x.id === s.dataset.fdAsg); try { upd(o, await fieldApi('assign', { id: o.id, staffId: s.value })); } catch (e) { fail(e); } }));
+      out.querySelectorAll('[data-fd-dd]').forEach(s => s.addEventListener('change', async () => { const o = orders.find(x => x.id === s.dataset.fdDd); try { upd(o, await fieldApi('assign', { id: o.id, deliveryDate: s.value })); } catch (e) { fail(e); } }));
+      out.querySelectorAll('[data-fd-st]').forEach(b => b.addEventListener('click', async () => { if (b.dataset.v === 'cancelled' && !confirm('Cancel this order?')) return; const o = orders.find(x => x.id === b.dataset.fdSt); try { upd(o, await fieldApi('orderStatus', { id: o.id, status: b.dataset.v })); } catch (e) { fail(e); } }));
+    };
+    const load = async () => {
+      out.innerHTML = '<div class="text-sm text-slate-500">Loading…</div>';
+      try {
+        const [a, b] = await Promise.all([fieldApi('orders', { from: ui.fdFrom, to: ui.fdTo }), staff.length ? Promise.resolve({ staff }) : fieldApi('staffList')]);
+        orders = a.orders || []; staff = b.staff || []; ui.fdStaff = staff; draw();
+      } catch (e) { out.innerHTML = `<div class="${box} text-sm text-rose-700">${esc(e.message)}</div>`; }
+    };
+    body.querySelector('#fdGo').addEventListener('click', () => { ui.fdFrom = body.querySelector('#fdFrom').value || fdToday(); ui.fdTo = body.querySelector('#fdTo').value || ui.fdFrom; load(); });
+    who.addEventListener('change', () => { ui.fdWho = who.value; draw(); });
+    load();
+  }
+
   function renderAdminNotify(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.notices = Array.isArray(st.notices) ? st.notices : [];
@@ -4724,7 +4937,8 @@
       const inCart = cart[key] || 0;
       const canBuy = p.available && p.stock > 0;
       const showPrice = grams ? variantPrice(p.price, grams) : p.price;
-      const retail = retailPrice(store, showPrice);
+      const mrpV = mrpOf(p, grams), isMrp = mrpV > showPrice;
+      const retail = isMrp ? mrpV : retailPrice(store, showPrice);
       const savePct = retail > showPrice ? Math.round((retail - showPrice) / retail * 100) : 0;
       const btn = !canBuy
         ? `<span class="px-2.5 h-8 rounded-lg bg-white/95 border border-slate-200 text-[11px] font-bold text-slate-400 flex items-center">${p.price > 0 ? t('outStock') : t('priceReq')}</span>`
@@ -4744,8 +4958,8 @@
           ? `<select data-wt-pid="${esc(p.id)}" class="sf-wt text-[12px] font-semibold rounded-lg bg-slate-100 border-0 pl-2 pr-6 py-1 max-w-full" aria-label="${t('chooseWeight')}">${wopts.map(g => `<option value="${g}" ${g === grams ? 'selected' : ''}>${gramsLabel(g)}</option>`).join('')}</select>`
           : `<span class="inline-block text-[12px] font-semibold rounded-lg bg-slate-100 px-2 py-1 text-slate-700">${esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட் / பீஸ்' : p.unit)}</span>`}</div>
         ${p.byWeight ? `<div class="mt-1 text-[11px] text-slate-500">${formatMoney(p.price)}${t('perKg')}</div>` : ''}
-        <div class="mt-1 flex items-center flex-wrap gap-x-1.5"><span data-cz="price" class="inline-block px-1.5 py-0.5 rounded-md text-white text-[15px] font-extrabold leading-tight" style="background:#1a8a3a">${formatMoney(showPrice)}</span>${retail > showPrice ? `<span class="text-[12px] text-slate-400 line-through">${formatMoney(retail)}</span>` : ''}</div>
-        ${savePct ? `<div class="text-[12px] font-bold text-blue-600 leading-tight">${savePct}% OFF ${L('on retail', 'சில்லறை விலையில்')}</div>` : ''}
+        <div class="mt-1 flex items-center flex-wrap gap-x-1.5"><span data-cz="price" class="inline-block px-1.5 py-0.5 rounded-md text-white text-[15px] font-extrabold leading-tight" style="background:#1a8a3a">${formatMoney(showPrice)}</span>${retail > showPrice ? `<span class="text-[12px] text-slate-400 line-through">${isMrp ? 'MRP ' : ''}${formatMoney(retail)}</span>` : ''}</div>
+        ${savePct ? `<div class="text-[12px] font-bold text-blue-600 leading-tight">${savePct}% OFF ${isMrp ? L('on MRP', 'MRP-யில்') : L('on retail', 'சில்லறை விலையில்')}</div>` : ''}
         <div class="mt-1 text-[14px] font-semibold text-slate-900 leading-snug line-clamp-2">${esc(pName(p))}</div>
       </div>`;
     };
@@ -4772,7 +4986,7 @@
           </div>
           <div class="absolute right-2 -bottom-[17px]">${btn}</div>
         </div>
-        <div class="mt-[26px]"><span data-cz="price" class="zc-price">${formatMoney(showPrice)}</span></div>
+        <div class="mt-[26px]"><span data-cz="price" class="zc-price">${formatMoney(showPrice)}</span>${(() => { const m = mrpOf(p, grams); return m > showPrice ? ` <span class="text-[12px] text-slate-400 line-through">MRP ${formatMoney(m)}</span><div class="text-[12px] font-bold text-blue-600 leading-tight">${Math.round((m - showPrice) / m * 100)}% OFF ${L('on MRP', 'MRP-யில்')}</div>` : ''; })()}</div>
         <div class="zc-name mt-2 line-clamp-3">${esc(pName(p))}</div>
         <div class="zc-size mt-1">${size}</div>
       </div>`;

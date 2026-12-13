@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut" />
+<title>Sathya Field</title>
+<meta name="theme-color" content="#3f1683" />
+<meta name="robots" content="noindex" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root { --v9:#190126; --v8:#3f1683; --v7:#5b21b6; --v6:#7c3aed; --v1:#ede9fe; --v0:#f6f3ff; --g:#15803d; --g1:#dcfce7; --r:#e11d48; --am:#f59e0b; --tx:#1d1b26; --mu:#6b6780; --bd:#e6e1f2; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--v0); color: var(--tx); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  .hide { display: none !important; }
+  .hdr { position: sticky; top: 0; z-index: 30; background: linear-gradient(135deg, var(--v9), var(--v8)); color: #fff; padding: calc(10px + env(safe-area-inset-top)) 14px 0; }
+  .hrow { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; background: #fff2; }
+  .ttl { font-weight: 800; font-size: 16px; line-height: 1.15; }
+  .sub { font-size: 12px; opacity: .8; }
+  .sp { flex: 1; }
+  .pill { border: 1px solid #ffffff55; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: #fff; }
+  .tabs { display: flex; gap: 4px; margin-top: 10px; }
+  .tab { flex: 1; padding: 10px 4px 11px; font-weight: 700; font-size: 13px; color: #ffffffb0; border-bottom: 3px solid transparent; }
+  .tab.on { color: #fff; border-color: #facc15; }
+  .tab b { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #facc15; color: #3b0764; font-size: 11px; }
+  main { padding: 12px 12px 120px; max-width: 720px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid var(--bd); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px #3f168310; }
+  .h { font-weight: 800; font-size: 15px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .lbl { font-size: 12px; font-weight: 700; color: var(--mu); margin: 10px 0 4px; display: block; }
+  .in { width: 100%; border: 1.5px solid var(--bd); border-radius: 12px; padding: 11px 12px; background: #fff; outline: none; }
+  .in:focus { border-color: var(--v6); box-shadow: 0 0 0 3px #7c3aed22; }
+  .wrap { position: relative; }
+  .wrap .in { padding-right: 46px; }
+  .mic { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--v7); }
+  .mic svg { width: 20px; height: 20px; }
+  .mic.on { background: var(--r); color: #fff; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 #e11d4870; } 100% { box-shadow: 0 0 0 14px #e11d4800; } }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; padding: 12px 16px; font-weight: 800; }
+  .b-p { background: linear-gradient(135deg, var(--v7), var(--v6)); color: #fff; }
+  .b-g { background: var(--g); color: #fff; }
+  .b-o { border: 1.5px solid var(--bd); background: #fff; color: var(--v8); }
+  .b-r { border: 1.5px solid #fecdd3; background: #fff1f2; color: var(--r); }
+  .b-w { width: 100%; }
+  .btn:disabled { opacity: .5; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .gps { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .gpsok { font-size: 12px; color: var(--g); font-weight: 700; }
+  .sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid var(--bd); border-radius: 12px; box-shadow: 0 10px 30px #0002; max-height: 240px; overflow: auto; }
+  .sugg button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1eef8; }
+  .sugg small { color: var(--mu); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { white-space: nowrap; border: 1.5px solid var(--bd); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; }
+  .chip.on { background: var(--v8); border-color: var(--v8); color: #fff; }
+  .plist { margin-top: 8px; }
+  .pr { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f1eef8; }
+  .pr img, .pr .ph { width: 56px; height: 56px; border-radius: 12px; object-fit: contain; background: #f6f3ff; flex: none; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+  .pn { font-weight: 700; font-size: 14px; }
+  .pu { font-size: 12px; color: var(--mu); }
+  .pp { font-weight: 800; color: var(--g); font-size: 14px; }
+  .wsel { border: 1px solid var(--bd); border-radius: 8px; padding: 3px 6px; font-size: 12px; margin-top: 4px; background: #fff; }
+  .add { border: 1.5px solid var(--g); color: var(--g); background: #fff; border-radius: 10px; padding: 7px 14px; font-weight: 800; }
+  .stp { display: inline-flex; align-items: center; border-radius: 10px; background: var(--g); color: #fff; font-weight: 800; }
+  .stp button { color: #fff; width: 34px; height: 34px; font-size: 18px; font-weight: 800; }
+  .stp input { width: 38px; text-align: center; border: 0; background: transparent; color: #fff; font-weight: 800; outline: none; }
+  .more { display: block; margin: 12px auto 0; }
+  .empty { text-align: center; color: var(--mu); padding: 24px 8px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: #fffffff2; border-top: 1px solid var(--bd); backdrop-filter: blur(8px); }
+  .bar .btn { width: 100%; max-width: 696px; margin: 0 auto; display: flex; justify-content: space-between; }
+  .sheet { position: fixed; inset: 0; z-index: 60; background: #0006; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet > div { background: #fff; width: 100%; max-width: 720px; max-height: 92vh; overflow: auto; border-radius: 22px 22px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+  .sh-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .x { width: 36px; height: 36px; border-radius: 50%; background: #f1eef8; font-size: 18px; }
+  .li { display: flex; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px dashed #e6e1f2; }
+  .li .n { flex: 1; min-width: 0; }
+  .tot { display: flex; justify-content: space-between; font-weight: 900; font-size: 18px; padding: 12px 0; }
+  .oc { display: block; width: 100%; text-align: left; }
+  .oc .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+  .tag { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+  .t-p { background: #fef3c7; color: #92400e; }
+  .t-d { background: var(--g1); color: var(--g); }
+  .t-q { background: #e0e7ff; color: #3730a3; }
+  .acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .acts .btn { flex: 1; padding: 10px 8px; font-size: 13px; min-width: 96px; }
+  .muted { color: var(--mu); font-size: 13px; }
+  .note { background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; }
+  .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 90; background: #1d1b26; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; max-width: 90vw; box-shadow: 0 10px 30px #0004; }
+  .toast.err { background: var(--r); }
+  .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 20% 10%, #7c3aed55, transparent 50%), linear-gradient(160deg, var(--v9), var(--v8)); }
+  .login .card { width: 100%; max-width: 380px; padding: 22px; border-radius: 22px; }
+  .lg-logo { width: 84px; height: 84px; border-radius: 50%; display: block; margin: -64px auto 8px; border: 4px solid #fff; box-shadow: 0 10px 30px #0003; background: #fff; }
+  .seg { display: flex; gap: 6px; margin-top: 6px; }
+  .seg button { flex: 1; border: 1.5px solid var(--bd); border-radius: 12px; padding: 10px 6px; font-weight: 800; background: #fff; }
+  .seg button.on { border-color: var(--v6); background: var(--v1); color: var(--v8); }
+  .done { text-align: center; padding: 10px 0; }
+  .done .ok { width: 72px; height: 72px; border-radius: 50%; background: var(--g1); color: var(--g); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 38px; }
+  .spin { width: 18px; height: 18px; border: 3px solid #fff6; border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .offl { background: #fee2e2; color: #991b1b; text-align: center; font-size: 12px; font-weight: 700; padding: 4px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(() => {
+  'use strict';
+  // ---------------------------------------------------------------- basics
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+  const K = { sess: 'sathya_staff_sess', lang: 'sathya_staff_lang', q: 'sathya_staff_queue', day: 'sathya_staff_daycache', api: 'sathya_staff_api', draft: 'sathya_staff_draft' };
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const todayStr = () => ymd(new Date());
+  const tomorrowStr = () => { const d = new Date(); d.setDate(d.getDate() + 1); return ymd(d); };
+  const fmtDate = s => { try { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { day: 'numeric', month: 'short', weekday: 'short' }); } catch { return s; } };
+  const r2 = n => Math.round(n * 100) / 100;
+  const money = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const gramsLabel = g => g >= 1000 ? `${g / 1000} kg` : `${g} g`;
+  const WEIGHT_OPTIONS = [1000, 500, 250, 100, 50];
+  let lang = LS.get(K.lang, 'en');
+  const L = (en, ta) => lang === 'ta' && ta ? ta : en;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const toast = (m, err) => { $('.toast')?.remove(); const t = document.createElement('div'); t.className = 'toast' + (err ? ' err' : ''); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+  const ICON = {
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'
+  };
+
+  // ---------------------------------------------------------------- state
+  const S = {
+    sess: LS.get(K.sess, null), store: null, cat: [], cats: [], photos: {}, settings: {},
+    tab: 'order', q: '', catSel: 'all', limit: 40,
+    draft: LS.get(K.draft, null) || newDraft(),
+    day: LS.get(K.day, null), queue: LS.get(K.q, []), busy: false, sheet: null, done: null, shopSug: false
+  };
+  function newDraft() { return { clientId: uid(), shop: '', shopPhone: '', area: '', address: '', lat: '', lng: '', deliveryDate: tomorrowStr(), note: '', items: {} }; }
+  const saveDraft = () => LS.set(K.draft, S.draft);
+  const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const defDelivery = () => addDays(Math.max(0, Number(FS().deliveryDays ?? 1)));
+  if (S.day && S.day.date !== todayStr()) S.day = null;
+  if (S.draft.deliveryDate && S.draft.deliveryDate <= todayStr()) S.draft.deliveryDate = tomorrowStr();
+
+  // ---------------------------------------------------------------- api
+  const apiUrl = () => {
+    const p = new URLSearchParams(location.search).get('api');
+    if (p) { LS.set(K.api, p); history.replaceState(null, '', location.pathname); }
+    return LS.get(K.api, '') || (FS().apiUrl || '');
+  };
+  async function api(action, body = {}) {
+    const url = apiUrl();
+    if (!url) throw new Error(L('Staff app is not set up yet — ask admin', 'Staff app இன்னும் set up ஆகவில்லை — admin-இடம் கேளுங்கள்'));
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.sess && S.sess.token, ...body }), redirect: 'follow' });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === 'LOGIN_EXPIRED') { logout(L('Your login ended — please log in again', 'Login முடிந்தது — மீண்டும் login செய்யுங்கள்')); const e = new Error('LOGIN_EXPIRED'); e.silent = true; throw e; }
+      throw new Error(j.error || 'Error');
+    }
+    return j;
+  }
+
+  // ---------------------------------------------------------------- catalogue (same live.json / photos.json as the shop)
+  async function loadCatalogue() {
+    try {
+      const j = await fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
+      const st = j.store || {}; S.settings = st.settings || {};
+      const weights = j.weights || {};
+      const catOn = {}; (st.categories || []).forEach(c => catOn[c.id] = c); const hide = new Set(((st.settings || {}).field || {}).hideCats || []);
+      const list = [];
+      Object.entries(st.masters || {}).forEach(([id, m]) => {
+        const it = (st.items || {})[id]; if (!it) return;
+        if (!(it.available && it.price > 0) || it.oos) return;
+        const c = catOn[m.categoryId]; if ((c && c.enabled === false) || hide.has(m.categoryId)) return;
+        const w = weights[m.code]; const wl = Array.isArray(w) && w.length ? WEIGHT_OPTIONS.filter(g => w.includes(g)) : WEIGHT_OPTIONS;
+        list.push({ id, code: m.code, name: m.name, nameTa: m.nameTa, origName: m.origName, unit: m.unit, icon: m.icon, categoryId: m.categoryId, byWeight: !!m.byWeight, price: Number(it.price), mrp: Number(m.mrp) || 0, wopts: wl.length ? wl : WEIGHT_OPTIONS });
+      });
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      S.cat = list;
+      S.cats = (st.categories || []).filter(c => c.enabled !== false && !hide.has(c.id) && list.some(p => p.categoryId === c.id));
+      LS.set('sathya_staff_cat', { cat: S.cat, cats: S.cats, settings: S.settings, photosV: j.photosV || '' });
+      loadPhotos(j.photosV || j.updated || '');
+      if (!Object.keys(S.draft.items).length && !S.draft.shop) { S.draft.deliveryDate = defDelivery(); saveDraft(); }
+      document.title = appName();
+    } catch {
+      const c = LS.get('sathya_staff_cat', null);
+      if (c) { S.cat = c.cat; S.cats = c.cats; S.settings = c.settings; loadPhotos(c.photosV); }
+    }
+    render();
+  }
+  async function loadPhotos(v) {
+    try { const j = await fetch('photos.json?v=' + encodeURIComponent(v || ''), { cache: 'force-cache' }).then(r => r.json()); S.photos = j || {}; if (S.tab === 'order' && S.sess) renderBody(); } catch {}
+  }
+  const FS = () => (S.settings && S.settings.field) || {};
+  const appName = () => FS().appName || 'Sathya Field';
+  const pName = p => (lang === 'ta' && p.nameTa) ? p.nameTa : p.name;
+
+  // search — same rules as the shop: Tanglish words, spelling mistakes, Tamil names
+  const SYN = { sakkarai: 'sugar', sarkarai: 'sugar', paruppu: 'dal', arisi: 'rice', ennai: 'oil', ennei: 'oil', milagai: 'chilli', milagu: 'pepper', manjal: 'turmeric', uppu: 'salt', maavu: 'flour', mavu: 'flour', rava: 'rava', godhumai: 'wheat', kadalai: 'gram', ulundu: 'urad', poondu: 'garlic', vengayam: 'onion', thakkali: 'tomato', paal: 'milk', nei: 'ghee', sabun: 'soap', soppu: 'soap', biskut: 'biscuit', chocolet: 'chocolate', chakkara: 'sugar' };
+  const skel = w => w.replace(/(.)\1+/g, '$1').replace(/[aeiouy]/g, '').replace(/ph/g, 'f').replace(/[kq]/g, 'c').replace(/z/g, 's');
+  const lev = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const near = (w, h) => { w = SYN[w] || w; if (h.includes(w)) return true; if (w.length < 3) return false; const sw = skel(w);
+    return h.split(/[^a-z0-9஀-௿]+/).some(x => x.length >= 3 && (lev(w, x.slice(0, w.length + 1)) <= (w.length <= 4 ? 1 : 2) || lev(w, x) <= (w.length <= 4 ? 1 : 2) || (sw.length >= 2 && skel(x).startsWith(sw)))); };
+  const hay = p => [p.name, p.origName, p.nameTa, p.unit, p.code].filter(Boolean).join(' ').toLowerCase();
+  function filtered() {
+    const q = S.q.trim().toLowerCase().replace(/\s+/g, ' '), words = q ? q.split(' ') : [];
+    let list = S.cat;
+    if (words.length) {
+      const exact = list.filter(p => { const h = hay(p); return words.every(w => h.includes(SYN[w] || w)); });
+      list = exact.length >= 5 ? exact : list.filter(p => { const h = hay(p); return words.every(w => near(w, h)); });
+    } else if (S.catSel !== 'all') list = list.filter(p => p.categoryId === S.catSel);
+    return list;
+  }
+
+  // ---------------------------------------------------------------- voice typing (any field with data-mic)
+  let rec = null;
+  async function startMic(btn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast(L('Voice typing is not available in this browser — use Chrome', 'இந்த browser-ல் குரல் வசதி இல்லை — Chrome பயன்படுத்துங்கள்'), 1); return; }
+    const inp = document.getElementById(btn.dataset.mic); if (!inp) return;
+    try { rec && rec.abort(); } catch {}
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); }
+      catch { toast(L('Microphone is blocked — allow it in browser settings', 'மைக் அனுமதி இல்லை — browser settings-ல் அனுமதி தரவும்'), 1); return; }
+    }
+    rec = new SR(); rec.lang = lang === 'ta' ? 'ta-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = false;
+    const before = inp.value; let heard = '';
+    btn.classList.add('on'); const ph = inp.placeholder; inp.placeholder = L('Listening… speak now', 'கேட்கிறது… பேசுங்கள்');
+    rec.onresult = ev => { heard = [...ev.results].map(r => r[0].transcript).join(' ').trim(); inp.value = inp.dataset.micAppend && before ? before + ' ' + heard : heard; inp.dispatchEvent(new Event('input', { bubbles: true })); };
+    rec.onerror = ev => { if (ev.error !== 'aborted' && ev.error !== 'no-speech') toast(L('Could not hear — please try again', 'கேட்கவில்லை — மீண்டும் முயற்சிக்கவும்'), 1); };
+    rec.onend = () => { btn.classList.remove('on'); inp.placeholder = ph; inp.dispatchEvent(new Event('change', { bubbles: true })); };
+    try { rec.start(); } catch { btn.classList.remove('on'); }
+  }
+  const micBtn = id => `<button type="button" class="mic" data-mic="${id}" aria-label="Voice">${ICON.mic}</button>`;
+
+  // ---------------------------------------------------------------- GPS
+  async function reverseGeocode(lat, lng) {
+    try {
+      const j = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=en&zoom=18`).then(r => r.json()); const a = j.address || {};
+      const o = { street: a.road || a.pedestrian || a.residential || '', area: a.suburb || a.neighbourhood || a.quarter || a.village || a.hamlet || a.city_district || '', city: a.city || a.town || a.municipality || a.county || '', pin: String(a.postcode || '').replace(/\s/g, '') };
+      if (o.city || o.pin) return o;
+    } catch {}
+    try { const j = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`).then(r => r.json()); return { street: '', area: j.locality || '', city: j.city || j.principalSubdivision || '', pin: String(j.postcode || '') }; } catch {}
+    return null;
+  }
+  function getGps() {
+    if (!navigator.geolocation) { toast(L('GPS not available on this phone', 'இந்த phone-ல் GPS இல்லை'), 1); return; }
+    const b = $('#btnGps'); if (b) { b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:#7c3aed44;border-top-color:#7c3aed"></span> ' + L('Finding location…', 'இடம் தேடுகிறது…'); }
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const d = S.draft; d.lat = pos.coords.latitude.toFixed(6); d.lng = pos.coords.longitude.toFixed(6); saveDraft();
+      const a = await reverseGeocode(d.lat, d.lng);
+      if (a) { if (!d.address) d.address = [a.street, a.area, a.city, a.pin].filter(Boolean).join(', '); if (!d.area) d.area = a.area || a.city; saveDraft(); }
+      toast(L('Shop location saved ✓', 'கடை இடம் சேமிக்கப்பட்டது ✓')); renderBody();
+    }, err => {
+      toast(err.code === 1 ? L('Location is blocked — allow Location for this site', 'Location அனுமதி இல்லை — அனுமதி தரவும்') : L('Could not get location — go outside and try again', 'இடம் கிடைக்கவில்லை — மீண்டும் முயற்சிக்கவும்'), 1); renderBody();
+    }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+  }
+  const mapsLink = o => o.lat && o.lng ? `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}&travelmode=driving` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent([o.shop, o.address, o.area].filter(Boolean).join(', '))}`;
+  const pinLink = o => o.lat && o.lng ? `https://maps.google.com/?q=${o.lat},${o.lng}` : '';
+
+  // ---------------------------------------------------------------- cart helpers
+  const keyOf = (pid, g) => g ? pid + '|' + g : pid;
+  const draftLines = () => Object.entries(S.draft.items).map(([k, qty]) => {
+    const [pid, g] = k.split('|'); const p = S.cat.find(x => x.id === pid); if (!p || !(qty > 0)) return null;
+    const grams = g ? Number(g) : 0, rate = grams ? r2(p.price * grams / 1000) : p.price;
+    return { key: k, pid, code: p.code, name: p.name, nameTa: p.nameTa, unit: grams ? gramsLabel(grams) : p.unit, grams, qty, rate, amount: r2(rate * qty) };
+  }).filter(Boolean);
+  const draftTotal = () => r2(draftLines().reduce((t, l) => t + l.amount, 0));
+  function setQty(k, q) { q = Math.max(0, Math.min(9999, Math.round(Number(q) || 0))); if (q) S.draft.items[k] = q; else delete S.draft.items[k]; saveDraft(); }
+
+  // ---------------------------------------------------------------- session / day
+  function logout(msg) { S.sess = null; LS.del(K.sess); S.day = null; LS.del(K.day); render(); if (msg) toast(msg, 1); }
+  function checkDay() {
+    if (S.sess && S.sess.day !== todayStr()) logout(L('New day — please log in again', 'புது நாள் — மீண்டும் login செய்யுங்கள்'));
+  }
+  async function refreshDay(silent) {
+    if (!S.sess) return;
+    try { const j = await api('myDay'); S.day = { date: todayStr(), taken: j.taken || [], deliveries: j.deliveries || [], shops: j.shops || [] }; LS.set(K.day, S.day); if (!silent) toast(L('Updated', 'புதுப்பிக்கப்பட்டது')); }
+    catch (e) { if (!e.silent && !silent) toast(navigator.onLine ? e.message : L('No internet — showing saved list', 'இணையம் இல்லை — சேமித்த பட்டியல்'), 1); }
+    renderBody(); renderHdr();
+  }
+  async function flushQueue() {
+    if (!S.sess || !S.queue.length || !navigator.onLine) return;
+    const left = [];
+    for (const job of S.queue) {
+      try {
+        if (job.type === 'order') { const j = await api('saveOrder', { order: job.order }); job.order.id = j.order.id; }
+        else if (job.type === 'deliver') await api('deliver', job.body);
+      } catch (e) { if (e.silent) return; left.push(job); }
+    }
+    S.queue = left; LS.set(K.q, S.queue);
+    await refreshDay(true);
+  }
+
+  // ---------------------------------------------------------------- receipt (PNG image the staff can download / share)
+  function receiptCanvas(o) {
+    const items = o.items || [], W = 760, rowH = 54;
+    const H = 520 + items.length * rowH + (o.note ? 50 : 0);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const F = (w, s) => `${w} ${s}px system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif`;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#190126'); g.addColorStop(1, '#5b21b6'); x.fillStyle = g; x.fillRect(0, 0, W, 132);
+    x.fillStyle = '#fff'; x.font = F(800, 38); x.fillText('Sathya Stores', 36, 62);
+    x.font = F(500, 20); x.fillStyle = '#e9d5ff'; x.fillText('Wholesale groceries · Erode' + ((FS().ownerWa || S.settings.whatsappNumber) ? '  ·  ' + (FS().ownerWa || S.settings.whatsappNumber) : ''), 36, 100);
+    x.textAlign = 'right'; x.fillStyle = '#facc15'; x.font = F(800, 24); x.fillText(L('ORDER RECEIPT', 'ஆர்டர் ரசீது'), W - 36, 60);
+    x.font = F(600, 18); x.fillStyle = '#fff'; x.fillText(o.id || L('Not synced yet', 'இன்னும் அனுப்பவில்லை'), W - 36, 96); x.textAlign = 'left';
+    let y = 176; x.fillStyle = '#1d1b26'; x.font = F(800, 26); x.fillText(o.shop || '', 36, y);
+    x.font = F(500, 19); x.fillStyle = '#4b4760'; y += 32;
+    const sub = [o.shopPhone, o.area].filter(Boolean).join('  ·  '); if (sub) { x.fillText(sub, 36, y); y += 28; }
+    if (o.address) { x.fillText(String(o.address).slice(0, 70), 36, y); y += 28; }
+    x.fillText(`${L('Order date', 'ஆர்டர் தேதி')}: ${fmtDate(o.orderDate || todayStr())}    ${L('Delivery', 'டெலிவரி')}: ${fmtDate(o.deliveryDate || '')}`, 36, y); y += 26;
+    y += 14; x.fillStyle = '#f6f3ff'; x.fillRect(24, y, W - 48, 44); x.fillStyle = '#3f1683'; x.font = F(800, 18);
+    x.fillText(L('Item', 'பொருள்'), 40, y + 29); x.textAlign = 'right'; x.fillText(L('Qty', 'அளவு'), 470, y + 29); x.fillText(L('Rate', 'விலை'), 590, y + 29); x.fillText(L('Amount', 'தொகை'), W - 40, y + 29); x.textAlign = 'left';
+    y += 44;
+    items.forEach((it, i) => {
+      const nm = (lang === 'ta' && it.nameTa ? it.nameTa : it.name) || '';
+      x.fillStyle = '#1d1b26'; x.font = F(700, 19); let t = `${i + 1}. ${nm}`; while (x.measureText(t).width > 380 && t.length > 4) t = t.slice(0, -2); if (t !== `${i + 1}. ${nm}`) t += '…';
+      x.fillText(t, 40, y + 24); x.font = F(500, 15); x.fillStyle = '#6b6780'; x.fillText(it.unit || '', 60, y + 44);
+      x.textAlign = 'right'; x.font = F(700, 19); x.fillStyle = '#1d1b26'; x.fillText(String(it.qty), 470, y + 30); x.fillText(money(it.rate), 590, y + 30); x.fillText(money(it.amount), W - 40, y + 30); x.textAlign = 'left';
+      x.strokeStyle = '#eee9f7'; x.beginPath(); x.moveTo(36, y + rowH); x.lineTo(W - 36, y + rowH); x.stroke(); y += rowH;
+    });
+    y += 16; x.fillStyle = '#dcfce7'; x.fillRect(24, y, W - 48, 60); x.fillStyle = '#15803d'; x.font = F(900, 26);
+    x.fillText(L('TOTAL', 'மொத்தம்'), 40, y + 40); x.textAlign = 'right'; x.fillText(money(o.total), W - 40, y + 40); x.textAlign = 'left'; y += 86;
+    x.font = F(500, 17); x.fillStyle = '#4b4760';
+    if (o.note) { x.fillText(L('Note: ', 'குறிப்பு: ') + String(o.note).slice(0, 70), 36, y); y += 30; }
+    x.fillText(`${L('Order taken by', 'ஆர்டர் எடுத்தவர்')}: ${o.staffName || (S.sess && S.sess.name) || ''}`, 36, y); y += 28;
+    x.fillText(`${items.length} ${L('items', 'பொருட்கள்')} · ${FS().receiptFooter || L('Thank you!', 'நன்றி!')}`, 36, y);
+    return c;
+  }
+  const receiptName = o => `Receipt-${String(o.shop || 'shop').replace(/[^\w஀-௿]+/g, '-').slice(0, 30)}-${o.id || 'draft'}.png`;
+  function downloadReceipt(o) {
+    receiptCanvas(o).toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = receiptName(o); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast(L('Receipt downloaded ✓', 'ரசீது download ஆனது ✓')); }, 'image/png');
+  }
+  const waNum = n => { const d = String(n || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; };
+  const orderText = o => `*${appName()} — Sathya Stores*\n${L('Order', 'ஆர்டர்')}: ${o.id || '-'}\n${L('Shop', 'கடை')}: ${o.shop}${o.shopPhone ? ' (' + o.shopPhone + ')' : ''}\n` + (o.address ? o.address + '\n' : '') + (o.lat && o.lng ? `📍 https://maps.google.com/?q=${o.lat},${o.lng}\n` : '') + `\n` +
+    (o.items || []).map((it, i) => `${i + 1}. ${it.name} (${it.unit}) × ${it.qty} = ${money(it.amount)}`).join('\n') +
+    `\n\n*${L('Total', 'மொத்தம்')}: ${money(o.total)}*\n${L('Delivery', 'டெலிவரி')}: ${fmtDate(o.deliveryDate)}\n${L('Order taken by', 'ஆர்டர் எடுத்தவர்')}: ${o.staffName || (S.sess && S.sess.name) || ''}` + (o.note ? `\n${L('Note', 'குறிப்பு')}: ${o.note}` : '');
+  function sendWa(o, who) {
+    const n = who === 'shop' ? waNum(o.shopPhone) : waNum(FS().ownerWa || S.settings.whatsappNumber);
+    if (!n) { toast(who === 'shop' ? L('No shop phone number in this order', 'இந்த ஆர்டரில் கடை நம்பர் இல்லை') : L('Owner WhatsApp number is not set — ask admin', 'Owner WhatsApp நம்பர் இல்லை — admin-இடம் கேளுங்கள்'), 1); return; }
+    window.open(`https://wa.me/${n}?text=${encodeURIComponent(orderText(o))}`, '_blank');
+  }
+  const waBtns = (k, o) => `<button class="btn b-g" data-wa="shop" data-o="${k}">💬 ${L('Shop WhatsApp', 'கடை WhatsApp')}</button><button class="btn b-g" style="background:#0f766e" data-wa="owner" data-o="${k}">💬 ${esc(FS().ownerName || L('Owner', 'Owner'))}</button>`;
+  function shareReceipt(o) {
+    receiptCanvas(o).toBlob(async b => {
+      const f = new File([b], receiptName(o), { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'Sathya Stores receipt', text: `${o.shop} — ${money(o.total)}` }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      downloadReceipt(o);
+    }, 'image/png');
+  }
+
+  // ---------------------------------------------------------------- views
+  const lgBtn = () => `<button class="pill" data-lang>${lang === 'ta' ? 'EN' : 'தமிழ்'}</button>`;
+  function render() {
+    checkDay();
+    const app = $('#app');
+    if (!S.sess) { app.innerHTML = loginView(); bindLogin(); return; }
+    app.innerHTML = `<div id="hdr"></div>${navigator.onLine ? '' : `<div class="offl">${L('Offline — orders are saved on this phone and sent when internet comes back', 'இணையம் இல்லை — ஆர்டர்கள் phone-ல் சேமிக்கப்பட்டு, இணையம் வந்ததும் அனுப்பப்படும்')}</div>`}<main id="body"></main><div id="bar"></div><div id="sheet"></div>`;
+    renderHdr(); renderBody();
+  }
+  function loginView() {
+    const wa = String(FS().ownerWa || S.settings.whatsappNumber || '').replace(/\D/g, '');
+    return `<div class="login"><div class="card">
+      <img class="lg-logo" src="icon-192.png" alt="" />
+      <div style="text-align:center;margin-bottom:14px"><div style="font-weight:900;font-size:20px">${esc(appName())}</div><div class="muted" style="font-size:12px">Sathya Stores</div><div class="muted">${L('Staff login — order taking & delivery', 'Staff login — ஆர்டர் & டெலிவரி')}</div></div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:4px"><button class="chip" data-lang>${lang === 'ta' ? 'English' : 'தமிழ்'}</button></div>
+      <form id="lf">
+        <label class="lbl" for="lid">${L('User ID', 'User ID')}</label>
+        <input id="lid" class="in" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+        <label class="lbl" for="lpw">${L('Password', 'Password')}</label>
+        <div class="wrap"><input id="lpw" class="in" type="password" autocomplete="current-password" required /><button type="button" class="mic" id="pwEye" aria-label="Show password">👁️</button></div>
+        <button class="btn b-p b-w" style="margin-top:16px" id="lbtn">${L('Log in', 'Login')}</button>
+      </form>
+      <button class="btn b-w" style="color:#5b21b6;margin-top:6px" id="forgot">${L('Forgot password?', 'Password மறந்துவிட்டதா?')}</button>
+      <div id="fgBox" class="note hide" style="margin-top:8px">${L('Only the admin can reset staff passwords. Ask the admin — they will give you a new password.', 'Staff password-ஐ admin மட்டுமே மாற்ற முடியும். Admin-இடம் கேளுங்கள் — புது password தருவார்.')}
+        ${wa ? `<a class="btn b-g b-w" style="margin-top:8px;text-decoration:none" href="https://wa.me/${wa.length === 10 ? '91' + wa : wa}?text=${encodeURIComponent('Staff app: please reset my password. My user ID: ')}" target="_blank">💬 ${L('Message admin on WhatsApp', 'Admin-க்கு WhatsApp')}</a>` : ''}</div>
+    </div></div>`;
+  }
+  function bindLogin() {
+    $('#pwEye').onclick = () => { const i = $('#lpw'); i.type = i.type === 'password' ? 'text' : 'password'; };
+    $('#forgot').onclick = () => $('#fgBox').classList.toggle('hide');
+    $('#lf').onsubmit = async e => {
+      e.preventDefault(); const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+      try {
+        const j = await api('login', { id: $('#lid').value.trim(), pass: $('#lpw').value });
+        S.sess = { token: j.token, id: j.id, name: j.name, day: j.today || todayStr() }; LS.set(K.sess, S.sess);
+        S.tab = 'order'; render(); refreshDay(true); flushQueue();
+      } catch (er) { toast(navigator.onLine ? (er.message === 'Wrong user ID or password' ? L('Wrong user ID or password', 'User ID அல்லது password தவறு') : er.message) : L('No internet — connect to log in', 'இணையம் இல்லை'), 1); b.disabled = false; b.textContent = L('Log in', 'Login'); }
+    };
+  }
+  function counts() {
+    const d = S.day || { taken: [], deliveries: [] };
+    const qOrders = S.queue.filter(j => j.type === 'order').length;
+    const pend = (d.deliveries || []).filter(o => o.status !== 'delivered' && !S.queue.some(j => j.type === 'deliver' && j.body.id === o.id)).length;
+    return { taken: (d.taken || []).length + qOrders, del: pend };
+  }
+  function renderHdr() {
+    const h = $('#hdr'); if (!h) return; const c = counts();
+    h.innerHTML = `<div class="hdr"><div class="hrow"><img class="logo" src="icon-192.png" alt="" /><div><div class="ttl">${esc(S.sess.name)}</div><div class="sub">${fmtDate(todayStr())} · ${esc(appName())}</div></div><span class="sp"></span>${lgBtn()}<button class="pill" id="lo">${L('Logout', 'வெளியேறு')}</button></div>
+      <div class="tabs"><button class="tab ${S.tab === 'order' ? 'on' : ''}" data-tab="order">＋ ${L('New order', 'புது ஆர்டர்')}</button><button class="tab ${S.tab === 'today' ? 'on' : ''}" data-tab="today">${L('Today', 'இன்று')}${c.taken ? `<b>${c.taken}</b>` : ''}</button><button class="tab ${S.tab === 'del' ? 'on' : ''}" data-tab="del">${L('Delivery', 'டெலிவரி')}${c.del ? `<b>${c.del}</b>` : ''}</button></div></div>`;
+    $('#lo').onclick = () => { if (confirm(L('Log out?', 'வெளியேறவா?'))) logout(); };
+    $$('[data-tab]', h).forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.done = null; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab !== 'order') refreshDay(true); });
+  }
+  function renderBody() {
+    const el = $('#body'); if (!el) return;
+    if (S.tab === 'order') el.innerHTML = S.done ? doneView() : orderView();
+    else if (S.tab === 'today') el.innerHTML = todayView();
+    else el.innerHTML = delView();
+    renderBar(); bindBody();
+  }
+  function orderView() {
+    const d = S.draft, list = filtered(), shown = list.slice(0, S.limit);
+    const img = p => S.photos[p.code] ? `<img loading="lazy" src="${S.photos[p.code]}" alt="" />` : `<span class="ph">${p.icon || '🛒'}</span>`;
+    const row = p => {
+      const g = p.byWeight ? Number(S.wsel?.[p.id] || p.wopts[0]) : 0, k = keyOf(p.id, g), q = d.items[k] || 0;
+      const price = g ? r2(p.price * g / 1000) : p.price;
+      return `<div class="pr">${img(p)}<div style="flex:1;min-width:0"><div class="pn">${esc(pName(p))}</div><div class="pu">${p.byWeight ? `${money(p.price)}/kg` : esc(p.unit || '')}</div>
+        ${p.byWeight ? `<select class="wsel" data-w="${p.id}">${p.wopts.map(x => `<option value="${x}" ${x === g ? 'selected' : ''}>${gramsLabel(x)}</option>`).join('')}</select>` : ''}
+        <div class="pp">${money(price)}${(() => { const m = p.mrp ? (g ? r2(p.mrp * g / 1000) : p.mrp) : 0; return m > price ? ` <s class="pu" style="font-weight:500">MRP ${money(m)}</s> <span style="color:#2563eb;font-size:12px">${Math.round((m - price) / m * 100)}% OFF</span>` : ''; })()}</div></div>
+        ${q ? `<span class="stp"><button data-dec="${k}">−</button><input inputmode="numeric" data-qi="${k}" value="${q}" /><button data-inc="${k}">+</button></span>` : `<button class="add" data-inc="${k}">${L('ADD', 'சேர்')}</button>`}</div>`;
+    };
+    const shops = (S.day && S.day.shops) || [];
+    const sug = S.shopSug && d.shop.trim().length >= 1 ? shops.filter(s => (s.shop + ' ' + s.shopPhone).toLowerCase().includes(d.shop.trim().toLowerCase())).slice(0, 6) : [];
+    return `
+      <div class="card"><div class="h">🏪 ${L('Shop details', 'கடை விவரம்')}</div>
+        <label class="lbl" for="fShop">${L('Shop name', 'கடை பெயர்')} *</label>
+        <div class="wrap"><input id="fShop" class="in" value="${esc(d.shop)}" autocomplete="off" placeholder="${L('Type or speak the shop name', 'கடை பெயரை டைப் அல்லது பேசுங்கள்')}" />${micBtn('fShop')}
+          ${sug.length ? `<div class="sugg">${sug.map((s, i) => `<button type="button" data-sug="${i}"><b>${esc(s.shop)}</b><br><small>${esc([s.shopPhone, s.area].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : ''}</div>
+        <div class="row2"><div><label class="lbl" for="fPhone">${L('Phone number', 'Phone நம்பர்')}</label><input id="fPhone" class="in" inputmode="tel" maxlength="13" value="${esc(d.shopPhone)}" placeholder="98xxxxxxxx" /></div>
+          <div><label class="lbl" for="fArea">${L('Area', 'பகுதி')}</label><div class="wrap"><input id="fArea" class="in" value="${esc(d.area)}" />${micBtn('fArea')}</div></div></div>
+        <label class="lbl" for="fAddr">${L('Address', 'முகவரி')}</label>
+        <div class="wrap"><input id="fAddr" class="in" value="${esc(d.address)}" placeholder="${L('Comes automatically from GPS — you can edit', 'GPS-ல் தானாக வரும் — மாற்றலாம்')}" />${micBtn('fAddr')}</div>
+        <div class="gps"><button type="button" class="btn b-o" id="btnGps">📍 ${d.lat ? L('Update shop GPS', 'GPS மீண்டும் எடு') : L('Get shop GPS location', 'கடை GPS location எடு')}</button>
+          ${d.lat ? `<span class="gpsok">✓ ${L('GPS saved', 'GPS சேமிக்கப்பட்டது')}</span> <a class="muted" href="${pinLink(d)}" target="_blank">${L('See on map', 'Map-ல் பார்')}</a>` : `<span class="muted">${L('Stand inside the shop and tap — used for live directions on delivery day', 'கடைக்குள் நின்று தொடுங்கள் — டெலிவரி அன்று directions-க்கு')}</span>`}</div>
+        <div class="row2"><div><label class="lbl" for="fDate">${L('Delivery date', 'டெலிவரி தேதி')}</label><input id="fDate" type="date" class="in" min="${todayStr()}" value="${esc(d.deliveryDate)}" /></div><div></div></div>
+      </div>
+      <div class="card"><div class="h">🛒 ${L('Add products', 'பொருட்கள் சேர்')}</div>
+        <div class="wrap"><input id="fQ" class="in" type="search" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" placeholder="${L('Search atta, dal, sugar… or tap the mic', 'ஆட்டா, பருப்பு, சர்க்கரை… தேடுங்கள் அல்லது மைக்')}" />${micBtn('fQ')}</div>
+        ${S.q ? '' : `<div class="chips"><button class="chip ${S.catSel === 'all' ? 'on' : ''}" data-cat="all">${L('All', 'எல்லாம்')}</button>${S.cats.map(c => `<button class="chip ${S.catSel === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''} ${esc(c.name)}</button>`).join('')}</div>`}
+        <div class="plist">${S.cat.length ? (shown.length ? shown.map(row).join('') : `<div class="empty">${L('No product found for', 'கிடைக்கவில்லை')} “${esc(S.q)}”</div>`) : `<div class="empty"><span class="spin" style="display:inline-block;border-color:#7c3aed44;border-top-color:#7c3aed"></span><br>${L('Loading products…', 'பொருட்கள் வருகிறது…')}</div>`}</div>
+        ${list.length > shown.length ? `<button class="btn b-o more" id="more">${L('Show more', 'மேலும்')} (${list.length - shown.length})</button>` : ''}
+      </div>`;
+  }
+  function doneView() {
+    const o = S.done;
+    return `<div class="card done"><div class="ok">✓</div><div style="font-weight:900;font-size:20px">${L('Order saved!', 'ஆர்டர் சேமிக்கப்பட்டது!')}</div>
+      <div class="muted" style="margin:4px 0 12px">${esc(o.shop)} · ${o.items.length} ${L('items', 'பொருட்கள்')} · ${money(o.total)}<br>${o.id ? esc(o.id) : L('Will be sent when internet comes', 'இணையம் வந்ததும் அனுப்பப்படும்')} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(o.deliveryDate)}</div>
+      <div class="acts" style="margin-top:0">${waBtns('done', o)}</div>
+      <div class="muted" style="margin:6px 0 10px;font-size:12px">${L('1st: shop owner’s WhatsApp', '1: கடைக்காரர் WhatsApp')} ${esc(o.shopPhone || '—')} · ${L('2nd', '2')}: ${esc(FS().ownerName || 'Owner')} ${esc(FS().ownerWa || S.settings.whatsappNumber || '—')}</div>
+      <button class="btn b-p b-w" data-dl="done">⬇️ ${L('Download receipt', 'ரசீது Download')}</button>
+      <button class="btn b-o b-w" style="margin-top:8px" data-share="done">📤 ${L('Share receipt image', 'ரசீது படம் பகிர்')}</button>
+      <button class="btn b-o b-w" style="margin-top:8px" id="newOrder">＋ ${L('Take next order', 'அடுத்த ஆர்டர்')}</button></div>`;
+  }
+  const allToday = () => {
+    const d = S.day || { taken: [] };
+    const q = S.queue.filter(j => j.type === 'order').map(j => ({ ...j.order, _queued: true }));
+    return [...q, ...(d.taken || []).slice().reverse()];
+  };
+  function todayView() {
+    const list = allToday();
+    return `<div class="note">${L('Only today’s orders are shown. Tomorrow this list starts fresh.', 'இன்றைய ஆர்டர்கள் மட்டும். நாளை புதிதாக தொடங்கும்.')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">↻ ${L('Refresh', 'புதுப்பி')}</button></div>
+      ${list.length ? list.map((o, i) => `<div class="card"><div class="oc"><div class="top"><div><div style="font-weight:800">${esc(o.shop)}</div><div class="muted">${esc([o.shopPhone, o.area].filter(Boolean).join(' · '))}</div></div>
+        <span class="tag ${o._queued ? 't-q' : o.status === 'delivered' ? 't-d' : 't-p'}">${o._queued ? L('Waiting for internet', 'அனுப்ப காத்திருக்கிறது') : o.status === 'delivered' ? L('Delivered', 'டெலிவரி ஆனது') : L('Saved', 'சேமிக்கப்பட்டது')}</span></div>
+        <div class="muted" style="margin-top:6px">${esc(o.id || '')} · ${(o.items || []).length} ${L('items', 'பொருட்கள்')} · ${money(o.total)} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(o.deliveryDate)}</div>
+        <div class="acts">${waBtns('t' + i, o)}</div><div class="acts" style="margin-top:6px"><button class="btn b-p" data-dl="t${i}">⬇️ ${L('Receipt', 'ரசீது')}</button><button class="btn b-o" data-share="t${i}">📤 ${L('Share image', 'படம் பகிர்')}</button></div></div></div>`).join('')
+      : `<div class="empty">${L('No orders yet today. Tap “New order” to start.', 'இன்று ஆர்டர் இல்லை. “புது ஆர்டர்” தொடுங்கள்.')}</div>`}`;
+  }
+  function delView() {
+    const d = S.day || { deliveries: [] }, list = (d.deliveries || []);
+    const qd = id => S.queue.find(j => j.type === 'deliver' && j.body.id === id);
+    return `<div class="note">${L('Deliveries for today only. Tap Directions for live navigation to the shop.', 'இன்றைய டெலிவரிகள் மட்டும். Directions தொட்டால் கடைக்கு வழி காட்டும்.')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn b-o" id="rf">↻ ${L('Refresh', 'புதுப்பி')}</button></div>
+      ${list.length ? list.map((o, i) => { const q = qd(o.id), done = q ? !q.body.undo : o.status === 'delivered'; return `<div class="card"><div class="top" style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-weight:800;font-size:16px">${esc(o.shop)}</div><div class="muted">${esc(o.address || o.area || '')}</div></div><span class="tag ${done ? 't-d' : 't-p'}">${done ? L('Delivered', 'டெலிவரி ஆனது') : L('To deliver', 'டெலிவரி செய்ய')}</span></div>
+        <details style="margin-top:8px"><summary class="muted">${(o.items || []).length} ${L('items', 'பொருட்கள்')} · ${esc(o.id)}</summary>${(o.items || []).map(it => `<div class="li"><span class="n">${esc(lang === 'ta' && it.nameTa ? it.nameTa : it.name)} <small class="muted">${esc(it.unit)}</small></span><b>× ${it.qty}</b></div>`).join('')}</details>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><b style="font-size:18px">${money(o.total)}</b></div>
+        ${done && (q ? q.body.payMode : o.payMode) ? `<div class="muted">${L('Received', 'பெற்றது')}: ${esc(q ? q.body.payMode : o.payMode)} ${(q ? q.body.paid : o.paid) !== '' ? money(q ? q.body.paid : o.paid) : ''}</div>` : ''}
+        <div class="acts"><a class="btn b-p" style="text-decoration:none" href="${mapsLink(o)}" target="_blank">🧭 ${L('Directions', 'வழி')}</a>${o.shopPhone ? `<a class="btn b-o" style="text-decoration:none" href="tel:${esc(o.shopPhone)}">📞 ${L('Call', 'அழை')}</a>` : ''}
+          ${done ? `<button class="btn b-r" data-undo="${i}">↩ ${L('Undo', 'திரும்ப')}</button>` : `<button class="btn b-g" data-deliver="${i}">✓ ${L('Delivered', 'டெலிவரி ஆனது')}</button>`}</div></div>`; }).join('')
+      : `<div class="empty">${L('No deliveries for today.', 'இன்று டெலிவரி இல்லை.')}</div>`}`;
+  }
+  function renderBar() {
+    const b = $('#bar'); if (!b) return;
+    const n = Object.keys(S.draft.items).length;
+    if (S.tab !== 'order' || S.done || !n) { b.innerHTML = ''; return; }
+    b.innerHTML = `<div class="bar"><button class="btn b-g" id="review"><span>${n} ${L('items', 'பொருட்கள்')} · ${money(draftTotal())}</span><span>${L('Review & save', 'சரிபார்த்து சேமி')} ›</span></button></div>`;
+    $('#review').onclick = () => openReview();
+  }
+  function openReview() {
+    const lines = draftLines(), d = S.draft;
+    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:17px">${L('Review order', 'ஆர்டர் சரிபார்')}</b><button class="x" id="shX">✕</button></div>
+      <div class="muted">${esc(d.shop || L('(no shop name)', '(கடை பெயர் இல்லை)'))} · ${L('Delivery', 'டெலிவரி')} ${fmtDate(d.deliveryDate)}</div>
+      ${lines.map(l => `<div class="li"><span class="n"><b>${esc(lang === 'ta' && l.nameTa ? l.nameTa : l.name)}</b><br><small class="muted">${esc(l.unit)} · ${money(l.rate)}</small></span><span class="stp"><button data-dec="${l.key}">−</button><input inputmode="numeric" data-qi="${l.key}" value="${l.qty}" /><button data-inc="${l.key}">+</button></span><b style="min-width:70px;text-align:right">${money(l.amount)}</b></div>`).join('')}
+      <div class="tot"><span>${L('Total', 'மொத்தம்')}</span><span>${money(draftTotal())}</span></div>
+      <label class="lbl" for="fNote">${L('Note (optional)', 'குறிப்பு')}</label><div class="wrap"><input id="fNote" class="in" value="${esc(d.note)}" />${micBtn('fNote')}</div>
+      <button class="btn b-g b-w" style="margin-top:14px" id="save">✓ ${L('Save order', 'ஆர்டர் சேமி')}</button>
+      <button class="btn b-r b-w" style="margin-top:8px" id="clr">${L('Clear all items', 'எல்லாம் நீக்கு')}</button></div></div>`;
+    const sh = $('#sheet');
+    $('#shX').onclick = closeSheet; $('#shBg').onclick = e => { if (e.target.id === 'shBg') closeSheet(); };
+    bindQty(sh, () => { if (!Object.keys(S.draft.items).length) { closeSheet(); return; } openReview(); });
+    bindMics(sh);
+    $('#fNote').oninput = e => { S.draft.note = e.target.value; saveDraft(); };
+    $('#clr').onclick = () => { if (confirm(L('Remove all items?', 'எல்லா பொருட்களையும் நீக்கவா?'))) { S.draft.items = {}; saveDraft(); closeSheet(); } };
+    $('#save').onclick = saveOrder;
+  }
+  function closeSheet() { $('#sheet').innerHTML = ''; renderBody(); }
+  async function saveOrder() {
+    const d = S.draft;
+    if (!d.shop.trim()) { closeSheet(); toast(L('Enter the shop name first', 'முதலில் கடை பெயர் கொடுங்கள்'), 1); $('#fShop')?.focus(); return; }
+    if (FS().requirePhone !== false && !String(d.shopPhone).replace(/\D/g, '')) { closeSheet(); toast(L('Enter the shop phone number', 'கடை phone நம்பர் கொடுங்கள்'), 1); $('#fPhone')?.focus(); return; }
+    if (FS().requireGps && !d.lat) { closeSheet(); toast(L('Take the shop GPS location first', 'முதலில் கடை GPS location எடுங்கள்'), 1); return; }
+    if (d.shopPhone && String(d.shopPhone).replace(/\D/g, '').length < 10) { closeSheet(); toast(L('Phone number looks wrong', 'Phone நம்பர் தவறாக உள்ளது'), 1); $('#fPhone')?.focus(); return; }
+    const lines = draftLines(); if (!lines.length) return;
+    const order = { clientId: d.clientId, shop: d.shop.trim(), shopPhone: d.shopPhone.trim(), area: d.area.trim(), address: d.address.trim(), lat: d.lat, lng: d.lng, deliveryDate: d.deliveryDate || tomorrowStr(), note: d.note.trim(),
+      items: lines.map(l => ({ code: l.code, pid: l.pid, name: l.name, nameTa: l.nameTa, unit: l.unit, grams: l.grams, qty: l.qty, rate: l.rate, amount: l.amount })), total: draftTotal() };
+    const b = $('#save'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    let saved = null;
+    if (navigator.onLine) { try { const j = await api('saveOrder', { order }); saved = { ...order, ...j.order, items: order.items }; } catch (e) { if (e.silent) return; if (!/fetch|network|Failed/i.test(e.message)) { toast(e.message, 1); b.disabled = false; b.textContent = L('Save order', 'ஆர்டர் சேமி'); return; } } }
+    if (!saved) { S.queue.push({ type: 'order', order: { ...order, orderDate: todayStr(), staffName: S.sess.name } }); LS.set(K.q, S.queue); saved = { ...order, orderDate: todayStr(), staffName: S.sess.name }; }
+    else { S.day = S.day || { date: todayStr(), taken: [], deliveries: [], shops: [] }; S.day.taken.push(saved); if (!S.day.shops.some(s => s.shop === saved.shop && s.shopPhone === saved.shopPhone)) S.day.shops.push({ shop: saved.shop, shopPhone: saved.shopPhone, area: saved.area, address: saved.address, lat: saved.lat, lng: saved.lng }); LS.set(K.day, S.day); }
+    S.done = { ...saved, staffName: S.sess.name }; S.draft = newDraft(); saveDraft(); S.q = ''; S.limit = 40;
+    $('#sheet').innerHTML = ''; renderHdr(); renderBody(); window.scrollTo(0, 0);
+  }
+  function openDeliver(o) {
+    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:17px">${L('Mark delivered', 'டெலிவரி ஆனது')}</b><button class="x" id="shX">✕</button></div>
+      <div class="muted">${esc(o.shop)} · ${L('Bill', 'பில்')} <b>${money(o.total)}</b></div>
+      <label class="lbl">${L('Payment', 'பணம்')}</label><div class="seg" id="pm"><button data-pm="Cash" class="on">💵 ${L('Cash', 'கேஷ்')}</button><button data-pm="UPI">📱 UPI</button><button data-pm="Credit">🧾 ${L('Credit', 'கடன்')}</button></div>
+      <label class="lbl" for="pAmt">${L('Amount received', 'பெற்ற தொகை')}</label><input id="pAmt" class="in" inputmode="decimal" value="${o.total}" />
+      <label class="lbl" for="pNote">${L('Note (optional)', 'குறிப்பு')}</label><div class="wrap"><input id="pNote" class="in" />${micBtn('pNote')}</div>
+      <button class="btn b-g b-w" style="margin-top:14px" id="pOk">✓ ${L('Confirm delivered', 'டெலிவரி உறுதி')}</button></div></div>`;
+    let pm = 'Cash';
+    $$('#pm button').forEach(b => b.onclick = () => { pm = b.dataset.pm; $$('#pm button').forEach(x => x.classList.toggle('on', x === b)); $('#pAmt').value = pm === 'Credit' ? '0' : o.total; });
+    $('#shX').onclick = closeSheet; $('#shBg').onclick = e => { if (e.target.id === 'shBg') closeSheet(); };
+    bindMics($('#sheet'));
+    $('#pOk').onclick = () => sendDeliver({ id: o.id, payMode: pm, paid: Number($('#pAmt').value) || 0, note: $('#pNote').value.trim() });
+  }
+  async function sendDeliver(body) {
+    S.queue = S.queue.filter(j => !(j.type === 'deliver' && j.body.id === body.id));
+    try { if (!navigator.onLine) throw new Error('offline'); await api('deliver', body); const o = (S.day.deliveries || []).find(x => x.id === body.id); if (o) Object.assign(o, body.undo ? { status: 'pending', payMode: '', paid: '' } : { status: 'delivered', payMode: body.payMode, paid: body.paid }); LS.set(K.day, S.day); }
+    catch (e) { if (e.silent) return; if (e.message !== 'offline' && !/fetch|network|Failed/i.test(e.message)) { toast(e.message, 1); return; } S.queue.push({ type: 'deliver', body }); }
+    LS.set(K.q, S.queue); $('#sheet').innerHTML = ''; renderHdr(); renderBody(); toast(body.undo ? L('Undone', 'திரும்பப் பெறப்பட்டது') : L('Marked delivered ✓', 'டெலிவரி ஆனது ✓'));
+  }
+
+  // ---------------------------------------------------------------- events
+  function bindMics(root) { $$('[data-mic]', root).forEach(b => b.onclick = () => startMic(b)); }
+  function bindQty(root, after) {
+    $$('[data-inc]', root).forEach(b => b.onclick = () => { setQty(b.dataset.inc, (S.draft.items[b.dataset.inc] || 0) + 1); after(); });
+    $$('[data-dec]', root).forEach(b => b.onclick = () => { setQty(b.dataset.dec, (S.draft.items[b.dataset.dec] || 0) - 1); after(); });
+    $$('[data-qi]', root).forEach(i => { i.onfocus = () => i.select(); i.onchange = () => { setQty(i.dataset.qi, i.value); after(); }; });
+  }
+  function bindBody() {
+    const el = $('#body'); bindMics(el);
+    $$('[data-lang]').forEach(b => b.onclick = () => { lang = lang === 'ta' ? 'en' : 'ta'; LS.set(K.lang, lang); render(); });
+    $('#rf') && ($('#rf').onclick = () => { flushQueue(); refreshDay(); });
+    const field = (id, k) => { const i = $('#' + id); if (i) i.oninput = () => { S.draft[k] = i.value; saveDraft(); if (k === 'shop') { S.shopSug = true; const pos = i.selectionStart; renderBody(); const n = $('#fShop'); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }; };
+    field('fShop', 'shop'); field('fPhone', 'shopPhone'); field('fArea', 'area'); field('fAddr', 'address'); field('fDate', 'deliveryDate');
+    $('#fShop') && ($('#fShop').onblur = () => setTimeout(() => { if (S.shopSug) { S.shopSug = false; const a = document.activeElement; if (!a || a.id !== 'fShop') { const y = window.scrollY; renderBody(); window.scrollTo(0, y); } } }, 200));
+    $$('[data-sug]').forEach(b => b.onmousedown = b.ontouchstart = e => { e.preventDefault(); const s = ((S.day && S.day.shops) || []).filter(x => (x.shop + ' ' + x.shopPhone).toLowerCase().includes(S.draft.shop.trim().toLowerCase()))[Number(b.dataset.sug)]; if (!s) return; Object.assign(S.draft, { shop: s.shop, shopPhone: s.shopPhone || '', area: s.area || '', address: s.address || '', lat: s.lat || '', lng: s.lng || '' }); S.shopSug = false; saveDraft(); renderBody(); });
+    $('#btnGps') && ($('#btnGps').onclick = getGps);
+    const q = $('#fQ'); if (q) { q.oninput = () => { S.q = q.value; S.limit = 40; clearTimeout(S.__qt); S.__qt = setTimeout(() => { const pos = q.selectionStart; renderBody(); const n = $('#fQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} }, 180); }; q.onkeydown = e => { if (e.key === 'Enter') q.blur(); }; }
+    $$('[data-cat]').forEach(b => b.onclick = () => { S.catSel = b.dataset.cat; S.limit = 40; renderBody(); });
+    $$('[data-w]').forEach(s => s.onchange = () => { S.wsel = S.wsel || {}; S.wsel[s.dataset.w] = Number(s.value); renderBody(); });
+    $('#more') && ($('#more').onclick = () => { S.limit += 60; const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
+    bindQty(el, () => { const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
+    const pick = k => k === 'done' ? S.done : k[0] === 't' ? allToday()[Number(k.slice(1))] : null;
+    $$('[data-dl]').forEach(b => b.onclick = () => { const o = pick(b.dataset.dl); if (o) downloadReceipt({ staffName: S.sess.name, ...o }); });
+    $$('[data-share]').forEach(b => b.onclick = () => { const o = pick(b.dataset.share); if (o) shareReceipt({ staffName: S.sess.name, ...o }); });
+    $$('[data-wa]').forEach(b => b.onclick = () => { const o = pick(b.dataset.o); if (o) sendWa({ staffName: S.sess.name, ...o }, b.dataset.wa); });
+    $('#newOrder') && ($('#newOrder').onclick = () => { S.done = null; renderBody(); window.scrollTo(0, 0); });
+    $$('[data-deliver]').forEach(b => b.onclick = () => openDeliver(S.day.deliveries[Number(b.dataset.deliver)]));
+    $$('[data-undo]').forEach(b => b.onclick = () => { if (confirm(L('Undo delivered?', 'டெலிவரியை திரும்பப் பெறவா?'))) sendDeliver({ id: S.day.deliveries[Number(b.dataset.undo)].id, undo: true }); });
+  }
+
+  // ---------------------------------------------------------------- start
+  window.addEventListener('online', () => { render(); flushQueue(); });
+  window.addEventListener('offline', render);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDay(); if (S.sess) { flushQueue(); refreshDay(true); } } });
+  setInterval(checkDay, 60000);
+  render();
+  loadCatalogue();
+  if (S.sess) { refreshDay(true); flushQueue(); }
+  window.__staff = S;
+})();
+</script>
+</body>
+</html>
