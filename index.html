@@ -3346,6 +3346,14 @@
   const fdToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   function renderAdminField(el) {
     const f = fieldCfg();
+    // URL already published in live.json (set up from another browser)? use it here too
+    if (!f.apiUrl && !ui.fdLiveTried) {
+      ui.fdLiveTried = true;
+      fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+        const lf = j && j.store && j.store.settings && j.store.settings.field;
+        if (lf && lf.apiUrl) { Object.assign(f, { ...lf, ...Object.fromEntries(Object.entries(f).filter(([k, v]) => k !== 'apiUrl' && v !== '' && v !== FIELD_DEF[k])) }); f.apiUrl = lf.apiUrl; saveState(); renderAdminField(el); }
+      }).catch(() => {});
+    }
     const tab = ui.fdTab || (f.apiUrl && fieldKey() ? 'staff' : 'setup');
     const tabs = [['staff', '👥 Staff'], ['orders', '🧾 Orders'], ['cats', '📂 Categories'], ['settings', '⚙️ Settings'], ['setup', '🔌 Setup']];
     const box = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4';
@@ -3380,6 +3388,7 @@
           <button class="${btnO} mt-3" id="fdScript">📋 Copy Apps Script code</button></div>
         <form id="fdSetup" class="${box} space-y-3">
           <label class="block text-sm font-semibold">Google Web app URL<input name="apiUrl" value="${esc(f.apiUrl)}" placeholder="https://script.google.com/macros/s/…/exec" class="${inp} mt-1" /></label>
+          ${f.apiUrl && !fieldKey() ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">The Google URL is already set. On this computer/browser just type your <b>admin key</b> once and press Save & test.</div>` : ''}
           <label class="block text-sm font-semibold">Admin key <span class="font-normal text-slate-500">(saved only on this computer)</span><input name="key" type="password" value="${esc(fieldKey())}" autocomplete="off" class="${inp} mt-1" /></label>
           <div class="flex gap-2 items-center"><button class="${btnP}">Save & test</button><span id="fdTest" class="text-sm"></span></div>
         </form>`;
@@ -3469,7 +3478,7 @@
         <label class="font-semibold">From<input id="fdFrom" type="date" value="${ui.fdFrom}" class="${inp} mt-1" /></label>
         <label class="font-semibold">To<input id="fdTo" type="date" value="${ui.fdTo}" class="${inp} mt-1" /></label>
         <label class="font-semibold">Staff<select id="fdWho" class="${inp} mt-1"><option value="">All staff</option></select></label>
-        <button class="${btnP}" id="fdGo">Show</button><button class="${btnO}" id="fdCsv">⬇️ CSV</button></div>
+        <button class="${btnP}" id="fdGo">Show</button><button class="${btnO}" id="fdPend">⏳ All pending & dues</button><button class="${btnO}" id="fdCsv">⬇️ CSV</button></div>
       <div id="fdOut"><div class="text-sm text-slate-500">Loading…</div></div>`;
     const out = body.querySelector('#fdOut'), who = body.querySelector('#fdWho');
     let orders = [], staff = ui.fdStaff || [];
@@ -3487,12 +3496,12 @@
       };
       out.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           ${[['Orders', live.length], ['Order value', money(sum(live, 'total'))], ['Delivered', `${del.length} / ${live.length}`], ['Collected', money(sum(del, 'paid'))]].map(([k, v]) => `<div class="bg-white rounded-2xl border border-violet-200 p-3"><div class="text-xs text-slate-500">${k}</div><div class="text-lg font-extrabold text-slate-900">${v}</div></div>`).join('')}</div>
-        <div class="text-xs text-slate-600 mb-3">Cash ${money(byMode('Cash'))} · UPI ${money(byMode('UPI'))} · Credit (to collect) ${money(sum(del.filter(o => o.payMode === 'Credit'), 'total') - byMode('Credit'))}</div>
+        <div class="text-xs text-slate-600 mb-3">Cash ${money(byMode('Cash'))} · UPI ${money(byMode('UPI'))} · Balance due (credit / part-paid) ${money(del.reduce((t, o) => t + Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)), 0))}</div>
         ${list.length ? list.map(o => `<div class="${box} !mb-3 ${o.status === 'cancelled' ? 'opacity-60' : ''}"><div class="flex flex-wrap justify-between gap-2"><div>
             <div class="font-bold text-slate-900">${esc(o.shop)} <span class="text-xs font-mono text-violet-700">${esc(o.id)}</span></div>
             <div class="text-xs text-slate-500">${esc([o.shopPhone, o.area, o.address].filter(Boolean).join(' · '))} ${o.lat ? `· <a class="text-violet-700 underline" target="_blank" href="https://maps.google.com/?q=${o.lat},${o.lng}">📍 map</a>` : ''}</div>
             <div class="text-xs text-slate-500">Taken by <b>${esc(o.staffName)}</b> on ${esc(o.orderDate)} · Delivery ${esc(o.deliveryDate)}</div></div>
-            <div class="text-right"><div class="text-lg font-extrabold">${money(o.total)}</div><span class="px-2 py-0.5 rounded-full text-xs font-bold ${o.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'cancelled' ? 'bg-slate-200 text-slate-600' : 'bg-amber-100 text-amber-800'}">${o.status}${o.status === 'delivered' ? ` · ${esc(o.payMode)} ${o.paid !== '' ? money(o.paid) : ''}` : ''}</span></div></div>
+            <div class="text-right"><div class="text-lg font-extrabold">${money(o.total)}</div>${o.status === 'pending' && (() => { const [y, m, d] = String(o.orderDate).split('-').map(Number); const n = Math.round((new Date(new Date().toDateString()) - new Date(y, m - 1, d)) / 86400000); return n > 0 ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 mr-1">⏳ ${n} day${n > 1 ? 's' : ''} pending</span>` : ''; })() || ''}<span class="px-2 py-0.5 rounded-full text-xs font-bold ${o.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : o.status === 'cancelled' ? 'bg-slate-200 text-slate-600' : 'bg-amber-100 text-amber-800'}">${o.status}${o.status === 'delivered' ? ` · ${esc(o.payMode)} ${o.paid !== '' ? money(o.paid) : ''}` : ''}</span>${o.status === 'delivered' && (Number(o.total) || 0) - (Number(o.paid) || 0) > 0.01 ? `<div class="mt-1 text-xs font-bold text-rose-700">Due ${money((Number(o.total) || 0) - (Number(o.paid) || 0))}</div>` : ''}</div></div>
           <details class="mt-2 text-sm"><summary class="cursor-pointer text-slate-600">${(o.items || []).length} items</summary>${(o.items || []).map(i => `<div class="flex justify-between py-1 border-b border-dashed"><span>${esc(i.name)} <span class="text-slate-500">${esc(i.unit)}</span> × ${i.qty}</span><span>${money(i.amount)}</span></div>`).join('')}${o.note ? `<div class="text-xs text-slate-500 mt-1">Note: ${esc(o.note)}</div>` : ''}${o.deliveryNote ? `<div class="text-xs text-slate-500">Delivery note: ${esc(o.deliveryNote)}</div>` : ''}</details>
           <div class="flex flex-wrap gap-2 mt-3 text-sm items-center">
             <label class="flex items-center gap-1">Deliver by <select data-fd-asg="${esc(o.id)}" class="border border-slate-300 rounded-lg px-2 py-1">${staff.map(s => `<option value="${esc(s.id)}" ${(o.assignedTo || o.staffId) === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
@@ -3511,6 +3520,7 @@
       } catch (e) { out.innerHTML = `<div class="${box} text-sm text-rose-700">${esc(e.message)}</div>`; }
     };
     body.querySelector('#fdGo').addEventListener('click', () => { ui.fdFrom = body.querySelector('#fdFrom').value || fdToday(); ui.fdTo = body.querySelector('#fdTo').value || ui.fdFrom; load(); });
+    body.querySelector('#fdPend').addEventListener('click', async () => { out.innerHTML = '<div class="text-sm text-slate-500">Loading…</div>'; try { const a = await fieldApi('orders', { from: '2000-01-01', to: '2999-12-31' }); orders = (a.orders || []).filter(o => o.status === 'pending' || (o.status === 'delivered' && (Number(o.total) || 0) - (Number(o.paid) || 0) > 0.01)); if (!staff.length) { staff = (await fieldApi('staffList')).staff || []; ui.fdStaff = staff; } draw(); } catch (e) { out.innerHTML = `<div class="${box} text-sm text-rose-700">${esc(e.message)}</div>`; } });
     who.addEventListener('change', () => { ui.fdWho = who.value; draw(); });
     load();
   }
