@@ -46,6 +46,21 @@
     header .lang-switch .knob { top:2px; bottom:2px; background:linear-gradient(180deg,#ffe08a,#f2c443); box-shadow:0 1px 4px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.6); }
     /* hide bottom bar while scrolling down, bring back on scroll up */
     [data-cz="bottomnav"] { transition:transform .32s cubic-bezier(.2,.8,.2,1); will-change:transform; }
+    /* slide the bars away on scroll down, back on scroll up (transform only, so the page never jumps) */
+    header[data-cz="header"], header[data-cz="cathdr"] { transition:transform .34s cubic-bezier(.2,.8,.2,1); will-change:transform; }
+    body.nav-down header[data-cz="header"] { transform:translateY(calc(-1 * var(--sfHdrHide, 0px))); }
+    body.nav-down header[data-cz="cathdr"] { transform:translateY(-100%); }
+    body.nav-down [data-cz="bottomnav"] { transform:translateY(calc(100% + 24px)); }
+    body.nav-down #btnCartBar { translate:0 76px; }
+    body:has(#sfProfPage) header, body:has(#sfAbout) header { transform:none !important; }
+    /* Back to top pill */
+    .sf-btt { position:fixed; left:50%; top:var(--sfBttTop, 84px); z-index:45; display:flex; align-items:center; gap:6px; padding:8px 15px 8px 12px; border-radius:999px; background:linear-gradient(180deg,#4f0377,#2a0150); color:#ffe08a; font-size:13px; font-weight:800; letter-spacing:.01em; border:1px solid rgba(255,210,63,.5); box-shadow:0 8px 20px rgba(42,1,80,.32); transform:translate(-50%,-14px); opacity:0; pointer-events:none; transition:opacity .25s ease, transform .3s cubic-bezier(.2,.8,.2,1), top .34s cubic-bezier(.2,.8,.2,1); -webkit-tap-highlight-color:transparent; }
+    .sf-btt.on { opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+    .sf-btt:active { transform:translate(-50%,0) scale(.95); }
+    .sf-btt svg { width:16px; height:16px; }
+    /* golden mic */
+    #btnSfMic.sf-mic-gold svg { filter:drop-shadow(0 1px 1.5px rgba(150,100,0,.35)); }
+    #btnSfMic.mic-on svg rect { fill:currentColor; } #btnSfMic.mic-on svg path { stroke:currentColor; }
     .sf-fnav { left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom)); padding:6px; border-radius:28px; background:rgba(255,255,255,.97); box-shadow:0 10px 28px rgba(59,22,112,.22), 0 2px 6px rgba(59,22,112,.10); border:1px solid #ede4ff; }
     @keyframes navFloat { 0%,100% { translate:0 0; } 50% { translate:0 -3px; } }
     .sf-fnav-b { padding:7px 0 6px; border-radius:22px; color:#3f0264; transition:background .25s, color .25s; }
@@ -1613,58 +1628,128 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   // =========================================================================
   // RECEIPT — drawn on a canvas, downloadable as JPG or PDF, or printed
   // =========================================================================
+  // bill rows in the same order the cart shows them: subtotal, GST (with CGST/SGST), discount, each charge, delivery, courier
+  function receiptLines(store, order, G) {
+    const m = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const out = [], n = (order.items || []).length;
+    out.push({ l: `Subtotal (${n} item${n === 1 ? '' : 's'})`, v: m(order.subtotal) });
+    if (G) {
+      out.push({ l: 'GST (included in price)', v: m(G.total) });
+      out.push({ l: 'Price before GST', v: m(round2((order.subtotal || 0) - (order.discount || 0) - G.total)), s: 1 });
+      out.push({ l: 'CGST', v: m(G.cgst), s: 1 });
+      out.push({ l: 'SGST', v: m(G.sgst), s: 1 });
+    }
+    if (order.discount) { const pct = order.subtotal ? Math.round(order.discount / order.subtotal * 1000) / 10 : 0; out.push({ l: `Discount${pct ? ` (${pct}%)` : ''}`, v: '− ' + m(order.discount), c: 'g' }); }
+    out.push({ h: 'Charges' });
+    const fees = [...(order.extraCharges || [])];
+    [['Handling Fee', /handl/i], ['Packaging Fee', /pack/i], ['Platform Fee', /platform/i]].forEach(([nm, rx]) => { if (!fees.some(x => rx.test(x.name || ''))) fees.push({ name: nm, free: true }); });
+    fees.forEach(x => out.push({ l: String(x.name || 'Charge'), v: x.free ? 'FREE' : m(x.amount), c: x.free ? 'g' : '' }));
+    out.push({ l: order.deliveryMode === 'weight' ? `Delivery (by weight${order.wtKg ? ', ' + order.wtKg + ' kg' : ''})` : 'Delivery', v: order.deliveryCharge ? m(order.deliveryCharge) : 'FREE', c: order.deliveryCharge ? '' : 'g' });
+    if (order.deliveryMode === 'courier') out.push({ l: 'Courier charge', v: 'Store will inform', c: 'a' });
+    return out;
+  }
+  function receiptGst(store, order) {
+    let G = order.gst;
+    if (!G || !Array.isArray(G.slabs) || !G.slabs.length) { try { G = gstBreakdown(store, order.items || [], order.discount || 0, order.subtotal || 0); } catch { G = null; } }
+    return G && Array.isArray(G.slabs) && G.slabs.length ? G : null;
+  }
+  function receiptItemRate(store, it) { if (String(it.key || '').startsWith('combo:')) return null; try { return gstRateOf(store, it.productId); } catch { return null; } }
+  // TAX INVOICE — drawn on a canvas (JPG / PDF / preview). Full item names, GST % per item and a GST summary, the same detail the cart shows.
   function drawReceipt(store, order) {
-    const W = 800, pad = 44, lineH = 34;
-    const items = order.items || [];
-    const H = 560 + items.length * lineH + (order.discount ? lineH : 0) + (order.utr ? 26 : 0) + (order.extraCharges || []).length * 30;
-    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-    const g = cv.getContext('2d');
+    const W = 800, pad = 40;
+    const items = order.items || [], G = receiptGst(store, order);
     const font = (w, sz) => `${w} ${sz}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
     const money = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-    const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#065f46'); grad.addColorStop(1, '#047857');
-    g.fillStyle = grad; g.fillRect(0, 0, W, 150);
-    g.fillStyle = '#fbbf24'; g.fillRect(0, 150, W, 6);
-    g.fillStyle = '#fef3c7'; g.font = font(900, 40); g.fillText(store.name, pad, 66);
-    g.fillStyle = '#a7f3d0'; g.font = font(500, 17); g.fillText(`${store.address || ''}${store.phone ? '  •  ' + store.phone : ''}`, pad, 98);
-    g.fillStyle = '#fde68a'; g.font = font(800, 15); g.fillText('WHOLESALE PRICE RECEIPT', pad, 128);
-    g.textAlign = 'right'; g.fillStyle = '#d1fae5'; g.font = font(600, 13); g.fillText(`GSTIN ${BIZ.gstin}  •  FSSAI ${BIZ.fssai}`, W - pad, 128); g.textAlign = 'left';
-    g.textAlign = 'right'; g.fillStyle = '#ffffff'; g.font = font(800, 20); g.fillText(order.id, W - pad, 66);
-    g.font = font(500, 15); g.fillStyle = '#d1fae5'; g.fillText(new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), W - pad, 94);
-    g.textAlign = 'left';
-    let y = 196;
-    g.fillStyle = '#0f172a'; g.font = font(800, 18); g.fillText(order.customerName, pad, y);
-    g.fillStyle = '#475569'; g.font = font(500, 15); g.fillText(order.phone, pad, y + 24);
-    const addr = String(order.address || ''); const wrap = []; let cur = '';
-    addr.split(' ').forEach(w => { if (g.measureText(cur + w).width > W - pad * 2) { wrap.push(cur); cur = ''; } cur += w + ' '; }); wrap.push(cur);
-    wrap.slice(0, 3).forEach((l, i) => g.fillText(l.trim(), pad, y + 48 + i * 20));
-    y += 48 + Math.min(3, wrap.length) * 20 + 18;
-    g.fillStyle = '#f1f5f9'; g.fillRect(pad - 10, y, W - pad * 2 + 20, 38);
-    g.fillStyle = '#334155'; g.font = font(800, 14);
-    g.fillText('ITEM', pad, y + 25); g.textAlign = 'right'; g.fillText('QTY', W - 300, y + 25); g.fillText('RATE', W - 180, y + 25); g.fillText('AMOUNT', W - pad, y + 25); g.textAlign = 'left';
-    y += 38;
-    g.font = font(500, 16);
-    items.forEach((it, i) => {
-      if (i % 2) { g.fillStyle = '#f8fafc'; g.fillRect(pad - 10, y, W - pad * 2 + 20, lineH); }
-      g.fillStyle = '#0f172a';
-      let nm = it.name; while (g.measureText(nm).width > W - 360 - pad && nm.length > 4) nm = nm.slice(0, -2);
-      if (nm !== it.name) nm = nm.trim() + '…';
-      g.fillText(nm, pad, y + 23);
-      g.textAlign = 'right'; g.fillText(String(it.qty), W - 300, y + 23); g.fillText(money(it.price), W - 180, y + 23); g.fillText(money(it.price * it.qty), W - pad, y + 23); g.textAlign = 'left';
-      y += lineH;
-    });
-    g.strokeStyle = '#cbd5e1'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(pad, y + 12); g.lineTo(W - pad, y + 12); g.stroke(); g.setLineDash([]);
-    y += 44;
-    const row = (label, val, bold, color) => { g.font = font(bold ? 900 : 600, bold ? 22 : 16); g.fillStyle = color || '#334155'; g.fillText(label, W - 420, y); g.textAlign = 'right'; g.fillText(val, W - pad, y); g.textAlign = 'left'; y += bold ? 40 : 30; };
-    row('Subtotal', money(order.subtotal));
-    if (order.discount) row('Discount', '− ' + money(order.discount), false, '#047857');
-    row('Additional charge', order.deliveryCharge ? money(order.deliveryCharge) : 'NONE');
-    (order.extraCharges || []).forEach(x => row(x.name, x.free ? 'FREE' : money(x.amount)));
-    row(order.deliveryMode === 'courier' ? 'TOTAL (+ courier)' : 'TOTAL', money(order.totalAmount), true, '#065f46');
-    g.font = font(600, 15); g.fillStyle = '#475569';
-    g.fillText(`Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}`, pad, y + 4);
-    if (order.utr) { y += 26; g.fillText(`UTR: ${order.utr}`, pad, y + 4); }
-    g.fillText(`Delivery: ${order.deliveryMode === 'courier' ? 'Courier (charges informed separately)' : order.deliveryMode === 'weight' ? `By weight (${order.wtKg || ''} kg)` : 'Door delivery'}`, pad, y + 30);
+    const xNo = pad, xName = pad + 34, xGst = 480, xQty = 545, xRate = 650, xAmt = W - pad, nameW = 420 - xName;
+    const wrap = (g, txt, maxW, maxLines) => {
+      const out = []; let cur = '';
+      String(txt || '').split(/\s+/).filter(Boolean).forEach(w => {
+        while (g.measureText(w).width > maxW && w.length > 1) { let k = w.length - 1; while (k > 1 && g.measureText(w.slice(0, k)).width > maxW) k--; if (cur) { out.push(cur); cur = ''; } out.push(w.slice(0, k)); w = w.slice(k); }
+        const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t;
+      });
+      if (cur) out.push(cur);
+      if (out.length > maxLines) { const keep = out.slice(0, maxLines); keep[maxLines - 1] = keep[maxLines - 1].replace(/.?$/, '…'); return keep; }
+      return out.length ? out : [''];
+    };
+    const paint = (g, H) => {
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+      const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#065f46'); grad.addColorStop(1, '#047857');
+      g.fillStyle = grad; g.fillRect(0, 0, W, 150);
+      g.fillStyle = '#fbbf24'; g.fillRect(0, 150, W, 6);
+      g.fillStyle = '#fef3c7'; g.font = font(900, 38); g.fillText(store.name, pad, 62);
+      g.fillStyle = '#a7f3d0'; g.font = font(500, 16); g.fillText(`${store.address || ''}${store.phone ? '  •  ' + store.phone : ''}`.slice(0, 90), pad, 94);
+      g.fillStyle = '#fde68a'; g.font = font(900, 16); g.fillText('TAX INVOICE', pad, 126);
+      g.textAlign = 'right'; g.fillStyle = '#d1fae5'; g.font = font(600, 13); g.fillText(`GSTIN ${BIZ.gstin}  •  FSSAI ${BIZ.fssai}`, W - pad, 126);
+      g.fillStyle = '#ffffff'; g.font = font(800, 20); g.fillText(order.id, W - pad, 62);
+      g.font = font(500, 15); g.fillStyle = '#d1fae5'; g.fillText(new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }), W - pad, 90);
+      g.textAlign = 'left';
+      let y = 192;
+      g.fillStyle = '#64748b'; g.font = font(800, 12); g.fillText('BILL TO', pad, y - 14);
+      g.fillStyle = '#0f172a'; g.font = font(800, 18); g.fillText(order.customerName || '', pad, y + 6);
+      g.fillStyle = '#475569'; g.font = font(500, 15); g.fillText(order.phone || '', pad, y + 30);
+      const addr = wrap(g, order.address, W - pad * 2, 3);
+      addr.forEach((l, i) => g.fillText(l, pad, y + 52 + i * 20));
+      y += 52 + addr.length * 20 + 12;
+      // item table
+      g.fillStyle = '#ecfdf5'; g.fillRect(pad - 10, y, W - pad * 2 + 20, 38);
+      g.fillStyle = '#065f46'; g.font = font(800, 13);
+      g.fillText('#', xNo, y + 25); g.fillText('ITEM', xName, y + 25);
+      g.textAlign = 'right'; g.fillText('GST', xGst, y + 25); g.fillText('QTY', xQty, y + 25); g.fillText('RATE', xRate, y + 25); g.fillText('AMOUNT', xAmt, y + 25); g.textAlign = 'left';
+      y += 38;
+      let qtySum = 0;
+      items.forEach((it, i) => {
+        g.font = font(500, 16);
+        const lines = wrap(g, it.name, nameW, 3), rh = 14 + lines.length * 20;
+        if (i % 2) { g.fillStyle = '#f8fafc'; g.fillRect(pad - 10, y, W - pad * 2 + 20, rh); }
+        g.fillStyle = '#94a3b8'; g.font = font(600, 14); g.fillText(String(i + 1), xNo, y + 22);
+        g.fillStyle = '#0f172a'; g.font = font(500, 16); lines.forEach((l, k) => g.fillText(l, xName, y + 22 + k * 20));
+        const r = receiptItemRate(store, it), q = Number(it.qty) || 0; qtySum += q;
+        g.textAlign = 'right';
+        g.fillStyle = '#475569'; g.font = font(600, 14); g.fillText(r === null ? '—' : r + '%', xGst, y + 22);
+        g.fillStyle = '#0f172a'; g.font = font(500, 16); g.fillText(String(q), xQty, y + 22); g.fillText(money(it.price), xRate, y + 22);
+        g.font = font(700, 16); g.fillText(money(it.lineTotal != null ? it.lineTotal : it.price * q), xAmt, y + 22);
+        g.textAlign = 'left';
+        y += rh;
+      });
+      g.strokeStyle = '#cbd5e1'; g.setLineDash([6, 6]); g.beginPath(); g.moveTo(pad, y + 12); g.lineTo(W - pad, y + 12); g.stroke(); g.setLineDash([]);
+      y += 44;
+      g.fillStyle = '#64748b'; g.font = font(600, 14); g.fillText(`${items.length} item${items.length === 1 ? '' : 's'}  •  Qty ${Math.round(qtySum * 100) / 100}`, pad, y);
+      const row = (label, val, bold, color) => { g.font = font(bold ? 900 : 600, bold ? 22 : 16); g.fillStyle = color || '#334155'; g.fillText(label, W - 420, y); g.textAlign = 'right'; g.fillText(val, W - pad, y); g.textAlign = 'left'; y += bold ? 40 : 30; };
+      receiptLines(store, order, G).forEach(r => {
+        if (r.h) { y += 4; g.fillStyle = '#6b0aa3'; g.font = font(800, 13); g.fillText(r.h.toUpperCase(), W - 420, y); y += 26; return; }
+        g.font = font(r.s ? 500 : 600, r.s ? 14 : 16); g.fillStyle = r.c === 'g' ? '#047857' : r.c === 'a' ? '#92400e' : r.s ? '#64748b' : '#334155';
+        let lb = r.l; while (g.measureText(lb).width > 250 && lb.length > 6) lb = lb.slice(0, -2); if (lb !== r.l) lb = lb.trim() + '…';
+        g.fillText(lb, W - 420 + (r.s ? 16 : 0), y); g.textAlign = 'right'; g.fillText(r.v, W - pad, y); g.textAlign = 'left'; y += r.s ? 24 : 30;
+      });
+      g.strokeStyle = '#065f46'; g.lineWidth = 2; g.beginPath(); g.moveTo(W - 420, y - 14); g.lineTo(W - pad, y - 14); g.stroke(); g.lineWidth = 1; y += 14;
+      row(order.deliveryMode === 'courier' ? 'TOTAL (+ courier)' : 'TOTAL', money(order.totalAmount), true, '#065f46');
+      // GST summary (prices include GST)
+      if (G) {
+        y += 6;
+        g.fillStyle = '#0f172a'; g.font = font(800, 15); g.fillText('GST SUMMARY', pad, y); g.fillStyle = '#64748b'; g.font = font(500, 13); g.fillText('(prices include GST)', pad + 128, y);
+        y += 14;
+        const cx = [pad, 330, 460, 590, W - pad];
+        g.fillStyle = '#f1f5f9'; g.fillRect(pad - 10, y, W - pad * 2 + 20, 32);
+        g.fillStyle = '#334155'; g.font = font(800, 12.5);
+        g.fillText('GST RATE', cx[0], y + 21); g.textAlign = 'right'; g.fillText('TAXABLE VALUE', cx[1], y + 21); g.fillText('CGST', cx[2], y + 21); g.fillText('SGST', cx[3], y + 21); g.fillText('TOTAL GST', cx[4], y + 21); g.textAlign = 'left';
+        y += 32;
+        const line = (a, b, c, d, e, bold) => { g.fillStyle = '#0f172a'; g.font = font(bold ? 800 : 500, 14.5); g.fillText(a, cx[0], y + 21); g.textAlign = 'right'; g.fillText(b, cx[1], y + 21); g.fillText(c, cx[2], y + 21); g.fillText(d, cx[3], y + 21); g.fillText(e, cx[4], y + 21); g.textAlign = 'left'; y += 28; };
+        G.slabs.forEach(s => line(`${s.rate}%${s.rate ? `  (${s.rate / 2}% + ${s.rate / 2}%)` : ''}`, money(s.gross - s.tax), money(s.cgst), money(s.sgst), money(s.tax)));
+        g.strokeStyle = '#e2e8f0'; g.beginPath(); g.moveTo(pad, y + 2); g.lineTo(W - pad, y + 2); g.stroke();
+        line('Total', money(G.slabs.reduce((a, s) => a + s.gross - s.tax, 0)), money(G.cgst), money(G.sgst), money(G.total), true);
+        y += 16;
+      }
+      g.font = font(600, 15); g.fillStyle = '#475569';
+      g.fillText(`Payment: ${order.paymentMethod || ''}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}`, pad, y + 4);
+      if (order.utr) { y += 26; g.fillText(`UTR: ${order.utr}`, pad, y + 4); }
+      g.fillText(`Delivery: ${order.deliveryMode === 'courier' ? 'Courier (charges informed separately)' : order.deliveryMode === 'weight' ? `By weight (${order.wtKg || ''} kg)` : 'Door delivery'}`, pad, y + 30);
+      g.fillStyle = '#94a3b8'; g.font = font(500, 12.5); g.fillText('This is a computer-generated invoice. All prices are inclusive of GST.', pad, y + 56);
+      return y + 56;
+    };
+    const scratch = document.createElement('canvas'); scratch.width = W; scratch.height = 200 + items.length * 80 + 900;
+    const H = paint(scratch.getContext('2d'), scratch.height) + 30 + 54;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); paint(g, H);
     g.fillStyle = '#065f46'; g.fillRect(0, H - 54, W, 54);
     g.fillStyle = '#fef3c7'; g.font = font(700, 16); g.textAlign = 'center'; g.fillText(`Thank you for shopping with ${store.name}! 🙏`, W / 2, H - 21); g.textAlign = 'left';
     return cv;
@@ -1696,11 +1781,38 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     push(x + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
     dlBlob(new Blob(parts, { type: 'application/pdf' }), `Receipt-${order.id}.pdf`);
   }
+  // printed bill: real HTML table, so long bills break neatly between rows across pages (nothing is cut off)
+  function receiptPrintHtml(store, order) {
+    const items = order.items || [], G = receiptGst(store, order);
+    const m = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const when = new Date(order.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const qtySum = items.reduce((a, it) => a + (Number(it.qty) || 0), 0);
+    const rows = items.map((it, i) => { const r = receiptItemRate(store, it); return `<tr><td class="n">${i + 1}</td><td>${esc(it.name)}</td><td class="r">${r === null ? '—' : r + '%'}</td><td class="r">${esc(String(it.qty))}</td><td class="r">${m(it.price)}</td><td class="r b">${m(it.lineTotal != null ? it.lineTotal : it.price * it.qty)}</td></tr>`; }).join('');
+    const tot = receiptLines(store, order, G);
+    const gst = G ? `<h3>GST summary <small>(prices include GST)</small></h3><table class="t"><thead><tr><th>GST rate</th><th class="r">Taxable value</th><th class="r">CGST</th><th class="r">SGST</th><th class="r">Total GST</th></tr></thead><tbody>${G.slabs.map(s => `<tr><td>${s.rate}%${s.rate ? ` (${s.rate / 2}% + ${s.rate / 2}%)` : ''}</td><td class="r">${m(s.gross - s.tax)}</td><td class="r">${m(s.cgst)}</td><td class="r">${m(s.sgst)}</td><td class="r">${m(s.tax)}</td></tr>`).join('')}<tr class="b"><td>Total</td><td class="r">${m(G.slabs.reduce((a, s) => a + s.gross - s.tax, 0))}</td><td class="r">${m(G.cgst)}</td><td class="r">${m(G.sgst)}</td><td class="r">${m(G.total)}</td></tr></tbody></table>` : '';
+    return `<!doctype html><html><head><meta charset="utf-8"><title>Tax Invoice ${esc(order.id)}</title><style>
+      @page{size:A4;margin:10mm} *{box-sizing:border-box} body{margin:0;font:13px/1.4 Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .hd{background:linear-gradient(90deg,#065f46,#047857);color:#fff;padding:14px 18px;border-bottom:4px solid #fbbf24;display:flex;justify-content:space-between;gap:12px}
+      .hd h1{margin:0;font-size:24px;color:#fef3c7} .hd .s{color:#a7f3d0;font-size:12px} .hd .ti{color:#fde68a;font-weight:900;margin-top:4px;letter-spacing:.04em} .hd .rt{text-align:right;font-size:12px;color:#d1fae5} .hd .rt b{font-size:16px;color:#fff}
+      .to{padding:12px 2px 8px} .to .l{font-size:10.5px;font-weight:800;color:#64748b;letter-spacing:.06em} .to .nm{font-weight:800;font-size:15px}
+      table.t{width:100%;border-collapse:collapse;margin-top:6px} .t thead{display:table-header-group} .t th{background:#ecfdf5;color:#065f46;font-size:11px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:7px 6px}
+      .t td{padding:6px;border-bottom:1px solid #eef2f7;vertical-align:top} .t tr{break-inside:avoid;page-break-inside:avoid} .r{text-align:right;white-space:nowrap} .n{color:#94a3b8;width:24px} .b td,.b{font-weight:700}
+      .sum{margin:10px 0 0 auto;width:330px;break-inside:avoid} .sum div{display:flex;justify-content:space-between;padding:3px 0} .sum .sb{padding:1px 0 1px 12px;font-size:12px;color:#64748b} .sum .cg{color:#047857} .sum .ca{color:#92400e} .sum .hh{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b0aa3;padding-top:8px} .sum .gt{font-size:17px;font-weight:900;color:#065f46;border-top:2px solid #065f46;margin-top:4px;padding-top:6px}
+      h3{font-size:13px;margin:16px 0 0;break-after:avoid} h3 small{font-weight:500;color:#64748b} .ft{margin-top:14px;color:#475569;break-inside:avoid} .ft .x{color:#94a3b8;font-size:11px;margin-top:6px} .ty{margin-top:12px;background:#065f46;color:#fef3c7;text-align:center;padding:9px;font-weight:700}
+    </style></head><body>
+      <div class="hd"><div><h1>${esc(store.name)}</h1><div class="s">${esc(store.address || '')}${store.phone ? ' • ' + esc(store.phone) : ''}</div><div class="ti">TAX INVOICE</div></div><div class="rt"><b>${esc(order.id)}</b><br>${esc(when)}<br>GSTIN ${BIZ.gstin}<br>FSSAI ${BIZ.fssai}</div></div>
+      <div class="to"><div class="l">BILL TO</div><div class="nm">${esc(order.customerName || '')}</div><div>${esc(order.phone || '')}</div><div>${esc(order.address || '')}</div></div>
+      <table class="t"><thead><tr><th>#</th><th>Item</th><th class="r">GST</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="sum"><div style="color:#64748b"><span>${items.length} item${items.length === 1 ? '' : 's'} • Qty ${Math.round(qtySum * 100) / 100}</span><span></span></div>${tot.map(r => r.h ? `<div class="hh">${esc(r.h)}</div>` : `<div class="${r.s ? 'sb' : ''} ${r.c === 'g' ? 'cg' : r.c === 'a' ? 'ca' : ''}"><span>${esc(r.l)}</span><span>${esc(r.v)}</span></div>`).join('')}<div class="gt"><span>${order.deliveryMode === 'courier' ? 'TOTAL (+ courier)' : 'TOTAL'}</span><span>${m(order.totalAmount)}</span></div></div>
+      ${gst}
+      <div class="ft">Payment: ${esc(order.paymentMethod || '')}${order.paymentStatus ? ' — ' + esc(order.paymentStatus) : ''}${order.utr ? '<br>UTR: ' + esc(order.utr) : ''}<br>Delivery: ${order.deliveryMode === 'courier' ? 'Courier (charges informed separately)' : order.deliveryMode === 'weight' ? `By weight (${esc(String(order.wtKg || ''))} kg)` : 'Door delivery'}<div class="x">This is a computer-generated invoice. All prices are inclusive of GST.</div></div>
+      <div class="ty">Thank you for shopping with ${esc(store.name)}! 🙏</div>
+    </body></html>`;
+  }
   function receiptPrint(store, order) {
-    const url = drawReceipt(store, order).toDataURL('image/png');
     const w = window.open('', '_blank');
     if (!w) { showToast('Allow pop-ups to print', 'error'); return; }
-    w.document.write(`<title>Receipt ${esc(order.id)}</title><style>body{margin:0;display:flex;justify-content:center}img{width:100%;max-width:800px}@page{margin:8mm}</style><img src="${url}" onload="setTimeout(()=>print(),200)">`);
+    w.document.write(receiptPrintHtml(store, order).replace('</body>', '<script>setTimeout(function(){print()},300)<\/script></body>'));
     w.document.close();
   }
   function openReceiptModal(store, order) {
@@ -5690,8 +5802,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <div id="sfHdrSearch" class="mt-3 relative transition-all duration-200">
             <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-800 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
             <input id="sfSearchMobile" type="search" value="${esc(ui.sfSearch)}" placeholder="${L('Search for atta, dal, sugar and more', 'ஆட்டா, பருப்பு, சர்க்கரை தேடுங்கள்')}" class="w-full bg-white rounded-2xl pl-12 pr-12 py-3.5 text-base text-slate-900 placeholder-slate-500 shadow-sm border border-black/5 focus:outline-none focus:ring-2 focus:ring-amber-300" />
-            <button id="btnSfMic" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center text-slate-800 border-l border-slate-200 ${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '' : 'hidden'}" aria-label="Voice search">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <button id="btnSfMic" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center sf-mic-gold border-l border-slate-200 ${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? '' : 'hidden'}" aria-label="Voice search">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><defs><linearGradient id="sfMicGold" gradientUnits="userSpaceOnUse" x1="0" y1="3" x2="0" y2="21"><stop offset="0" stop-color="#ffe08a"/><stop offset=".45" stop-color="#e0a810"/><stop offset="1" stop-color="#a8780a"/></linearGradient></defs><rect x="9" y="3" width="6" height="11" rx="3" fill="url(#sfMicGold)"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="url(#sfMicGold)" stroke-width="2.2" stroke-linecap="round"/></svg>
             </button>
           </div>
         </div>
@@ -5829,7 +5941,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             const list = cur.list.slice().sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || b.price - a.price).slice(0, 80);
             return `<section data-cz="sections" class="steal-sec pt-5 pb-3" style="background:#efe6ff">
               <h2 class="px-4 text-xl font-extrabold text-slate-900 mb-2">${L('Steal Deals', 'அதிரடி விலை')}</h2>
-              <div class="flex overflow-x-auto no-scrollbar px-2 border-b-2" style="border-color:#e9335b">
+              <div id="sfStealTabs" class="flex overflow-x-auto no-scrollbar px-2 border-b-2" style="border-color:#e9335b">
                 ${tiers.map((x, i) => `<button type="button" data-steal="${x.t}" class="shrink-0 min-w-[88px] px-3 pt-1 pb-2 text-center ${i ? 'border-l border-slate-300/70' : ''} ${x.t === cur.t ? 'rounded-t-xl' : ''}" style="${x.t === cur.t ? 'background:#fff;color:#e9335b' : 'color:#1d1d1f'}">
                   <span class="block text-[26px] font-black leading-tight">₹${x.t}</span><span class="block text-[13px] ${x.t === cur.t ? 'font-bold' : 'text-slate-600'}">${L('Store', 'ஸ்டோர்')}</span></button>`).join('')}
               </div>
@@ -6452,12 +6564,14 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       ui.sfCategory = b.dataset.sfCat;
       ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCatSearch = false;
       const asideTop = document.getElementById('sfAside')?.scrollTop || 0;
+      const asideLeft = document.getElementById('sfAside')?.scrollLeft || 0;
       ui.sfSidebarOpen = false;
       resetLimit();
       renderStorefront();
       window.scrollTo(0, 0);
       const aside = document.getElementById('sfAside');
       if (aside && b.classList.contains('sf-side')) aside.scrollTop = asideTop;
+      if (aside) { aside.scrollLeft = asideLeft; keepRowItemInView(aside, aside.querySelector('.ci-it.on')); }
     }));
 
     document.getElementById('sfMaxPrice')?.addEventListener('input', e => { ui.sfMaxPrice = e.target.value; renderStorefront(); });
@@ -6633,7 +6747,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         const w = g.clientWidth || 1, n = g.children.length, i = Math.round(g.scrollLeft / w);
         g.scrollTo({ left: ((i + 1) % n) * w, behavior: 'smooth' });
       }), 2000); }
-    root.querySelectorAll('[data-steal]').forEach(b => b.addEventListener('click', () => { ui.sfStealT = Number(b.dataset.steal); ui.__stealX = 0; renderStorefront(); }));
+    root.querySelectorAll('[data-steal]').forEach(b => b.addEventListener('click', () => { ui.sfStealT = Number(b.dataset.steal); ui.__stealX = 0; ui.__stealTabX = document.getElementById('sfStealTabs')?.scrollLeft || 0; renderStorefront(); }));
+    { const tb = document.getElementById('sfStealTabs'); if (tb) { tb.scrollLeft = ui.__stealTabX || 0; tb.addEventListener('scroll', () => { ui.__stealTabX = tb.scrollLeft; }, { passive: true }); keepRowItemInView(tb, tb.querySelector('[data-steal="' + (ui.sfStealT || '') + '"]')); } }
     { const r = document.getElementById('sfStealRow'); if (r) { r.scrollLeft = ui.__stealX || 0; r.addEventListener('scroll', () => { ui.__stealX = r.scrollLeft; }, { passive: true }); } }
     ['sfComboClose'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfComboOpen = false; renderStorefront(); }));
     document.getElementById('btnSfSearchIcon')?.addEventListener('click', () => {
@@ -6727,21 +6842,50 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     foldHeader();
     if (!window.__sfFoldBound) { window.__sfFoldBound = true; window.addEventListener('scroll', () => foldHeader(), { passive: true }); }
     if (!window.__navDirBound) { window.__navDirBound = true;
-      const last = new WeakMap();
+      // header + bottom bar slide away on scroll down and come back on scroll up.
+      // Only transforms are used (no height change), and a small distance has to build up in one direction first, so the bars never flicker or shake.
+      const last = new WeakMap(), acc = new WeakMap();
+      const hdrHide = () => { const h = document.querySelector('header[data-cz="header"]'), s = document.getElementById('sfHdrSearch'); if (!h || !s) return; const v = Math.max(0, Math.round(s.getBoundingClientRect().top - h.getBoundingClientRect().top - 8)); document.documentElement.style.setProperty('--sfHdrHide', v + 'px'); };
+      const setDown = on => { const b = document.body; if (b.classList.contains('nav-down') !== on) { if (on) hdrHide(); b.classList.toggle('nav-down', on); } sfBackTopSync(window.scrollY); };
+      window.__sfNavDown = setDown;
       document.addEventListener('scroll', e => {
-        const el = e.target === document ? document.scrollingElement : e.target; if (!el || el.scrollHeight - el.clientHeight < 40 || el.id === 'sfProfPage') return;
+        const el = e.target === document ? document.scrollingElement : e.target; if (!el || el.scrollHeight - el.clientHeight < 40 || el.id === 'sfProfPage' || el.id === 'sfAbout' || el.id === 'sfCartScroll') return;
         const y = el.scrollTop, p = last.has(el) ? last.get(el) : y; last.set(el, y);
-        const d = y - p; if (Math.abs(d) < 6) return;
-        if (d > 0 && y > 60) document.body.classList.add('nav-down');
-        else if (d < 0) document.body.classList.remove('nav-down');
+        if (el === document.scrollingElement) sfBackTopSync(y);
+        if (y < 60) { acc.set(el, 0); setDown(false); return; }
+        if (y + el.clientHeight > el.scrollHeight - 2) return; // bounce at the end of the page: ignore
+        const d = y - p; if (!d) return;
+        let a = acc.get(el) || 0; a = (a > 0) === (d > 0) ? a + d : d; acc.set(el, a);
+        if (a > 28) setDown(true); else if (a < -28) setDown(false);
       }, { capture: true, passive: true });
     }
     if (window.scrollY < 20) document.body.classList.remove('nav-down');
+    sfBackTopSync(window.scrollY);
     if (ui.sfCartOpen) bindCartDrawerEvents(store, cart);
   }
 
   // keep the scroll position of open sheets/pages when the screen re-draws (GST ▾, + / − in the cart, etc.)
   { const _rsf = renderStorefront; renderStorefront = function () { const keep = {}; ['sfCartScroll', 'sfAbout', 'sfProfPage', 'sfComboList'].forEach(id => { const e = document.getElementById(id); if (e) keep[id] = e.scrollTop; }); const out = _rsf.apply(this, arguments); Object.entries(keep).forEach(([id, y]) => { const e = document.getElementById(id); if (e && y) e.scrollTop = y; }); return out; }; }
+  // small "Back to top" pill: shows after scrolling down a good way (home and category pages), sits just under the header
+  function sfBackTopSync(y) {
+    let b = document.getElementById('sfBackTop');
+    const show = y > 700 && !document.getElementById('sfProfPage') && !document.getElementById('sfAbout') && !ui.sfCartOpen;
+    if (!b) {
+      if (!show) return;
+      b = document.createElement('button'); b.id = 'sfBackTop'; b.type = 'button'; b.className = 'sf-btt';
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span></span>';
+      b.addEventListener('click', () => { window.__sfNavDown && window.__sfNavDown(false); window.scrollTo({ top: 0, behavior: 'smooth' }); b.classList.remove('on'); });
+      document.body.appendChild(b);
+    }
+    const lbl = ui.lang === 'ta' ? 'மேலே செல்ல' : 'Back to top'; const sp = b.querySelector('span'); if (sp.textContent !== lbl) sp.textContent = lbl;
+    const h = document.querySelector('header[data-cz="header"], header[data-cz="cathdr"]');
+    if (h) {
+      const hh = h.offsetHeight, down = document.body.classList.contains('nav-down');
+      const hid = !down ? 0 : h.dataset.cz === 'cathdr' ? hh : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sfHdrHide')) || 0);
+      document.documentElement.style.setProperty('--sfBttTop', Math.max(10, hh - hid + 10) + 'px');
+    }
+    b.classList.toggle('on', show);
+  }
   function stockUsed(cart, pid) {
     return Object.entries(cart).reduce((a, [k, q]) => {
       const c = parseCartKey(k);
@@ -6831,6 +6975,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       const m = tx && tx.match(/const APP_BUILD = '([^']+)'/);
       if (m && m[1] !== APP_BUILD) { ui.sfUpdateAvail = true; document.body.classList.add('upd-avail'); if (ui.sfProfilePage || ui.sfAboutOpen) renderStorefront(); }
     }).catch(() => {});
+  }
+  function keepRowItemInView(row, el) {
+    if (!row || !el) return;
+    const rr = row.getBoundingClientRect(), er = el.getBoundingClientRect(); const l = er.left - rr.left + row.scrollLeft, r = l + er.width;
+    if (l < row.scrollLeft + 8) row.scrollLeft = Math.max(0, l - 12);
+    else if (r > row.scrollLeft + row.clientWidth - 8) row.scrollLeft = r - row.clientWidth + 12;
   }
   function manualUpdateCheck(btn) {
     if (!btn || btn.classList.contains('checking')) return;
@@ -7114,6 +7264,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               ${prow(PAY_APPS.find(a => a.id === 'cod'))}
               <div class="pp-div"><span></span><b>${L('UPI Payments', 'UPI பணம்')}</b><span></span></div>
               ${upis.map(prow).join('')}
+              ${upiOk && !PAYMENT_GATEWAY.ready ? `<div class="mt-2 text-xs text-amber-700 px-1">${L('Online payment is coming soon. You can still place the order; payment will show as pending.', 'ஆன்லைன் பணம் விரைவில் வரும். இப்போதும் ஆர்டர் செய்யலாம்; பணம் நிலுவையில் என்று காட்டும்.')}</div>` : ''}
               ${!upiOk ? `<div class="mt-2 text-xs text-amber-700 px-1">${L('UPI is not available right now — please choose cash on delivery', 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யுங்கள்')}</div>` : ''}
             </div>
             <div class="fixed bottom-0 inset-x-0 pp-foot"><div class="max-w-2xl mx-auto px-6 pt-4 pb-[calc(26px+env(safe-area-inset-bottom))]">
@@ -7292,7 +7443,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       syncLoc(d);
       const method = String(fd.get('paymentMethod') || 'Cash');
       const order = createOrder(store, cart, d, method);
-      if (method === 'UPI') openUpiPayModal(store, order);
+      if (method === 'UPI') startGatewayPayment(store, order, () => showOrderConfirmed(store, order));
       else showOrderConfirmed(store, order);
     });
   }
@@ -7391,11 +7542,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const order = createOrder(store, cart, d, method);
     renderStorefront();
     if (method === 'Cash') { showOrderConfirmed(store, order, { noAutoWa: true }); goWhatsApp(store, order); return; }
-    // UPI: show our GPay QR (scan / download) and send the order on WhatsApp with the UPI details
-    order.paymentStatus = 'waiting for payment screenshot';
-    saveState();
-    showOrderConfirmed(store, order, { noAutoWa: true });
-    goWhatsApp(store, order);
+    // Online: pay through the payment gateway (pending until a gateway is connected), then confirm + WhatsApp order details
+    startGatewayPayment(store, order, () => { showOrderConfirmed(store, order, { noAutoWa: true }); goWhatsApp(store, order); });
   }
   function resumeAfterUpi() {
     let id = null;
@@ -7424,6 +7572,17 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
   function upiQrUrl() { return location.origin + location.pathname.replace(/[^/]*$/, '') + 'upi-qr.png'; }
   function upiPhone(store) { const m = String(store.upiId || '').match(/^(\d{10})@/); return m ? m[1] : String(store.whatsappNumber || '').replace(/\D/g, '').slice(-10); }
+  // ── Payment gateway (ready to connect) ─────────────────────────────
+  // No gateway is connected yet. When one is set up, set ready:true and fill start():
+  // it must open the gateway's checkout and call done(true) after a confirmed payment, done(false) otherwise.
+  const PAYMENT_GATEWAY = { ready: false, provider: '', start: null };
+  function payStatusWord(order) { return /^paid|successful/i.test(String(order.paymentStatus || '')) ? 'Successful' : 'Pending'; }
+  function startGatewayPayment(store, order, after) {
+    const finish = ok => { order.paymentStatus = ok ? 'Payment successful' : 'Payment pending'; saveState(); after(); };
+    if (PAYMENT_GATEWAY.ready && typeof PAYMENT_GATEWAY.start === 'function') {
+      try { PAYMENT_GATEWAY.start(store, order, ok => finish(!!ok)); } catch { finish(false); }
+    } else finish(false);
+  }
   function orderWhatsAppText(store, order) {
     const lines = [
       `🛒 *New Order — ${store.name}*`,
@@ -7444,8 +7603,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       ...(order.extraCharges || []).map(x => `${x.name}: ${x.free ? 'FREE' : '₹' + x.amount}`),
       `*Total: ₹${order.totalAmount}*${order.deliveryMode === 'courier' ? ' + courier' : ''}`,
       order.gst && order.gst.total > 0 ? `GST included: ₹${order.gst.total} (CGST ₹${order.gst.cgst} + SGST ₹${order.gst.sgst})` : '',
-      `Payment: ${order.paymentMethod}${order.paymentStatus ? ' — ' + order.paymentStatus : ''}${order.utr ? ' (UTR ' + order.utr + ')' : ''}`,
-      ...(order.paymentMethod === 'UPI' && store.upiId ? ['', '\u200b', '\u200b', `*💳 Pay ₹${order.totalAmount} by UPI / GPay*`, `UPI ID: ${store.upiId}`, `GPay number: ${upiPhone(store)}`, '', '👇 *இந்த லிங்கைத் தொட்டு பணம் செலுத்தவும்*', '(Tap this link to pay)', upiQrUrl(), '', 'பணம் செலுத்திவிட்டு ஸ்க்ரீன்ஷாட்டை இங்கே WhatsApp-ல் அனுப்புங்கள்.', 'After paying, please send the payment screenshot here on WhatsApp.'] : [])
+      `Payment: ${order.paymentMethod === 'Cash' ? 'Cash on delivery' : 'Online'}`,
+      `*Payment status: ${payStatusWord(order)}*`,
     ];
     return lines.filter((l, i) => l !== '' || lines[i - 1] !== '').join('\n');
   }
@@ -7577,6 +7736,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         @keyframes odRing { 0% { transform:scale(.8); opacity:.7 } 100% { transform:scale(1.5); opacity:0 } }
         #orderDone .od-up { opacity:0; animation:odUp .5s ease-out forwards }
       </style>
+      <button id="odClose" type="button" aria-label="Close" class="absolute right-4 w-10 h-10 rounded-full flex items-center justify-center text-[#4f0377] text-[28px] leading-none bg-white/70 shadow-sm z-[5]" style="top:calc(14px + env(safe-area-inset-top))">&times;</button>
       <span class="od-wave od-wt"></span><span class="od-wave od-wb"></span>
       <span class="od-spk" style="left:14%;top:24%"></span><span class="od-spk" style="right:15%;top:19%;animation-delay:.6s"></span><span class="od-spk" style="right:24%;top:30%;width:8px;height:8px;animation-delay:1.1s"></span>
       <div class="relative w-[230px] h-[220px] mb-6" style="animation:odPop .6s cubic-bezier(.2,.9,.3,1.3) both">
@@ -7588,45 +7748,17 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       </div>
       <div class="od-up mt-[70px] font-black leading-none text-[#1c0030]" style="font-size:clamp(34px,9.5vw,46px);animation-delay:.55s">${L('Order Placed', 'ஆர்டர் செய்யப்பட்டது')}</div>
       <div class="od-up mt-1 font-black italic leading-tight" style="font-size:clamp(36px,10vw,50px);color:#7b0fb0;animation-delay:.7s">${L('Successfully!', 'வெற்றிகரமாக!')}</div>
-      <div class="od-up mt-3 text-[16px] text-slate-700" style="animation-delay:.8s">${L('Thank you for shopping with', 'எங்களிடம் வாங்கியதற்கு நன்றி —')}<br><b class="italic text-[20px]" style="color:#7b0fb0">${esc(store.name)}!</b></div>
-      <span class="od-up mt-2 block w-40 h-[3px] rounded-full mx-auto" style="background:linear-gradient(90deg,transparent,#f5c542,transparent);animation-delay:.85s"></span>
-      <div class="od-up mt-3 text-[12.5px] text-slate-500" style="animation-delay:.85s">${esc(order.id)} • ${formatMoney(order.totalAmount)} • ${esc(order.paymentStatus || order.paymentMethod)}</div>
-      ${store.whatsappNumber ? `<a id="btnWaSend" href="${esc(orderWhatsAppLink(store, order))}" target="_blank" rel="noopener" class="od-up mt-7 inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl text-white text-[16px] font-extrabold shadow-lg" style="background:#25D366;animation-delay:.95s"><svg viewBox="0 0 24 24" class="w-6 h-6" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.4z"/></svg>${L('Send order on WhatsApp', 'WhatsApp-ல் ஆர்டர் அனுப்பு')}</a>` : ''}
-      ${order.paymentMethod === 'UPI' && store.upiId ? `<div id="odUpi" class="od-up mt-6 w-full max-w-[340px] bg-white rounded-3xl p-4 text-slate-900 shadow-2xl" style="animation-delay:.95s">
-        <div class="text-[15px] font-extrabold">${L('Scan & pay', 'ஸ்கேன் செய்து பணம் செலுத்துங்கள்')} <span style="color:#1f8b3b">${formatMoney(order.totalAmount)}</span></div>
-        <img src="upi-qr.png" alt="UPI QR code" class="mt-2 mx-auto w-60 max-w-full rounded-xl border border-slate-200" />
-        <div class="mt-2 text-[13px] text-slate-600">UPI ID: <b class="text-slate-900 select-all">${esc(store.upiId)}</b> <button id="odCopyUpi" type="button" class="ml-1 px-2 py-0.5 rounded-md bg-slate-100 text-[11px] font-bold">${L('Copy', 'நகல்')}</button></div>
-        <div class="text-[13px] text-slate-600">GPay: <b class="text-slate-900">${esc(upiPhone(store))}</b></div>
-        <a id="odQrDl" href="upi-qr.png" download="Sathya-Stores-UPI-QR.png" class="mt-3 flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white text-[15px] font-extrabold" style="background:linear-gradient(135deg,#6b0aa3,#8e1cc4)">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${L('Download QR code', 'QR கோடை பதிவிறக்கு')}</a>
-        <div class="mt-3 rounded-2xl px-3 py-2.5 text-[13px] leading-snug text-left" style="background:#ecfdf3;color:#14532d">
-          <div class="font-bold">பணம் செலுத்திவிட்டு ஸ்க்ரீன்ஷாட்டை WhatsApp-ல் பகிருங்கள்.</div>
-          <div class="mt-0.5">After paying, please share the payment screenshot on WhatsApp.</div>
-        </div>
-        ${store.whatsappNumber ? `<a id="odShotWa" href="https://wa.me/${esc(waNumber(store.whatsappNumber))}?text=${encodeURIComponent('Payment screenshot for order ' + order.id + ' — ₹' + order.totalAmount + '\nஆர்டர் ' + order.id + ' பணம் செலுத்திய ஸ்க்ரீன்ஷாட்')}" target="_blank" rel="noopener" class="mt-2.5 flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white text-[15px] font-extrabold" style="background:#16a34a">📸 ${L('Send screenshot on WhatsApp', 'ஸ்க்ரீன்ஷாட்டை WhatsApp-ல் அனுப்பு')}</a>` : ''}
-      </div>` : ''}
-      <button id="odBill" class="od-up mt-4 inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full border-2 text-[#5e0484] text-[15px] font-bold bg-white" style="border-color:#c99ae8;animation-delay:1s">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${L('Download your bill', 'பில் பதிவிறக்கு')}
+      <button id="odBill" class="od-up mt-9 inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full text-white text-[17px] font-extrabold" style="background:linear-gradient(180deg,#7b0fb0,#4f0377);box-shadow:0 0 0 2px #f5c542,0 10px 22px rgba(79,3,119,.3);animation-delay:.9s">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${L('Download Bill', 'பில் பதிவிறக்கு')}
       </button>
-      <div class="od-up mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] font-semibold" style="animation-delay:1.15s">
-        
-        <button id="odView" class="text-[#5e0484] underline underline-offset-4">🧾 ${L('View bill', 'பில் பார்')}</button>
-      </div>
-      <button id="btnConfDone" class="od-up ck-pay mt-6 w-full max-w-[340px] h-[58px] text-[20px]" style="animation-delay:1.2s"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/></svg>${L('Continue Shopping', 'தொடர்ந்து வாங்கு')}</button>
       <div class="h-10 shrink-0"></div>`;
     document.body.appendChild(el);
     try { Sfx.celebrate(); } catch {}
     const close = () => { el.remove(); render(); };
-    el.querySelector('#btnConfDone').addEventListener('click', close);
+    el.querySelector('#odClose').addEventListener('click', close);
     el.querySelector('#odBill').addEventListener('click', () => receiptPdf(store, order));
-    el.querySelector('#odCopyUpi')?.addEventListener('click', e => { try { navigator.clipboard.writeText(store.upiId); e.target.textContent = '✓'; } catch {} });
-    if (el.querySelector('#odUpi')) { el.classList.remove('justify-center'); el.classList.add('justify-start', 'py-10'); }
-    el.querySelector('#odView').addEventListener('click', () => openReceiptModal(store, order));
-    const wa = el.querySelector('#btnWaSend');
-    if (wa) {
-      wa.addEventListener('click', () => { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } });
-      if (!opts.noAutoWa && !opts.preview && !IS_PREVIEW) { try { const w = window.open(wa.href, '_blank'); if (w) { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } } } catch {} }
-    }
+    // the order still goes to the store on WhatsApp (opens by itself, no button on this screen)
+    if (!opts.noAutoWa && !opts.preview && !IS_PREVIEW && store.whatsappNumber) { const o = state.orders.find(x => x.id === order.id); if (o) { o.whatsappSent = true; saveState(); } goWhatsApp(store, order); }
   }
 
   function openCustomerOrdersModal(store) {
