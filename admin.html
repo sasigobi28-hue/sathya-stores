@@ -38,6 +38,22 @@
     .lang-switch button { position:relative; z-index:1; padding:4px 10px; border-radius:999px; color:#475569; transition:color .2s; }
     .lang-switch button.on { color:#fff; }
     .lang-switch .knob { position:absolute; top:3px; bottom:3px; border-radius:999px; background:#059669; transition:left .25s ease, width .25s ease; }
+    header .lang-switch { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); padding:2px; font-size:11.5px; letter-spacing:.02em; backdrop-filter:blur(6px); }
+    header .lang-switch button { color:rgba(255,255,255,.72); padding:5px 10px; font-weight:600; }
+    header .lang-switch button.on { color:#25094d; font-weight:800; }
+    header .lang-switch .knob { top:2px; bottom:2px; background:linear-gradient(180deg,#ffe08a,#f2c443); box-shadow:0 1px 4px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.6); }
+    /* hide bottom bar while scrolling down, bring back on scroll up */
+    [data-cz="bottomnav"] { transition:transform .32s cubic-bezier(.2,.8,.2,1); will-change:transform; } #btnCartBar { transition:translate .32s cubic-bezier(.2,.8,.2,1); }
+    body.nav-down [data-cz="bottomnav"] { transform:translateY(110%); }
+    body.nav-down #btnCartBar { translate:0 64px; }
+    /* compact header after scrolling */
+    header .sf-cat-btn svg, header #btnSfCombo svg { transition:height .22s ease, opacity .2s ease, margin .22s ease; }
+    header.hdr-mini .sf-cat-btn > svg, header.hdr-mini #btnSfCombo > svg { height:0; opacity:0; margin:0; }
+    header.hdr-mini .sf-cat-btn, header.hdr-mini #btnSfCombo { padding-top:6px; padding-bottom:6px; gap:0; }
+    header #sfSearchMobile { transition:height .22s ease, font-size .22s ease; }
+    header.hdr-mini #sfSearchMobile { height:40px; font-size:14px; }
+    header.hdr-mini #btnSfCombo > span.absolute { top:-3px; right:-6px; }
+    header.hdr-mini > div:first-child { padding-top:6px; padding-bottom:6px; }
     #introRoot { position:fixed; inset:0; z-index:100; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#021a14; font-family:'Inter',system-ui,sans-serif; }
     #introRoot .bg { position:absolute; inset:-20%; background:radial-gradient(60% 50% at 50% 35%, #0f5c45 0%, #063a2c 45%, #021a14 80%); animation: bgPulse 4.2s ease-in-out both; }
     #introRoot .rays { position:absolute; inset:-50%; background:conic-gradient(from 0deg, transparent 0 12deg, rgba(251,191,36,.07) 12deg 18deg, transparent 18deg 42deg, rgba(251,191,36,.05) 42deg 46deg, transparent 46deg 360deg); animation: spinSlow 14s linear infinite; opacity:.9; }
@@ -90,6 +106,14 @@
     .celebrate-badge { animation: badgeBounce .9s .15s cubic-bezier(.2,1.6,.4,1) both; }
     @keyframes popCard { from { transform:scale(.6) translateY(30px); opacity:0 } to { transform:none; opacity:1 } }
     @keyframes badgeBounce { 0% { transform:scale(0) rotate(-30deg) } 60% { transform:scale(1.25) rotate(8deg) } 100% { transform:none } }
+    #introRoot.v3 { background:radial-gradient(90% 70% at 50% 42%, #f6ecff 0%, #ead3fd 55%, #ddbcfb 100%); display:block; transform-origin:50% 50%; }
+    #introRoot.v3 .ic { position:absolute; left:50%; top:46%; width:min(62vw,340px); height:auto; transform:translate(-50%,-50%) scale(.32); opacity:0; border-radius:22%; z-index:2; }
+    #introRoot.v3 .stg { position:absolute; left:50%; top:46%; width:1254px; height:1254px; transform-origin:50% 50%; opacity:0; }
+    #introRoot.v3 .lg { position:absolute; inset:0; width:100%; height:100%; transform-origin:60% 40%; -webkit-mask-image:radial-gradient(closest-side, #000 82%, transparent 100%); mask-image:radial-gradient(closest-side, #000 82%, transparent 100%); }
+    #introRoot.v3 { background:#e5c5fc; }
+    #introRoot.v3 .bk { position:absolute; left:0; top:0; width:276px; height:194px; transform:translate(-600px,300px); transform-origin:50% 80%; filter:drop-shadow(0 8px 10px rgba(60,10,110,.25)); }
+    #introRoot.v3 .bx { position:absolute; left:418px; top:130px; width:671px; height:498px; transform-origin:50% 90%; pointer-events:none; }
+    #introRoot.v3 .skip { background:rgba(63,22,131,.1); color:#3f1683; border-color:rgba(63,22,131,.25); }
     @media (prefers-reduced-motion: reduce) { #introRoot * { animation-duration: .01s !important; animation-delay: 0s !important; } }
 
     /* ---- Purple intro: scooter honks and rides off the screen ---- */
@@ -230,7 +254,34 @@
     .zc-name { font-size:16px; line-height:1.3; font-weight:500; color:#1d1d1f; letter-spacing:-.005em; }
     .zc-size { font-size:13.5px; line-height:1.3; color:#6b6f78; font-weight:400; }
     select.zc-size { appearance:auto; color:#6b6f78; font-size:13.5px; }
-    select.sf-wt { -webkit-appearance:none !important; appearance:none !important; border:1.5px solid #7c3aed !important; background:#f5f3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b21b6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px !important; color:#3f1683 !important; font-weight:700 !important; border-radius:8px !important; padding:4px 24px 4px 8px !important; box-shadow:0 1px 3px #7c3aed33 !important; line-height:1.2 !important; }
+    .ab-row{animation:abIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms)}.ab-row:active{background:#f5f0ff}
+.ab-ri,.ab-ico{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#efe5ff,#e2d4ff);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}.ab-ico{width:56px;height:56px;font-size:28px;border-radius:18px;animation:abPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.ab-page{animation:abSlide .38s cubic-bezier(.2,.8,.2,1) both}.ab-next{animation:abIn .5s .15s both}
+.ab-hero{animation:abIn .5s both}.ab-logo{animation:abFloat 3.5s ease-in-out infinite}
+@keyframes abIn{from{opacity:0;transform:translateY(14px)}}@keyframes abSlide{from{opacity:0;transform:translateX(36px)}}@keyframes abPop{from{opacity:0;transform:scale(.6)}}@keyframes abFloat{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.ab-row,.ab-page,.ab-ico,.ab-hero,.ab-logo,.ab-next{animation:none}}
+.fs-wrap{position:relative;padding:12px 0 10px;background:radial-gradient(120% 90% at 20% 0%,#7b2ff0 0%,#4a0fa8 45%,#2a0670 100%);box-shadow:inset 0 2px 0 rgba(255,190,80,.55),inset 0 -2px 0 rgba(255,190,80,.55)}
+.fs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 10px}
+.fs-title{display:flex;align-items:center;gap:4px;color:#fff;font-weight:900;font-style:italic;font-size:24px;letter-spacing:-.02em;text-shadow:0 2px 8px rgba(0,0,0,.35);white-space:nowrap}
+.fs-title em{color:#ffd23f}.fs-bolt{width:30px;height:30px;filter:drop-shadow(0 0 6px rgba(255,200,0,.8))}
+.fs-timer{display:flex;align-items:center;gap:3px;color:#fff}.fs-timer>svg{width:22px;height:22px}.fs-ends{font-size:12px;font-weight:700;margin-right:3px;white-space:nowrap}
+.fs-box{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:2px 3px;border-radius:8px;background:linear-gradient(#ffe259,#ffb000);color:#2a0670;line-height:1}
+.fs-box b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums}.fs-box i{font-style:normal;font-size:9px;font-weight:700}.fs-col{font-weight:900;color:#fff}
+.fs-row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 8px;scroll-padding:0 8px}
+.fs-card{position:relative;flex:0 0 calc((100% - 16px)/3);background:linear-gradient(#fff,#f6f0ff);border-radius:14px;padding:6px 6px 7px;box-shadow:0 4px 14px rgba(20,0,60,.35);display:flex;flex-direction:column;min-width:0}
+@media(min-width:768px){.fs-card{flex-basis:200px}}
+.fs-rib{position:absolute;left:0;top:0;z-index:2;background:linear-gradient(135deg,#ff2d55,#d1003a);color:#fff;font-weight:900;font-size:12px;line-height:1.05;padding:3px 7px 4px 6px;border-radius:14px 0 12px 0;text-align:center}
+.fs-rib small{display:block;font-size:9px}
+.fs-name{margin-left:34px;min-height:30px;font-size:11.5px;font-weight:800;color:#1d1530;line-height:1.25;text-align:right}
+.fs-mid{display:flex;align-items:flex-end;gap:3px;margin-top:4px;flex:1}.fs-img{width:52%;aspect-ratio:1;flex-shrink:0}
+.fs-pr{flex:1;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
+.fs-unit{font-size:10px;font-weight:700;background:#efe5ff;color:#4b2a85;border-radius:999px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-pr s{font-size:11px;color:#8a8398;text-decoration-color:#e11d48}.fs-pr b{font-size:13px;font-weight:900;color:#fff;background:linear-gradient(#6d28d9,#4c1d95);border-radius:999px;padding:2px 8px}
+.fs-add{margin-top:6px;height:30px;border-radius:999px;background:linear-gradient(#ffe259,#ffbf00);color:#1d1530;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 2px 0 #d99400;width:100%}
+.fs-add svg{width:16px;height:16px}.fs-qty{justify-content:space-between;padding:0 4px}.fs-qty button{width:28px;height:28px;font-size:18px;font-weight:900}
+.fs-dis{background:#eee;color:#888;box-shadow:none;font-size:11px}
+.fs-dots{display:flex;justify-content:center;gap:6px;margin-top:9px}.fs-dots span{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.4);transition:all .2s}.fs-dots span.on{width:18px;background:#fff}
+select.sf-wt { -webkit-appearance:none !important; appearance:none !important; border:1.5px solid #7c3aed !important; background:#f5f3ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b21b6' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 7px center / 10px 7px !important; color:#3f1683 !important; font-weight:700 !important; border-radius:8px !important; padding:4px 24px 4px 8px !important; box-shadow:0 1px 3px #7c3aed33 !important; line-height:1.2 !important; }
     @media (max-width:380px){ .zc-add { min-width:84px; height:32px; } .zc-name { font-size:15px; } }
     /* fix40: colourful admin — bring the sidebar colours into the page */
     body.adm { background:radial-gradient(900px 500px at 100% 0%,rgba(236,72,153,.16),transparent 60%),radial-gradient(900px 600px at 0% 30%,rgba(124,58,237,.20),transparent 60%),linear-gradient(160deg,#ece4ff 0%,#f4eeff 45%,#fde9f3 100%) !important; background-attachment:fixed !important; }
@@ -735,6 +786,11 @@
       if (s.gst && s.gst.map && (!st.gst || !st.gst.map || !Object.keys(st.gst.map).length)) { st.gst = JSON.parse(JSON.stringify(s.gst)); ch = true; }
       if (s.field && s.field.apiUrl && (!st.field || !st.field.apiUrl)) { st.field = { ...(st.field || {}), ...s.field }; ch = true; }
       if (s.field && s.field.perms && st.field && !st.field.perms) { st.field.perms = s.field.perms; ch = true; }
+      if (s.flash && !st.flash) { st.flash = JSON.parse(JSON.stringify(s.flash)); ch = true; }
+      if (!st.__noSlab) { st.discountSlabs = []; st.__noSlab = 1; ch = true; }
+      if (!st.__dlv2 && s.smallOrderCharge != null) { Object.assign(st, { freeDeliveryAbove: s.freeDeliveryAbove, deliveryCharge: s.deliveryCharge, smallOrderLimit: s.smallOrderLimit, smallOrderCharge: s.smallOrderCharge, deliveryType: s.deliveryType, smallOrderType: s.smallOrderType }); st.__dlv2 = 1; ch = true; }
+      if (s.wtDelivery && !st.wtDelivery) { st.wtDelivery = JSON.parse(JSON.stringify(s.wtDelivery)); ch = true; }
+      if (j.store.masters && !st.__wtSeen) { Object.entries(j.store.masters).forEach(([pid, m]) => { const mp = state.products.find(p => p.id === pid); if (mp && m.wt && !mp.wt) { mp.wt = m.wt; if (m.wtEst) mp.wtEst = true; ch = true; } }); st.__wtSeen = 1; ch = true; }
       // combos added outside this browser (published in live.json) — add each new one once
       st.comboSeen = st.comboSeen || (st.combos || []).map(c => c.id);
       (j.store.combos || []).forEach(c => { const mine = (st.combos || []).find(x => x.id === c.id); if (mine && c.img && (mine.img !== c.img || !mine.cover)) { mine.img = c.img; if (c.cover) mine.cover = c.cover; ch = true; } });
@@ -981,7 +1037,7 @@
       products: 'products', showing: 'showing', noMatch: 'No matching products found.', wholesaleTag: 'WHOLESALE PRICE', off: 'OFF', retail: 'Retail ≈', perKg: '/kg', inStock: 'In Stock', outStock: 'Out of Stock', priceReq: 'Price on request', unavailable: 'Unavailable', addCart: 'Add to Cart', showMore: n => `Show more products (${n} more)`,
       items: n => `${n} item${n > 1 ? 's' : ''}`, addForFree: a => `Add ${a} for no extra charges`, noExtra: 'No additional charges ✓', chooseWeight: 'Choose weight',
       yourCart: 'Your Cart', empty: 'Your cart is empty.', subtotal: 'Subtotal (wholesale)', discount: p => `Discount (${p}%)`, addCharge: a => `Additional charge (order below ${a})`, addCharges: 'Additional charges', none: 'NONE ✓', courierCharges: z => `📦 Courier charges (outside ${z})`, storeInform: 'Store will inform',
-      addMore: (a, f) => `Add <strong>${a}</strong> more to avoid additional charges (orders ${f}+ have no additional charges).`, slabMore: (a, p) => `Shop for ${a} more and get <strong>${p}% extra discount</strong>.`, finalTotal: 'Final Total', plusCourier: '+ courier', checkout: 'Proceed to Checkout',
+      addMore: (a, f) => `Add <strong>${a}</strong> more for <strong>FREE delivery</strong> (orders ${f}+).`, slabMore: (a, p) => `Shop for ${a} more and get <strong>${p}% extra discount</strong>.`, finalTotal: 'Final Total', plusCourier: '+ courier', checkout: 'Proceed to Checkout',
       checkoutTitle: 'Checkout', name: 'Customer Name *', namePh: 'Your full name', phone: 'Phone Number *', phonePh: '10-digit mobile number', address: 'Delivery Address', doorNo: 'Door No / Flat *', street: 'Street Name', areaF: 'Area', city: 'City / Town', pin: 'Pincode *', landmark: 'Landmark (optional)', detect: '📍 Use my current location (auto-fill address)', detecting: 'Finding your address…', detected: 'Address filled from your location — please type your Door No.',
       doorInZone: z => `🚚 Door delivery inside ${z} area.`, courierInZone: z => `📦 You are outside ${z}. Your order will be sent by courier — the store will tell you the courier charges separately.`, enterPin: z => `Enter your pincode: door delivery inside ${z}, courier for other places.`,
       payment: 'Payment Method *', cod: '💵 Cash on Delivery', upi: '📱 UPI (GPay / PhonePe / Paytm)', upiOff: 'UPI not set up yet by the store', items2: n => `Items (${n})`, totalPay: 'Total Payable', placeOrder: a => `Place Order (${a})`,
@@ -998,7 +1054,7 @@
       products: 'பொருட்கள்', showing: 'காட்டப்படுவது', noMatch: 'பொருட்கள் எதுவும் கிடைக்கவில்லை.', wholesaleTag: 'மொத்த விலை', off: 'தள்ளுபடி', retail: 'சில்லறை ≈', perKg: '/கிலோ', inStock: 'இருப்பில் உள்ளது', outStock: 'இருப்பில் இல்லை', priceReq: 'விலைக்கு கேளுங்கள்', unavailable: 'கிடைக்கவில்லை', addCart: 'கூடையில் சேர்', showMore: n => `மேலும் பொருட்கள் (${n})`,
       items: n => `${n} பொருள்`, addForFree: a => `இன்னும் ${a} சேர்த்தால் கூடுதல் கட்டணம் இல்லை`, noExtra: 'கூடுதல் கட்டணம் இல்லை ✓', chooseWeight: 'எடையைத் தேர்வு செய்யுங்கள்',
       yourCart: 'உங்கள் கூடை', empty: 'கூடை காலியாக உள்ளது.', subtotal: 'மொத்தம் (மொத்த விலை)', discount: p => `தள்ளுபடி (${p}%)`, addCharge: a => `கூடுதல் கட்டணம் (${a}-க்கு கீழ்)`, addCharges: 'கூடுதல் கட்டணம்', none: 'இல்லை ✓', courierCharges: z => `📦 கொரியர் கட்டணம் (${z}-க்கு வெளியே)`, storeInform: 'கடை தெரிவிக்கும்',
-      addMore: (a, f) => `கூடுதல் கட்டணம் வேண்டாம் என்றால் இன்னும் <strong>${a}</strong> சேர்க்கவும் (${f}+ ஆர்டருக்கு கூடுதல் கட்டணம் இல்லை).`, slabMore: (a, p) => `இன்னும் ${a} வாங்கினால் <strong>${p}% கூடுதல் தள்ளுபடி</strong>.`, finalTotal: 'இறுதி தொகை', plusCourier: '+ கொரியர்', checkout: 'ஆர்டர் செய்ய தொடரவும்',
+      addMore: (a, f) => `இன்னும் <strong>${a}</strong> வாங்கினால் <strong>இலவச டெலிவரி</strong> (${f}+ ஆர்டர்).`, slabMore: (a, p) => `இன்னும் ${a} வாங்கினால் <strong>${p}% கூடுதல் தள்ளுபடி</strong>.`, finalTotal: 'இறுதி தொகை', plusCourier: '+ கொரியர்', checkout: 'ஆர்டர் செய்ய தொடரவும்',
       checkoutTitle: 'ஆர்டர் விவரம்', name: 'பெயர் *', namePh: 'உங்கள் முழுப் பெயர்', phone: 'மொபைல் எண் *', phonePh: '10 இலக்க மொபைல் எண்', address: 'டெலிவரி முகவரி', doorNo: 'கதவு எண் / வீட்டு எண் *', street: 'தெரு பெயர்', areaF: 'பகுதி', city: 'நகரம் / ஊர்', pin: 'பின்கோடு *', landmark: 'அடையாளம் (விருப்பம்)', detect: '📍 என் இடத்தை வைத்து முகவரியை நிரப்பு', detecting: 'உங்கள் முகவரியைத் தேடுகிறது…', detected: 'உங்கள் இடத்திலிருந்து முகவரி நிரப்பப்பட்டது — கதவு எண்ணை மட்டும் டைப் செய்யுங்கள்.',
       doorInZone: z => `🚚 ${z} பகுதிக்குள் வீட்டு டெலிவரி.`, courierInZone: z => `📦 நீங்கள் ${z}-க்கு வெளியே உள்ளீர்கள். ஆர்டர் கொரியர் மூலம் அனுப்பப்படும் — கொரியர் கட்டணத்தை கடை தனியாக சொல்லும்.`, enterPin: z => `பின்கோடு டைப் செய்யுங்கள்: ${z}-க்குள் வீட்டு டெலிவரி, மற்ற இடங்களுக்கு கொரியர்.`,
       payment: 'பணம் செலுத்தும் முறை *', cod: '💵 டெலிவரியில் பணம்', upi: '📱 UPI (GPay / PhonePe / Paytm)', upiOff: 'கடை இன்னும் UPI அமைக்கவில்லை', items2: n => `பொருட்கள் (${n})`, totalPay: 'செலுத்த வேண்டியது', placeOrder: a => `ஆர்டர் செய் (${a})`,
@@ -1109,7 +1165,7 @@
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst', 'flash', 'wtDelivery'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -1287,6 +1343,16 @@
       this.tone(55, 1.6, 1.0, 'sawtooth', 0.07, 190);
       this.noise(1.6, 1.0, 0.16, 300, 2200, 1.4);
     },
+    bikeIntro() {
+      // app-open pop, horn, engine rising as the bike speeds along, whoosh past the basket, soft chime
+      this.tone(880, 0.05, 0.12, 'sine', 0.08, 1320);
+      const honk = t => { this.tone(392, t, 0.14, 'square', 0.07); this.tone(494, t, 0.14, 'square', 0.055); };
+      honk(0.7); honk(0.88);
+      this.tone(60, 0.65, 1.4, 'sawtooth', 0.06, 230);
+      this.noise(0.65, 1.4, 0.12, 400, 2600, 1.2);
+      this.noise(1.75, 0.45, 0.22, 3200, 600, 0.8);
+      this.tone(1318, 2.15, 0.45, 'sine', 0.1); this.tone(1760, 2.25, 0.5, 'sine', 0.07);
+    },
     intro() {
       // soft logo shimmer, spin whoosh, driving hum, door ding, sparkle
       [523, 659, 784].forEach((f, i) => this.tone(f, 0.25 + i * 0.09, 0.6, 'triangle', 0.07));
@@ -1456,34 +1522,46 @@
   function rememberMyOrder(id) { try { const l = myOrderIds(); if (!l.includes(id)) l.unshift(id); localStorage.setItem('sathya_my_orders', JSON.stringify(l.slice(0, 50))); } catch {} }
 
   function playIntro(store, done) {
+    // ~2.8 s: app icon opens → bike rides the swoosh, drifts and drops into the basket → screen zooms out to the shop
     const old = document.getElementById('introRoot'); if (old) old.remove();
     const el = document.createElement('div');
-    el.id = 'introRoot'; el.className = 'v2';
-    el.innerHTML = `
-      <img class="fill" src="intro-bg.webp" alt="" aria-hidden="true" />
-      <div class="stage">
-        <img class="bgimg" src="intro-bg.webp" alt="${esc(store.name)}" />
-        <div class="rider">
-          <div class="lines"><i style="top:10%;width:70%"></i><i style="top:32%;width:100%"></i><i style="top:58%;width:80%"></i><i style="top:80%;width:55%"></i></div>
-          <span class="honk">📢 ${ui.lang === 'ta' ? 'பீப் பீப்!' : 'Beep beep!'}</span>
-          <img src="intro-scooter.webp" alt="" />
-        </div>
-      </div>
+    el.id = 'introRoot'; el.className = 'v3';
+    el.innerHTML = `<img class="ic" src="intro-icon.webp" alt="" aria-hidden="true" />
+      <div class="stg"><img class="lg" src="intro-logo.webp" alt="${esc(store.name)}" /><img class="bk" src="intro-bike.webp" alt="" aria-hidden="true" /><img class="bx" src="intro-box.webp" alt="" aria-hidden="true" /></div>
       <button class="skip" type="button">${ui.lang === 'ta' ? 'தவிர் ›' : 'Skip ›'}</button>`;
     document.body.appendChild(el);
-    // horn + engine (phones play sound only after the customer has touched the page once)
-    const sound = () => { try { Sfx.scooter(); } catch {} };
-    sound();
+    try { Sfx.bikeIntro(); } catch {}
+    const stg = el.querySelector('.stg'), bk = el.querySelector('.bk'), ic = el.querySelector('.ic');
+    const fit = () => { const s = Math.min(innerWidth * 1.12, innerHeight * 0.82) / 1254; stg.style.transform = `translate(-50%,-50%) scale(${s})`; return s; };
+    const sc = fit();
     let finished = false;
     const finish = () => {
       if (finished) return; finished = true;
-      el.classList.add('leave');
-      setTimeout(() => el.remove(), 480);
+      const a = el.animate ? el.animate([{ transform: 'scale(1)', opacity: 1, borderRadius: '0px' }, { transform: 'scale(.86)', opacity: 0, borderRadius: '36px' }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }) : null;
+      setTimeout(() => el.remove(), 540);
       done && done();
     };
     el.querySelector('.skip').addEventListener('click', e => { e.stopPropagation(); finish(); });
-    setTimeout(finish, 2900);
+    if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) { stg.style.opacity = 1; ic.style.display = 'none'; setTimeout(finish, 900); return; }
+    // 1) icon opens like a tapped home-screen app, then zooms past
+    ic.animate([{ transform: 'translate(-50%,-50%) scale(.32)', opacity: 0, offset: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .45 }, { transform: 'translate(-50%,-50%) scale(1.04)', opacity: 1, offset: .62 }, { transform: 'translate(-50%,-50%) scale(2.4)', opacity: 0, offset: 1 }], { duration: 760, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+    stg.animate([{ opacity: 0, transform: `translate(-50%,-50%) scale(${sc * 1.12})` }, { opacity: 1, transform: `translate(-50%,-50%) scale(${sc})` }], { duration: 420, delay: 460, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+    // 2) bike: enters from the left edge, rides the swoosh, passes BEHIND the basket and drifts out on the right
+    const P = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    P.setAttribute('d', 'M -330 470 C -120 470 40 420 170 455 C 300 490 380 565 520 560 C 700 552 900 540 1040 520 C 1150 505 1230 470 1300 400 C 1360 340 1440 300 1600 290');
+    const L = P.getTotalLength(), W = 276, H = 194, N = 46, kf = [];
+    const ease = t => -(Math.cos(Math.PI * t) - 1) / 2;
+    for (let k = 0; k <= N; k++) {
+      const t = k / N, d = ease(t) * L, p = P.getPointAtLength(d), q = P.getPointAtLength(Math.min(L, d + 4)), q0 = P.getPointAtLength(Math.max(0, d - 4));
+      let ang = Math.atan2(q.y - q0.y, q.x - q0.x) * 180 / Math.PI; ang = Math.max(-38, Math.min(30, ang));
+      const drift = t > .7 ? Math.sin(Math.min(1, (t - .7) / .3) * Math.PI) * -14 : 0;
+      const s = 1;
+      kf.push({ offset: t, opacity: 1, transform: `translate(${p.x - W / 2}px,${p.y - H / 2}px) rotate(${ang + drift}deg) scale(${s})` });
+    }
+    bk.animate(kf, { duration: 1450, delay: 640, easing: 'linear', fill: 'both' });
+    setTimeout(finish, 2380);
   }
+
 
 
   // ---- Keep cursor in search boxes while the list re-renders (fixes focus loss bug) ----
@@ -1507,6 +1585,8 @@
 
   // ---- Wholesale pricing & delivery engine ----
   // real MRP typed in the product (per pack, or per kg for loose items)
+  // time left till midnight India time → [hh, mm, ss]; the flash sale restarts every 24 h
+  function flashLeft() { const IST = 5.5 * 3600000, D = 86400000, left = Math.floor((D - ((Date.now() + IST) % D)) / 1000); const pad = n => String(n).padStart(2, '0'); return [pad(Math.floor(left / 3600)), pad(Math.floor(left / 60) % 60), pad(left % 60)]; }
   function mrpOf(p, grams) { const m = Number(p && p.mrp) || 0; return m > 0 ? (grams ? round2(m * grams / 1000) : m) : 0; }
   function retailPrice(store, price) {
     const m = Number(store.retailMarkupPct || 0);
@@ -1576,6 +1656,20 @@
     return `<div class="pt-1"><button type="button" data-sf-gst class="w-full flex justify-between items-center text-[14px] font-bold text-slate-700"><span class="inline-flex items-center gap-1.5">${L('GST included', 'GST (விலையில் சேர்ந்தது)')}<svg viewBox="0 0 24 24" class="w-4 h-4 transition ${ui.sfGstOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></span><span>${formatMoney(G.total)}</span></button>
       ${ui.sfGstOpen ? `<div class="mt-1.5 rounded-xl bg-slate-50 px-3 py-2 text-[12.5px] text-slate-600 space-y-0.5">${G.slabs.map(s => `<div class="flex justify-between font-semibold text-slate-700"><span>GST ${s.rate}% ${L('on', 'on')} ${formatMoney(s.gross)}</span><span>${formatMoney(s.tax)}</span></div>${s.rate ? `<div class="flex justify-between pl-3"><span>CGST ${s.rate / 2}%</span><span>${formatMoney(s.cgst)}</span></div><div class="flex justify-between pl-3"><span>SGST ${s.rate / 2}%</span><span>${formatMoney(s.sgst)}</span></div>` : ''}`).join('')}</div>` : ''}</div>`;
   }
+  // ---- delivery charge by order weight: one flat charge for the whole order, picked by its total kg; heavier orders pay less ----
+  const WT_DEF = { on: true, minKg: 1, slabs: [{ upto: 2, rate: 50 }, { upto: 5, rate: 40 }, { upto: 10, rate: 35 }, { upto: 0, rate: 30 }] };
+  function wtCfg(store) { const w = store && store.wtDelivery; return w && w.on !== false && Array.isArray(w.slabs) && w.slabs.length ? w : null; }
+  function wtOfProduct(mp) { return mp ? (Number(mp.wt) || 250) : 250; }
+  function entriesKg(store, entries) {
+    let g = 0;
+    entries.forEach(e => {
+      if (String(e.key).startsWith('combo:')) { const c = (store.combos || []).find(x => 'combo:' + x.id === e.key); (c && c.items || []).forEach(it => { const mp = state.products.find(p => p.id === it.pid); g += (it.grams || wtOfProduct(mp)) * (it.qty || 1) * e.qty; }); return; }
+      const mp = state.products.find(p => p.id === e.productId);
+      g += (e.grams || (mp && mp.byWeight ? 1000 : wtOfProduct(mp))) * e.qty;
+    });
+    return Math.round(g / 10) / 100;
+  }
+  function wtRate(w, kg) { const sl = w.slabs.slice().sort((a, b) => (a.upto || 1e9) - (b.upto || 1e9)); return (sl.find(s => !s.upto || kg < s.upto) || sl[sl.length - 1]).rate; }
   function computeTotals(store, cart, loc) {
     const entries = cartLines(store, cart);
     const subtotal = round2(entries.reduce((a, b) => a + b.lineTotal, 0));
@@ -1591,6 +1685,15 @@
       if ((small ? store.smallOrderType : store.deliveryType) === 'free') chargeFree = true;
       chargeLabel = subtotal < free ? `Additional charge (order below ${formatMoney(free)})` : 'No additional charges';
     }
+    let wt = null;
+    const W = wtCfg(store), outZone = loc ? checkZone(store, loc) === false : false;
+    if (W && entries.length && outZone) { // weight-based charge only outside the door-delivery zone
+      const kg = entriesKg(store, entries), billKg = Math.max(Number(W.minKg) || 1, kg), rate = Number(wtRate(W, billKg)) || 0;
+      const freeNow = free > 0 && subtotal >= free;
+      charge = freeNow ? 0 : Math.round(rate); chargeFree = freeNow;
+      const sl = W.slabs.slice().sort((a, b) => (a.upto || 1e9) - (b.upto || 1e9)), i = sl.findIndex(s => !s.upto || billKg < s.upto), nx = i >= 0 && sl[i].upto ? sl[i + 1] : null;
+      wt = { kg, billKg, rate, free: freeNow, next: nx ? { kg: Math.max(0.01, round2(sl[i].upto - Math.max(kg, billKg))), rate: nx.rate } : null };
+    }
     const inZone = loc ? checkZone(store, loc) : null;
     const courier = inZone === false;
     // extra charges set by the owner in Admin → Charges (platform fee, handling fee …)
@@ -1600,7 +1703,7 @@
       .filter(c => c.free || c.amount > 0);
     const extraTotal = round2(extras.reduce((a, c) => a + c.amount, 0));
     const total = round2(subtotal - discount + charge + extraTotal);
-    return { gst: gstBreakdown(store, entries, discount, subtotal), entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, chargeFree, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
+    return { wt, gst: gstBreakdown(store, entries, discount, subtotal), entries, subtotal, discount, discountPct: slab ? slab.pct : 0, nextSlab: slabs.slice().reverse().find(s => subtotal < s.min) || null, charge, chargeLabel, chargeFree, extras, extraTotal, inZone, courier, total, needForFree: Math.max(0, round2(free - subtotal)) };
   }
 
   function showToast(msg, type = 'success') {
@@ -1809,6 +1912,7 @@
       ['whatsapp', '💬', 'WhatsApp Orders'],
       ['field', '🧭', 'Sathya Field'],
       ['combos', '🎁', 'Combo Offers'],
+      ['flash', '⚡', 'Flash Sale'],
       ['charges', '💰', 'Charges'],
       ['ads', '📢', 'Ads'],
       ['notify', '🔔', 'Notifications'],
@@ -1852,7 +1956,7 @@
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos', 'flash']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -1899,6 +2003,7 @@
     else if (ui.adminTab === 'photos') renderAdminPhotos(content);
     else if (ui.adminTab === 'whatsapp') renderAdminWhatsApp(content);
     else if (ui.adminTab === 'combos') renderAdminCombos(content);
+    else if (ui.adminTab === 'flash') renderAdminFlash(content);
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
@@ -3142,6 +3247,10 @@
               <label class="block font-semibold mb-1">MRP (${state.platform.currency}) <span class="font-normal text-slate-500">${existing?.byWeight ? 'per kg' : 'printed'}</span></label>
               <input name="mrp" type="number" min="0" step="0.01" value="${existing && existing.mrp ? existing.mrp : ''}" placeholder="0 = none" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
             </div>
+            <div ${existing?.byWeight ? 'style="display:none"' : ''}>
+              <label class="block font-semibold mb-1">Weight (g) <span class="font-normal text-slate-500">for delivery${existing && existing.wtEst ? ' · estimated' : ''}</span></label>
+              <input name="wt" type="number" min="0" step="1" value="${existing && existing.wt ? existing.wt : ''}" placeholder="e.g. 500" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
             <div>
               <label class="block font-semibold mb-1">Default Price (${state.platform.currency})</label>
               <input name="defaultPrice" type="number" min="0" step="0.01" required value="${existing ? existing.defaultPrice : 50}" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
@@ -3231,6 +3340,7 @@
         existing.unit = String(fd.get('unit')).trim();
         existing.defaultPrice = round2(fd.get('defaultPrice'));
         existing.mrp = round2(fd.get('mrp')) || 0;
+        { const w = Math.round(Number(fd.get('wt')) || 0); if (w && w !== existing.wt) { existing.wt = w; delete existing.wtEst; } }
         existing.costPrice = round2(fd.get('costPrice'));
         existing.stock = Number(fd.get('stock')) || 0;
         existing.icon = String(fd.get('icon')).trim() || '🛍️';
@@ -3245,6 +3355,7 @@
           unit: String(fd.get('unit')).trim(),
           defaultPrice: round2(fd.get('defaultPrice')),
           mrp: round2(fd.get('mrp')) || 0,
+          wt: Math.round(Number(fd.get('wt')) || 0) || undefined,
           costPrice: round2(fd.get('costPrice')),
           stock: Number(fd.get('stock')) || 0,
           icon: String(fd.get('icon')).trim() || '🛍️',
@@ -3988,6 +4099,7 @@
     ['masters', '📦', 'Products (names, details, category)', d => d.store && d.store.masters],
     ['categories', '🗂️', 'Categories', d => d.store && d.store.categories],
     ['combos', '🎁', 'Combo offers', d => d.store && d.store.combos],
+    ['flash', '⚡', 'Flash Sale', d => ((d.store && d.store.settings) || {}).flash],
     ['charges', '💰', 'Charges & discounts', d => { const s = (d.store && d.store.settings) || {}; return ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'discountSlabs'].map(k => s[k]); }],
     ['ads', '📢', 'Ads (banners)', d => ((d.store && d.store.settings) || {}).ads],
     ['notify', '🔔', 'Notifications & automatic messages', d => { const s = (d.store && d.store.settings) || {}; return [s.notices, s.autoMsgs]; }],
@@ -4077,6 +4189,12 @@
       ${publishBoxHtml('these charges')}
       <form id="chForm" class="space-y-5">
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          ${(() => { const w = st.wtDelivery || WT_DEF; return `<div class="flex items-center justify-between gap-2 mb-2"><div><div class="font-bold text-slate-900">⚖️ Delivery charge by order weight</div><div class="text-xs text-slate-500">One charge for the whole order, chosen by its total weight — heavier orders pay less (not multiplied by kg). Below ${w.minKg || 1} kg counts as ${w.minKg || 1} kg. “Free delivery above” below still makes it FREE. Set each product's weight in Products → Edit → Weight.</div></div>
+            <label class="flex items-center gap-2 text-sm font-semibold shrink-0"><input type="checkbox" name="wtOn" class="w-5 h-5" ${st.wtDelivery && st.wtDelivery.on !== false ? 'checked' : ''}> On</label></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${[0, 1, 2, 3].map(i => { const sl = (w.slabs || [])[i] || { upto: '', rate: '' }; return `<div class="p-2 rounded-xl border border-slate-200"><label class="block text-[11px] text-slate-500">${i < 3 ? 'Below (kg)' : 'Above that'}</label>${i < 3 ? `<input name="wtUp${i}" type="number" min="0" step="0.5" value="${sl.upto || ''}" class="w-full border rounded-lg px-2 py-1.5 text-sm mb-1" />` : '<div class="h-[34px] text-xs text-slate-500 flex items-center">any weight</div>'}<label class="block text-[11px] text-slate-500">₹ for the order</label><input name="wtRate${i}" type="number" min="0" step="0.5" value="${sl.rate ?? ''}" class="w-full border rounded-lg px-2 py-1.5 text-sm" /></div>`; }).join('')}</div>
+            <label class="mt-2 inline-flex items-center gap-2 text-xs">Minimum weight charged <input name="wtMin" type="number" min="0" step="0.5" value="${w.minKg ?? 1}" class="w-20 border rounded-lg px-2 py-1 text-sm" /> kg</label>`; })()}
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div><div class="font-bold text-slate-900">💰 All charges</div><div class="text-xs text-slate-500">Delivery charges and your own charges in one list. Choose <strong>Free</strong> to show “FREE” on the customer's bill. Tick <strong>On</strong> to use a charge.</div></div>
             <button type="button" id="chAdd" class="px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold">+ Add charge</button>
@@ -4111,11 +4229,55 @@
       const fd = new FormData(e.target), num = k => Math.max(0, Number(fd.get(k)) || 0);
       Object.assign(st, { freeDeliveryAbove: num('freeDeliveryAbove'), deliveryCharge: num('deliveryCharge'), smallOrderLimit: num('smallOrderLimit'), smallOrderCharge: num('smallOrderCharge'), deliveryType: fd.get('deliveryType') === 'free' ? 'free' : 'flat', smallOrderType: fd.get('smallOrderType') === 'free' ? 'free' : 'flat' });
       st.extraCharges = collect();
+      { const sl = [0, 1, 2, 3].map(i => ({ upto: i < 3 ? Number(fd.get('wtUp' + i)) || 0 : 0, rate: Number(fd.get('wtRate' + i)) })).filter((x, i) => fd.get('wtRate' + i) !== '' && (i === 3 || x.upto > 0));
+        st.wtDelivery = { on: !!fd.get('wtOn'), minKg: Number(fd.get('wtMin')) || 0, slabs: sl.length ? sl : WT_DEF.slabs }; }
       saveState(); showToast('Charges saved — open Update Manager to show them to customers'); renderAdminCharges(el);
     });
   }
 
   // ---------------- COMBO OFFERS (shown to customers from the 🎁 Combo button) ----------------
+  // ===== Flash Sale: up to 9 picked products on the home page (3 per screen); timer restarts every midnight (IST) =====
+  function renderAdminFlash(el) {
+    const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+    st.flash = st.flash || { on: true, items: [] };
+    const F = st.flash; F.items = Array.isArray(F.items) ? F.items : [];
+    const prod = id => state.products.find(p => p.id === id);
+    const priceOf = id => Number(((st.products || {})[id] || {}).price) || 0;
+    const wasOf = p => { const pr = priceOf(p.id), m = Number(p.mrp) || 0, r = retailPrice(st, pr); return m > pr ? m : (r > pr ? r : 0); };
+    const row = (p, i) => { const pr = priceOf(p.id), w = wasOf(p); return `<div class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-xl">
+        <span class="w-6 text-center text-xs font-bold text-slate-500">${i + 1}</span>
+        <div class="w-11 h-11 shrink-0 rounded-lg overflow-hidden bg-slate-50">${photoHtml(p, 'w-full h-full object-contain', true)}</div>
+        <div class="flex-1 min-w-0"><div class="text-sm font-semibold truncate">${esc(p.name)}</div><div class="text-xs text-slate-500">${formatMoney(pr)}${w ? ` · <s>${formatMoney(w)}</s> · <b class="text-rose-600">${Math.round((w - pr) / w * 100)}% OFF</b>` : ' · <span class="text-amber-600">no MRP — no % shown</span>'}</div></div>
+        <button data-fl-up="${i}" class="w-8 h-8 rounded-lg border text-sm" ${i ? '' : 'disabled'}>↑</button>
+        <button data-fl-dn="${i}" class="w-8 h-8 rounded-lg border text-sm" ${i < F.items.length - 1 ? '' : 'disabled'}>↓</button>
+        <button data-fl-del="${i}" class="w-8 h-8 rounded-lg border border-rose-200 text-rose-600 text-sm">✕</button></div>`; };
+    const q = (ui.flQ || '').trim().toLowerCase();
+    const res = q ? state.products.filter(p => !F.items.includes(p.id) && priceOf(p.id) > 0 && (String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase() === q)).slice(0, 20) : [];
+    el.innerHTML = `<div class="max-w-3xl space-y-4">
+      <div class="bg-white rounded-2xl border p-4">
+        <div class="flex items-center justify-between gap-3"><div><h2 class="text-lg font-bold">⚡ Flash Sale</h2><p class="text-xs text-slate-500">Shows on the home page above Bestsellers, 3 cards per screen. The timer counts down to midnight and restarts by itself every 24 hours.</p></div>
+        <label class="flex items-center gap-2 text-sm font-semibold"><input id="flOn" type="checkbox" class="w-5 h-5" ${F.on !== false ? 'checked' : ''}> Show</label></div>
+        <p class="mt-2 text-xs text-slate-500">Price shown = the product's normal price. Crossed price = its MRP (or retail price if no MRP). To give a bigger flash discount, lower the product's price in Products.</p>
+      </div>
+      <div class="bg-white rounded-2xl border p-4 space-y-2">
+        <div class="flex items-center justify-between"><h3 class="font-bold">Products (${F.items.length}/9)</h3>${F.items.length ? '<button id="flClear" class="text-xs text-rose-600">Remove all</button>' : ''}</div>
+        ${F.items.map(prod).filter(Boolean).map(row).join('') || '<div class="text-sm text-slate-500">No products yet — add below.</div>'}
+      </div>
+      ${F.items.length < 9 ? `<div class="bg-white rounded-2xl border p-4 space-y-2"><h3 class="font-bold">Add product</h3>
+        <input id="flQ" value="${esc(ui.flQ || '')}" placeholder="Search product name or code…" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        ${res.map(p => `<button data-fl-add="${esc(p.id)}" class="w-full flex items-center gap-2 p-2 border rounded-xl text-left hover:bg-violet-50"><div class="w-9 h-9 shrink-0 rounded-lg overflow-hidden bg-slate-50">${photoHtml(p, 'w-full h-full object-contain', true)}</div><span class="flex-1 text-sm truncate">${esc(p.name)}</span><span class="text-xs text-slate-500">${formatMoney(priceOf(p.id))}</span><span class="text-violet-700 font-bold">+</span></button>`).join('')}
+      </div>` : ''}
+      <p class="text-xs text-slate-500">Changes are saved here. Publish from 🔄 Update Manager to show them on the live site.</p>
+    </div>`;
+    const re = () => { saveState(); renderAdminFlash(el); };
+    el.querySelector('#flOn').addEventListener('change', e => { F.on = e.target.checked; re(); });
+    el.querySelectorAll('[data-fl-del]').forEach(b => b.addEventListener('click', () => { F.items.splice(+b.dataset.flDel, 1); re(); }));
+    el.querySelectorAll('[data-fl-up]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.flUp; [F.items[i - 1], F.items[i]] = [F.items[i], F.items[i - 1]]; re(); }));
+    el.querySelectorAll('[data-fl-dn]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.flDn; [F.items[i + 1], F.items[i]] = [F.items[i], F.items[i + 1]]; re(); }));
+    el.querySelectorAll('[data-fl-add]').forEach(b => b.addEventListener('click', () => { if (F.items.length < 9) F.items.push(b.dataset.flAdd); ui.flQ = ''; re(); }));
+    const c = el.querySelector('#flClear'); if (c) c.addEventListener('click', () => { if (confirm('Remove all flash sale products?')) { F.items = []; re(); } });
+    const qi = el.querySelector('#flQ'); if (qi) qi.addEventListener('input', () => { ui.flQ = qi.value; clearTimeout(ui.__flq); ui.__flq = setTimeout(() => { renderAdminFlash(el); const n = el.querySelector('#flQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
+  }
   function renderAdminCombos(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.combos = st.combos || [];
@@ -5062,6 +5224,7 @@
   const SF_LAYERS = [
     [() => !!document.getElementById('orderDone'), () => { document.getElementById('orderDone')?.remove(); Object.assign(ui, { sfCartOpen: false, sfPayOpen: false, sfCategory: 'all', sfSearch: '', sfSearchOpen: false }); }],
     [() => !!document.getElementById('appInstallBar'), () => document.getElementById('appInstallBar')?.remove()],
+    [() => !!(ui.sfAboutOpen && ui.sfAboutSec), () => { ui.sfAboutSec = null; }],
     [() => !!ui.sfAboutOpen, () => { ui.sfAboutOpen = false; }],
     [() => !!ui.sfLocOpen, () => { ui.sfLocOpen = false; }],
     [() => !!ui.sfSidebarOpen, () => { ui.sfSidebarOpen = false; }],
@@ -5238,6 +5401,22 @@
         <div class="zc-size mt-1">${size}</div>
       </div>`;
     };
+    // Flash Sale card (home page)
+    const fcard = p => {
+      const key = cartKey(p.id, 0), inCart = cart[key] || 0, canBuy = p.available && p.stock > 0;
+      const m = mrpOf(p, 0), r = retailPrice(store, p.price), was = m > p.price ? m : (r > p.price ? r : 0);
+      const off = was ? Math.round((was - p.price) / was * 100) : 0;
+      const btn = !canBuy ? `<span class="fs-add fs-dis">${t('outStock')}</span>`
+        : inCart ? `<div class="fs-add fs-qty"><button data-cart-dec="${esc(key)}" class="btn-cart-dec" aria-label="Less">−</button><span>${inCart}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc" aria-label="More">+</button></div>`
+        : `<button data-cart-add="${esc(key)}" class="btn-cart-add fs-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.3"/></svg>${L('Add', 'சேர்')}</button>`;
+      return `<div class="fs-card snap-start">
+        ${off ? `<span class="fs-rib">${off}%<small>OFF</small></span>` : ''}
+        <div class="fs-name line-clamp-2">${esc(pName(p))}</div>
+        <div class="fs-mid"><div class="fs-img">${photoHtml(p, 'w-full h-full object-contain')}</div>
+          <div class="fs-pr"><span class="fs-unit">${esc(ui.lang === 'ta' && p.unit === '1 pack / pc' ? '1 பாக்கெட்' : (p.unit === '1 pack / pc' ? '1 pack' : p.unit || ''))}</span>${was ? `<s>${formatMoney(was)}</s>` : ''}<b>${formatMoney(p.price)}</b></div></div>
+        ${btn}
+      </div>`;
+    };
     // Related products: same categories first, photos first, not already in the cart
     const inCartIds = new Set(Object.keys(cart).map(k => parseCartKey(k).pid));
     const related = (cats, n, exclude = new Set()) => (ui.__allCat || [])
@@ -5281,7 +5460,7 @@
               ${langSwitchHtml()}
               ${(() => { let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {} const ini = String(me.customerName || '').trim().charAt(0).toUpperCase();
                 const dot = unreadNotices(store).length ? `<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-white">${unreadNotices(store).length}</span>` : '';
-                return `<button id="btnSfProfile" class="relative w-11 h-11 rounded-full shadow-sm" aria-label="${L('My account', 'என் கணக்கு')}"><span class="block w-full h-full rounded-full overflow-hidden"><img src="${PROFILE_IMG}" alt="" class="w-full h-full object-cover"></span>${dot}</button>`; })()}
+                return `<button id="btnSfProfileTop" class="hidden md:block relative w-11 h-11 rounded-full shadow-sm" aria-label="${L('My account', 'என் கணக்கு')}"><span class="block w-full h-full rounded-full overflow-hidden"><img src="${PROFILE_IMG}" alt="" class="w-full h-full object-cover"></span>${dot}</button>`; })()}
               <button id="btnOpenCart" class="hidden md:flex relative px-3.5 h-11 rounded-full text-white text-xs font-bold items-center gap-1.5 shadow-sm" style="background:${esc(store.brandColor)}">
                 ${svgIcon('bag', 'w-4 h-4')}${t('cart')} <span class="px-1.5 py-0.5 rounded-full bg-white/25 text-[11px]">${cartCount}</span>
               </button>
@@ -5352,9 +5531,8 @@
           const best = catsWith.filter(c => pics(c).length).sort((a, b) => pics(b).length - pics(a).length || (byCat[b.id].length - byCat[a.id].length)).slice(0, 6);
           const offers = [
             store.wholesaleMode ? [svgIcon('bag', 'w-6 h-6'), L('All prices are wholesale', 'எல்லா விலையும் மொத்த விலை'), L('Lowest rates in Erode', 'ஈரோட்டில் குறைந்த விலை')] : null,
-            [svgIcon('receipt', 'w-6 h-6'), L('No extra charges', 'கூடுதல் கட்டணம் இல்லை'), L('On orders above ', 'ஆர்டர் ') + formatMoney(store.freeDeliveryAbove) + L('', '-க்கு மேல்')],
-            ...(store.discountSlabs || []).filter(x => x.pct > 0).map(x => ['<span class="text-lg font-black">%</span>', L(`Extra ${x.pct}% OFF`, `கூடுதல் ${x.pct}% தள்ளுபடி`), L('On orders above ', 'ஆர்டர் ') + formatMoney(x.min) + L('', '-க்கு மேல்')]),
-            store.zoneName ? [catIcon({ id: 'cat-17' }, 'w-6 h-6'), L('Door delivery in ', '') + esc(store.zoneName) + L('', '-ல் வீட்டு டெலிவரி'), L('Courier for other places', 'மற்ற இடங்களுக்கு கொரியர்')] : null
+            Number(store.freeDeliveryAbove) > 0 ? [svgIcon('receipt', 'w-6 h-6'), L('FREE delivery', 'இலவச டெலிவரி'), L('On orders above ', 'ஆர்டர் ') + formatMoney(store.freeDeliveryAbove) + L('', '-க்கு மேல்')] : null,
+            Number(store.smallOrderLimit) > 0 && Number(store.deliveryCharge) > 0 ? [svgIcon('receipt', 'w-6 h-6'), L(`Delivery just ${formatMoney(store.deliveryCharge)}`, `டெலிவரி ${formatMoney(store.deliveryCharge)} மட்டும்`), L('On orders above ', 'ஆர்டர் ') + formatMoney(store.smallOrderLimit) + L('', '-க்கு மேல்')] : null
           ].filter(Boolean);
           const groups = [
             [L('Grocery & Kitchen', 'மளிகை & சமையலறை'), ['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6', 'cat-7', 'cat-8', 'cat-9', 'cat-27', 'cat-21', 'cat-22']],
@@ -5390,6 +5568,21 @@
               </div>`).join('')}
             </div>
           </section>
+          ${(() => {
+            const F = store.flash; if (!F || F.on === false || !Array.isArray(F.items)) return '';
+            const list = F.items.map(id => (ui.__allCat || []).find(p => p.id === id)).filter(p => p && p.price > 0).slice(0, 9);
+            if (!list.length) return '';
+            const pages = Math.ceil(list.length / 3), tl = flashLeft();
+            return `<section class="fs-wrap" data-cz="sections">
+              <div class="fs-head">
+                <div class="fs-title"><svg class="fs-bolt" viewBox="0 0 24 24"><path d="M13.5 1.5 4 14h6.5L9 22.5 20 9.5h-6.8z" fill="url(#fsg)"/><defs><linearGradient id="fsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe259"/><stop offset="1" stop-color="#ffa000"/></linearGradient></defs></svg><span>Flash <em>Sale</em></span></div>
+                <div class="fs-timer"><svg viewBox="0 0 24 24" fill="none" stroke="#ffd23f" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M19 5.5l1.5 1.5"/></svg><span class="fs-ends">${L('Ends In', 'முடிவு')}</span>
+                  <span class="fs-box"><b id="fsH">${tl[0]}</b><i>${L('Hrs', 'மணி')}</i></span><span class="fs-col">:</span><span class="fs-box"><b id="fsM">${tl[1]}</b><i>${L('Min', 'நிமி')}</i></span><span class="fs-col">:</span><span class="fs-box"><b id="fsS">${tl[2]}</b><i>${L('Sec', 'வினா')}</i></span></div>
+              </div>
+              <div id="sfFlash" class="fs-row no-scrollbar">${list.map(fcard).join('')}</div>
+              ${pages > 1 ? `<div id="sfFlashDots" class="fs-dots">${Array.from({ length: pages }, (_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('')}</div>` : ''}
+            </section>`;
+          })()}
           <section data-cz="bestsellers" class="px-4 pt-5 pb-2" style="background:#efe6ff">
             <h2 class="text-xl font-extrabold text-slate-900 mb-3">${L('Bestsellers', 'அதிகம் விற்பவை')}</h2>
             <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
@@ -5524,11 +5717,6 @@
               <div class="flex-1 min-w-0 text-[12px] leading-snug text-slate-600"><b class="block text-slate-900 text-[13px]">${Lx('Get the Sathya Stores app', 'Sathya Stores ஆப்')}</b>${Lx('Free — opens like an app from your home screen', 'இலவசம் — முகப்புத் திரையில் ஆப் போல திறக்கும்')}</div>
               <button type="button" id="sfProfApp" class="shrink-0 px-3 py-2 rounded-xl text-white text-xs font-bold" style="background:#e9335b">${Lx('Install', 'நிறுவு')}</button>
             </div>` : ''}
-            <button type="button" data-sf-about class="mt-3 w-full rounded-2xl border border-violet-200 bg-white p-3 flex items-center gap-3 text-left">
-              <span class="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center text-xl">ℹ️</span>
-              <span class="flex-1 min-w-0 text-[12px] leading-snug text-slate-600"><b class="block text-slate-900 text-[13px]">${Lx('About Sathya Stores', 'Sathya Stores பற்றி')}</b>${Lx('Policies, delivery, refunds & contact', 'கொள்கைகள், டெலிவரி, ரீஃபண்ட், தொடர்பு')}</span>
-              <span class="text-violet-700 text-xl">›</span>
-            </button>
             <div class="space-y-2.5 mt-3">
               <input name="customerName" value="${esc(me.customerName || '')}" placeholder="${L('Your name', 'உங்கள் பெயர்')}" class="${inp}" />
               <input name="phone" inputmode="numeric" maxlength="10" value="${esc(me.phone || '')}" placeholder="${L('Mobile number (10 digits)', 'மொபைல் எண் (10 இலக்கம்)')}" class="${inp}" />
@@ -5546,6 +5734,9 @@
             </div>
             <button data-cz="mainbtn" class="mt-4 w-full py-3.5 rounded-2xl text-white font-bold" style="background:linear-gradient(180deg,#5b21b6,#3f1683)">${L('Save', 'சேமி')}</button>
             <button type="button" id="sfProfOrders" class="mt-2 w-full py-3 rounded-2xl border border-slate-300 bg-white font-bold text-slate-800 flex items-center justify-center gap-2">${svgIcon('receipt', 'w-4 h-4')}${t('myOrders')}</button>
+            <div class="mt-4 bg-white rounded-2xl border border-violet-100 overflow-hidden">
+              ${[['who', 'ℹ️', L('About us', 'எங்களைப் பற்றி')], ['how', '🛒', L('How to order', 'எப்படி ஆர்டர் செய்வது')], ['delivery', '🚚', L('Delivery & charges', 'டெலிவரி & கட்டணம்')], ['returns', '🔄', L('Returns & refunds', 'திருப்பி அனுப்புதல்')], ['terms', '📜', L('Terms & Conditions', 'விதிமுறைகள் & நிபந்தனைகள்')], ['privacy', '🔒', L('Privacy Policy', 'தனியுரிமைக் கொள்கை')], ['contact', '📞', L('Contact us', 'தொடர்புக்கு')]].map((x, n) => `<button type="button" data-sf-about-sec="${x[0]}" class="ab-row w-full flex items-center gap-3 px-3.5 py-3 text-left border-b border-slate-100 last:border-0" style="--i:${n}"><span class="ab-ri" style="width:34px;height:34px;font-size:17px;border-radius:11px">${x[1]}</span><span class="flex-1 font-semibold text-[14px] text-slate-900">${x[2]}</span><span class="text-violet-700 text-lg">›</span></button>`).join('')}
+            </div>
             ${(() => { const ns = liveNotices(store).slice(0, 10), un = new Set(unreadNotices(store).map(n => n.id)); if (!ns.length) return '';
               setTimeout(() => markNoticesRead(store), 0);
               return `<div class="mt-4"><div class="text-xs font-bold text-slate-600 mb-2">🔔 ${L('Offers & notifications', 'சலுகைகள் & அறிவிப்புகள்')}</div><div class="space-y-2">${ns.map(n => `<button type="button" data-notice="${esc(n.id)}" class="w-full text-left rounded-2xl border ${un.has(n.id) ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'} p-3"><span class="flex items-center gap-1.5 text-[14px] font-bold text-slate-900">${un.has(n.id) ? '<span class="w-2 h-2 rounded-full bg-rose-500"></span>' : ''}${esc(n.title)}</span><span class="block text-[12px] text-slate-600">${esc(n.body || '')}</span></button>`).join('')}</div></div>`; })()}
@@ -5579,12 +5770,18 @@
         </div>` : ''}
 
       <!-- Bottom navigation (phones) -->
-      <nav data-cz="bottomnav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-3 pb-[env(safe-area-inset-bottom)] ${ui.sfCartOpen ? 'hidden' : ''}">
+      <nav data-cz="bottomnav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)] ${ui.sfCartOpen ? 'hidden' : ''}">
         ${[
           ['home', L('Home', 'முகப்பு'), '<path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/>', !ui.sfCartOpen && ui.sfCategory === 'all' && !q],
           ['cats', L('Categories', 'வகைகள்'), '<circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/>', ui.sfSidebarOpen],
-          ['cart', t('cart'), '<path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>', ui.sfCartOpen]
-        ].map(([k, label, path, on]) => `<button data-bnav="${k}" class="relative flex flex-col items-center gap-0.5 pt-2 pb-2 ${on ? 'text-slate-900' : 'text-slate-500'}">
+          ['cart', t('cart'), '<path d="M5 8h14l-1 12a1.5 1.5 0 0 1-1.5 1.4h-9A1.5 1.5 0 0 1 6 20L5 8Z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>', ui.sfCartOpen],
+          ['profile', L('Profile', 'சுயவிவரம்'), '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>', ui.sfProfileOpen]
+        ].map(([k, label, path, on]) => k === 'profile' ? `<button id="btnSfProfile" data-bnav="profile" class="relative flex flex-col items-center gap-0.5 pt-2 pb-2 ${on ? 'text-slate-900' : 'text-slate-500'}">
+          ${on ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-[3px] rounded-b bg-slate-900"></span>' : ''}
+          <span class="block w-6 h-6"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg></span>
+          <span class="text-[11px] ${on ? 'font-bold' : ''}">${label}</span>
+          ${unreadNotices(store).length ? `<span class="absolute top-1 right-[calc(50%-20px)] min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">${unreadNotices(store).length}</span>` : ''}
+        </button>` : `<button data-bnav="${k}" class="relative flex flex-col items-center gap-0.5 pt-2 pb-2 ${on ? 'text-slate-900' : 'text-slate-500'}">
           ${on ? '<span class="absolute top-0 left-1/2 -translate-x-1/2 w-12 h-[3px] rounded-b bg-slate-900"></span>' : ''}
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="${on && k === 'home' ? '#facc15' : 'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${path}</svg>
           <span class="text-[11px] ${on ? 'font-bold' : ''}">${label}</span>
@@ -5605,26 +5802,78 @@
           ['🔒', L('Privacy', 'தனியுரிமை'), L('Your name, phone number and address are used only to deliver your order. They are saved on your own phone and sent to us on WhatsApp — we never share or sell them.', 'உங்கள் பெயர், போன் எண், முகவரி ஆகியவை டெலிவரிக்கு மட்டுமே பயன்படுத்தப்படும். அவை உங்கள் போனிலேயே சேமிக்கப்பட்டு WhatsApp மூலம் எங்களுக்கு வரும் — யாருக்கும் பகிரவோ விற்கவோ மாட்டோம்.')],
           ['🖼️', L('Product images', 'பொருள் படங்கள்'), L('Some product images are for illustration purposes only. The actual product, packaging, brand or colour may differ slightly from the picture.', 'சில பொருள் படங்கள் விளக்கத்திற்காக (கற்பனைக்காக) மட்டுமே. உண்மையான பொருள், பேக்கிங், பிராண்ட் அல்லது நிறம் படத்திலிருந்து சற்று மாறுபடலாம்.')]
         ];
+        const W = wtCfg(store), free = Number(store.freeDeliveryAbove || 0);
+        const slabTxt = W ? W.slabs.slice().sort((a, b) => (a.upto || 1e9) - (b.upto || 1e9)).map((x, k, a) => { const from = k ? a[k - 1].upto : 0; return `<tr><td class="py-1.5 pr-3">${x.upto ? `${from || W.minKg || 1} – ${round2(x.upto - 0.01)} kg` : L(`${from} kg & above`, `${from} kg & மேல்`)}</td><td class="py-1.5 font-bold text-violet-800">${formatMoney(x.rate)}</td></tr>`; }).join('') : '';
+        const sol = Number(store.smallOrderLimit) || 0, dc = Number(store.deliveryCharge) || 0, sc = Number(store.smallOrderCharge) || 0;
+        const row = (a, b, g) => `<tr><td class="py-1.5 pr-3">${a}</td><td class="py-1.5 font-bold ${g ? 'text-emerald-700' : 'text-violet-800'}">${b}</td></tr>`;
+        const zoneRule = `<p>${L(`<b>Inside ${zone}</b> (about ${km} km) we deliver to your door:`, `<b>${zone}-க்குள்</b> (சுமார் ${km} கி.மீ.) வீட்டுக்கே டெலிவரி:`)}</p><table class="w-full text-[13px] my-1">${sol && sc ? row(L(`Order below ${formatMoney(sol)}`, `${formatMoney(sol)}-க்கு கீழ் ஆர்டர்`), formatMoney(sc)) : ''}${dc ? row(sol ? `${formatMoney(sol)} – ${formatMoney(free - 1)}` : L(`Below ${formatMoney(free)}`, `${formatMoney(free)}-க்கு கீழ்`), formatMoney(dc)) : ''}${free ? row(L(`${formatMoney(free)} and above`, `${formatMoney(free)} & மேல்`), L('FREE', 'இலவசம்'), 1) : ''}</table>`;
+        const delBody = zoneRule + (W ? `<p class="pt-2">${L(`<b>Outside ${zone}</b>, the delivery charge is one amount for the whole order, based on its total weight — the heavier the order, the lower the charge.`, `<b>${zone}-க்கு வெளியே</b>, டெலிவரி கட்டணம் முழு ஆர்டருக்கும் ஒரே தொகை, மொத்த எடையைப் பொறுத்தது — எடை கூடக் கூட கட்டணம் குறையும்.`)}</p><table class="w-full text-[13px] my-1">${slabTxt}</table><p class="text-[12px] text-slate-500">${L(`Orders under ${W.minKg || 1} kg are charged as ${W.minKg || 1} kg.`, `${W.minKg || 1} kg-க்கு குறைவான ஆர்டர் ${W.minKg || 1} kg-ஆக கணக்கிடப்படும்.`)}</p>` : `<p>${L('Outside our delivery area we send by courier, and the courier charge is told to you on WhatsApp before dispatch.', 'டெலிவரி பகுதிக்கு வெளியே கொரியர் மூலம் அனுப்புவோம்; கொரியர் கட்டணத்தை அனுப்பும் முன் WhatsApp-ல் தெரிவிப்போம்.')}</p>`);
+        const steps = arr => `<ol class="space-y-2">${arr.map((x, k) => `<li class="flex gap-3"><span class="shrink-0 w-6 h-6 rounded-full bg-violet-700 text-white text-[12px] font-bold flex items-center justify-center">${k + 1}</span><span>${x}</span></li>`).join('')}</ol>`;
+        const list = arr => `<ul class="space-y-2">${arr.map(x => `<li class="flex gap-2"><span class="text-violet-700 font-bold">•</span><span>${x}</span></li>`).join('')}</ul>`;
+        const SECS = [
+          ['who', '🏪', L('Who we are', 'நாங்கள் யார்'), L('Our shop and what we sell', 'எங்கள் கடை, பொருட்கள்'), `<p>${L(`${esc(store.name)} is a wholesale grocery shop in ${zone}. We sell rice, dals, oils, spices, snacks, drinks and household items at wholesale prices — now you can order from your phone and get it delivered to your door.`, `${esc(store.name)} ${zone}-ல் உள்ள மொத்த விலை மளிகைக் கடை. அரிசி, பருப்பு, எண்ணெய், மசாலா, ஸ்நாக்ஸ், பானங்கள், வீட்டு உபயோகப் பொருட்கள் அனைத்தும் மொத்த விலையில் — இப்போது போனிலேயே ஆர்டர் செய்து வீட்டுக்கே பெறலாம்.`)}</p>`],
+          ['how', '🛒', L('How to order', 'எப்படி ஆர்டர் செய்வது'), L('Step by step, in 1 minute', 'படிப்படியாக, 1 நிமிடத்தில்'), steps([
+            L('Search by name or tap the 🎤 mic and say the product. Or browse by category.', 'பெயர் தேடுங்கள் அல்லது 🎤 மைக்கை அழுத்தி பொருள் பெயரைச் சொல்லுங்கள். அல்லது வகை வாரியாகப் பாருங்கள்.'),
+            L('Tap ADD. For loose items, choose the weight first.', 'ADD அழுத்துங்கள். லூஸ் பொருட்களுக்கு முதலில் எடையைத் தேர்ந்தெடுங்கள்.'),
+            L('Open the cart, check items, bill and delivery charge.', 'கார்ட்டைத் திறந்து பொருட்கள், பில், டெலிவரி கட்டணத்தைச் சரிபாருங்கள்.'),
+            L('Enter your name, phone and address once — the app remembers it.', 'பெயர், போன், முகவரியை ஒருமுறை கொடுங்கள் — ஆப் நினைவில் வைக்கும்.'),
+            L('Choose UPI or Cash on Delivery and tap Proceed. Your order goes to us on WhatsApp.', 'UPI அல்லது Cash on Delivery தேர்ந்தெடுத்து Proceed அழுத்துங்கள். ஆர்டர் WhatsApp-ல் எங்களுக்கு வரும்.'),
+            L('We confirm on WhatsApp and deliver to your door.', 'WhatsApp-ல் உறுதிசெய்து வீட்டுக்கே டெலிவரி செய்வோம்.')])],
+          ['delivery', '🚚', pol[0][1], L('Area, weight-based charges', 'பகுதி, எடைக்கேற்ற கட்டணம்'), delBody],
+          ['pay', '💳', pol[1][1], L('UPI and Cash on Delivery', 'UPI, Cash on Delivery'), `<p>${pol[1][2]}</p>`],
+          ['change', '✏️', pol[2][1], L('Before packing', 'பேக் செய்யும் முன்'), `<p>${pol[2][2]}</p>`],
+          ['returns', '🔄', pol[3][1], L('Damaged or wrong items', 'சேதமான / தவறான பொருள்'), `<p>${pol[3][2]}</p>`],
+          ['refunds', '💰', pol[4][1], L('Back to the same UPI', 'அதே UPI-க்கு'), `<p>${pol[4][2]}</p>`],
+          ['prices', '🏷️', pol[5][1], L('MRP, offers, Flash Sale', 'MRP, சலுகைகள், Flash Sale'), `<p>${pol[5][2]}</p>${list([
+            L('The crossed price on a product is its printed MRP, or our usual retail price when there is no MRP.', 'பொருளில் அடிக்கப்பட்ட விலை அதன் MRP; MRP இல்லையெனில் எங்கள் வழக்கமான சில்லறை விலை.'),
+            L('GST is included in all prices. Your bill shows the GST split.', 'எல்லா விலையிலும் GST சேர்க்கப்பட்டுள்ளது. பில்லில் GST விவரம் காட்டப்படும்.'),
+            L('Combo and Flash Sale offers are for a limited stock and can change or end at any time.', 'காம்போ, Flash Sale சலுகைகள் குறைந்த ஸ்டாக்கிற்கு மட்டும்; எப்போது வேண்டுமானாலும் மாறலாம் அல்லது முடியலாம்.')])}`],
+          ['images', '🖼️', pol[7][1], L('Pictures are for reference', 'படங்கள் குறிப்புக்காக'), `<p>${pol[7][2]}</p>`],
+          ['terms', '📜', L('Terms & Conditions', 'விதிமுறைகள் & நிபந்தனைகள்'), L('Please read before ordering', 'ஆர்டர் செய்யும் முன் படியுங்கள்'), list([
+            L(`By placing an order on this app or website you agree to these terms. ${esc(store.name)} may update them from time to time.`, `இந்த ஆப் / இணையதளத்தில் ஆர்டர் செய்வதன் மூலம் இந்த விதிமுறைகளை ஏற்கிறீர்கள். ${esc(store.name)} இவற்றை அவ்வப்போது மாற்றலாம்.`),
+            L('An order is confirmed only after we accept it on WhatsApp. We may cancel an order if an item is out of stock, the address cannot be reached, or the price shown was a clear mistake — any UPI payment for it is refunded.', 'WhatsApp-ல் நாங்கள் ஏற்றுக்கொண்ட பிறகே ஆர்டர் உறுதியாகும். பொருள் ஸ்டாக் இல்லாவிட்டால், முகவரியை அடைய முடியாவிட்டால், அல்லது விலை தெளிவான தவறாக இருந்தால் ஆர்டரை ரத்து செய்யலாம் — UPI பணம் திருப்பி அளிக்கப்படும்.'),
+            L('Quantities may be limited for wholesale and offer items.', 'மொத்த விலை மற்றும் சலுகைப் பொருட்களுக்கு அளவு வரம்பு இருக்கலாம்.'),
+            L('Loose items are weighed at the shop; the final weight can differ slightly and the bill is adjusted.', 'லூஸ் பொருட்கள் கடையில் எடை போடப்படும்; இறுதி எடை சற்று மாறலாம், பில் அதற்கேற்ப சரிசெய்யப்படும்.'),
+            L('Please check items at delivery. Report damaged, spoiled or wrong items the same day with a photo.', 'டெலிவரியின்போது பொருட்களைச் சரிபாருங்கள். சேதமான / கெட்ட / தவறான பொருளை அதே நாளில் படத்துடன் தெரிவியுங்கள்.'),
+            L('Someone must be available to receive the order. For Cash on Delivery, please keep the exact amount ready.', 'ஆர்டரைப் பெற யாராவது இருக்க வேண்டும். Cash on Delivery-க்கு சரியான தொகையைத் தயாராக வையுங்கள்.'),
+            L('Do not misuse the app or place fake orders. We may stop service to numbers that do.', 'ஆப்பைத் தவறாகப் பயன்படுத்தவோ போலி ஆர்டர் செய்யவோ கூடாது. அப்படிச் செய்யும் எண்களுக்குச் சேவை நிறுத்தப்படலாம்.'),
+            L(`Any dispute is subject to the courts of ${zone}.`, `எந்தப் பிரச்சினையும் ${zone} நீதிமன்ற எல்லைக்கு உட்பட்டது.`)])],
+          ['privacy', '🔒', pol[6][1], L('Your data stays safe', 'உங்கள் தகவல் பாதுகாப்பு'), `<p>${pol[6][2]}</p>${list([
+            L('We collect only what is needed to deliver: name, phone, address and, if you tap “Detect my location”, your GPS location.', 'டெலிவரிக்குத் தேவையானதை மட்டும் பெறுகிறோம்: பெயர், போன், முகவரி; “Detect my location” அழுத்தினால் உங்கள் GPS இருப்பிடம்.'),
+            L('Your details are stored on your own phone. Your order is sent to us on WhatsApp.', 'உங்கள் விவரங்கள் உங்கள் போனிலேயே சேமிக்கப்படும். ஆர்டர் WhatsApp மூலம் எங்களுக்கு அனுப்பப்படும்.'),
+            L('If you turn on notifications, we send order updates and offers. You can turn them off anytime in your phone settings.', 'அறிவிப்புகளை ஆன் செய்தால், ஆர்டர் தகவல்களும் சலுகைகளும் அனுப்புவோம். போன் செட்டிங்ஸில் எப்போது வேண்டுமானாலும் அணைக்கலாம்.'),
+            L('We never sell or share your details with anyone for advertising.', 'உங்கள் விவரங்களை விளம்பரத்துக்காக யாருக்கும் விற்கவோ பகிரவோ மாட்டோம்.'),
+            L('To delete your saved details, clear them in “My account” or clear this app’s data on your phone. To remove your past orders from our records, message us on WhatsApp.', 'சேமித்த விவரங்களை நீக்க “My account”-ல் அழிக்கலாம் அல்லது போனில் இந்த ஆப்பின் data-வை clear செய்யலாம். எங்கள் பதிவிலிருந்து பழைய ஆர்டர்களை நீக்க WhatsApp-ல் சொல்லுங்கள்.')])}`],
+          ['app', '📱', L('Using the app', 'ஆப் பயன்படுத்துவது'), L('Install, language, notifications', 'நிறுவல், மொழி, அறிவிப்பு'), list([
+            L('Install: tap “Install” in My account, or Chrome menu ⋮ → “Install app”. No Play Store needed.', 'நிறுவ: My account-ல் “Install” அழுத்துங்கள், அல்லது Chrome மெனு ⋮ → “Install app”. Play Store தேவையில்லை.'),
+            L('Language: tap EN / தமிழ் at the top to switch.', 'மொழி: மேலே உள்ள EN / தமிழ் அழுத்தி மாற்றலாம்.'),
+            L('Voice search: tap 🎤 and speak in Tamil or English.', 'குரல் தேடல்: 🎤 அழுத்தி தமிழிலோ ஆங்கிலத்திலோ பேசுங்கள்.'),
+            L('My Orders in My account shows your past orders — tap one to order again.', 'My account-ல் உள்ள My Orders-ல் பழைய ஆர்டர்கள் தெரியும் — மீண்டும் ஆர்டர் செய்யலாம்.'),
+            L('If something looks old, close the app fully and open it again to get the latest prices.', 'ஏதாவது பழையதாகத் தெரிந்தால், ஆப்பை முழுவதும் மூடித் திறந்தால் புதிய விலைகள் வரும்.')])],
+          ['contact', '📞', L('Contact us', 'தொடர்புக்கு'), L('Call, WhatsApp, address', 'அழைப்பு, WhatsApp, முகவரி'), `${store.address ? `<div>📍 ${esc(store.address)}</div>` : ''}
+              ${wa ? `<div>📞 ${L('Call / WhatsApp', 'அழைப்பு / WhatsApp')}: <a class="font-bold text-violet-800" href="tel:+${esc(waNumber(wa))}">${esc(wa)}</a></div>` : ''}
+              ${wa ? `<a href="https://wa.me/${esc(waNumber(wa))}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white font-extrabold" style="background:#16a34a">💬 ${L('Chat with us on WhatsApp', 'WhatsApp-ல் பேசுங்கள்')}</a>` : ''}`]
+        ];
+        const cur = SECS.find(x => x[0] === ui.sfAboutSec);
         return `<div id="sfAbout" class="fixed inset-0 z-[62] overflow-y-auto" style="background:#efe6ff">
           <div class="sticky top-0 z-10 flex items-center gap-3 px-3 py-3 text-white" style="background:linear-gradient(135deg,#25094d,#3f1683 55%,#5124a3)">
             <button id="sfAboutClose" type="button" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-2xl" aria-label="Back">‹</button>
-            <div class="text-lg font-extrabold">${L('About us', 'எங்களைப் பற்றி')}</div>
+            <div class="text-lg font-extrabold">${cur ? cur[2] : L('About us', 'எங்களைப் பற்றி')}</div>
           </div>
-          <div class="max-w-2xl mx-auto p-3 pb-16 space-y-3">
-            <div class="rounded-3xl p-5 text-white text-center shadow" style="background:linear-gradient(135deg,#3f1683,#6d28d9)">
-              <img src="icon-192.png" alt="" class="w-16 h-16 rounded-2xl mx-auto shadow-lg" />
+          ${cur ? `<div class="ab-page max-w-2xl mx-auto p-3 pb-16">
+            <div class="bg-white rounded-3xl p-5 shadow-sm"><div class="ab-ico">${cur[1]}</div><h2 class="mt-3 text-[20px] font-extrabold text-slate-900">${cur[2]}</h2><div class="mt-3 text-[14px] leading-relaxed text-slate-700 space-y-2">${cur[4]}</div></div>
+            ${(() => { const k = SECS.indexOf(cur), nx = SECS[k + 1]; return nx ? `<button type="button" data-ab-sec="${nx[0]}" class="ab-next mt-3 w-full flex items-center gap-3 p-4 bg-white rounded-2xl shadow-sm text-left"><span class="text-xl">${nx[1]}</span><span class="flex-1"><span class="block text-[11px] text-slate-500">${L('Next', 'அடுத்து')}</span><span class="font-bold text-slate-900">${nx[2]}</span></span><span class="text-violet-700 text-xl">›</span></button>` : ''; })()}
+          </div>` : `<div class="max-w-2xl mx-auto p-3 pb-16">
+            <div class="ab-hero rounded-3xl p-5 text-white text-center shadow" style="background:linear-gradient(135deg,#3f1683,#6d28d9)">
+              <img src="icon-192.png?v=3" alt="" class="ab-logo w-20 h-20 rounded-full mx-auto shadow-lg" />
               <div class="mt-2 text-2xl font-extrabold">${esc(store.name)}</div>
               <div class="text-sm opacity-90">${L('Wholesale groceries', 'மொத்த விலை மளிகை')} · ${zone}</div>
             </div>
-            ${card('🏪', L('Who we are', 'நாங்கள் யார்'), `<p>${L(`${esc(store.name)} is a wholesale grocery shop in ${zone}. We sell rice, dals, oils, spices, snacks, drinks and household items at wholesale prices — now you can order from your phone and get it delivered to your door.`, `${esc(store.name)} ${zone}-ல் உள்ள ஒரு மொத்த விலை மளிகைக் கடை. அரிசி, பருப்பு, எண்ணெய், மசாலா, ஸ்நாக்ஸ், பானங்கள், வீட்டு உபயோகப் பொருட்கள் அனைத்தையும் மொத்த விலையில் விற்கிறோம் — இப்போது போனிலேயே ஆர்டர் செய்து வீட்டுக்கே பெறலாம்.`)}</p>`)}
-            ${card('📞', L('Contact us', 'தொடர்புக்கு'), `
-              ${store.address ? `<div>📍 ${esc(store.address)}</div>` : ''}
-              ${wa ? `<div>📞 ${L('Call / WhatsApp', 'அழைப்பு / WhatsApp')}: <a class="font-bold text-violet-800" href="tel:+${esc(waNumber(wa))}">${esc(wa)}</a></div>` : ''}
-              ${wa ? `<a href="https://wa.me/${esc(waNumber(wa))}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white font-extrabold" style="background:#16a34a">💬 ${L('Chat with us on WhatsApp', 'WhatsApp-ல் பேசுங்கள்')}</a>` : ''}`)}
-            <h2 class="pt-2 px-1 text-[17px] font-extrabold text-slate-900">${L('Our policies', 'எங்கள் கொள்கைகள்')}</h2>
-            ${pol.map(p => card(p[0], p[1], `<p>${p[2]}</p>`)).join('')}
-            <p class="pt-2 text-center text-[11px] text-slate-500">© ${new Date().getFullYear()} ${esc(store.name)}. ${L('Policies may be updated from time to time.', 'கொள்கைகள் அவ்வப்போது புதுப்பிக்கப்படலாம்.')}</p>
-          </div>
+            <div class="mt-3 bg-white rounded-3xl shadow-sm overflow-hidden">
+              ${SECS.map((x, k) => `<button type="button" data-ab-sec="${x[0]}" class="ab-row w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-slate-100 last:border-0" style="--i:${k}"><span class="ab-ri">${x[1]}</span><span class="flex-1 min-w-0"><span class="block font-bold text-[15px] text-slate-900">${x[2]}</span><span class="block text-[12px] text-slate-500 truncate">${x[3]}</span></span><span class="text-violet-700 text-xl">›</span></button>`).join('')}
+            </div>
+            <p class="pt-3 text-center text-[11px] text-slate-500">© ${new Date().getFullYear()} ${esc(store.name)}. ${L('Policies may be updated from time to time.', 'கொள்கைகள் அவ்வப்போது புதுப்பிக்கப்படலாம்.')}</p>
+          </div>`}
         </div>`;
       })() : ''}
       ${ui.sfComboOpen && !ui.sfComboView ? (() => {
@@ -5850,7 +6099,7 @@
 
     document.getElementById('btnOpenCart')?.addEventListener('click', () => { ui.sfCartOpen = true; renderStorefront(); });
     document.getElementById('btnCustomerOrders')?.addEventListener('click', () => openCustomerOrdersModal(store));
-    document.getElementById('btnSfProfile')?.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); });
+    ['btnSfProfile', 'btnSfProfileTop'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfProfileOpen = true; renderStorefront(); }));
     // "Offers for you" cards slide every 3 s, ad banners every 2 s; both pause while the customer touches them
     const autoSlide = (id, ms, dotsId) => {
       clearInterval(window['__slide_' + id]);
@@ -5870,6 +6119,21 @@
     };
     autoSlide('sfOffers', 3000);
     autoSlide('sfAds', 2000, 'sfAdDots');
+    (() => { // Flash Sale: page of 3 slides every 4 s, dots follow; timer ticks every second
+      const box = document.getElementById('sfFlash'); clearInterval(window.__fsSlide);
+      if (box) {
+        let hold = 0; ['touchstart', 'mousedown', 'wheel'].forEach(ev => box.addEventListener(ev, () => { hold = Date.now(); }, { passive: true }));
+        const dots = () => { const d = document.getElementById('sfFlashDots'); if (!d) return; const k = Math.round(box.scrollLeft / Math.max(1, box.clientWidth)); [...d.children].forEach((s, i) => s.className = i === k ? 'on' : ''); };
+        box.addEventListener('scroll', () => { clearTimeout(box.__dt); box.__dt = setTimeout(dots, 80); }, { passive: true });
+        if (box.scrollWidth > box.clientWidth + 4) window.__fsSlide = setInterval(() => {
+          if (!document.body.contains(box)) { clearInterval(window.__fsSlide); return; }
+          if (Date.now() - hold < 5000 || document.hidden) return;
+          const atEnd = box.scrollLeft + box.clientWidth >= box.scrollWidth - 4;
+          box.scrollTo({ left: atEnd ? 0 : box.scrollLeft + box.clientWidth + 8, behavior: 'smooth' });
+        }, 4000);
+      }
+      if (!window.__fsTick) window.__fsTick = setInterval(() => { const h = document.getElementById('fsH'); if (!h) return; const v = flashLeft(); h.textContent = v[0]; document.getElementById('fsM').textContent = v[1]; document.getElementById('fsS').textContent = v[2]; }, 1000);
+    })();
     document.querySelectorAll('[data-ad-combo]').forEach(b => b.addEventListener('click', () => { setTimeout(() => { ui.sfComboOpen = true; renderStorefront(); }, 0); }));
     // offer notifications published by the owner
     if (!IS_ADMIN_LINK()) { checkNotices(store); if (!IS_PREVIEW) runAutoMsgs(store); if (!window.__ntTick) window.__ntTick = setInterval(() => { const s2 = state.stores.find(x => x.id === LIVE_CONFIG.storeId); if (s2 && ui.mode === 'storefront') checkNotices(s2); }, 60000); }
@@ -5904,7 +6168,8 @@
       document.body.appendChild(saved);
       await new Promise(r => setTimeout(r, 1300));
       saved.style.transition = 'opacity .3s'; saved.style.opacity = '0'; setTimeout(() => saved.remove(), 320);
-      const form = e.target, icon = document.getElementById('btnSfProfile');
+      document.body.classList.remove('nav-down');
+      const form = e.target, icon = (document.getElementById('btnSfProfile')?.offsetParent ? document.getElementById('btnSfProfile') : document.getElementById('btnSfProfileTop'));
       const done = () => {
         ui.sfProfileOpen = false; renderStorefront();
         document.getElementById('btnSfProfile')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
@@ -5964,8 +6229,10 @@
       } else maybeAskNotify();
     }
     document.getElementById('btnSfCombo')?.addEventListener('click', () => { ui.sfComboOpen = true; renderStorefront(); });
+    document.querySelectorAll('[data-sf-about-sec]').forEach(b => b.addEventListener('click', () => { ui.sfProfileOpen = false; ui.sfAboutOpen = true; ui.sfAboutSec = b.dataset.sfAboutSec === 'who' ? null : b.dataset.sfAboutSec; renderStorefront(); document.getElementById('sfAbout')?.scrollTo(0, 0); }));
     document.querySelectorAll('[data-sf-about]').forEach(b => b.addEventListener('click', () => { ui.sfProfileOpen = false; ui.sfAboutOpen = true; renderStorefront(); }));
-    document.getElementById('sfAboutClose')?.addEventListener('click', () => { ui.sfAboutOpen = false; renderStorefront(); });
+    document.getElementById('sfAboutClose')?.addEventListener('click', () => { if (ui.sfAboutSec) ui.sfAboutSec = null; else ui.sfAboutOpen = false; renderStorefront(); document.getElementById('sfAbout')?.scrollTo(0, 0); });
+    root.querySelectorAll('[data-ab-sec]').forEach(b => b.addEventListener('click', () => { ui.sfAboutSec = b.dataset.abSec; renderStorefront(); document.getElementById('sfAbout')?.scrollTo(0, 0); }));
     root.querySelectorAll('[data-cmb-sec]').forEach(b => b.addEventListener('click', () => { ui.sfCmbSec = b.dataset.cmbSec; renderStorefront(); }));
     root.querySelectorAll('[data-cmb-soon]').forEach(b => b.addEventListener('click', () => showToast(ui.lang === 'ta' ? 'இந்த காம்போ விரைவில் வரும் 🔒' : 'This combo is coming soon 🔒', 'info')));
     root.querySelectorAll('[data-cmb-open]').forEach(b => b.addEventListener('click', () => { ui.sfComboView = b.dataset.cmbOpen; ui.__cmbGal = 0; renderStorefront(); }));
@@ -6011,6 +6278,7 @@
       else if (k === 'orders') openCustomerOrdersModal(store);
       else if (k === 'cats') { ui.sfCartOpen = false; ui.sfSearch = ''; ui.sfSearchOpen = false; ui.sfCategory = ui.sfCategory === 'all' ? '__all' : ui.sfCategory; renderStorefront(); window.scrollTo(0, 0); }
       else if (k === 'cart') { ui.sfCartOpen = true; renderStorefront(); }
+      else if (k === 'profile') { ui.sfProfileOpen = true; renderStorefront(); }
     }));
     document.getElementById('btnSfLoc')?.addEventListener('click', () => { ui.sfLocOpen = true; renderStorefront(); });
     ['sfLocBackdrop', 'sfLocClose', 'sfLocDone'].forEach(id => document.getElementById(id)?.addEventListener('click', () => { ui.sfLocOpen = false; renderStorefront(); }));
@@ -6067,9 +6335,22 @@
       if (top.__f === folded) return; top.__f = folded;
       top.style.maxHeight = folded ? '0px' : '140px'; top.style.opacity = folded ? '0' : '1';
       if (sr) sr.style.marginTop = folded ? '0px' : '';
+      top.closest('header')?.classList.toggle('hdr-mini', folded);
     };
     foldHeader();
     if (!window.__sfFoldBound) { window.__sfFoldBound = true; window.addEventListener('scroll', () => foldHeader(), { passive: true }); }
+    if (!window.__navDirBound) { window.__navDirBound = true;
+      const last = new WeakMap();
+      document.addEventListener('scroll', e => {
+        const el = e.target === document ? document.scrollingElement : e.target; if (!el || el.scrollHeight - el.clientHeight < 40) return;
+        if (el.closest && el.closest('.no-scrollbar, .fs-row, #sfAds')) return; // sideways sliders
+        const y = el.scrollTop, p = last.has(el) ? last.get(el) : y; last.set(el, y);
+        const d = y - p; if (Math.abs(d) < 6) return;
+        if (d > 0 && y > 60) document.body.classList.add('nav-down');
+        else if (d < 0) document.body.classList.remove('nav-down');
+      }, { capture: true, passive: true });
+    }
+    if (window.scrollY < 20) document.body.classList.remove('nav-down');
     if (ui.sfCartOpen) bindCartDrawerEvents(store, cart);
   }
 
@@ -6138,11 +6419,13 @@
   }
 
   function chargeSummaryHtml(store, T) {
+    const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     return `
       <div class="flex justify-between text-slate-600"><span>${t('subtotal')}</span><span class="font-semibold">${formatMoney(T.subtotal)}</span></div>
       ${T.discount ? `<div class="flex justify-between text-emerald-700"><span>${t('discount', T.discountPct)}</span><span class="font-semibold">−${formatMoney(T.discount)}</span></div>` : ''}
-      <div class="flex justify-between text-slate-600"><span>${T.charge ? t('addCharge', formatMoney(store.freeDeliveryAbove)) : t('addCharges')}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : T.chargeFree ? L('FREE', 'இலவசம்') : t('none')}</span></div>
+      ${T.wt ? `<div class="flex justify-between text-slate-600"><span>${L('Delivery', 'டெலிவரி')} <span class="text-[11px] text-slate-500">(${T.wt.kg} kg)</span></span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : L('FREE', 'இலவசம்')}</span></div><div class="text-[11px] leading-snug p-2 rounded-lg bg-violet-50 border border-violet-100 text-slate-700"><div>Order weight <b style="color:#dc2626">▲</b> → Delivery charge <b style="color:#16a34a">▼</b></div><div>ஆர்டர் எடை <b style="color:#dc2626">▲</b> → டெலிவரி கட்டணம் <b style="color:#16a34a">▼</b></div>${T.wt.next && !T.wt.free ? `<div class="mt-1 font-semibold text-emerald-700">${L(`Add ${T.wt.next.kg} kg more → delivery only ${formatMoney(T.wt.next.rate)}`, `இன்னும் ${T.wt.next.kg} kg சேர்த்தால் → டெலிவரி ${formatMoney(T.wt.next.rate)} மட்டும்`)}</div>` : ''}</div>` : `<div class="flex justify-between text-slate-600"><span>${L('Delivery', 'டெலிவரி')}${T.charge ? ` <span class="text-[11px] text-slate-500">(${L('order below', 'ஆர்டர்')} ${formatMoney(store.smallOrderLimit && T.subtotal < Number(store.smallOrderLimit) ? store.smallOrderLimit : store.freeDeliveryAbove)}${L('', '-க்கு கீழ்')})</span>` : ''}</span><span class="font-semibold ${T.charge ? '' : 'text-emerald-700'}">${T.charge ? formatMoney(T.charge) : L('FREE', 'இலவசம்')}</span></div>`}
       ${(T.extras || []).map(x => `<div class="flex justify-between text-slate-600"><span>${esc(x.name)}</span><span class="font-semibold ${x.free ? 'text-emerald-700' : ''}">${x.free ? L('FREE', 'இலவசம்') : formatMoney(x.amount)}</span></div>`).join('')}
+      ${[[L('Packaging fee', 'பேக்கிங் கட்டணம்'), /pack/i], [L('Platform fee', 'தளக் கட்டணம்'), /platform/i]].filter(([, rx]) => !(T.extras || []).some(x => rx.test(x.name))).map(([n]) => `<div class="flex justify-between text-slate-600"><span>${n}</span><span class="font-semibold text-emerald-700">${L('FREE', 'இலவசம்')}</span></div>`).join('')}
       ${T.courier ? `<div class="flex justify-between text-amber-800"><span>${t('courierCharges', esc(store.zoneName))}</span><span class="font-semibold">${t('storeInform')}</span></div>` : ''}
       ${T.needForFree > 0 && T.entries.length && ((+store.deliveryCharge || 0) + (+store.smallOrderCharge || 0) + (store.extraCharges || []).filter(c => c.active !== false).reduce((a, c) => a + (+c.amount || 0), 0)) > 0 ? `<div class="text-[11px] p-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200">${t('addMore', formatMoney(T.needForFree), formatMoney(store.freeDeliveryAbove))}</div>` : ''}
       ${T.nextSlab && T.entries.length ? `<div class="text-[11px] p-2 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200">${t('slabMore', formatMoney(round2(T.nextSlab.min - T.subtotal)), T.nextSlab.pct)}</div>` : ''}
