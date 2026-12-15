@@ -6777,7 +6777,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // keep the scroll position of open sheets/pages when the screen re-draws (GST ▾, + / − in the cart, etc.)
-  { const _rsf = renderStorefront; renderStorefront = function () { const keep = {}; ['sfCartScroll', 'sfAbout', 'sfProfPage', 'sfComboList'].forEach(id => { const e = document.getElementById(id); if (e) keep[id] = e.scrollTop; }); const out = _rsf.apply(this, arguments); Object.entries(keep).forEach(([id, y]) => { const e = document.getElementById(id); if (e && y) e.scrollTop = y; }); return out; }; }
+  { const _rsf = renderStorefront; renderStorefront = function () { if (!ui.sfCartOpen) { ui.sfPayApp = null; ui.sfPayOpen = false; } const keep = {}; ['sfCartScroll', 'sfAbout', 'sfProfPage', 'sfComboList'].forEach(id => { const e = document.getElementById(id); if (e) keep[id] = e.scrollTop; }); const out = _rsf.apply(this, arguments); Object.entries(keep).forEach(([id, y]) => { const e = document.getElementById(id); if (e && y) e.scrollTop = y; }); return out; }; }
   // small "Back to top" pill: shows after scrolling down a good way (home and category pages), sits just under the header
   function sfBackTopSync(y) {
     let b = document.getElementById('sfBackTop');
@@ -6863,7 +6863,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.15-3';
+  const APP_BUILD = '2026.12.15-5';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -6885,7 +6885,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (IS_ADMIN_LINK() || ui.sfUpdateAvail) return;
     fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(tx => {
       const m = tx && tx.match(/const APP_BUILD = '([^']+)'/);
-      if (m && m[1] !== APP_BUILD) { ui.sfUpdateAvail = true; document.body.classList.add('upd-avail'); if (ui.sfProfilePage || ui.sfAboutOpen) renderStorefront(); }
+      if (m && m[1] !== APP_BUILD) { ui.sfUpdateAvail = true; document.body.classList.add('upd-avail'); if (ui.sfProfilePage || ui.sfAboutOpen) renderStorefront(); showUpdatePopup(m[1]); }
     }).catch(() => {});
   }
   function keepRowItemInView(row, el) {
@@ -6933,13 +6933,14 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     try { if (sessionStorage.getItem('sathya_upd_later') === nb) return; } catch {}
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
     const w = document.createElement('div'); w.id = 'updPop'; w.className = 'fixed inset-0 z-[120] flex items-center justify-center p-6';
-    w.innerHTML = `<div class="absolute inset-0 bg-[#1c0030]/60"></div><div class="relative w-full max-w-[340px] bg-white rounded-3xl p-6 text-center shadow-2xl" style="animation:sfSheetUp .3s cubic-bezier(.2,.9,.3,1)">
-      <img src="icon-192.png?v=4" alt="" class="w-20 h-20 rounded-full mx-auto shadow-lg" />
-      <div class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-[12px] font-extrabold"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>${L('Update available', 'புதிய அப்டேட்')}</div>
-      <div class="mt-2 text-[19px] font-extrabold text-slate-900">${L('A new version of the app is ready', 'ஆப்பின் புதிய பதிப்பு தயார்')}</div>
+    w.innerHTML = `<div class="absolute inset-0 bg-[#1c0030]/60"></div><div class="relative w-full max-w-[340px] rounded-[26px] p-6 text-center shadow-2xl overflow-hidden" style="animation:sfSheetUp .3s cubic-bezier(.2,.9,.3,1);background:linear-gradient(180deg,#fff 0%,#f8eefd 100%);border:2px solid #f5c542">
+      <span class="absolute -top-10 -left-10 -right-10 h-24 rounded-[50%]" style="background:linear-gradient(90deg,#4f0377,#8e1cc4);border-bottom:4px solid #f5c542"></span>
+      <img src="icon-192.png?v=4" alt="" class="relative w-20 h-20 rounded-full mx-auto shadow-lg ring-4 ring-white" />
+      <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-100 text-violet-800 text-[12.5px] font-extrabold"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>${L('Update available', 'புதிய அப்டேட்')}</div>
+      <div class="mt-2 text-[20px] font-black text-[#33024d]">${L('A new version of the app is ready', 'ஆப்பின் புதிய பதிப்பு தயார்')}</div>
       <div class="mt-1 text-[13px] text-slate-500">${L('Update now to get the latest features and prices.', 'சமீபத்திய வசதிகள், விலைகளுக்கு இப்போதே அப்டேட் செய்யுங்கள்.')}</div>
-      <button type="button" id="updNow" class="mt-5 w-full py-3.5 rounded-2xl text-white font-extrabold" style="background:linear-gradient(180deg,#6b0aa3,#3a0262)">${L('Update now', 'இப்போது அப்டேட்')}</button>
-      <button type="button" id="updLater" class="mt-2 w-full py-3 rounded-2xl border border-slate-300 font-bold text-slate-700">${L('Do it later', 'பிறகு செய்கிறேன்')}</button></div>`;
+      <button type="button" id="updNow" class="ck-pay mt-5 w-full h-[54px] text-[18px]"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>${L('Update Now', 'இப்போது அப்டேட்')}</button>
+      <button type="button" id="updLater" class="mt-2.5 w-full h-[50px] rounded-full border-2 border-violet-300 bg-white font-extrabold text-violet-800">${L("I'll do it later", 'பிறகு செய்கிறேன்')}</button></div>`;
     document.body.appendChild(w);
     w.querySelector('#updNow').onclick = () => { w.remove(); applyAppUpdate(); };
     w.querySelector('#updLater').onclick = () => { try { sessionStorage.setItem('sathya_upd_later', nb); } catch {} w.remove(); };
@@ -7165,8 +7166,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               const sv = cartSavings(store, entries), apSel = PAY_APPS.find(a => a.id === ui.sfPayApp);
               return `<div class="flex items-center gap-2">
               <div class="shrink-0 leading-tight pr-1"><div class="text-[11.5px] font-bold text-slate-600">${L('Total Amount', 'மொத்தத் தொகை')}</div><div class="text-[20px] font-black text-slate-900">${formatMoney(T.total)}</div></div>
-              ${sv > 0 ? `<div class="shrink-0 leading-tight px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-[11px] font-bold text-emerald-700">${L('You Save', 'சேமிப்பு')}</div><div class="text-[15px] font-black text-emerald-700">${formatMoney(sv)}</div></div>` : ''}
-              <button id="btnProceedCheckout" data-cz="mainbtn" class="ck-pay flex-1 min-w-0"><span class="whitespace-nowrap overflow-hidden text-ellipsis">${!ui.sfPayApp ? L('Select Payment', 'பணம் செலுத்தும் முறை') : ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்த')}</span> <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+              ${apSel ? `<button type="button" data-ck-pay-change class="shrink-0 max-w-[110px] flex items-center gap-1.5 pl-1.5 pr-2 py-1.5 rounded-xl bg-violet-50 border border-violet-200 text-left"><span class="w-8 h-8 shrink-0 rounded-lg bg-white flex items-center justify-center overflow-hidden">${apSel.id === 'cod' ? '<span class="text-lg">💵</span>' : payLogo(apSel, 'w-7 h-7')}</span><span class="min-w-0 leading-tight"><span class="block text-[12.5px] font-extrabold text-slate-900 truncate">${esc(apSel.id === 'cod' ? L('Cash', 'கேஷ்') : apSel.name)}</span><span class="block text-[10.5px] font-bold text-violet-700">${L('Change', 'மாற்று')} ›</span></span></button>` : sv > 0 ? `<div class="shrink-0 leading-tight px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-[11px] font-bold text-emerald-700">${L('You Save', 'சேமிப்பு')}</div><div class="text-[15px] font-black text-emerald-700">${formatMoney(sv)}</div></div>` : ''}
+              <button id="btnProceedCheckout" data-cz="mainbtn" class="ck-pay flex-1 min-w-0" style="font-size:clamp(13px,3.9vw,16px);padding:0 8px;gap:4px"><span class="whitespace-nowrap overflow-hidden text-ellipsis">${!ui.sfPayApp ? L('Select Payment', 'பணம் செலுத்தும் முறை') : ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்த')}</span> <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>`;
             })()}
           </div>
@@ -7226,11 +7227,10 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     document.getElementById('btnPayBack')?.addEventListener('click', () => { ui.sfPayOpen = false; renderStorefront(); });
     document.querySelectorAll('[data-pay-app]').forEach(b => b.addEventListener('click', () => {
       ui.sfPayApp = b.dataset.payApp; ui.sfPayOpen = false;
-      try { localStorage.setItem('sathya_pay_app', ui.sfPayApp); } catch {}
       renderStorefront();
     }));
     document.getElementById('btnProceedCheckout')?.addEventListener('click', () => { if (!ui.sfPayApp) { ui.sfPayOpen = true; renderStorefront(); return; } quickCheckout(store, cart); });
-    document.querySelector('[data-ck-pay-change]')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
+    document.querySelectorAll('[data-ck-pay-change]').forEach(b => b.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); }));
     document.getElementById('btnPayNow')?.addEventListener('click', () => { if (!ui.sfPayApp) { showToast(L('Choose a payment method', 'பணம் செலுத்தும் முறையைத் தேர்வு செய்யுங்கள்'), 'error'); return; } ui.sfPayOpen = false; quickCheckout(store, cart); });
   }
 
@@ -7564,7 +7564,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     { id: 'otherupi', name: 'Other UPI apps', ta: 'மற்ற UPI ஆப்கள்', pkg: '', note: 'Any other UPI app on your phone', noteTa: 'உங்கள் போனில் உள்ள வேறு UPI ஆப்' },
     { id: 'cod', name: 'Cash on delivery', ta: 'கேஷ் ஆன் டெலிவரி', pkg: '', note: 'Pay cash when your order arrives', noteTa: 'பொருள் வந்ததும் பணம் கொடுக்கவும்' }
   ];
-  try { const sv = localStorage.getItem('sathya_pay_app'); if (sv && PAY_APPS.some(a => a.id === sv)) ui.sfPayApp = sv; } catch {}
+  try { localStorage.removeItem('sathya_pay_app'); } catch {}
   const PAY_MARKS = {
     phonepe: ['#5f259f', '<svg viewBox="0 0 40 40" class="w-[70%] h-[70%]"><text x="20" y="29" text-anchor="middle" font-size="26" font-weight="800" fill="#fff" font-family="Noto Sans Devanagari,system-ui,sans-serif">पे</text></svg>'],
     paytm: ['linear-gradient(#fff 0 52%,#002e6e 52%)', '<svg viewBox="0 0 40 40" class="w-full h-full"><circle cx="20" cy="17" r="13" fill="#fff"/><text x="20" y="20.5" text-anchor="middle" font-size="9.5" font-weight="900" font-family="Arial Black,system-ui,sans-serif"><tspan fill="#002e6e">Pay</tspan><tspan fill="#00baf2">tm</tspan></text></svg>'],
