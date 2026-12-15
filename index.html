@@ -6878,7 +6878,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.15-7';
+  const APP_BUILD = '2026.12.15-8';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -7495,6 +7495,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (ui.sfPayApp === 'cod' && computeTotals(store, cart, ui.sfLocation).inZone === false) { ui.sfPayApp = null; ui.sfPayOpen = true; renderStorefront(); showToast(ui.lang === 'ta' ? 'ஈரோட்டுக்கு வெளியே கேஷ் ஆன் டெலிவரி இல்லை — UPI தேர்வு செய்யவும்' : 'Cash on delivery is only inside Erode — please choose UPI', 'error'); return; }
     const method = ui.sfPayApp === 'cod' ? 'Cash' : 'UPI';
     if (method === 'UPI' && !store.upiId) { ui.sfPayOpen = true; renderStorefront(); showToast(ui.lang === 'ta' ? 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யவும்' : 'UPI is not available now — please choose cash on delivery', 'error'); return; }
+    ui.__payAppUsed = ui.sfPayApp; // createOrder closes the cart, which clears the picked app
     const order = createOrder(store, cart, d, method);
     renderStorefront();
     if (method === 'Cash') { showOrderConfirmed(store, order, { noAutoWa: true }); goWhatsApp(store, order); return; }
@@ -7508,7 +7509,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     try { sessionStorage.removeItem('sathya_pending_wa'); localStorage.removeItem('sathya_pending_wa'); } catch {}
     const order = state.orders.find(o => o.id === id); if (!order) return;
     const store = state.stores.find(s => s.id === order.storeId) || state.stores[0];
-    const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
+    const app = PAY_APPS.find(a => a.id === ui.__payAppUsed);
     order.paymentStatus = 'Awaiting UPI payment' + (app && app.id !== 'otherupi' ? ' (' + app.name + ')' : '') + ' — shop will confirm';
     saveState();
     showOrderConfirmed(store, order, { noAutoWa: true });
@@ -7537,7 +7538,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const finish = ok => { order.paymentStatus = ok ? 'Payment successful' : 'Payment pending'; saveState(); after(); };
     if (PAYMENT_GATEWAY.ready && typeof PAYMENT_GATEWAY.start === 'function') {
       try { PAYMENT_GATEWAY.start(store, order, ok => finish(!!ok)); } catch { finish(false); }
-    } else if (isPhone() && ui.sfPayApp && ui.sfPayApp !== 'cod' && (store.upiId || LIVE_CONFIG.upiQr)) {
+    } else if (isPhone() && ui.__payAppUsed && ui.__payAppUsed !== 'cod' && (store.upiId || LIVE_CONFIG.upiQr)) {
       // no gateway yet: open the UPI app the customer chose (Other UPI = phone shows every UPI app); on return the order shows + goes on WhatsApp
       order.paymentStatus = 'Awaiting UPI payment'; saveState();
       try { sessionStorage.setItem('sathya_pending_wa', order.id); localStorage.setItem('sathya_pending_wa', order.id + '|' + Date.now()); } catch {}
@@ -7611,7 +7612,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     return `<span class="${cls} shrink-0 ${m[2] ? 'rounded-full' : 'rounded-[10px]'} flex items-center justify-center overflow-hidden ${m[0] === '#fff' ? 'border border-slate-200' : ''}" style="background:${m[0]}">${m[1]}</span>`; };
   function upiAppLink(store, order) {
     const base = upiLink(store, order);
-    const app = PAY_APPS.find(a => a.id === ui.sfPayApp);
+    const app = PAY_APPS.find(a => a.id === (ui.sfPayApp || ui.__payAppUsed));
     if (app && app.pkg && /Android/i.test(navigator.userAgent)) return `intent://pay?${base.split('?')[1]}#Intent;scheme=upi;package=${app.pkg};end`;
     // iPhone: open the chosen app by its own link; "Other UPI apps" shows every UPI app on the phone
     const IOS = { gpay: 'tez://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'bhim://pay?' };
