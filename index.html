@@ -384,6 +384,8 @@
 .ck-dot{width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #dcc2f0;color:#7b0fb0;display:flex;align-items:center;justify-content:center}.ck-dot svg{width:22px;height:22px}
 .ck-step.on .ck-dot{background:linear-gradient(180deg,#8e1cc4,#530677);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(83,6,119,.35)}
 .ck-sl{font-size:12.5px;color:#6b5a7a;font-weight:600}.ck-step.on .ck-sl{color:#4f0377;font-weight:800}
+.ck-step.done .ck-dot{background:linear-gradient(180deg,#22c55e,#15803d)}
+.ck-step.done + .ck-line{background:#22c55e}
 .ck-line{flex:1;height:3px;margin-top:20px;border-radius:3px;background:#e6cff5}.ck-step.on + .ck-line:has(+ .ck-step.on){background:linear-gradient(90deg,#8e1cc4,#530677)}
 .ck-qty{display:flex;align-items:center;height:36px;border-radius:999px;background:#f3e3fc;color:#4f0377;font-weight:900}.ck-qty button{width:34px;height:36px;font-size:20px;line-height:1}.ck-qty span{min-width:18px;text-align:center;font-size:16px}
 .ck-pay{height:54px;border-radius:999px;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;background:linear-gradient(180deg,#8e1cc4,#4f0377);box-shadow:0 6px 16px rgba(79,3,119,.35),inset 0 -2px 0 rgba(0,0,0,.15);border:2px solid #f5c542}
@@ -2121,6 +2123,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       ['overview', '📊', 'Overview'],
       ['whatsapp', '💬', 'WhatsApp Orders'],
       ['field', '🧭', 'Sathya Field'],
+      ['customers', '👥', 'Customers'],
       ['combos', '🎁', 'Combo Offers'],
       ['flash', '⚡', 'Flash Sale'],
       ['charges', '💰', 'Charges'],
@@ -2210,6 +2213,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else if (ui.adminTab === 'whatsapp') renderAdminWhatsApp(content);
     else if (ui.adminTab === 'combos') renderAdminCombos(content);
     else if (ui.adminTab === 'flash') renderAdminFlash(content);
+    else if (ui.adminTab === 'customers') renderAdminCustomers(content);
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
@@ -4441,6 +4445,32 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
 
   // ---------------- COMBO OFFERS (shown to customers from the 🎁 Combo button) ----------------
   // ===== Flash Sale: up to 9 picked products on the home page (3 per screen); timer restarts every midnight (IST) =====
+  function renderAdminCustomers(el) {
+    const f = fieldCfg(), list = ui.custList || null, q = (ui.custQ || '').trim().toLowerCase();
+    const rows = (list || []).filter(c => !q || [c.name, c.phone, c.address, c.city, c.pincode].join(' ').toLowerCase().includes(q)).sort((a, b) => String(b.lastUpdated).localeCompare(String(a.lastUpdated)));
+    el.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div><h2 class="text-xl font-bold">👥 Customers</h2><p class="text-xs text-slate-500">Name, phone and address saved by customers on the website — from the “Customers” tab of your Staff Google Sheet. No order details.</p></div>
+        <div class="flex gap-2"><button id="custLoad" class="px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">${list ? '↻ Refresh' : 'Load customers'}</button>${list && list.length ? '<button id="custCsv" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-bold">⬇ Excel (CSV)</button>' : ''}</div>
+      </div>
+      ${!f.apiUrl ? `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">First set up the Google Web app URL in <b>Sathya Field → Setup</b>. Customers are saved in the same Google Sheet.</div>` : ''}
+      ${f.apiUrl && !fieldKey() ? `<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">Type your admin key once in <b>Sathya Field → Setup</b> on this device, then come back here.</div>` : ''}
+      ${ui.custErr ? `<div class="mt-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">${esc(ui.custErr)}</div>` : ''}
+      ${list ? `<div class="flex flex-wrap items-center gap-3 mb-3"><input id="custQ" value="${esc(ui.custQ || '')}" placeholder="Search name, phone, area, pincode" class="flex-1 min-w-[200px] border border-slate-300 rounded-lg px-3 py-2 text-sm"><span class="text-sm text-slate-600"><b>${rows.length}</b> of ${list.length} customers</span></div>
+      <div class="bg-white rounded-xl border overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs text-slate-500"><tr><th class="p-2.5">Name</th><th class="p-2.5">Phone</th><th class="p-2.5">Address</th><th class="p-2.5">First saved</th><th class="p-2.5">Last updated</th><th class="p-2.5"></th></tr></thead>
+      <tbody>${rows.map(c => `<tr class="border-t align-top"><td class="p-2.5 font-semibold">${esc(c.name)}</td><td class="p-2.5 whitespace-nowrap">${esc(c.phone)}</td><td class="p-2.5 min-w-[220px]">${esc(c.address)}</td><td class="p-2.5 whitespace-nowrap text-slate-500">${esc(c.firstSeen)}</td><td class="p-2.5 whitespace-nowrap text-slate-500">${esc(c.lastUpdated)}</td><td class="p-2.5 whitespace-nowrap"><a href="tel:${esc(c.phone)}" class="px-2 py-1 rounded-md bg-slate-100 text-xs font-bold">📞 Call</a> <a href="https://wa.me/91${esc(c.phone)}" target="_blank" rel="noopener" class="px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-bold">WhatsApp</a></td></tr>`).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-500">No customers yet</td></tr>'}</tbody></table></div>` : (f.apiUrl ? '<p class="text-sm text-slate-500">Tap “Load customers”.</p>' : '')}`;
+    el.querySelector('#custLoad')?.addEventListener('click', async () => {
+      ui.custErr = ''; const b = el.querySelector('#custLoad'); b.disabled = true; b.textContent = 'Loading…';
+      try { const j = await fieldApi('customerList'); ui.custList = j.customers || []; } catch (e) { ui.custErr = /Unknown action|Bad action/i.test(e.message) ? 'Update the Google Apps Script code first (paste the new field-backend.gs and deploy a New version).' : e.message; }
+      renderAdminCustomers(el);
+    });
+    el.querySelector('#custQ')?.addEventListener('input', e => { ui.custQ = e.target.value; const pos = e.target.selectionStart; renderAdminCustomers(el); const i = el.querySelector('#custQ'); i.focus(); i.setSelectionRange(pos, pos); });
+    el.querySelector('#custCsv')?.addEventListener('click', () => {
+      const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const csv = '\ufeff' + [['Name', 'Phone', 'Address', 'Area', 'City', 'Pincode', 'First saved', 'Last updated']].concat(rows.map(c => [c.name, c.phone, c.address, c.area, c.city, c.pincode, c.firstSeen, c.lastUpdated])).map(r => r.map(cell).join(',')).join('\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'Sathya Stores customers.csv'; a.click();
+    });
+  }
   function renderAdminFlash(el) {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
     st.flash = st.flash || { on: true, items: [] };
@@ -6186,7 +6216,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             L(`Any dispute is subject to the courts of ${zone}.`, `எந்தப் பிரச்சினையும் ${zone} நீதிமன்ற எல்லைக்கு உட்பட்டது.`)])],
           ['privacy', '🔒', pol[6][1], L('Your data stays safe', 'உங்கள் தகவல் பாதுகாப்பு'), `<p>${pol[6][2]}</p>${list([
             L('We collect only what is needed to deliver: name, phone, address and, if you tap “Detect my location”, your GPS location.', 'டெலிவரிக்குத் தேவையானதை மட்டும் பெறுகிறோம்: பெயர், போன், முகவரி; “Detect my location” அழுத்தினால் உங்கள் GPS இருப்பிடம்.'),
-            L('Your details are stored on your own phone. Your order is sent to us on WhatsApp.', 'உங்கள் விவரங்கள் உங்கள் போனிலேயே சேமிக்கப்படும். ஆர்டர் WhatsApp மூலம் எங்களுக்கு அனுப்பப்படும்.'),
+            L('Your details are stored on your phone. Your name, phone number and address are also kept in our shop’s customer list (Google Sheet) so we can deliver to you. Your order is sent to us on WhatsApp.', 'உங்கள் விவரங்கள் உங்கள் போனில் சேமிக்கப்படும். டெலிவரி செய்ய, உங்கள் பெயர், போன் எண், முகவரி எங்கள் கடையின் வாடிக்கையாளர் பட்டியலிலும் (Google Sheet) வைக்கப்படும். ஆர்டர் WhatsApp மூலம் எங்களுக்கு அனுப்பப்படும்.'),
             L('If you turn on notifications, we send order updates and offers. You can turn them off anytime in your phone settings.', 'அறிவிப்புகளை ஆன் செய்தால், ஆர்டர் தகவல்களும் சலுகைகளும் அனுப்புவோம். போன் செட்டிங்ஸில் எப்போது வேண்டுமானாலும் அணைக்கலாம்.'),
             L('We never sell or share your details with anyone for advertising.', 'உங்கள் விவரங்களை விளம்பரத்துக்காக யாருக்கும் விற்கவோ பகிரவோ மாட்டோம்.'),
             L('To delete your saved details, clear them in “My account” or clear this app’s data on your phone. To remove your past orders from our records, message us on WhatsApp.', 'சேமித்த விவரங்களை நீக்க “My account”-ல் அழிக்கலாம் அல்லது போனில் இந்த ஆப்பின் data-வை clear செய்யலாம். எங்கள் பதிவிலிருந்து பழைய ஆர்டர்களை நீக்க WhatsApp-ல் சொல்லுங்கள்.')])}`],
@@ -6542,6 +6572,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       await new Promise(r => setTimeout(r, 1300));
       saved.style.transition = 'opacity .3s'; saved.style.opacity = '0'; setTimeout(() => saved.remove(), 320);
       document.body.classList.remove('nav-down');
+      setTimeout(syncCustomer, 300);
       if (ui.sfProfilePage) { try { const cur = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; const l = profAddrs().filter(a => profAddrKey(a) !== profAddrKey(cur)); if (cur.street || cur.area || cur.doorNo) l.unshift({ doorNo: cur.doorNo || '', street: cur.street || '', area: cur.area || '', city: cur.city || '', pincode: cur.pincode || '' }); profAddrSave(l); } catch {} ui.sfProfView = ui.sfProfView === 'addrform' ? 'addr' : ''; ui.sfAddrNew = false; renderStorefront(); showToast(L('Saved', 'சேமிக்கப்பட்டது')); maybeAskNotify(); return; }
       const form = e.target, icon = (document.getElementById('btnSfProfile')?.offsetParent ? document.getElementById('btnSfProfile') : document.getElementById('btnSfProfileTop'));
       const done = () => {
@@ -6832,7 +6863,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.14-4';
+  const APP_BUILD = '2026.12.15-2';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -7003,6 +7034,20 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       <div class="px-4 pb-3 text-[10.5px] text-slate-400">GSTIN ${BIZ.gstin} • FSSAI ${BIZ.fssai}</div>
     </div>`;
   }
+  // Send the customer's name, phone and address (no order details) to the shop's Google Sheet, once per change.
+  function syncCustomer() {
+    if (IS_ADMIN_LINK()) return;
+    let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+    const phone = String(me.phone || '').replace(/\D/g, '').slice(-10);
+    if (!/^[6-9]\d{9}$/.test(phone) || !(me.customerName || '').trim()) return;
+    const st = (state.stores || [])[0], url = st && st.field && st.field.apiUrl; if (!url) return;
+    const body = { action: 'customer', phone, name: me.customerName.trim(), address: [me.doorNo, me.street, me.area, me.city].filter(Boolean).join(', ') + (me.pincode ? ' - ' + me.pincode : ''), area: me.area || '', city: me.city || '', pincode: me.pincode || '' };
+    const sig = JSON.stringify(body); let last = ''; try { last = localStorage.getItem('sathya_cust_synced') || ''; } catch {}
+    if (sig === last) return;
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: sig, redirect: 'follow' })
+      .then(r => r.json()).then(j => { if (j && j.ok) try { localStorage.setItem('sathya_cust_synced', sig); } catch {} }).catch(() => {});
+  }
+  setTimeout(syncCustomer, 6000);
   const BIZ = { fssai: '22425062000590', gstin: '33FOGPS5225L1ZK', udyam: 'UDYAM-TN-07-0123297' };
   function chargeSummaryHtml(store, T) {
     const L = (en, ta) => ui.lang === 'ta' ? ta : en;
@@ -7054,7 +7099,9 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           </div></div>
         </div>
         ${entries.length ? `<div class="ck-sheet"><div class="max-w-2xl mx-auto px-3 pt-4">
-          <div class="ck-steps">${[[L('Cart', 'கார்ட்'), '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/>'], [L('Address', 'முகவரி'), '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'], [L('Payment', 'பணம்'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'], [L('Confirm', 'உறுதி'), '<path d="m5 12.5 4.5 4.5L19 7.5"/>']].map(([n, d], i) => `<div class="ck-step ${i === 0 || (i === 1 && last.customerName && addr) ? 'on' : ''}"><span class="ck-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg></span><span class="ck-sl">${n}</span></div>`).join('<span class="ck-line"></span>')}</div>
+          <div class="ck-steps">${[[L('Cart', 'கார்ட்'), '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/>'], [L('Address', 'முகவரி'), '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'], [L('Payment', 'பணம்'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'], [L('Confirm', 'உறுதி'), '<path d="m5 12.5 4.5 4.5L19 7.5"/>']].map(([n, d], i) => { const done = i === 0 || (i === 1 && !!(last.customerName && (last.street || last.area || last.doorNo))) || (i === 2 && !!ui.sfPayApp); const cur = !done && (i === 1 || (i === 2 && !!(last.customerName)) || i === 3);
+            return `<div class="ck-step ${done ? 'on done' : ''}"><span class="ck-dot">${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`}</span><span class="ck-sl">${n}</span></div>`; }).join('<span class="ck-line"></span>')}</div>
+          ${ui.sfPayApp ? (() => { const ap = PAY_APPS.find(a => a.id === ui.sfPayApp); return ap ? `<div class="mt-3 bg-white rounded-2xl border border-violet-100 shadow-sm px-3 py-2.5 flex items-center gap-3"><span class="w-11 h-11 shrink-0 rounded-xl bg-violet-50 flex items-center justify-center overflow-hidden">${ap.id === 'cod' ? '<span class="text-2xl">💵</span>' : payLogo(ap, 'w-9 h-9')}</span><div class="flex-1 min-w-0"><div class="text-[12px] text-slate-500">${L('Payment method', 'பணம் செலுத்தும் முறை')}</div><div class="text-[15px] font-extrabold text-slate-900 truncate">${esc(L(ap.name, ap.ta || ap.name))}</div></div><button type="button" data-ck-pay-change class="shrink-0 px-3.5 py-2 rounded-full bg-violet-100 text-[14px] font-extrabold text-violet-800">${L('Change', 'மாற்று')}</button></div>` : ''; })() : ''}
           <div class="mt-3 bg-white rounded-2xl border border-violet-100 shadow-sm px-3 py-3 flex items-center gap-3">
             <span class="w-11 h-11 shrink-0 rounded-xl bg-violet-100 text-violet-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg></span>
             <div class="flex-1 min-w-0">
@@ -7113,7 +7160,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               return `<div class="flex items-center gap-2">
               <div class="shrink-0 leading-tight pr-1"><div class="text-[11.5px] font-bold text-slate-600">${L('Total Amount', 'மொத்தத் தொகை')}</div><div class="text-[20px] font-black text-slate-900">${formatMoney(T.total)}</div></div>
               ${sv > 0 ? `<div class="shrink-0 leading-tight px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-[11px] font-bold text-emerald-700">${L('You Save', 'சேமிப்பு')}</div><div class="text-[15px] font-black text-emerald-700">${formatMoney(sv)}</div></div>` : ''}
-              <button id="btnProceedCheckout" data-cz="mainbtn" class="ck-pay flex-1 min-w-0"><span class="whitespace-nowrap overflow-hidden text-ellipsis">${L('Proceed to Pay', 'பணம் செலுத்த')}</span> <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+              <button id="btnProceedCheckout" data-cz="mainbtn" class="ck-pay flex-1 min-w-0"><span class="whitespace-nowrap overflow-hidden text-ellipsis">${!ui.sfPayApp ? L('Select Payment', 'பணம் செலுத்தும் முறை') : ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Proceed to Pay', 'பணம் செலுத்த')}</span> <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
             </div>`;
             })()}
           </div>
@@ -7141,16 +7188,14 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               <div class="flex-1 min-w-0"><div class="text-[23px] font-extrabold leading-tight">${L('Payment', 'பணம் செலுத்துதல்')}</div><div class="text-[13px] opacity-90">${L('Choose your payment method', 'பணம் செலுத்தும் முறையைத் தேர்வு செய்யுங்கள்')} · <b>${formatMoney(T.total)}</b></div></div>
               <img src="icon-192.png?v=4" alt="" class="w-12 h-12 rounded-full shadow-lg ring-2 ring-[#f5c542]">
             </div></div>
-            <div class="max-w-2xl mx-auto px-4 pt-3 pb-40">
+            <div class="max-w-2xl mx-auto px-4 pt-3 pb-4">
               ${prow(PAY_APPS.find(a => a.id === 'cod'))}
               <div class="pp-div"><span></span><b>${L('UPI Payments', 'UPI பணம்')}</b><span></span></div>
               ${upis.map(prow).join('')}
               ${upiOk && !PAYMENT_GATEWAY.ready ? `<div class="mt-2 text-xs text-amber-700 px-1">${L('Online payment is coming soon. You can still place the order; payment will show as pending.', 'ஆன்லைன் பணம் விரைவில் வரும். இப்போதும் ஆர்டர் செய்யலாம்; பணம் நிலுவையில் என்று காட்டும்.')}</div>` : ''}
               ${!upiOk ? `<div class="mt-2 text-xs text-amber-700 px-1">${L('UPI is not available right now — please choose cash on delivery', 'இப்போது UPI இல்லை — கேஷ் ஆன் டெலிவரி தேர்வு செய்யுங்கள்')}</div>` : ''}
             </div>
-            <div class="fixed bottom-0 inset-x-0 pp-foot"><div class="max-w-2xl mx-auto px-6 pt-4 pb-[calc(26px+env(safe-area-inset-bottom))]">
-              <button id="btnPayNow" class="ck-pay w-full h-[58px] text-[21px] ${ui.sfPayApp ? '' : 'opacity-60'}"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>${ui.sfPayApp === 'cod' ? L('Place Order', 'ஆர்டர் செய்') : L('Pay Now', 'இப்போது செலுத்து')} · ${formatMoney(T.total)}</button>
-            </div></div>
+            <div class="pb-10 text-center text-[12px] text-slate-500">${L("Tap a payment method — you will go back to checkout", "ஒரு முறையைத் தொடுங்கள் — செக்அவுட்டுக்குத் திரும்புவீர்கள்")}</div>
           </div>`;
         })() : ''}
       </div>
@@ -7174,11 +7219,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     document.getElementById('btnPayPick')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
     document.getElementById('btnPayBack')?.addEventListener('click', () => { ui.sfPayOpen = false; renderStorefront(); });
     document.querySelectorAll('[data-pay-app]').forEach(b => b.addEventListener('click', () => {
-      ui.sfPayApp = b.dataset.payApp;
+      ui.sfPayApp = b.dataset.payApp; ui.sfPayOpen = false;
       try { localStorage.setItem('sathya_pay_app', ui.sfPayApp); } catch {}
       renderStorefront();
     }));
-    document.getElementById('btnProceedCheckout')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
+    document.getElementById('btnProceedCheckout')?.addEventListener('click', () => { if (!ui.sfPayApp) { ui.sfPayOpen = true; renderStorefront(); return; } quickCheckout(store, cart); });
+    document.querySelector('[data-ck-pay-change]')?.addEventListener('click', () => { ui.sfPayOpen = true; renderStorefront(); });
     document.getElementById('btnPayNow')?.addEventListener('click', () => { if (!ui.sfPayApp) { showToast(L('Choose a payment method', 'பணம் செலுத்தும் முறையைத் தேர்வு செய்யுங்கள்'), 'error'); return; } ui.sfPayOpen = false; quickCheckout(store, cart); });
   }
 
@@ -7619,6 +7665,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       </style>
       <button id="odClose" type="button" aria-label="Close" class="absolute right-4 w-10 h-10 rounded-full flex items-center justify-center text-[#4f0377] text-[28px] leading-none bg-white/70 shadow-sm z-[5]" style="top:calc(14px + env(safe-area-inset-top))">&times;</button>
       <span class="od-wave od-wt"></span><span class="od-wave od-wb"></span>
+      <div class="ck-steps od-up w-full max-w-[360px] mb-5" style="animation-delay:.2s">${[L('Cart', 'கார்ட்'), L('Address', 'முகவரி'), L('Payment', 'பணம்'), L('Confirm', 'உறுதி')].map(n => `<div class="ck-step on done"><span class="ck-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="ck-sl">${n}</span></div>`).join('<span class="ck-line" style="background:#22c55e"></span>')}</div>
       <span class="od-spk" style="left:14%;top:24%"></span><span class="od-spk" style="right:15%;top:19%;animation-delay:.6s"></span><span class="od-spk" style="right:24%;top:30%;width:8px;height:8px;animation-delay:1.1s"></span>
       <div class="relative w-[230px] h-[220px] mb-6" style="animation:odPop .6s cubic-bezier(.2,.9,.3,1.3) both">
         <div class="absolute left-1/2 -translate-x-1/2 top-0 w-[204px] h-[124px] z-[1]">${odPics.map((p, i) => `<span class="od-it" style="${['left:0;height:88px;transform:rotate(-10deg)', 'left:42px;height:112px', 'left:86px;height:104px', 'left:126px;height:90px;transform:rotate(9deg)'][i]}">${photoHtml(p, 'w-full h-full object-contain', true)}</span>`).join('')}</div>
