@@ -385,7 +385,7 @@
 .ck-step.on .ck-dot{background:linear-gradient(180deg,#8e1cc4,#530677);border-color:transparent;color:#fff;box-shadow:0 4px 10px rgba(83,6,119,.35)}
 .ck-sl{font-size:12.5px;color:#6b5a7a;font-weight:600}.ck-step.on .ck-sl{color:#4f0377;font-weight:800}
 .ck-step.done .ck-dot{background:linear-gradient(180deg,#22c55e,#15803d)}
-.ck-step.done + .ck-line{background:#22c55e}
+.ck-step.done + .ck-line{background:linear-gradient(90deg,#8e1cc4,#530677)}
 .ck-line{flex:1;height:3px;margin-top:20px;border-radius:3px;background:#e6cff5}.ck-step.on + .ck-line:has(+ .ck-step.on){background:linear-gradient(90deg,#8e1cc4,#530677)}
 .ck-qty{display:flex;align-items:center;height:36px;border-radius:999px;background:#f3e3fc;color:#4f0377;font-weight:900}.ck-qty button{width:34px;height:36px;font-size:20px;line-height:1}.ck-qty span{min-width:18px;text-align:center;font-size:16px}
 .ck-pay{height:54px;border-radius:999px;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;background:linear-gradient(180deg,#8e1cc4,#4f0377);box-shadow:0 6px 16px rgba(79,3,119,.35),inset 0 -2px 0 rgba(0,0,0,.15);border:2px solid #f5c542}
@@ -6863,7 +6863,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.15-2';
+  const APP_BUILD = '2026.12.15-3';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -6946,6 +6946,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
   function applyAppUpdate() {
     showToast(ui.lang === 'ta' ? 'அப்டேட் ஆகிறது…' : 'Updating…', 'info');
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (sw) {
+      let done = false; const fin = () => { if (done) return; done = true; location.reload(); };
+      navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.type === 'sathya-updated') fin(); });
+      sw.postMessage({ type: 'sathya-update' }); setTimeout(fin, 9000); return;
+    }
     Promise.all([location.pathname, 'live.json', 'manifest.webmanifest'].map(u => fetch(u, { cache: 'reload' }).catch(() => {}))).then(() => location.reload());
   }
   setTimeout(checkAppUpdate, 5000);
@@ -7100,8 +7106,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         </div>
         ${entries.length ? `<div class="ck-sheet"><div class="max-w-2xl mx-auto px-3 pt-4">
           <div class="ck-steps">${[[L('Cart', 'கார்ட்'), '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/>'], [L('Address', 'முகவரி'), '<path d="M12 21s7-6.3 7-11.5a7 7 0 0 0-14 0C5 14.7 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'], [L('Payment', 'பணம்'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'], [L('Confirm', 'உறுதி'), '<path d="m5 12.5 4.5 4.5L19 7.5"/>']].map(([n, d], i) => { const done = i === 0 || (i === 1 && !!(last.customerName && (last.street || last.area || last.doorNo))) || (i === 2 && !!ui.sfPayApp); const cur = !done && (i === 1 || (i === 2 && !!(last.customerName)) || i === 3);
-            return `<div class="ck-step ${done ? 'on done' : ''}"><span class="ck-dot">${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`}</span><span class="ck-sl">${n}</span></div>`; }).join('<span class="ck-line"></span>')}</div>
-          ${ui.sfPayApp ? (() => { const ap = PAY_APPS.find(a => a.id === ui.sfPayApp); return ap ? `<div class="mt-3 bg-white rounded-2xl border border-violet-100 shadow-sm px-3 py-2.5 flex items-center gap-3"><span class="w-11 h-11 shrink-0 rounded-xl bg-violet-50 flex items-center justify-center overflow-hidden">${ap.id === 'cod' ? '<span class="text-2xl">💵</span>' : payLogo(ap, 'w-9 h-9')}</span><div class="flex-1 min-w-0"><div class="text-[12px] text-slate-500">${L('Payment method', 'பணம் செலுத்தும் முறை')}</div><div class="text-[15px] font-extrabold text-slate-900 truncate">${esc(L(ap.name, ap.ta || ap.name))}</div></div><button type="button" data-ck-pay-change class="shrink-0 px-3.5 py-2 rounded-full bg-violet-100 text-[14px] font-extrabold text-violet-800">${L('Change', 'மாற்று')}</button></div>` : ''; })() : ''}
+            return `<div class="ck-step ${done ? 'on done' : ''}" ${i === 2 && ui.sfPayApp ? 'data-ck-pay-change role="button"' : ''}><span class="ck-dot">${done ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`}</span><span class="ck-sl">${n}</span></div>`; }).join('<span class="ck-line"></span>')}</div>
+
           <div class="mt-3 bg-white rounded-2xl border border-violet-100 shadow-sm px-3 py-3 flex items-center gap-3">
             <span class="w-11 h-11 shrink-0 rounded-xl bg-violet-100 text-violet-800 flex items-center justify-center"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9Z"/></svg></span>
             <div class="flex-1 min-w-0">
@@ -7156,7 +7162,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <div class="max-w-2xl mx-auto px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
             ${(() => {
               if (ui.sfPayApp === 'cod' && T.inZone === false) ui.sfPayApp = null;
-              const sv = cartSavings(store, entries);
+              const sv = cartSavings(store, entries), apSel = PAY_APPS.find(a => a.id === ui.sfPayApp);
               return `<div class="flex items-center gap-2">
               <div class="shrink-0 leading-tight pr-1"><div class="text-[11.5px] font-bold text-slate-600">${L('Total Amount', 'மொத்தத் தொகை')}</div><div class="text-[20px] font-black text-slate-900">${formatMoney(T.total)}</div></div>
               ${sv > 0 ? `<div class="shrink-0 leading-tight px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center"><div class="text-[11px] font-bold text-emerald-700">${L('You Save', 'சேமிப்பு')}</div><div class="text-[15px] font-black text-emerald-700">${formatMoney(sv)}</div></div>` : ''}
@@ -7665,7 +7671,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       </style>
       <button id="odClose" type="button" aria-label="Close" class="absolute right-4 w-10 h-10 rounded-full flex items-center justify-center text-[#4f0377] text-[28px] leading-none bg-white/70 shadow-sm z-[5]" style="top:calc(14px + env(safe-area-inset-top))">&times;</button>
       <span class="od-wave od-wt"></span><span class="od-wave od-wb"></span>
-      <div class="ck-steps od-up w-full max-w-[360px] mb-5" style="animation-delay:.2s">${[L('Cart', 'கார்ட்'), L('Address', 'முகவரி'), L('Payment', 'பணம்'), L('Confirm', 'உறுதி')].map(n => `<div class="ck-step on done"><span class="ck-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="ck-sl">${n}</span></div>`).join('<span class="ck-line" style="background:#22c55e"></span>')}</div>
+      <div class="ck-steps od-up w-full max-w-[360px] mb-5" style="animation-delay:.2s">${[L('Cart', 'கார்ட்'), L('Address', 'முகவரி'), L('Payment', 'பணம்'), L('Confirm', 'உறுதி')].map(n => `<div class="ck-step on done"><span class="ck-dot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><span class="ck-sl">${n}</span></div>`).join('<span class="ck-line" style="background:linear-gradient(90deg,#8e1cc4,#530677)"></span>')}</div>
       <span class="od-spk" style="left:14%;top:24%"></span><span class="od-spk" style="right:15%;top:19%;animation-delay:.6s"></span><span class="od-spk" style="right:24%;top:30%;width:8px;height:8px;animation-delay:1.1s"></span>
       <div class="relative w-[230px] h-[220px] mb-6" style="animation:odPop .6s cubic-bezier(.2,.9,.3,1.3) both">
         <div class="absolute left-1/2 -translate-x-1/2 top-0 w-[204px] h-[124px] z-[1]">${odPics.map((p, i) => `<span class="od-it" style="${['left:0;height:88px;transform:rotate(-10deg)', 'left:42px;height:112px', 'left:86px;height:104px', 'left:126px;height:90px;transform:rotate(9deg)'][i]}">${photoHtml(p, 'w-full h-full object-contain', true)}</span>`).join('')}</div>
