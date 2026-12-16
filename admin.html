@@ -7002,7 +7002,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.16-4';
+  const APP_BUILD = '2026.12.16-5';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -8353,7 +8353,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       <div class="mt-2 text-white text-[24px] font-black leading-tight">${sbL('Your Combo is', 'உங்கள் காம்போ')}</div><div class="text-[26px] font-black leading-tight" style="color:#ffd23f">${sbL('Successfully Booked!', 'வெற்றிகரமாக முன்பதிவு!')}</div>
       <div class="mt-3 inline-block px-5 py-1.5 rounded-full bg-[#3a0262] border-2 border-violet-300 text-white text-[17px] font-black">${sbL('Token Number', 'டோக்கன் எண்')}</div>
       <div class="mt-2"><span class="sb-tok">${esc(b.token)}</span></div>
-      ${b.status !== 'Cancelled' && sbQrText(b) ? `<div class="mt-3 inline-block bg-white rounded-2xl p-3 shadow-lg"><div id="sbTokQr" data-qr="${esc(sbQrText(b))}" class="w-[180px] h-[180px] mx-auto flex items-center justify-center text-[12px] text-slate-500">QR…</div><div class="mt-1.5 text-[14px] font-black text-violet-900">${sbL('Show this QR at the counter', 'கவுண்டரில் இந்த QR-ஐ காட்டவும்')}</div></div>` : ''}
+      ${b.status !== 'Cancelled' && sbQrText(b) ? `<div class="mt-3 inline-block bg-white rounded-2xl p-3 shadow-lg"><div id="sbTokQr" data-qr="${esc(sbQrText(b))}" class="w-[min(68vw,260px)] h-[min(68vw,260px)] mx-auto flex items-center justify-center text-[12px] text-slate-500">QR…</div><div class="mt-1.5 text-[14px] font-black text-violet-900">${sbL('Show this QR at the counter', 'கவுண்டரில் இந்த QR-ஐ காட்டவும்')}</div></div>` : ''}
       <div class="sb-card text-left mt-5">${sbSummaryCard(c, b.slotLabel || '')}
         <div class="sb-soft mt-3 flex items-center gap-3"><div class="flex-1"><span class="sb-chip bg-emerald-600 text-white text-[12.5px]">${sbL('Payment Type', 'பணம் செலுத்தும் முறை')}</span><div class="mt-1 text-[16px] font-black text-violet-900">${sbPayTypeText(b)}</div><div class="text-[12.5px] font-bold ${paid ? 'text-emerald-700' : 'text-amber-700'}">${sbPayStatusText(b)}</div></div><div class="border-l border-violet-200 pl-3 text-center"><div class="text-[13px] font-bold">${sbL('Balance at Store', 'கடையில் மீதி')}</div><div class="text-[26px] font-black text-violet-800">${sbMoney(bal)}</div></div></div>
         ${isUpi && !paid && b.status !== 'Cancelled' ? `<button type="button" data-sb-upi="${esc(b.token)}" class="sb-out w-full mt-3">${sbL(`Pay ${sbMoney(b.amount)} by UPI`, `UPI-யில் ${sbMoney(b.amount)} செலுத்து`)}</button>${isPhone() ? '' : `<div class="mt-1 text-[12.5px] text-slate-600 text-center">${sbL('Open this page on your phone to pay with a UPI app, or pay to UPI ID', 'UPI ஆப்பில் செலுத்த போனில் திறக்கவும், அல்லது இந்த UPI ID-க்கு செலுத்தவும்')} <b class="font-mono">${esc(sbStore().upiId || '')}</b></div>`}` : ''}
@@ -8390,7 +8390,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     el.querySelectorAll('[data-sb-view]').forEach(b => b.addEventListener('click', () => { ui.sbDoneToken = b.dataset.sbView; ui.sbView = 'done'; sbDraw(); el.scrollTop = 0; }));
     el.querySelectorAll('[data-sb-jpg]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbJpg); if (bk) sbTokenJpg(bk); }));
     el.querySelectorAll('[data-sb-upi]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbUpi); if (bk) sbPayUpi(bk); }));
-    const tq = el.querySelector('#sbTokQr'); if (tq) loadQrLib().then(ok => { if (!tq.isConnected) return; if (ok && window.QRCode) { tq.innerHTML = ''; new window.QRCode(tq, { text: tq.dataset.qr, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M }); } else tq.textContent = sbL('QR needs internet. Your token number still works.', 'QR-க்கு இணையம் தேவை. டோக்கன் எண் போதும்.'); });
+    const tq = el.querySelector('#sbTokQr'); if (tq) loadQrLib().then(ok => { if (!tq.isConnected) return; if (ok && window.QRCode) { tq.innerHTML = ''; { const sz = Math.round(Math.min(260, tq.getBoundingClientRect().width || 260) || 260); new window.QRCode(tq, { text: tq.dataset.qr, width: sz, height: sz, correctLevel: window.QRCode.CorrectLevel.L }); } } else tq.textContent = sbL('QR needs internet. Your token number still works.', 'QR-க்கு இணையம் தேவை. டோக்கன் எண் போதும்.'); });
     el.querySelector('[data-sb-confirm]')?.addEventListener('click', sbConfirm);
     el.querySelector('#sbPhone')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
   }
@@ -8460,11 +8460,11 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   async function sbQrCanvas(text, size) {
     if (!text || !(await loadQrLib()) || !window.QRCode) return null;
     const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(box);
-    try { new window.QRCode(box, { text, width: size, height: size, correctLevel: window.QRCode.CorrectLevel.M }); return box.querySelector('canvas'); } catch { return null; } finally { box.remove(); }
+    try { new window.QRCode(box, { text, width: size, height: size, correctLevel: window.QRCode.CorrectLevel.L }); return box.querySelector('canvas'); } catch { return null; } finally { box.remove(); }
   }
   async function sbTokenJpg(b) {
-    const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 240);
-    const c = sbNorm(b.cfg || sbCfg()), W = 900, QH = qrCv ? 310 : 0, H = 1780 + QH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 360);
+    const c = sbNorm(b.cfg || sbCfg()), W = 900, QH = qrCv ? 440 : 0, H = 1780 + QH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const ctr = (t, y, font, col) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, W / 2, y); };
@@ -8490,10 +8490,10 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const det = (y, label, val) => { x.textAlign = 'left'; x.font = F(700, 28); x.fillStyle = '#5b2a86'; x.fillText(label, 80, y); x.font = F(900, val.length > 22 ? 30 : 36); x.fillStyle = '#1c0030'; x.fillText(val, 330, y); };
     det(745, 'Name', ': ' + String(b.name || '').slice(0, 30)); det(825, 'Mobile No.', ': ' + String(b.phone || ''));
     if (qrCv) { // QR card: staff scan it at the counter
-      x.fillStyle = '#fff'; rr(40, 870, 820, 290, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 870, 820, 290, 28); x.stroke();
-      x.drawImage(qrCv, 75, 895, 240, 240);
-      x.textAlign = 'left'; x.font = F(900, 34); x.fillStyle = '#3f0264'; x.fillText('Show this QR', 350, 965); x.fillText('at the counter', 350, 1007);
-      x.font = F(600, 25); x.fillStyle = '#5b2a86'; x.fillText('Staff scan it to give your combo.', 350, 1060); x.fillText('It works only once.', 350, 1096);
+      x.fillStyle = '#fff'; rr(40, 870, 820, 420, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 870, 820, 420, 28); x.stroke();
+      x.drawImage(qrCv, 70, 900, 360, 360);
+      x.textAlign = 'left'; x.font = F(900, 36); x.fillStyle = '#3f0264'; x.fillText('Show this QR', 460, 1020); x.fillText('at the counter', 460, 1064);
+      x.font = F(600, 26); x.fillStyle = '#5b2a86'; x.fillText('Staff scan it to give', 460, 1120); x.fillText('your combo.', 460, 1154); x.fillText('It works only once.', 460, 1200);
     }
     x.save(); x.translate(0, 180 + QH);
     // date / slot / collection
@@ -8641,46 +8641,80 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (window.jsQR) return Promise.resolve(true);
     return sbJsQrP || (sbJsQrP = new Promise(res => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.async = true; s.onload = () => res(!!window.jsQR); s.onerror = () => { sbJsQrP = null; res(false); }; document.head.appendChild(s); }));
   }
-  // opts: { lookup(qr) -> {state:'ok'|'collected', booking}, collect(qr, paid) -> {booking}, start: optional code to check without the camera }
+  const SB_SCAN_CSS = `#sbScan{position:fixed;inset:0;z-index:95;background:#0b0014;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;display:flex;flex-direction:column}
+#sbScan .sc-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;background:linear-gradient(180deg,rgba(0,0,0,.65),transparent);position:absolute;left:0;right:0;top:0;z-index:3}
+#sbScan .sc-top b{flex:1;font-size:19px;font-weight:900;letter-spacing:.2px}
+#sbScan .sc-ic{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sbScan .sc-ic.on{background:#ffd23f;color:#2a0640}
+#sbScan .sc-cam{position:relative;flex:1;overflow:hidden;background:#000}
+#sbScan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sbScan .sc-mask{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#sbScan .sc-box{position:relative;width:min(72vw,300px);aspect-ratio:1/1;border-radius:26px;box-shadow:0 0 0 2000px rgba(5,0,15,.55)}
+#sbScan .sc-c{position:absolute;width:42px;height:42px;border:5px solid #ffd23f}
+#sbScan .sc-c.a{left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:24px 0 0 0}#sbScan .sc-c.b{right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 24px 0 0}
+#sbScan .sc-c.c{left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 24px}#sbScan .sc-c.d{right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 24px 0}
+#sbScan .sc-line{position:absolute;left:8%;right:8%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#ffd23f,transparent);box-shadow:0 0 14px #ffd23f;animation:sbScanLine 1.6s ease-in-out infinite alternate}
+@keyframes sbScanLine{from{top:8%}to{top:92%}}
+#sbScan .sc-hint{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));text-align:center;font-size:15px;font-weight:700;padding:0 20px;text-shadow:0 1px 4px #000}
+#sbScan .sc-hint span{display:inline-block;background:rgba(0,0,0,.45);padding:8px 14px;border-radius:999px}
+#sbScan .sc-sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;max-height:88%;overflow:auto;background:#fff;color:#1f1030;border-radius:26px 26px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:sbScanUp .22s ease-out}
+@keyframes sbScanUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#sbScan .sc-sheet:empty{display:none}
+#sbScan .sc-st{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 14px}
+#sbScan .sc-st i{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:26px;font-weight:900;color:#fff;flex:none}
+#sbScan .sc-st b{display:block;font-size:20px;font-weight:900;line-height:1.15}#sbScan .sc-st small{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
+#sbScan .sc-ok{background:#dcfce7;color:#14532d}#sbScan .sc-ok i{background:#16a34a}
+#sbScan .sc-bad{background:#fee2e2;color:#7f1d1d}#sbScan .sc-bad i{background:#dc2626}
+#sbScan .sc-tok{margin-top:12px;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#sbScan .sc-tok b{font-size:30px;font-weight:900;color:#3f0264}#sbScan .sc-due{text-align:right;font-size:12px;color:#6b5b7a;font-weight:700}#sbScan .sc-due b{display:block;font-size:24px;color:#1c0030}
+#sbScan table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}#sbScan td{padding:7px 2px;border-bottom:1px solid #f1e4fb;vertical-align:top}#sbScan td:first-child{color:#6b5b7a;width:34%}
+#sbScan .sc-paid{display:flex;gap:10px;align-items:center;font-weight:800;margin-top:12px;background:#faf5ff;border:1.5px solid #e9d5ff;border-radius:14px;padding:12px}
+#sbScan .sc-paid input{width:24px;height:24px;accent-color:#16a34a}
+#sbScan .sc-btn{display:block;width:100%;margin-top:10px;font:inherit;font-weight:900;font-size:17px;border:0;border-radius:16px;padding:15px}
+#sbScan .sc-go{background:#16a34a;color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.35)}#sbScan .sc-nx{background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640}#sbScan .sc-sec{background:#efe4fa;color:#4f0377}
+#sbScan .sc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}`;
+  // opts: { lookup(qr) -> {state:'ok'|'collected', booking}, collect(qr, paid) -> {booking}, start: optional code to check without the camera, onDone }
   function sbQrScanner(opts) {
     document.getElementById('sbScan')?.remove();
+    if (!document.getElementById('sbScanCss')) { const st = document.createElement('style'); st.id = 'sbScanCss'; st.textContent = SB_SCAN_CSS; document.head.appendChild(st); }
     const ov = document.createElement('div'); ov.id = 'sbScan';
-    ov.setAttribute('style', 'position:fixed;inset:0;z-index:95;background:rgba(20,0,35,.92);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif');
-    ov.innerHTML = `<div style="width:100%;max-width:440px;background:#fff;border-radius:20px;padding:14px;color:#1f1030">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:19px;color:#3f0264">Scan token QR</b><button type="button" data-sc-close style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 14px;background:#efe4fa;color:#4f0377">Close</button></div>
-      <div data-sc-cam style="margin-top:10px;position:relative;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:1/1"><video data-sc-video playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video><div style="position:absolute;inset:16%;border:3px solid #ffd23f;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
-      <div data-sc-msg style="margin-top:10px;font-size:14px;color:#6b5b7a">Starting the camera…</div>
-      <div data-sc-out></div></div>`;
+    ov.innerHTML = `<div class="sc-top"><b>Scan token QR</b><button type="button" class="sc-ic" data-sc-torch aria-label="Torch" style="display:none">⚡</button><button type="button" class="sc-ic" data-sc-close aria-label="Close">✕</button></div>
+      <div class="sc-cam" data-sc-cam><video data-sc-video playsinline muted autoplay></video><div class="sc-mask"><div class="sc-box"><i class="sc-c a"></i><i class="sc-c b"></i><i class="sc-c c"></i><i class="sc-c d"></i><div class="sc-line"></div></div></div><div class="sc-flash" data-sc-flash></div><div class="sc-hint"><span data-sc-msg>Starting the camera…</span></div></div>
+      <div class="sc-sheet" data-sc-out></div>`;
     document.body.appendChild(ov);
-    const $ = s => ov.querySelector(s), video = $('[data-sc-video]'), msg = $('[data-sc-msg]'), out = $('[data-sc-out]'), cam = $('[data-sc-cam]');
-    let stream = null, timer = 0, busy = false, closed = false, det = null, cv = null;
-    const stop = () => { clearTimeout(timer); timer = 0; if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); stream = null; } try { video.srcObject = null; } catch (e) {} };
+    const $ = s => ov.querySelector(s), video = $('[data-sc-video]'), msg = $('[data-sc-msg]'), out = $('[data-sc-out]'), torch = $('[data-sc-torch]');
+    let stream = null, timer = 0, busy = false, closed = false, det = null, cv = null, torchOn = false;
+    const stop = () => { clearTimeout(timer); timer = 0; if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); stream = null; } try { video.srcObject = null; } catch (e) {} torch.style.display = 'none'; torchOn = false; torch.classList.remove('on'); };
     const close = () => { closed = true; stop(); ov.remove(); };
     $('[data-sc-close]').addEventListener('click', close);
-    const say = (html, col) => { msg.innerHTML = html; msg.style.color = col || '#6b5b7a'; };
-    const big = (bg, fg, t, sub) => `<div style="margin-top:10px;border-radius:16px;padding:14px;background:${bg};color:${fg};text-align:center"><div style="font-size:21px;font-weight:900">${t}</div>${sub ? `<div style="font-size:14px;font-weight:600;margin-top:4px">${sub}</div>` : ''}</div>`;
-    const nextBtn = `<button type="button" data-sc-next style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640">Scan next token</button>`;
-    const details = b => `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:15px">${[['Token', `<b style="font-size:20px;color:#3f0264">${sbScanEsc(b.token)}</b>`], ['Name', `<b>${sbScanEsc(b.name)}</b>`], ['Mobile', sbScanEsc(b.phone)], ['Date · slot', `${sbScanEsc(b.date)} · ${sbScanEsc(b.slotLabel || b.slot)}`], ['Payment', `${sbScanEsc(b.payType === 'adv' ? 'Advance ' + sbScanMoney(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)')}<br><b>${sbScanEsc(b.payStatus)}</b>`], ['Collect now', `<b style="font-size:18px">${sbScanMoney(sbScanDue(b))}</b>`]].concat(b.doneAt ? [['Collected', `${sbScanEsc(String(b.doneAt).replace('T', ' ').slice(0, 16))} · ${sbScanEsc(b.doneBy)}`]] : []).map(r => `<tr><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb;color:#6b5b7a;width:36%">${r[0]}</td><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb">${r[1]}</td></tr>`).join('')}</table>`;
+    torch.addEventListener('click', async () => { const t = stream && stream.getVideoTracks()[0]; if (!t) return; try { torchOn = !torchOn; await t.applyConstraints({ advanced: [{ torch: torchOn }] }); torch.classList.toggle('on', torchOn); } catch (e) { torchOn = false; } });
+    const say = (t, bad) => { msg.textContent = t; msg.parentElement.style.color = bad ? '#fecaca' : ''; };
+    const st = (ok, t, sub) => `<div class="sc-st ${ok ? 'sc-ok' : 'sc-bad'}"><i>${ok ? '✓' : '✕'}</i><div><b>${t}</b>${sub ? `<small>${sub}</small>` : ''}</div></div>`;
+    const nextBtn = `<button type="button" data-sc-next class="sc-btn sc-nx">Scan next token</button>`;
+    const payTxt = b => b.payType === 'adv' ? 'Advance ' + sbScanMoney(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)';
+    const details = b => `<div class="sc-tok"><b>${sbScanEsc(b.token)}</b><div class="sc-due">Collect now<b>${sbScanMoney(sbScanDue(b))}</b></div></div><table>${[['Name', `<b>${sbScanEsc(b.name)}</b>`], ['Mobile', sbScanEsc(b.phone)], ['Date · slot', `${sbScanEsc(b.date)} · ${sbScanEsc(b.slotLabel || b.slot)}`], ['Payment', `${sbScanEsc(payTxt(b))}<br><b>${sbScanEsc(b.payStatus)}</b>`]].concat(b.doneAt ? [['Collected', `${sbScanEsc(String(b.doneAt).replace('T', ' ').slice(0, 16))} · ${sbScanEsc(b.doneBy)}`]] : []).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`;
     const bindNext = () => { const n = $('[data-sc-next]'); if (n) n.addEventListener('click', () => { out.innerHTML = ''; startCam(); }); };
+    const errBox = e => { const t = sbScanErrText(e), p = t.split('. '); return st(false, sbScanEsc(p[0]), sbScanEsc(p.slice(1).join('. '))); };
     async function check(qr) {
-      busy = true; stop(); cam.style.display = 'none'; say('Checking with the booking sheet…');
-      if (!qr) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ Invalid QR', 'This is not a Sathya Stores token.') + nextBtn; bindNext(); busy = false; return; }
+      busy = true; stop(); say('Checking…');
+      const fl = $('[data-sc-flash]'); fl.style.opacity = '.55'; setTimeout(() => { fl.style.opacity = '0'; }, 120);
+      if (!qr) { out.innerHTML = st(false, 'Invalid QR', 'This is not a Sathya Stores token. Do not give the combo.') + nextBtn; bindNext(); busy = false; return; }
+      out.innerHTML = st(true, 'Checking…', 'Asking the booking sheet');
       try {
         const r = await opts.lookup(qr), b = r.booking || {};
-        say('');
-        if (r.state === 'collected') { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Already collected', 'Do not give the combo again.') + details(b) + nextBtn; bindNext(); busy = false; return; }
+        if (r.state === 'collected') { if (navigator.vibrate) try { navigator.vibrate([90, 60, 90]); } catch (e) {} out.innerHTML = st(false, 'Already collected', 'Do not give the combo again.') + details(b) + nextBtn; bindNext(); busy = false; return; }
         const due = sbScanDue(b);
-        out.innerHTML = big('#dcfce7', '#166534', '✔ Valid token', 'Not collected yet') + details(b) +
-          `<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" data-sc-paid style="width:22px;height:22px" ${due > 0 ? '' : 'disabled'}> Money received at the counter</label>
-          <button type="button" data-sc-ok style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:#15803d;color:#fff">OK · Give the combo, mark collected</button>
-          <button type="button" data-sc-skip style="width:100%;margin-top:8px;font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px;background:#efe4fa;color:#4f0377">Not now, scan another</button>`;
+        out.innerHTML = st(true, 'Valid token', 'Not collected yet') + details(b) +
+          `<label class="sc-paid"><input type="checkbox" data-sc-paid ${due > 0 ? '' : 'disabled'}> Money received at the counter${due > 0 ? ' (' + sbScanMoney(due) + ')' : ''}</label>
+          <button type="button" data-sc-ok class="sc-btn sc-go">OK · Give the combo, mark collected</button>
+          <button type="button" data-sc-skip class="sc-btn sc-sec">Not now, scan another</button>`;
         $('[data-sc-skip]').addEventListener('click', () => { out.innerHTML = ''; startCam(); });
         $('[data-sc-ok]').addEventListener('click', async ev => {
           const btn = ev.currentTarget; btn.disabled = true; btn.textContent = 'Saving…';
-          try { const j = await opts.collect(qr, !!($('[data-sc-paid]') || {}).checked); out.innerHTML = big('#dcfce7', '#166534', '✔ ' + sbScanEsc(j.booking.token) + ' collected', 'Saved in the booking sheet.') + details(j.booking) + nextBtn; bindNext(); if (opts.onDone) opts.onDone(j.booking); }
-          catch (e) { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Not saved', sbScanEsc(sbScanErrText(e))) + nextBtn; bindNext(); }
+          try { const j = await opts.collect(qr, !!($('[data-sc-paid]') || {}).checked); out.innerHTML = st(true, sbScanEsc(j.booking.token) + ' collected', 'Saved in the booking sheet.') + details(j.booking) + nextBtn; bindNext(); if (opts.onDone) opts.onDone(j.booking); }
+          catch (e) { out.innerHTML = errBox(e) + nextBtn; bindNext(); }
         });
-      } catch (e) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ ' + sbScanEsc(sbScanErrText(e).split('. ')[0]), sbScanEsc(sbScanErrText(e).split('. ').slice(1).join('. '))) + nextBtn; bindNext(); }
+      } catch (e) { out.innerHTML = errBox(e) + nextBtn; bindNext(); }
       busy = false;
     }
     async function tick() {
@@ -8688,23 +8722,28 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       let raw = '';
       try {
         if (det) { const f = await det.detect(video); raw = (f && f[0] && f[0].rawValue) || ''; }
-        else if (window.jsQR && video.videoWidth) { cv = cv || document.createElement('canvas'); const w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, w, h); const c = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); raw = (c && c.data) || ''; }
+        else if (window.jsQR && video.videoWidth) { // read only the middle square (where the frame is): faster and sharper
+          const vw = video.videoWidth, vh = video.videoHeight, side = Math.round(Math.min(vw, vh) * 0.75), sx = (vw - side) / 2, sy = (vh - side) / 2, w = Math.min(480, side);
+          cv = cv || document.createElement('canvas'); cv.width = w; cv.height = w; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, sx, sy, side, side, 0, 0, w, w);
+          const c = window.jsQR(g.getImageData(0, 0, w, w).data, w, w, { inversionAttempts: 'dontInvert' }); raw = (c && c.data) || ''; }
       } catch (e) {}
       if (closed || !stream) return;
-      if (raw) { if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} return check(sbQrFrom(raw)); }
-      timer = setTimeout(tick, 250);
+      if (raw) { if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} return check(sbQrFrom(raw)); }
+      timer = setTimeout(tick, det ? 90 : 120);
     }
     async function startCam() {
-      if (closed) return; cam.style.display = ''; say('Point the camera at the QR on the customer’s token.');
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.style.display = 'none'; say('This phone or browser cannot open the camera here. Open the page in Chrome over https, or search by token number.', '#b91c1c'); return; }
+      if (closed) return; say('Point at the QR on the token');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say('This phone or browser cannot open the camera here. Open the page in Chrome over https, or search by token number.', true); return; }
       try {
         if (!det && 'BarcodeDetector' in window) { try { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
-        if (!det && !(await sbLoadJsQr())) { cam.style.display = 'none'; say('The QR reader could not load. Check the internet and try again, or search by token number.', '#b91c1c'); return; }
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        if (!det && !(await sbLoadJsQr())) { say('The QR reader could not load. Check the internet and try again, or search by token number.', true); return; }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
         if (closed) return stop();
+        const tr = stream.getVideoTracks && stream.getVideoTracks()[0];
+        if (tr) { try { const cp = tr.getCapabilities ? tr.getCapabilities() : {}; if (cp.focusMode && cp.focusMode.includes('continuous')) tr.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); if (cp.torch) torch.style.display = ''; } catch (e) {} }
         video.srcObject = stream; try { await video.play(); } catch (e) {}
         tick();
-      } catch (e) { stop(); cam.style.display = 'none'; say(/NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Camera permission was refused. Allow the camera for this site in the browser settings, then press Scan again.' : 'The camera could not start. Close other apps using the camera and try again.', '#b91c1c'); }
+      } catch (e) { stop(); say(/NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Camera permission was refused. Allow the camera for this site in the browser settings, then press Scan again.' : 'The camera could not start. Close other apps using the camera and try again.', true); }
     }
     if (opts.start) check(sbQrFrom(opts.start)); else startCam();
     return { close };
