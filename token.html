@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sathya Stores · Combo tokens (staff)</title>
+<link rel="icon" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:#f6f0fb;color:#1f1030}
+  header{background:linear-gradient(180deg,#5b0a8a,#3f0264);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px}
+  header img{width:36px;height:36px;border-radius:50%}
+  header b{font-size:18px}
+  main{max-width:560px;margin:0 auto;padding:14px}
+  .box{background:#fff;border:1px solid #e3d2f3;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 6px rgba(63,2,100,.06)}
+  label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+  input{width:100%;font-size:18px;padding:12px;border:1.5px solid #cdb6e6;border-radius:12px}
+  button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 14px;cursor:pointer}
+  .pri{background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640;width:100%;font-size:17px;margin-top:10px}
+  .sec{background:#efe4fa;color:#4f0377}
+  .ok{background:#15803d;color:#fff}
+  .row{display:flex;gap:8px;align-items:center}
+  .muted{color:#6b5b7a;font-size:13px}
+  .err{color:#b91c1c;font-weight:700}
+  .tok{font-size:30px;font-weight:900;color:#3f0264}
+  .tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+  .t-p{background:#fef3c7;color:#92400e}.t-c{background:#dcfce7;color:#166534}.t-x{background:#fee2e2;color:#991b1b}
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+  td{padding:5px 2px;border-bottom:1px solid #f1e4fb;vertical-align:top}
+  td:first-child{color:#6b5b7a;width:38%}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><div><b>Combo tokens</b><div style="font-size:12px;opacity:.85">Sathya Stores · staff</div></div></header>
+<main>
+  <div id="login" class="box hide">
+    <div class="muted">Type the staff PIN that the shop gave you. It stays on this phone until you press Forget PIN.</div>
+    <label for="who">Your name</label><input id="who" autocomplete="name" maxlength="40">
+    <label for="pin">Staff PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+    <button class="pri" id="btnLogin">Continue</button>
+    <div id="loginMsg" class="muted" style="margin-top:8px"></div>
+  </div>
+  <div id="work" class="hide">
+    <div class="box">
+      <label for="q">Token number or mobile number</label>
+      <div class="row"><input id="q" placeholder="SS 101 or 98xxxxxxxx" autocomplete="off"><button class="sec" id="btnFind" style="white-space:nowrap">Find</button></div>
+      <div id="findMsg" class="muted" style="margin-top:8px"></div>
+    </div>
+    <div id="results"></div>
+    <div class="row" style="justify-content:space-between"><span class="muted" id="me"></span><button class="sec" id="btnForget">Forget PIN</button></div>
+  </div>
+  <div id="noUrl" class="box hide"><b>Combo booking is not connected yet.</b><div class="muted" style="margin-top:6px">The shop must connect the booking sheet in admin and publish from Update Manager. Then open this page again.</div></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  let url = '';
+  async function api(action, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, pin: get('sathya_staff_pin'), staff: get('sathya_staff_name') }, body || {})) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Error'); return j;
+  }
+  function show(id) { ['login', 'work', 'noUrl'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
+  const slotText = b => esc(b.slotLabel || b.slot);
+  const payTypeText = b => b.payType === 'adv' ? 'Advance ' + money(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)';
+  const toCollect = b => /paid/i.test(String(b.payStatus)) ? (b.payType === 'adv' ? Math.max(0, b.price - b.amount) : 0) : b.payType === 'cash' ? b.price : b.payType === 'adv' ? b.price : b.price;
+  function card(b) {
+    const st = b.status === 'Completed' ? '<span class="tag t-c">Collected</span>' : b.status === 'Cancelled' ? '<span class="tag t-x">Cancelled</span>' : '<span class="tag t-p">Pending</span>';
+    const paid = /paid/i.test(String(b.payStatus));
+    const due = toCollect(b);
+    const canDo = b.status === 'Pending';
+    return `<div class="box" data-t="${esc(b.token)}">
+      <div class="row" style="justify-content:space-between"><span class="tok">${esc(b.token)}</span>${st}</div>
+      <table>
+        <tr><td>Name</td><td><b>${esc(b.name)}</b></td></tr>
+        <tr><td>Mobile</td><td>${esc(b.phone)}</td></tr>
+        <tr><td>Date · slot</td><td>${esc(b.date)} · ${slotText(b)}</td></tr>
+        <tr><td>Payment</td><td>${esc(payTypeText(b))}<br><b>${esc(b.payStatus)}</b></td></tr>
+        <tr><td>Collect now</td><td><b style="font-size:18px">${money(due)}</b>${!paid && b.payType !== 'cash' ? '<div class="muted">UPI not confirmed yet. Check the shop phone, or take the amount.</div>' : ''}</td></tr>
+        ${b.doneAt ? `<tr><td>Collected</td><td>${esc(String(b.doneAt).replace('T', ' ').slice(0, 16))} · ${esc(b.doneBy)}</td></tr>` : ''}
+      </table>
+      ${canDo ? `<label class="row" style="font-weight:700;margin-top:10px"><input type="checkbox" data-paid style="width:22px;height:22px" ${due > 0 ? '' : 'disabled'}> Money received at the counter</label>
+      <button class="pri ok" data-collect>✔ Give the combo · mark collected</button>` : ''}
+    </div>`;
+  }
+  async function find() {
+    const q = $('q').value.trim(); const msg = $('findMsg'); $('results').innerHTML = '';
+    if (q.length < 2) { msg.innerHTML = '<span class="err">Type a token or mobile number</span>'; return; }
+    msg.textContent = 'Searching…';
+    try {
+      const j = await api('bkStaffFind', { q });
+      msg.textContent = j.items.length ? '' : 'No booking found for ' + q;
+      $('results').innerHTML = j.items.map(card).join('');
+      $('results').querySelectorAll('[data-collect]').forEach(btn => btn.addEventListener('click', async () => {
+        const box = btn.closest('[data-t]'), token = box.dataset.t, paid = !!(box.querySelector('[data-paid]') || {}).checked;
+        if (!confirm('Give the combo to ' + token + ' and mark it collected?')) return;
+        btn.disabled = true; btn.textContent = 'Saving…';
+        try { const r = await api('bkCollect', { token, paid }); box.outerHTML = card(r.booking); msg.innerHTML = '<b style="color:#15803d">' + esc(token) + ' marked collected.</b>'; }
+        catch (e) { btn.disabled = false; btn.textContent = '✔ Give the combo · mark collected'; msg.innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+      }));
+    } catch (e) {
+      msg.innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+      if (/PIN/.test(e.message) && !/Too many/.test(e.message)) { set('sathya_staff_pin', ''); start(); }
+    }
+  }
+  function start() {
+    if (!url) return show('noUrl');
+    if (!get('sathya_staff_pin')) { $('who').value = get('sathya_staff_name'); return show('login'); }
+    $('me').textContent = 'Signed in as ' + (get('sathya_staff_name') || 'staff');
+    show('work'); $('q').focus();
+  }
+  $('btnLogin').addEventListener('click', async () => {
+    const who = $('who').value.trim(), pin = $('pin').value.trim();
+    if (!who) { $('loginMsg').innerHTML = '<span class="err">Type your name</span>'; return; }
+    if (!/^\d{4,8}$/.test(pin)) { $('loginMsg').innerHTML = '<span class="err">The PIN is 4 to 8 digits</span>'; return; }
+    set('sathya_staff_name', who); set('sathya_staff_pin', pin); $('pin').value = '';
+    $('loginMsg').textContent = 'Checking…';
+    try { await api('bkStaffFind', { q: '__check__' }); } catch (e) { if (/PIN|Too many/.test(e.message)) { set('sathya_staff_pin', ''); $('loginMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; return; } }
+    $('loginMsg').textContent = ''; start();
+  });
+  $('btnFind').addEventListener('click', find);
+  $('q').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
+  $('btnForget').addEventListener('click', () => { set('sathya_staff_pin', ''); $('results').innerHTML = ''; start(); });
+  fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+    const st = (j && j.store) || {}, bk = (st.settings && st.settings.booking) || st.booking || {}, u = bk.apiUrl;
+    if (u && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)) url = u;
+  }).catch(() => {}).then(start);
+})();
+</script>
+</body>
+</html>

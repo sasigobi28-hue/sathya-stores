@@ -1394,7 +1394,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst', 'flash', 'wtDelivery'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst', 'flash', 'wtDelivery', 'booking', 'shopLock'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -2240,6 +2240,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const navItems = [
       ['overview', '📊', 'Overview'],
       ['whatsapp', '💬', 'WhatsApp Orders'],
+      ['weborders', '🛒', 'Website Orders'],
+      ['bookings', '🎟️', 'Combo Offer'],
       ['field', '🧭', 'Sathya Field'],
       ['customers', '👥', 'Customers'],
       ['combos', '🎁', 'Combo Offers'],
@@ -2255,7 +2257,6 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       ['products', '📦', 'Product Library'],
       ['gst', '🧾', 'GST'],
       ['orders', '🧾', 'Orders'],
-      ['customers', '👥', 'Customers'],
       ['reports', '📈', 'Sales Reports'],
       ['expenses', '💸', 'Expenses'],
       ['backups', '☁️', 'Backup Management'],
@@ -2267,6 +2268,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const NAV_ICON = {
       overview: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
       whatsapp: '<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19l-4 1z"/><path d="M9 9.5c.5 2 2.5 4 4.5 4.5l1-1.2 2 .9c-.2 1.2-1.2 2-2.4 1.8C11 15 9 13 8.5 10.4 8.3 9.2 9.1 8.2 10.3 8l.9 2-1.2 1"/>',
+      weborders: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.7l2.4 11.5h11l2-8H6.3"/>',
+      bookings: '<path d="M3 8.5V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M14 5v12" stroke-dasharray="2 2"/>',
       combos: '<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9C9 9 7 4 9.5 4 11 4 12 9 12 9zm0 0c3 0 5-5 2.5-5C13 4 12 9 12 9z"/>',
       charges: '<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
       colors: '<circle cx="13.5" cy="6.5" r="1.5"/><circle cx="17.5" cy="10.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 0 0 0 20c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A5.6 5.6 0 0 0 22 9.8C22 5.5 17.5 2 12 2z"/>',
@@ -2287,7 +2290,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos', 'flash']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const NAV_GROUPS = [['Sales', ['overview', 'weborders', 'bookings', 'customers', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos', 'flash']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
@@ -2335,7 +2338,6 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else if (ui.adminTab === 'whatsapp') renderAdminWhatsApp(content);
     else if (ui.adminTab === 'combos') renderAdminCombos(content);
     else if (ui.adminTab === 'flash') renderAdminFlash(content);
-    else if (ui.adminTab === 'customers') renderAdminCustomers(content);
     else if (ui.adminTab === 'charges') renderAdminCharges(content);
     else if (ui.adminTab === 'ads') renderAdminAds(content);
     else if (ui.adminTab === 'notify') renderAdminNotify(content);
@@ -2344,6 +2346,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else if (ui.adminTab === 'colors') renderAdminColors(content);
     else if (ui.adminTab === 'updates') renderAdminUpdates(content);
     else if (ui.adminTab === 'preview') renderAdminPreview(content);
+    else if (ui.adminTab === 'bookings') sbRenderAdminBookings(content);
+    else if (ui.adminTab === 'weborders') sbRenderAdminWebOrders(content);
     else if (ui.adminTab === 'password') renderAdminPassword(content);
   }
 
@@ -6997,7 +7001,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.15-8';
+  const APP_BUILD = '2026.12.16-1';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -8004,6 +8008,727 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (ui.mode === 'admin') renderAdmin();
     else renderStorefront();
   }
+
+  // ===== SB-MODULE START — combo booking, shop lock until opening, website order sync (added Dec 2026) =====
+  // One source file: build/inject.js copies this block into both index.html and admin.html.
+  const SB_DEF = {
+    on: true, id: 'ny2027', name: 'New Year Mega Combo', nameTa: 'புத்தாண்டு மெகா காம்போ', mrp: 930, price: 600,
+    items: [ // 18 items (16 Dec 2026)
+      { n: 'Sakthi Turmeric Powder', ta: 'சக்தி மஞ்சள் தூள்', q: '50 g × 1' },
+      { n: 'Sakthi Sambar Powder', ta: 'சக்தி சாம்பார் பொடி', q: '50 g × 1' },
+      { n: 'Sakthi Chilli Powder', ta: 'சக்தி மிளகாய் தூள்', q: '50 g × 1' },
+      { n: 'Sakthi Chicken Masala', ta: 'சக்தி சிக்கன் மசாலா', q: '50 g × 1' },
+      { n: 'Sakthi Coriander Powder', ta: 'சக்தி மல்லித் தூள்', q: '50 g × 1' },
+      { n: 'Sakthi Mutton Masala', ta: 'சக்தி மட்டன் மசாலா', q: '50 g × 1' },
+      { n: 'Crystal Salt', ta: 'கல் உப்பு', q: '1 kg × 1' },
+      { n: 'Tata Salt', ta: 'டாடா உப்பு', q: '500 g × 1' },
+      { n: 'DD Perungayam', ta: 'DD பெருங்காயம்', q: '20 g × 1 box' },
+      { n: 'Anil Vermicelli', ta: 'அனில் சேமியா', q: '1 packet' },
+      { n: 'Anil White Rava', ta: 'அனில் வெள்ளை ரவை', q: '500 g × 1' },
+      { n: 'Anil Noodles', ta: 'அனில் நூடுல்ஸ்', q: '2 packets' },
+      { n: 'Mr. Gold Sunflower Oil', ta: 'மிஸ்டர் கோல்டு சூரியகாந்தி எண்ணெய்', q: '1 L' },
+      { n: 'Ariel Liquid ₹10 Packet', ta: 'ஏரியல் லிக்விட் ₹10 பாக்கெட்', q: '5 pieces' },
+      { n: 'Kumar Coffee', ta: 'குமார் காபி', q: '50 g × 1' },
+      { n: 'Aashirvaad Atta', ta: 'ஆசீர்வாத் ஆட்டா', q: '500 g × 1' },
+      { n: 'Tiffin Box', ta: 'டிஃபன் பாக்ஸ்', q: '1' },
+      { n: 'Luggage Bag', ta: 'லக்கேஜ் பேக்', q: '1' }
+    ],
+    date: '2027-01-01', dateNote: 'New Year', dateNoteTa: 'புத்தாண்டு', start: '07:00', end: '18:00', cap: 100, breaks: [['14:00', '15:00']],
+    prefix: 'SS', first: 101, adv: 100, payFull: true, payAdv: true, payCash: true, img: 'combo/newyear-mega.webp'
+  };
+  const SB_LOCK_DEF = { on: true, at: '2027-01-02T07:00' };
+  const sbStore = () => state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
+  const sbL = (en, ta) => ui.lang === 'ta' ? ta : en;
+  const sbPad = n => String(n).padStart(2, '0');
+  const sbMoney = n => '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  function sbNorm(c) {
+    c = { ...SB_DEF, ...(c || {}) };
+    if (!Array.isArray(c.items) || !c.items.length) c.items = SB_DEF.items;
+    if (!Array.isArray(c.breaks)) c.breaks = SB_DEF.breaks;
+    ['mrp', 'price', 'cap', 'first', 'adv'].forEach(k => { c[k] = Number(c[k]) || SB_DEF[k]; });
+    return c;
+  }
+  // the booking setup: the one the server sent wins (it is the one that checks bookings), then live.json / this browser, then the defaults above
+  const sbCfg = () => sbNorm((ui.sbSrv && ui.sbSrv.cfg) || (sbStore() || {}).booking);
+  const sbLocalCfg = () => sbNorm((sbStore() || {}).booking);
+  const sbLockCfg = () => ({ ...SB_LOCK_DEF, ...((sbStore() || {}).shopLock || {}), ...((ui.sbSrv && ui.sbSrv.lock) || {}) });
+  // all booking times are India time (IST, UTC+5:30), whatever the phone's own time zone is
+  function sbIst(dateStr, hhmm) { const [y, m, d] = String(dateStr).split('-').map(Number); const [h, mi] = String(hhmm || '00:00').split(':').map(Number); return Date.UTC(y, m - 1, d, h || 0, mi || 0) - 330 * 60e3; }
+  const sbIstAt = s => { const [d, t] = String(s || '').split('T'); return d ? sbIst(d, t || '00:00') : 0; };
+  const sbNow = () => Date.now() + ((ui.sbSrv && ui.sbSrv.off) || 0);
+  function sbSlots(c) {
+    const out = [], sh = Number(String(c.start).split(':')[0]), eh = Number(String(c.end).split(':')[0]);
+    for (let h = sh; h < eh; h++) { const s = sbPad(h) + ':00', e = sbPad(h + 1) + ':00'; if (!(c.breaks || []).some(b => s >= b[0] && s < b[1])) out.push({ id: s, s, e }); }
+    return out;
+  }
+  function sbT(hhmm) { const [h, m] = String(hhmm).split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${((h + 11) % 12) + 1}:${sbPad(m || 0)} ${ap}`; }
+  const sbSlotLabel = (s, e) => `${sbT(s)} – ${sbT(e)}`;
+  const SB_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const SB_MON_TA = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+  function sbDate(ds, short, en) { const [y, m, d] = String(ds).split('-').map(Number); if (!y) return ''; const ta = !en && ui.lang === 'ta'; const mon = ta ? SB_MON_TA[m - 1] : SB_MON[m - 1]; return `${short && !ta ? mon.slice(0, 3) : mon} ${sbPad(d)}, ${y}`; }
+  const sbOpenText = () => { const at = sbLockCfg().at; return sbL('Opens on ', '') + sbDate(String(at).split('T')[0]) + sbL('', ' அன்று திறக்கும்'); };
+  const sbOpenShort = () => { const [y, m, d] = String(sbLockCfg().at).split('T')[0].split('-').map(Number); return sbL(`${sbPad(d)} ${SB_MON[m - 1].slice(0, 3)} ${String(y).slice(2)} at open`, `${sbPad(d)} ${SB_MON_TA[m - 1]} முதல்`); };
+  // regular shopping is closed until the opening time (customer side only; the admin is never locked)
+  function sbLocked() {
+    if (IS_ADMIN_LINK() && !IS_PREVIEW && ui.mode !== 'storefront') return false;
+    if (!sbApiUrl()) return false; // nothing changes for customers until the booking script is connected and published
+    const L = sbLockCfg(); if (!L.on || !L.at) return false;
+    return sbNow() < sbIstAt(L.at);
+  }
+  const sbBookingClosesAt = c => sbIst(c.date, c.end);
+  const sbBookingLive = () => { const c = sbCfg(); return !!sbApiUrl() && c.on !== false && sbNow() < sbBookingClosesAt(c); };
+  const SB_ICON = {
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.3h.01M12 17.3h.01"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    dl: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    list: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5V6h6V3.5M8.5 11h7M8.5 15h7"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 6M17.5 13.5A5 5 0 0 1 21 19"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    lunch: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2.5 5-1 8h2V3h-1ZM17 11v10"/>'
+  };
+  const sbSvg = (k, cls = 'w-5 h-5', sw = 2) => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${SB_ICON[k]}</svg>`;
+
+  // ---------- styles ----------
+  (function sbStyles() {
+    if (document.getElementById('sbCss')) return;
+    const s = document.createElement('style'); s.id = 'sbCss';
+    s.textContent = `
+#sbPage{position:fixed;inset:0;z-index:70;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#3a0262 0,#4f0377 260px,#4a0472 100%);color:#1c0030;font-family:inherit}
+#sbPage .sb-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;background:#3a0262;color:#fff}
+#sbPage .sb-top h1{flex:1;text-align:center;font-size:21px;font-weight:900;margin-right:44px}
+#sbPage .sb-ib{width:44px;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22);color:#fff}
+#sbPage .sb-wrap{max-width:640px;margin:0 auto;padding:4px 10px 28px}
+#sbPage .sb-card{background:#fff;border-radius:22px;padding:14px;margin-top:10px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35)}
+#sbPage .sb-soft{background:linear-gradient(180deg,#fbf3fe,#f5e4fc);border-radius:18px;border:1px solid #ecccf9;padding:12px}
+#sbPage .sb-gold{background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640}
+#sbPage .sb-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:15px 18px;font-size:18px;font-weight:900;box-shadow:0 6px 0 #c98a00,0 10px 22px -8px rgba(0,0,0,.5)}
+#sbPage .sb-btn:disabled{filter:grayscale(1);opacity:.6;box-shadow:none}
+#sbPage .sb-out{border:2px solid #c9a0e6;background:#fff;color:#4f0377;border-radius:999px;padding:12px 14px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+#sbPage .sb-slot{display:flex;align-items:center;gap:8px;border-radius:16px;border:2px solid #22a35a;background:#fff;padding:8px 9px;text-align:left;width:100%}
+#sbPage .sb-slot .sb-no{width:34px;height:34px;flex:none;border-radius:999px;background:#167a3f;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+#sbPage .sb-slot.full{border-color:#e11d48;background:#f3f3f5;opacity:.85}
+#sbPage .sb-slot.full .sb-no{background:#64748b}
+#sbPage .sb-slot.sel{border-color:#6b0aa3;background:#f5e4fc;box-shadow:0 0 0 3px #d8b4fe}
+#sbPage .sb-slot.sel .sb-no{background:#4f0377}
+#sbPage .sb-slot.past{opacity:.5}
+#sbPage .sb-chip{font-size:11px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap}
+#sbPage .sb-opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid #ecccf9;border-radius:18px;padding:14px 12px;background:#fdf8ff}
+#sbPage .sb-opt.on{border-color:#16a34a;background:#f0fdf4}
+#sbPage .sb-opt .sb-rad{width:24px;height:24px;flex:none;border-radius:999px;border:2.5px solid #94a3b8}
+#sbPage .sb-opt.on .sb-rad{border-color:#6b0aa3;box-shadow:inset 0 0 0 4px #fff;background:#6b0aa3}
+#sbPage .sb-tag{position:absolute;right:10px;top:-11px;font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 10px;color:#fff}
+#sbPage .sb-inp{width:100%;border:1.5px solid #dea5f4;border-radius:14px;padding:11px 12px;font-size:16px;background:#fff}
+#sbPage .sb-tok{display:inline-block;padding:10px 34px;border-radius:18px;font-size:46px;font-weight:900;letter-spacing:.02em;color:#2a0640;background:linear-gradient(180deg,#ffe680,#f5b301);box-shadow:0 6px 0 #b77d00}
+#sbPage .sb-tabs{display:grid;grid-template-columns:1fr 1fr;border:2px solid #c084fc;border-radius:999px;overflow:hidden;margin-top:6px}
+#sbPage .sb-tabs button{padding:12px 6px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center;gap:6px}
+#sbPage .sb-tabs button.on{background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640;border-radius:999px}
+#sbPage table.sb-det td{padding:5px 4px;border-bottom:1px solid #f1e4fb;font-size:14px;vertical-align:top}
+.sb-lockbtn{display:flex!important;align-items:center;justify-content:center;gap:6px;background:#6b6b72!important;border-color:#6b6b72!important;color:#fff!important;font-weight:800!important;white-space:nowrap;font-size:13px!important}
+.sb-lockbtn svg{width:15px;height:15px;flex:none}
+.sb-grey{filter:grayscale(1);opacity:.92}
+.sb-opens{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px 6px 8px;background:#3f3f46;color:#fff;line-height:1.1;white-space:nowrap}
+.sb-opens svg{width:22px;height:22px}
+.sb-opens b{display:block;color:#ffd23f;font-size:13.5px}
+.sb-opens small{display:block;font-size:10.5px;opacity:.9}
+#sbHomeBanner{background:#4f0377;padding:8px 12px 4px}
+#sbHomeBanner .sb-hb{position:relative;border-radius:22px;overflow:hidden;border:3px solid #f5c542;background:radial-gradient(130% 120% at 80% 0%,#b136d8 0%,#6b0aa3 45%,#3f0264 100%);box-shadow:0 10px 26px -10px rgba(0,0,0,.6)}
+#sbHomeBanner img{display:block;width:100%;height:auto}
+#sbHomeBanner .sb-hb-row{display:grid;grid-template-columns:1fr 1fr;background:#fffbea;border-radius:16px;margin:8px 10px 0;border:2px solid #f5c542}
+#sbHomeBanner .sb-hb-btn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 10px 10px;border-radius:999px;padding:12px;font-size:17px;font-weight:900;color:#2a0640;background:linear-gradient(180deg,#ffe066,#f5b301);box-shadow:0 4px 0 #c98a00}
+@media (min-width:768px){#sbHomeBanner .sb-hb{max-width:760px;margin:0 auto}}
+`;
+    document.head.appendChild(s);
+  })();
+
+  // ---------- server calls ----------
+  // the booking script is a separate Google Apps Script (its own sheet and URL); the existing Sathya Field script is not touched
+  const sbApiUrl = () => { const st = sbStore(); const u = (st && st.booking && st.booking.apiUrl) || ''; return /^https:\/\/script\.google(usercontent)?\.com\//.test(u) ? u : ''; };
+  const sbAdminKey = () => { try { return localStorage.getItem('sathya_bk_key') || (typeof fieldKey === 'function' ? fieldKey() : '') || ''; } catch { return ''; } };
+  async function sbApi(action, body = {}) {
+    const url = sbApiUrl(); if (!url) { const e = new Error('NO_API'); e.code = 'NO_API'; throw e; }
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...body }), redirect: 'follow' });
+    const j = await r.json();
+    if (!j.ok) { const e = new Error(j.error || 'Error'); e.code = j.code || j.error || ''; throw e; }
+    return j;
+  }
+  // admin calls carry the admin key typed on this computer
+  async function sbAdminApi(action, body = {}) { return sbApi(action, { key: sbAdminKey(), ...body }); }
+  async function sbLoadSlots() {
+    try {
+      const t0 = Date.now(); const j = await sbApi('bkSlots');
+      ui.sbSrv = { cfg: j.cfg || null, lock: j.lock || null, counts: j.counts || {}, off: j.nowMs ? j.nowMs - Math.round((t0 + Date.now()) / 2) : 0, at: Date.now() };
+      return ui.sbSrv;
+    } catch (e) { ui.sbSrvErr = e.code || e.message; return null; }
+  }
+
+  // ---------- bookings saved on this phone ----------
+  function sbMine() { try { const a = JSON.parse(localStorage.getItem('sathya_bookings') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+  function sbSaveMine(a) { try { localStorage.setItem('sathya_bookings', JSON.stringify(a.slice(0, 20))); } catch {} }
+  function sbRemember(b) { const a = sbMine().filter(x => x.token !== b.token); a.unshift({ token: b.token, k: b.k, b }); sbSaveMine(a); }
+  async function sbRefreshMine() {
+    const a = sbMine(); if (!a.length || !sbApiUrl()) return a;
+    try {
+      const j = await sbApi('bkMine', { items: a.map(x => ({ token: x.token, k: x.k })) });
+      const got = {}; (j.items || []).forEach(b => { got[b.token] = b; });
+      a.forEach(x => { if (got[x.token]) x.b = { ...x.b, ...got[x.token], k: x.k }; });
+      sbSaveMine(a);
+    } catch {}
+    return a;
+  }
+  const sbPayTypeText = (b, en) => { const L = en ? ((e) => e) : sbL; const amt = Number(b.amount) || 0;
+    return b.payType === 'adv' ? L(`Advance Pay ${sbMoney(amt)} (UPI)`, `முன்பணம் ${sbMoney(amt)} (UPI)`) : b.payType === 'cash' ? L(`Direct Cash ${sbMoney(b.price)} (at Store)`, `கடையில் ரொக்கம் ${sbMoney(b.price)}`) : L(`Full Payment ${sbMoney(amt)} (UPI)`, `முழுத் தொகை ${sbMoney(amt)} (UPI)`); };
+  const sbPayStatusText = (b, en) => { const L = en ? ((e) => e) : sbL; const ps = String(b.payStatus || '');
+    if (b.payType === 'cash') return /paid/i.test(ps) ? L('Paid at store', 'கடையில் செலுத்தப்பட்டது') : L('Pay at store', 'கடையில் செலுத்தவும்');
+    return /paid/i.test(ps) ? L('Payment received', 'பணம் பெறப்பட்டது') : L('Payment pending — shop will confirm', 'பணம் நிலுவையில் — கடை உறுதிசெய்யும்'); };
+
+  // ---------- full-screen booking pages ----------
+  function sbClose() { document.getElementById('sbPage')?.remove(); const t = document.getElementById('toastRoot'); if (t) t.style.zIndex = ''; ui.sbView = null; }
+  function sbBack() { if (ui.sbView === 'pay') { ui.sbView = 'book'; sbDraw(); } else sbClose(); }
+  function sbOpen(view, opts = {}) {
+    if (IS_ADMIN_LINK() && !IS_PREVIEW && ui.mode !== 'storefront') return;
+    ui.sbView = view; Object.assign(ui, opts);
+    let el = document.getElementById('sbPage');
+    if (!el) { el = document.createElement('div'); el.id = 'sbPage'; document.body.appendChild(el); }
+    const t = document.getElementById('toastRoot'); if (t) t.style.zIndex = '90';
+    sbDraw();
+    if (view === 'book' || view === 'pay') { const age = ui.sbSrv ? Date.now() - ui.sbSrv.at : 1e9; if (age > 20e3) sbLoadSlots().then(() => { if (document.getElementById('sbPage') && (ui.sbView === 'book' || ui.sbView === 'pay')) sbDraw(); }); }
+    if (view === 'mine') sbRefreshMine().then(() => { if (document.getElementById('sbPage') && ui.sbView === 'mine') sbDraw(); });
+  }
+  const sbHead = (title) => `<div class="sb-top"><button type="button" class="sb-ib" data-sb-back aria-label="Back">${sbSvg('back', 'w-6 h-6', 2.4)}</button><h1>${esc(title)}</h1></div>`;
+  function sbComboImg(c, cls) {
+    const src = c.img || '';
+    return src ? `<img src="${esc(src)}" alt="" class="${cls}" style="object-fit:contain" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'${cls}',textContent:'🎁',style:'display:flex;align-items:center;justify-content:center;font-size:54px'}))">` : `<span class="${cls}" style="display:flex;align-items:center;justify-content:center;font-size:54px">🎁</span>`;
+  }
+  function sbSave(c) { const d = (Number(c.mrp) || 0) - (Number(c.price) || 0); return d > 0 ? d : 0; }
+  function sbSaveTxt(c) { const d = sbSave(c); return d ? sbL('You save ' + sbMoney(d), sbMoney(d) + ' சேமிப்பு') : ''; }
+  function sbPriceBox(c) {
+    return `<div class="text-center shrink-0"><div class="text-[13px] font-bold text-slate-700">MRP</div><div class="text-[22px] font-black text-slate-800 line-through decoration-rose-600 decoration-2">${sbMoney(c.mrp)}</div>
+      <div class="mt-1 rounded-2xl sb-gold px-3 py-1.5"><div class="text-[11.5px] font-extrabold text-rose-700">${sbL('Offer Price', 'சலுகை விலை')}</div><div class="text-[24px] font-black text-rose-700 leading-none">${sbMoney(c.price)}</div></div>${sbSave(c) ? `<div class="sb-save mt-1 text-[12px] font-extrabold text-emerald-700">${sbSaveTxt(c)}</div>` : ''}</div>`;
+  }
+  function sbSummaryCard(c, slotTxt) {
+    return `<div class="flex items-center gap-3">${sbComboImg(c, 'w-[110px] h-[90px] shrink-0')}
+        <div class="flex-1 min-w-0"><div class="text-[19px] font-black leading-tight">${esc(sbL(c.name, c.nameTa || c.name))}</div><div class="text-[14px] text-slate-600">(${c.items.length} ${sbL('Items', 'பொருட்கள்')})</div></div>
+        <div class="border-l border-violet-100 pl-3">${sbPriceBox(c)}</div></div>
+      <div class="sb-soft mt-3 grid grid-cols-2 gap-2">
+        <div class="flex items-start gap-2"><span class="text-emerald-700 mt-0.5">${sbSvg('cal', 'w-7 h-7', 1.8)}</span><div><div class="text-[12.5px] font-bold text-slate-700">${sbL('Booking Date', 'முன்பதிவு தேதி')}</div><div class="text-[14.5px] font-black text-emerald-800 leading-tight">${sbDate(c.date)}</div>${c.dateNote ? `<div class="text-[12px] font-bold text-emerald-700">(${esc(sbL(c.dateNote, c.dateNoteTa || c.dateNote))})</div>` : ''}</div></div>
+        <div class="flex items-start gap-2 border-l border-violet-200 pl-2"><span class="text-violet-800 mt-0.5">${sbSvg('clock', 'w-7 h-7', 1.8)}</span><div><div class="text-[12.5px] font-bold text-slate-700">${sbL('Time Slot', 'நேரம்')}</div><div class="text-[14.5px] font-black text-violet-800 leading-tight">${esc(slotTxt)}</div></div></div>
+      </div>`;
+  }
+  function sbDraw() {
+    const el = document.getElementById('sbPage'); if (!el) return;
+    const v = ui.sbView;
+    if (v === 'book') el.innerHTML = sbBookHtml();
+    else if (v === 'pay') el.innerHTML = sbPayHtml();
+    else if (v === 'done') el.innerHTML = sbDoneHtml();
+    else el.innerHTML = sbMineHtml();
+    el.querySelectorAll('[data-sb-back]').forEach(b => b.addEventListener('click', sbBack));
+    sbBind(el);
+  }
+  function sbCounts() { return (ui.sbSrv && ui.sbSrv.counts) || {}; }
+  function sbBookHtml() {
+    const c = sbCfg(), slots = sbSlots(c), cnt = sbCounts(), now = sbNow(), have = !!ui.sbSrv;
+    const mine = sbMine().find(x => x.b && x.b.status !== 'Cancelled');
+    if (mine || ui.sbPhoneBooked) return sbNotAvailHtml(c, mine);
+    const brk = (c.breaks || [])[0];
+    const slotBtn = (s, i) => {
+      const n = Number(cnt[s.id]) || 0, full = n >= c.cap, past = now > sbIst(c.date, s.e), sel = ui.sbSlot === s.id;
+      const cls = full ? 'full' : past ? 'past' : sel ? 'sel' : '';
+      const chip = full ? `<span class="sb-chip bg-rose-600 text-white">${sbL('FULLY BOOKED', 'நிரம்பியது')}</span>` : past ? `<span class="sb-chip bg-slate-200 text-slate-600">${sbL('Closed', 'முடிந்தது')}</span>` : sel ? `<span class="sb-chip bg-violet-800 text-white">${sbL('Selected', 'தேர்வு')}</span>` : `<span class="sb-chip border-2 border-emerald-600 text-emerald-800">${sbL('Available', 'உள்ளது')}</span>`;
+      return `<button type="button" class="sb-slot ${cls}" data-sb-slot="${s.id}" ${full || past ? 'disabled' : ''}><span class="sb-no">${sbPad(i + 1)}</span><span class="flex-1 min-w-0"><span class="block text-[13px] font-extrabold leading-tight">${sbSlotLabel(s.s, s.e)}</span><span class="flex items-center gap-1 text-[12.5px] text-slate-600">${sbSvg('users', 'w-3.5 h-3.5', 2)}${have ? n : '–'} / ${c.cap}</span></span>${chip}</button>`;
+    };
+    const breakIdx = brk ? slots.findIndex(s => s.s >= brk[1]) : -1;
+    const cells = slots.map(slotBtn);
+    if (breakIdx > -1) cells.splice(breakIdx, 0, `<div class="rounded-2xl px-3 py-2 flex items-center gap-2 text-[#7a3d00]" style="background:#ffe7a3;border:2px solid #f5c542">${sbSvg('lunch', 'w-7 h-7', 2)}<div><div class="font-black text-[15px] leading-tight">${sbL('Lunch Break', 'மதிய இடைவேளை')}</div><div class="text-[12.5px] font-bold">${sbSlotLabel(brk[0], brk[1])}</div></div></div>`);
+    // two columns on wider screens: first half / second half like the poster; one column on small phones
+    const half = Math.ceil(cells.length / 2);
+    const colA = cells.slice(0, half), colB = cells.slice(half);
+    const closed = !sbBookingLive();
+    const sel = slots.find(s => s.id === ui.sbSlot);
+    return `${sbHead(sbL(c.name, c.nameTa || c.name))}<div class="sb-wrap">
+      <div class="rounded-[22px] overflow-hidden border-[3px] border-[#f5c542] mt-1" style="background:radial-gradient(130% 120% at 80% 0%,#b136d8 0%,#6b0aa3 45%,#3f0264 100%)">${sbBannerArt(c)}</div>
+      <div class="sb-card"><h2 class="text-[20px] font-black text-[#5b0790]">${sbL('Combo Includes', 'காம்போவில் உள்ளவை')} (${c.items.length} ${sbL('Items', 'பொருட்கள்')})</h2>
+        <div class="mt-2 divide-y divide-violet-50">${c.items.map(it => `<div class="flex items-center gap-2 py-1.5"><span class="flex-1 text-[15px] font-bold">${esc(it.n)}${it.ta ? ` <span class="font-semibold text-slate-600">(${esc(it.ta)})</span>` : ''}</span><span class="px-3 py-0.5 rounded-full bg-violet-100 text-[14px] font-black text-[#3f0264] whitespace-nowrap">${esc(it.q)}</span></div>`).join('')}</div></div>
+      <div class="mt-3 rounded-[22px] px-4 py-3 flex items-center gap-3" style="background:linear-gradient(180deg,#fffbe6,#fff3c4);border:3px solid #f5c542"><span class="text-emerald-700">${sbSvg('cal', 'w-11 h-11', 1.8)}</span><div><div class="text-[16px] font-bold">${sbL('Book for', 'முன்பதிவு தேதி')}</div><div class="text-[20px] font-black text-emerald-800 leading-tight">${sbDate(c.date)}${c.dateNote ? ` (${esc(sbL(c.dateNote, c.dateNoteTa || c.dateNote))})` : ''}</div></div></div>
+      <div class="sb-card">
+        <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[18px] font-black"><span class="text-violet-700">${sbSvg('clock', 'w-7 h-7', 2)}</span>${sbL('Select Your Time Slot', 'நேரத்தைத் தேர்ந்தெடுக்கவும்')}</div><span class="sb-chip border-2 border-violet-300 text-violet-800 text-[12.5px] inline-flex items-center gap-1">${sbSvg('users', 'w-4 h-4', 2)}${c.cap} ${sbL('Customers / Slot', 'பேர் / நேரம்')}</span></div>
+        <div class="mt-2 grid grid-cols-3 rounded-2xl border-2 border-violet-200 text-[12px] font-bold text-center overflow-hidden">
+          <div class="py-1.5 text-emerald-700">● ${sbL('Available', 'உள்ளது')}</div><div class="py-1.5 text-violet-800 border-x border-violet-200">● ${sbL('Selected', 'தேர்வு')}</div><div class="py-1.5 text-rose-600">● ${sbL('Fully Booked', 'நிரம்பியது')} (${c.cap}/${c.cap})</div></div>
+        ${have ? '' : `<div class="mt-2 text-[12.5px] font-bold ${ui.sbSrvErr ? 'text-rose-600' : 'text-slate-500'}">${ui.sbSrvErr ? sbL('Could not load live slot counts. Check your internet and try again.', 'நேர விவரம் ஏற்ற முடியவில்லை. இணையத்தைச் சரிபார்க்கவும்.') + ` <button type="button" data-sb-retry class="underline">${sbL('Try again', 'மீண்டும்')}</button>` : sbL('Loading live slot counts…', 'நேர விவரம் ஏற்றுகிறது…')}</div>`}
+        <div class="mt-3 grid gap-2.5 min-[400px]:grid-cols-2"><div class="grid gap-2.5 content-start">${colA.join('')}</div><div class="grid gap-2.5 content-start">${colB.join('')}</div></div>
+        ${mine ? `<div class="mt-3 rounded-2xl bg-amber-50 border border-amber-300 p-3 text-[13.5px] font-bold text-amber-900">${sbL('You already booked this combo on this phone — token', 'இந்த போனில் ஏற்கனவே முன்பதிவு உள்ளது — டோக்கன்')} ${esc(mine.token)}. <button type="button" data-sb-mine class="underline">${sbL('View My Bookings', 'என் முன்பதிவுகள்')}</button></div>` : ''}
+        ${closed ? `<div class="mt-3 rounded-2xl bg-rose-50 border border-rose-200 p-3 text-[14px] font-bold text-rose-700">${sbL('Booking for this combo is closed.', 'இந்த காம்போ முன்பதிவு முடிந்தது.')}</div>` : ''}
+        <button type="button" data-sb-next class="sb-btn sb-gold mt-4" ${!sel || closed || !have ? 'disabled' : ''}>${sbSvg('cal', 'w-7 h-7', 2)}${sel ? sbL('Continue to Payment', 'பணம் செலுத்த தொடரவும்') : sbL('Choose a time slot', 'நேரத்தைத் தேர்ந்தெடுக்கவும்')}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>
+      </div></div>`;
+  }
+  // the poster at the top of the booking page / home: the shop's own banner photo when it is set, otherwise a drawn one
+  // one combo per customer: a phone that booked, or a logged-in number that booked, sees "Not available"
+  function sbNotAvailHtml(c, mine) {
+    return `${sbHead(sbL(c.name, c.nameTa || c.name))}<div class="sb-wrap"><div class="sb-card text-center">
+      <div class="text-[44px] leading-none">🔒</div>
+      <div class="mt-2 text-[22px] font-black text-rose-700">${sbL('Not available', 'கிடைக்காது')}</div>
+      <p class="mt-2 text-[15px] text-slate-700">${mine ? sbL(`You have already booked this combo (${esc(mine.token)}). Only one booking is allowed per customer.`, `நீங்கள் ஏற்கனவே இந்த காம்போவை முன்பதிவு செய்துள்ளீர்கள் (${esc(mine.token)}). ஒருவருக்கு ஒரு முன்பதிவு மட்டுமே.`) : sbL('Your mobile number has already booked this combo. Only one booking is allowed per customer.', 'உங்கள் மொபைல் எண்ணில் ஏற்கனவே இந்த காம்போ முன்பதிவு உள்ளது. ஒருவருக்கு ஒரு முன்பதிவு மட்டுமே.')}</p>
+      ${mine ? `<button type="button" data-sb-view="${esc(mine.token)}" class="sb-btn sb-gold mt-4">${sbSvg('list', 'w-6 h-6', 2)}${sbL('View My Booking', 'என் முன்பதிவைப் பார்')}</button>` : `<p class="mt-3 text-[13px] text-slate-500">${sbL('If you booked on another phone, keep the token from that phone or call the shop.', 'வேறு போனில் முன்பதிவு செய்திருந்தால், அந்த போனில் உள்ள டோக்கனைக் காட்டவும் அல்லது கடையை அழைக்கவும்.')}</p>`}
+    </div></div>`;
+  }
+  // this browser's own id, sent with a booking so one phone cannot book again with another number
+  function sbDev() { try { let d = localStorage.getItem('sathya_dev'); if (!d) { d = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^\w-]/g, ''); localStorage.setItem('sathya_dev', d); } return d; } catch { return ''; } }
+  // the number this customer logged in with: has it booked already (on any phone)?
+  async function sbCheckMyPhone() {
+    let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+    const ph = String(me.phone || '').replace(/\D/g, '').slice(-10); if (!/^[6-9]\d{9}$/.test(ph) || !sbApiUrl()) return;
+    if (sbMine().some(x => x.b && x.b.status !== 'Cancelled' && String(x.b.phone).slice(-10) === ph)) return;
+    try { const j = await sbApi('bkCheck', { phone: ph }); const was = !!ui.sbPhoneBooked; ui.sbPhoneBooked = !!j.booked; if (was !== ui.sbPhoneBooked) { document.getElementById('sbHomeBanner')?.remove(); try { renderStorefront(); } catch {} } } catch {}
+  }
+  function sbBannerArt(c) {
+    const drawn = `<div class="sb-drawn px-4 pt-4 pb-3 text-white relative"><div class="text-[12px] font-extrabold text-amber-300 tracking-wide">🎉 ${sbL('SATHYA STORES', 'சத்யா ஸ்டோர்ஸ்')}</div>
+      <div class="text-[30px] font-black leading-[1.05] mt-1" style="text-shadow:0 3px 0 #7a0a2a">${esc(sbL(c.name, c.nameTa || c.name))}<br><span class="text-amber-300">${sbL('Offer', 'சலுகை')}</span></div>
+      <div class="mt-3 inline-flex rounded-2xl overflow-hidden bg-white text-[#1c0030] shadow-lg"><div class="px-3 py-1.5 text-center"><div class="text-[12px] font-bold">MRP</div><div class="text-[22px] font-black line-through decoration-rose-600 decoration-2 leading-none">${sbMoney(c.mrp)}</div></div><div class="px-3 py-1.5 text-center sb-gold" style="background:linear-gradient(180deg,#ffe066,#f5b301)"><div class="text-[12px] font-extrabold text-rose-700">${sbL('Offer Price', 'சலுகை விலை')}</div><div class="text-[26px] font-black text-rose-700 leading-none">${sbMoney(c.price)}</div></div>${sbSave(c) ? `<div class="sb-save px-3 py-1.5 text-center bg-emerald-600 text-white flex items-center"><div class="text-[13px] font-black leading-tight">${sbSaveTxt(c)}</div></div>` : ''}</div>
+      <div class="absolute right-3 bottom-3 text-[64px] leading-none drop-shadow-lg">🛒</div></div>`;
+    if (!c.img) return drawn;
+    return `<img src="${esc(c.img)}" alt="${esc(c.name)}" class="block w-full h-auto" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${drawn}</template>`;
+  }
+  function sbPayHtml() {
+    const c = sbCfg(), s = sbSlots(c).find(x => x.id === ui.sbSlot);
+    if (!s) { ui.sbView = 'book'; return sbBookHtml(); }
+    const opts = [];
+    if (c.payFull !== false) opts.push(['full', c.price, `<span class="font-black italic text-[22px] tracking-tight" style="color:#1f1f1f">UPI<span style="color:#f37021">▸</span></span>`, sbL(`Full Payment ${sbMoney(c.price)} (UPI)`, `முழுத் தொகை ${sbMoney(c.price)} (UPI)`), sbL('Pay the full amount now and collect your combo at the store.', 'இப்போதே முழுத் தொகை செலுத்தி, கடையில் காம்போவைப் பெறுங்கள்.'), ['#16a34a', '👑 ' + sbL('Recommended', 'பரிந்துரை')]]);
+    if (c.payAdv !== false) opts.push(['adv', c.adv, '<span class="text-[34px]">🪙</span>', sbL(`Advance Pay ${sbMoney(c.adv)} (UPI)`, `முன்பணம் ${sbMoney(c.adv)} (UPI)`), sbL(`Pay ${sbMoney(c.adv)} now to book your combo. Balance ${sbMoney(c.price - c.adv)} will be paid at the store while receiving the items.`, `இப்போது ${sbMoney(c.adv)} செலுத்துங்கள். மீதி ${sbMoney(c.price - c.adv)} கடையில் பொருள் வாங்கும்போது.`), ['#f97316', '⭐ ' + sbL('Best Option', 'சிறந்தது')]]);
+    if (c.payCash !== false) opts.push(['cash', 0, '<span class="text-[34px]">💵</span>', sbL('Direct Cash (at Store)', 'கடையில் ரொக்கம்'), sbL(`Book your slot now and pay ${sbMoney(c.price)} in cash at the store on the selected date and time.`, `இப்போது நேரத்தை முன்பதிவு செய்து, தேர்ந்த நாளில் கடையில் ${sbMoney(c.price)} ரொக்கமாகச் செலுத்துங்கள்.`), null]);
+    if (!opts.find(o => o[0] === ui.sbPay)) ui.sbPay = opts[0] ? opts[0][0] : null;
+    const cur = opts.find(o => o[0] === ui.sbPay);
+    let me = {}; try { me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; } catch {}
+    const nm = ui.sbName != null ? ui.sbName : (me.customerName || ''), ph = ui.sbPhone != null ? ui.sbPhone : String(me.phone || '').replace(/\D/g, '').slice(-10);
+    const step = (n, t, st) => `<div class="flex flex-col items-center gap-1 w-20"><span class="w-11 h-11 rounded-full flex items-center justify-center font-black text-[18px] ${st === 'done' ? 'bg-emerald-600 text-white' : st === 'on' ? 'sb-gold' : 'bg-white/25 text-white'}">${st === 'done' ? sbSvg('check', 'w-6 h-6', 3) : n}</span><span class="text-[14px] font-bold text-white">${t}</span></div>`;
+    const btnTxt = !cur ? '' : cur[0] === 'cash' ? sbL('Confirm Booking', 'முன்பதிவை உறுதிசெய்') : sbL(`Continue & Pay ${sbMoney(cur[1])} (UPI)`, `தொடர்ந்து ${sbMoney(cur[1])} செலுத்து (UPI)`);
+    return `${sbHead(sbL('Payment', 'பணம் செலுத்துதல்'))}<div class="sb-wrap">
+      <div class="flex items-start justify-center gap-0 pt-1 pb-2">${step(1, sbL('Book', 'முன்பதிவு'), 'done')}<span class="h-[3px] flex-1 max-w-[90px] bg-white/40 mt-5"></span>${step(2, sbL('Payment', 'பணம்'), 'on')}<span class="h-[3px] flex-1 max-w-[90px] bg-white/40 mt-5"></span>${step(3, sbL('Confirm', 'உறுதி'), '')}</div>
+      <div class="sb-card">${sbSummaryCard(c, sbSlotLabel(s.s, s.e))}
+        <h2 class="mt-4 text-[20px] font-black text-[#2a0640]">${sbL('Your Details', 'உங்கள் விவரம்')}</h2>
+        <div class="mt-2 grid gap-2"><input id="sbName" class="sb-inp" placeholder="${sbL('Your name', 'உங்கள் பெயர்')}" value="${esc(nm)}" maxlength="60" autocomplete="name">
+          <div class="flex gap-2"><span class="sb-inp !w-auto bg-slate-50 font-mono">+91</span><input id="sbPhone" class="sb-inp font-mono" inputmode="numeric" maxlength="10" placeholder="${sbL('10-digit mobile number', '10 இலக்க மொபைல் எண்')}" value="${esc(ph)}" autocomplete="tel"></div>
+          <div class="text-[12px] text-slate-500">${sbL('One booking per mobile number.', 'ஒரு மொபைல் எண்ணுக்கு ஒரு முன்பதிவு மட்டும்.')}</div></div>
+        <h2 class="mt-4 text-[20px] font-black text-[#2a0640]">${sbL('Choose Payment Option', 'பணம் செலுத்தும் முறை')}</h2>
+        <div class="mt-3 grid gap-4">${opts.map(o => `<button type="button" class="sb-opt ${ui.sbPay === o[0] ? 'on' : ''}" data-sb-pay="${o[0]}">${o[5] ? `<span class="sb-tag" style="background:${o[5][0]}">${o[5][1]}</span>` : ''}<span class="sb-rad"></span><span class="w-16 flex justify-center shrink-0">${o[2]}</span><span class="flex-1 min-w-0 border-l border-violet-100 pl-3"><span class="block text-[17px] font-black leading-tight">${o[3]}</span><span class="block text-[13.5px] text-slate-600 mt-0.5 leading-snug">${o[4]}</span></span></button>`).join('')}</div>
+        <div class="mt-4 rounded-2xl p-3 flex gap-3" style="background:#f3e8ff;border:1px solid #e9d5ff"><span class="text-violet-800 shrink-0">${sbSvg('info', 'w-7 h-7', 2)}</span><div class="text-[13.5px] leading-snug"><div class="font-black text-[15px]">${sbL('Note:', 'குறிப்பு:')}</div>
+          <div>• ${sbL('This is a <b>Store Pickup</b> only.', 'இது <b>கடையில் பெறுதல்</b> மட்டும்.')}</div><div>• <b class="text-violet-800">${sbL('No Home Delivery', 'வீட்டு டெலிவரி இல்லை')}</b> ${sbL('for this combo.', 'இந்த காம்போவுக்கு.')}</div><div>• ${sbL(`Please bring your <b>Token Number (${esc(c.prefix)} ###)</b> at the store.`, `கடைக்கு வரும்போது <b>டோக்கன் எண் (${esc(c.prefix)} ###)</b> கொண்டு வாருங்கள்.`)}</div>
+          ${ui.sbPay !== 'cash' ? `<div>• ${sbL('After you pay by UPI, the shop checks the payment and marks it paid.', 'UPI-யில் செலுத்திய பின் கடை சரிபார்த்து உறுதிசெய்யும்.')}</div>` : ''}</div></div>
+        <div id="sbErr" class="hidden mt-3 rounded-2xl bg-rose-50 border border-rose-200 p-3 text-[14px] font-bold text-rose-700"></div>
+        <button type="button" data-sb-confirm class="sb-btn sb-gold mt-4" ${cur ? '' : 'disabled'}>${btnTxt}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>
+      </div></div>`;
+  }
+  function sbFindMine(token) { const x = sbMine().find(y => y.token === token); return x ? { ...x.b, token: x.token, k: x.k } : null; }
+  function sbDoneHtml() {
+    const b = sbFindMine(ui.sbDoneToken); if (!b) { ui.sbView = 'mine'; return sbMineHtml(); }
+    const c = sbNorm(b.cfg || sbCfg());
+    const isUpi = b.payType !== 'cash', paid = /paid/i.test(b.payStatus || '');
+    const bal = Math.max(0, (Number(b.price) || c.price) - (isUpi ? Number(b.amount) || 0 : 0));
+    const rows = [[sbL('Combo', 'காம்போ'), `${esc(sbL(c.name, c.nameTa || c.name))} (${c.items.length} ${sbL('Items', 'பொருட்கள்')})`], [sbL('Token Number', 'டோக்கன் எண்'), esc(b.token)], [sbL('Name', 'பெயர்'), esc(b.name || '')], [sbL('Booking Date', 'முன்பதிவு தேதி'), sbDate(b.date || c.date)], [sbL('Time Slot', 'நேரம்'), esc(b.slotLabel || '')], [sbL('Payment Type', 'பணம் செலுத்தும் முறை'), sbPayTypeText(b)], [sbL('Payment Status', 'பண நிலை'), sbPayStatusText(b)], [sbL('Balance at Store', 'கடையில் மீதி'), sbMoney(bal)]];
+    return `${sbHead(sbL('Booking Confirmed', 'முன்பதிவு உறுதி'))}<div class="sb-wrap text-center">
+      <div class="pt-2"><span class="inline-flex w-16 h-16 rounded-full bg-emerald-500 text-white items-center justify-center shadow-lg">${sbSvg('check', 'w-10 h-10', 3)}</span></div>
+      <div class="mt-2 text-white text-[24px] font-black leading-tight">${sbL('Your Combo is', 'உங்கள் காம்போ')}</div><div class="text-[26px] font-black leading-tight" style="color:#ffd23f">${sbL('Successfully Booked!', 'வெற்றிகரமாக முன்பதிவு!')}</div>
+      <div class="mt-3 inline-block px-5 py-1.5 rounded-full bg-[#3a0262] border-2 border-violet-300 text-white text-[17px] font-black">${sbL('Token Number', 'டோக்கன் எண்')}</div>
+      <div class="mt-2"><span class="sb-tok">${esc(b.token)}</span></div>
+      <div class="sb-card text-left mt-5">${sbSummaryCard(c, b.slotLabel || '')}
+        <div class="sb-soft mt-3 flex items-center gap-3"><div class="flex-1"><span class="sb-chip bg-emerald-600 text-white text-[12.5px]">${sbL('Payment Type', 'பணம் செலுத்தும் முறை')}</span><div class="mt-1 text-[16px] font-black text-violet-900">${sbPayTypeText(b)}</div><div class="text-[12.5px] font-bold ${paid ? 'text-emerald-700' : 'text-amber-700'}">${sbPayStatusText(b)}</div></div><div class="border-l border-violet-200 pl-3 text-center"><div class="text-[13px] font-bold">${sbL('Balance at Store', 'கடையில் மீதி')}</div><div class="text-[26px] font-black text-violet-800">${sbMoney(bal)}</div></div></div>
+        ${isUpi && !paid && b.status !== 'Cancelled' ? `<button type="button" data-sb-upi="${esc(b.token)}" class="sb-out w-full mt-3">${sbL(`Pay ${sbMoney(b.amount)} by UPI`, `UPI-யில் ${sbMoney(b.amount)} செலுத்து`)}</button>${isPhone() ? '' : `<div class="mt-1 text-[12.5px] text-slate-600 text-center">${sbL('Open this page on your phone to pay with a UPI app, or pay to UPI ID', 'UPI ஆப்பில் செலுத்த போனில் திறக்கவும், அல்லது இந்த UPI ID-க்கு செலுத்தவும்')} <b class="font-mono">${esc(sbStore().upiId || '')}</b></div>`}` : ''}
+        <div class="sb-soft mt-3"><div class="flex items-center gap-2 text-[18px] font-black text-violet-900">${sbSvg('list', 'w-6 h-6', 2)}${sbL('Booking Details', 'முன்பதிவு விவரம்')}</div>
+          <table class="sb-det w-full mt-2">${rows.map(r => `<tr><td class="text-slate-700 w-[42%]">${r[0]}</td><td class="w-3">:</td><td class="font-semibold">${r[1]}</td></tr>`).join('')}</table></div>
+        <div class="mt-3 rounded-2xl p-3 flex gap-3 bg-amber-50 border border-amber-200"><span class="text-violet-800 shrink-0">${sbSvg('info', 'w-7 h-7', 2)}</span><div class="text-[14px] leading-snug">${sbL(`<b>Note:</b> Please visit the store on your selected date and time with the <b>Token Number (${esc(b.token)})</b> to collect your combo.`, `<b>குறிப்பு:</b> தேர்ந்தெடுத்த நாள், நேரத்தில் <b>டோக்கன் எண் (${esc(b.token)})</b> உடன் கடைக்கு வந்து காம்போவைப் பெறுங்கள்.`)}</div></div>
+        <div class="mt-4 grid grid-cols-2 gap-2.5"><button type="button" data-sb-jpg="${esc(b.token)}" class="sb-btn sb-gold !text-[15px] !py-3.5 !px-2">${sbSvg('dl', 'w-6 h-6', 2.2)}${sbL('Download Token (JPG)', 'டோக்கன் பதிவிறக்கு (JPG)')}</button><button type="button" data-sb-mine class="sb-out !text-[15px]">${sbSvg('list', 'w-5 h-5', 2)}${sbL('View My Bookings', 'என் முன்பதிவுகள்')}</button></div>
+      </div></div>`;
+  }
+  function sbMineHtml() {
+    const all = sbMine().map(x => ({ ...x.b, token: x.token, k: x.k }));
+    const pend = all.filter(b => b.status !== 'Completed' && b.status !== 'Cancelled'), done = all.filter(b => b.status === 'Completed'), canc = all.filter(b => b.status === 'Cancelled');
+    const tab = ui.sbMineTab === 'done' ? 'done' : 'pend';
+    const list = tab === 'done' ? done : [...pend, ...canc];
+    const card = b => { const c = sbNorm(b.cfg || sbCfg()); const st = b.status === 'Completed' ? ['bg-emerald-600', sbL('Completed', 'பெறப்பட்டது')] : b.status === 'Cancelled' ? ['bg-rose-600', sbL('Cancelled', 'ரத்து')] : ['bg-amber-500', sbL('Pending', 'நிலுவையில்')];
+      return `<div class="sb-card"><div class="flex justify-end"><span class="sb-chip ${st[0]} text-white text-[13px] !px-3 !py-1">${b.status === 'Completed' ? '✓ ' : ''}${st[1]}</span></div>
+        <div class="flex items-center gap-3 mt-1">${sbComboImg(c, 'w-[100px] h-[80px] shrink-0')}<div class="flex-1 min-w-0 text-[18px] font-black leading-tight">${esc(sbL(c.name, c.nameTa || c.name))}<div class="text-[14px] font-semibold text-slate-600">(${c.items.length} ${sbL('Items', 'பொருட்கள்')})</div></div><div class="text-center border-l border-violet-100 pl-3"><div class="text-[12.5px] font-bold bg-violet-50 rounded-full px-2">${sbL('Token No.', 'டோக்கன்')}</div><div class="mt-1 sb-gold rounded-2xl px-3 py-1 text-[22px] font-black">${esc(b.token)}</div></div></div>
+        <div class="mt-3 pt-3 border-t border-violet-100 grid grid-cols-3 gap-2 text-[13px]"><div class="flex items-start gap-1.5"><span class="text-emerald-700">${sbSvg('cal', 'w-6 h-6', 1.8)}</span><div><b>${sbDate(b.date || c.date, true)}</b>${c.dateNote ? `<div class="text-emerald-700 font-bold">(${esc(sbL(c.dateNote, c.dateNoteTa || c.dateNote))})</div>` : ''}</div></div><div class="flex items-start gap-1.5 border-x border-violet-100 px-1.5"><span class="text-violet-800">${sbSvg('clock', 'w-6 h-6', 1.8)}</span><b>${esc(b.slotLabel || '')}</b></div><div><b>${sbPayTypeText(b)}</b><div class="${/paid/i.test(b.payStatus || '') ? 'text-emerald-700' : 'text-amber-700'} font-bold">${sbPayStatusText(b)}</div></div></div>
+        <div class="mt-3 grid grid-cols-2 gap-2.5"><button type="button" data-sb-jpg="${esc(b.token)}" class="sb-out !text-[14px]" ${b.status === 'Cancelled' ? 'disabled style="opacity:.5"' : ''}>${sbSvg('dl', 'w-5 h-5', 2.2)}${sbL('Download Token (JPG)', 'டோக்கன் (JPG)')}</button><button type="button" data-sb-view="${esc(b.token)}" class="sb-btn sb-gold !text-[15px] !py-3 !shadow-none">${sbSvg('info', 'w-5 h-5', 2.2)}${sbL('View Details', 'விவரம்')}</button></div></div>`; };
+    return `${sbHead(sbL('My Bookings', 'என் முன்பதிவுகள்'))}<div class="sb-wrap">
+      <div class="sb-tabs"><button type="button" data-sb-tab="pend" class="${tab === 'pend' ? 'on' : ''}">${sbSvg('clock', 'w-6 h-6', 2)}${sbL('Pending', 'நிலுவை')} (${pend.length})</button><button type="button" data-sb-tab="done" class="${tab === 'done' ? 'on' : ''}">${sbSvg('check', 'w-6 h-6', 2.4)}${sbL('Completed', 'பெறப்பட்டவை')} (${done.length})</button></div>
+      ${list.length ? list.map(card).join('') : `<div class="sb-card text-center py-10"><div class="text-[44px]">🎟️</div><div class="mt-2 text-[16px] font-bold text-slate-700">${tab === 'done' ? sbL('No completed bookings yet.', 'பெறப்பட்ட முன்பதிவு இல்லை.') : sbL('No pending bookings on this phone.', 'இந்த போனில் முன்பதிவு இல்லை.')}</div>${sbBookingLive() && tab === 'pend' ? `<button type="button" data-sb-book class="sb-btn sb-gold mt-5 !text-[16px]">${sbL('Book This Combo', 'இந்த காம்போவை முன்பதிவு செய்')}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>` : ''}</div>`}
+      <div class="mt-3 text-center text-[12.5px] text-white/80">${sbL('Bookings made on this phone show here. Booked on another phone? Call the shop with your token number.', 'இந்த போனில் செய்த முன்பதிவுகள் மட்டும் இங்கே தெரியும்.')}</div>
+    </div>`;
+  }
+  function sbBind(el) {
+    el.querySelector('[data-sb-retry]')?.addEventListener('click', () => { ui.sbSrvErr = null; sbDraw(); sbLoadSlots().then(sbDraw); });
+    el.querySelectorAll('[data-sb-slot]').forEach(b => b.addEventListener('click', () => { ui.sbSlot = b.dataset.sbSlot; sbDraw(); }));
+    el.querySelector('[data-sb-next]')?.addEventListener('click', () => { if (!ui.sbSlot) return; ui.sbView = 'pay'; sbDraw(); el.scrollTop = 0; });
+    el.querySelectorAll('[data-sb-pay]').forEach(b => b.addEventListener('click', () => { const n = el.querySelector('#sbName'), p = el.querySelector('#sbPhone'); ui.sbName = n ? n.value : ui.sbName; ui.sbPhone = p ? p.value : ui.sbPhone; ui.sbPay = b.dataset.sbPay; const y = el.scrollTop; sbDraw(); el.scrollTop = y; }));
+    el.querySelectorAll('[data-sb-mine]').forEach(b => b.addEventListener('click', () => { ui.sbMineTab = 'pend'; sbOpen('mine'); el.scrollTop = 0; }));
+    el.querySelectorAll('[data-sb-book]').forEach(b => b.addEventListener('click', () => sbOpen('book')));
+    el.querySelectorAll('[data-sb-tab]').forEach(b => b.addEventListener('click', () => { ui.sbMineTab = b.dataset.sbTab; sbDraw(); }));
+    el.querySelectorAll('[data-sb-view]').forEach(b => b.addEventListener('click', () => { ui.sbDoneToken = b.dataset.sbView; ui.sbView = 'done'; sbDraw(); el.scrollTop = 0; }));
+    el.querySelectorAll('[data-sb-jpg]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbJpg); if (bk) sbTokenJpg(bk); }));
+    el.querySelectorAll('[data-sb-upi]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbUpi); if (bk) sbPayUpi(bk); }));
+    el.querySelector('[data-sb-confirm]')?.addEventListener('click', sbConfirm);
+    el.querySelector('#sbPhone')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
+  }
+  async function sbConfirm() {
+    const el = document.getElementById('sbPage'); if (!el) return;
+    const btn = el.querySelector('[data-sb-confirm]'), err = el.querySelector('#sbErr');
+    const fail = m => { err.innerHTML = m; err.classList.remove('hidden'); btn.disabled = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    const name = el.querySelector('#sbName').value.trim(), phone = el.querySelector('#sbPhone').value.replace(/\D/g, '').slice(-10);
+    ui.sbName = name; ui.sbPhone = phone;
+    if (name.length < 2) return fail(sbL('Please enter your name.', 'உங்கள் பெயரை உள்ளிடவும்.'));
+    if (!/^[6-9]\d{9}$/.test(phone)) return fail(sbL('Please enter a valid 10-digit mobile number.', 'சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.'));
+    if (sbMine().some(x => x.b && x.b.status !== 'Cancelled')) return fail(sbL('Not available: this phone already has a combo booking. Only one booking is allowed per customer.', 'கிடைக்காது: இந்த போனில் ஏற்கனவே காம்போ முன்பதிவு உள்ளது. ஒருவருக்கு ஒரு முன்பதிவு மட்டுமே.'));
+    if (IS_PREVIEW || IS_ADMIN_LINK()) return fail(sbL('This is the admin preview, so no booking was made. Customers book from the live site.', 'இது முன்னோட்டம் — முன்பதிவு செய்யப்படவில்லை.'));
+    btn.disabled = true; err.classList.add('hidden');
+    try {
+      const j = await sbApi('bkCreate', { name, phone, slot: ui.sbSlot, payType: ui.sbPay, lang: ui.lang || 'en', dev: sbDev() });
+      const b = { ...j.booking, cfg: j.cfg || sbCfg() };
+      sbRemember(b);
+      try { const me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; if (!me.customerName) me.customerName = name; if (!me.phone) me.phone = phone; localStorage.setItem('sathya_last_customer', JSON.stringify(me)); } catch {}
+      if (ui.sbSrv && ui.sbSrv.counts) ui.sbSrv.counts[b.slot] = (Number(ui.sbSrv.counts[b.slot]) || 0) + 1;
+      ui.sbDoneToken = b.token; ui.sbView = 'done'; ui.sbSlot = null; sbDraw(); el.scrollTop = 0;
+      try { sessionStorage.setItem('sathya_bk_show', b.token); } catch {}
+      if (b.payType !== 'cash') setTimeout(() => sbPayUpi(b), 1200);
+      try { renderStorefront(); } catch {}
+    } catch (e) {
+      const code = e.code || e.message;
+      if (code === 'ALREADY_BOOKED') return fail(sbL('Not available: this mobile number already has a booking. Only one booking is allowed per customer. If it was booked on another phone, please call the shop.', 'கிடைக்காது: இந்த மொபைல் எண்ணுக்கு ஏற்கனவே முன்பதிவு உள்ளது. ஒருவருக்கு ஒரு முன்பதிவு மட்டுமே. வேறு போனில் செய்திருந்தால் கடையை அழைக்கவும்.'));
+      if (code === 'DEVICE_BOOKED') return fail(sbL('Not available: this phone has already been used for a combo booking. Only one booking is allowed per customer.', 'கிடைக்காது: இந்த போனில் ஏற்கனவே காம்போ முன்பதிவு செய்யப்பட்டுள்ளது. ஒருவருக்கு ஒரு முன்பதிவு மட்டுமே.'));
+      if (code === 'SLOT_FULL') { await sbLoadSlots(); ui.sbView = 'book'; ui.sbSlot = null; sbDraw(); showToast(sbL('Sorry, that slot just filled up. Please choose another slot.', 'மன்னிக்கவும், அந்த நேரம் நிரம்பிவிட்டது. வேறு நேரம் தேர்வு செய்யவும்.'), 'error'); return; }
+      if (code === 'CLOSED' || code === 'SLOT_CLOSED') return fail(sbL('Booking for this slot is closed.', 'இந்த நேர முன்பதிவு முடிந்தது.'));
+      if (code === 'NO_API') return fail(sbL('Booking is not open yet. Please try again later.', 'முன்பதிவு இன்னும் தொடங்கவில்லை.'));
+      fail(sbL('Could not book right now. Check your internet and try again.', 'இப்போது முன்பதிவு செய்ய முடியவில்லை. இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.') + `<div class="text-[11px] font-normal mt-1">${esc(String(e.message || ''))}</div>`);
+    }
+  }
+  function sbPayUpi(b) {
+    const st = sbStore(); if (!st.upiId && !(st.upiQr || LIVE_CONFIG.upiQr)) { showToast(sbL('UPI is not set up — please pay at the store', 'UPI இல்லை — கடையில் செலுத்தவும்'), 'error'); return; }
+    if (!isPhone()) { showToast(sbL('Open this page on your phone to pay with a UPI app', 'UPI ஆப்பில் செலுத்த போனில் திறக்கவும்'), 'info'); return; }
+    try { location.href = upiLink(st, { id: String(b.token).replace(/\s+/g, ''), totalAmount: Number(b.amount) || 0 }); } catch {}
+  }
+  // ---------- token picture (JPG) ----------
+  function sbTokenJpg(b) {
+    const c = sbNorm(b.cfg || sbCfg()), W = 900, H = 1600, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+    const ctr = (t, y, font, col) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, W / 2, y); };
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f6eefe'); bg.addColorStop(1, '#efe3fb'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    // header band
+    const hg = x.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#3a0262'); hg.addColorStop(1, '#7b0fb0');
+    x.fillStyle = hg; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, 150); x.quadraticCurveTo(W / 2, 215, 0, 165); x.closePath(); x.fill();
+    x.strokeStyle = '#f5c542'; x.lineWidth = 8; x.beginPath(); x.moveTo(0, 172); x.quadraticCurveTo(W / 2, 222, W, 157); x.stroke();
+    x.font = F(900, 64); x.textAlign = 'center'; const t1 = 'Sathya ', t2 = 'Stores', w1 = x.measureText(t1).width, w2 = x.measureText(t2).width, sx = W / 2 - (w1 + w2) / 2;
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(t1, sx, 88); x.fillStyle = '#ffd23f'; x.fillText(t2, sx + w1, 88);
+    ctr('Wholesale Supermarket', 130, F(600, 30), '#f3e8ff');
+    ctr(c.name, 300, F('italic 900', 66), '#3f0264');
+    x.fillStyle = '#f5b301'; rr(210, 330, 480, 74, 16); x.fill(); ctr('Booking Token', 382, F(900, 44), '#2a0640');
+    // token box
+    const tg = x.createLinearGradient(0, 450, 0, 650); tg.addColorStop(0, '#5e0484'); tg.addColorStop(1, '#3a0262'); x.fillStyle = tg; rr(110, 470, 680, 190, 36); x.fill();
+    x.strokeStyle = '#f5c542'; x.lineWidth = 8; rr(110, 470, 680, 190, 36); x.stroke();
+    x.fillStyle = '#3a0262'; rr(285, 440, 330, 62, 30); x.fill(); ctr('Token Number', 483, F(800, 34), '#fff');
+    const parts = String(b.token).split(' '); x.font = F(900, 118); const pa = (parts[0] || '') + ' ', pb = parts.slice(1).join(' '), wa = x.measureText(pa).width, wb = x.measureText(pb).width, tx = W / 2 - (wa + wb) / 2;
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(pa, tx, 625); x.fillStyle = '#ffd23f'; x.fillText(pb, tx + wa, 625);
+    // date / slot / collection
+    x.fillStyle = '#fff'; rr(40, 700, 820, 220, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 700, 820, 220, 28); x.stroke();
+    x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; [313, 587].forEach(X => { x.beginPath(); x.moveTo(X, 730); x.lineTo(X, 890); x.stroke(); });
+    const col = (cx, title, a, bb) => { x.textAlign = 'center'; x.font = F(800, 28); x.fillStyle = '#3f0264'; x.fillText(title, cx, 780); x.fillStyle = '#ffe37a'; rr(cx - 125, 800, 250, 54, 18); x.fill(); x.font = F(900, a.length > 16 ? 25 : 28); x.fillStyle = '#1c0030'; x.fillText(a, cx, 838); x.font = F(600, 24); x.fillStyle = '#5b2a86'; x.fillText(bb, cx, 892); };
+    col(176, 'Booking Date', sbDate(b.date || c.date, false, true), c.dateNote ? `(${c.dateNote})` : '');
+    col(450, 'Time Slot', String(b.slotLabel || '').replace(' – ', '–'), 'India time');
+    col(724, 'Collection', 'Store Pickup Only', '(No Home Delivery)');
+    // payment band
+    x.fillStyle = hg; rr(40, 950, 820, 130, 30); x.fill();
+    x.textAlign = 'left'; x.font = F(800, 30); x.fillStyle = '#fff'; x.fillText('Payment Details', 80, 1000);
+    x.font = F(600, 25); x.fillStyle = '#e9d5ff'; x.fillText(sbPayTypeText(b, true), 80, 1040); x.fillText(sbPayStatusText(b, true), 80, 1068);
+    x.textAlign = 'right'; x.font = F(900, 70); x.fillStyle = '#ffd23f'; x.fillText(sbMoney(b.payType === 'cash' ? b.price : b.amount), 830, 1040);
+    // status
+    const done = b.status === 'Completed', canc = b.status === 'Cancelled';
+    x.fillStyle = done ? '#dcfce7' : canc ? '#ffe4e6' : '#fef3c7'; rr(60, 1110, 780, 96, 30); x.fill();
+    x.textAlign = 'center'; x.font = F(800, 34); x.fillStyle = '#1c0030'; const stw = done ? 'Completed' : canc ? 'Cancelled' : 'Pending';
+    x.fillText('Collection Status : ', W / 2 - 90, 1170); x.font = F(900, 40); x.fillStyle = done ? '#15803d' : canc ? '#be123c' : '#b45309'; x.fillText(stw, W / 2 + 190, 1172);
+    // instructions
+    x.fillStyle = '#fff'; rr(60, 1230, 780, 220, 28); x.fill(); x.strokeStyle = '#e9d5ff'; rr(60, 1230, 780, 220, 28); x.stroke();
+    x.textAlign = 'left'; x.font = F(900, 32); x.fillStyle = '#3f0264'; x.fillText('Important Instructions:', 100, 1285);
+    x.font = F(500, 25); x.fillStyle = '#1c0030';
+    ['• Please show this token at the store to collect your combo.', '• Collect only on your booked date and time slot.', '• This token is valid for one-time collection only.', `• Name: ${b.name || ''}   •   Mobile: ${String(b.phone || '').replace(/^(\d{2})\d{5}(\d{3})$/, '$1xxxxx$2')}`].forEach((t, i) => x.fillText(t, 100, 1330 + i * 34));
+    // footer
+    x.fillStyle = hg; x.beginPath(); x.moveTo(0, 1490); x.quadraticCurveTo(W / 2, 1450, W, 1480); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+    ctr('Thank You for Choosing', 1535, F('italic 700', 32), '#fff'); ctr('Sathya Stores!', 1582, F('italic 900', 46), '#ffd23f');
+    cv.toBlob(bl => { if (bl) dlBlob(bl, `Token-${String(b.token).replace(/\s+/g, '')}.jpg`); }, 'image/jpeg', 0.92);
+    return cv;
+  }
+
+  // ---------- customer site: banner on home, lock until opening, My Bookings in the profile ----------
+  function sbHomeBannerHtml() {
+    const c = sbCfg(), mine = sbMine().find(x => x.b && x.b.status !== 'Cancelled');
+    const slots = sbSlots(c), first = slots[0], last = slots[slots.length - 1];
+    return `<section id="sbHomeBanner"><div class="sb-hb">${sbBannerArt(c)}
+      <div class="sb-hb-row"><div class="flex items-center gap-2 px-3 py-2"><span class="text-emerald-700">${sbSvg('cal', 'w-8 h-8', 1.8)}</span><div class="leading-tight"><div class="text-[12.5px] font-bold text-slate-700">${sbL('Book Now for', 'முன்பதிவு தேதி')}</div><div class="text-[14.5px] font-black text-emerald-800">${sbDate(c.date)}</div></div></div>
+        <div class="flex items-center gap-2 px-3 py-2 border-l-2 border-[#f5c542]"><span class="text-violet-800">${sbSvg('clock', 'w-8 h-8', 1.8)}</span><div class="leading-tight"><div class="text-[12.5px] font-bold text-slate-700">${sbL('Time Slot', 'நேரம்')}</div><div class="text-[14px] font-black text-violet-900">${first ? sbSlotLabel(first.s, last.e) : ''}</div></div></div></div>
+      ${!mine && ui.sbPhoneBooked ? `<button type="button" class="sb-hb-btn sb-lockbtn w-[calc(100%-20px)]" style="box-shadow:none" data-sb-home="book">${sbSvg('lock', 'w-6 h-6', 2.2)}${sbL('Not available · already booked', 'கிடைக்காது · ஏற்கனவே முன்பதிவு')}</button>` : `<button type="button" class="sb-hb-btn w-[calc(100%-20px)]" data-sb-home="${mine ? 'mine' : 'book'}">${sbSvg('cal', 'w-7 h-7', 2)}${mine ? sbL('View My Booking', 'என் முன்பதிவு') + ' · ' + esc(mine.token) : sbL('Book This Combo', 'இந்த காம்போவை முன்பதிவு செய்')}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>`}</div></section>`;
+  }
+  function sbPatchStorefront() {
+    if (ui.mode !== 'storefront') return;
+    const root = document.getElementById('appRoot'); if (!root) return;
+    // 1) booking banner above the home slider
+    const track = document.getElementById('hhTrack');
+    if (track && !document.getElementById('sbHomeBanner') && sbBookingLive()) {
+      const sec = track.closest('section'); if (sec) sec.insertAdjacentHTML('beforebegin', sbHomeBannerHtml());
+      document.querySelectorAll('[data-sb-home]').forEach(b => b.addEventListener('click', () => sbOpen(b.dataset.sbHome === 'mine' ? 'mine' : 'book')));
+    }
+    // 2) My Bookings in the profile page
+    const prof = document.getElementById('sfProfPage');
+    if (prof && !prof.querySelector('[data-sb-prof]') && (sbMine().length || sbBookingLive())) {
+      const grid = prof.querySelector('.grid.grid-cols-4');
+      const n = sbMine().length;
+      if (grid) grid.insertAdjacentHTML('beforebegin', `<button type="button" data-sb-prof class="mt-3 w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-left border-2 border-[#f5c542]" style="background:linear-gradient(90deg,#fff6df,#fff)"><span class="text-[30px] leading-none">🎟️</span><span class="flex-1 min-w-0"><span class="block text-[16px] font-black text-[#3f0264]">${sbL('My Bookings', 'என் முன்பதிவுகள்')}${n ? ` (${n})` : ''}</span><span class="block text-[12.5px] text-slate-600">${esc(sbL(sbCfg().name, sbCfg().nameTa || sbCfg().name))} — ${sbL('token, slot and status', 'டோக்கன், நேரம், நிலை')}</span></span><span class="text-violet-800 text-xl">›</span></button>`);
+      prof.querySelector('[data-sb-prof]')?.addEventListener('click', () => { ui.sbMineTab = 'pend'; sbOpen(n ? 'mine' : 'book'); });
+    }
+    if (!sbLocked()) return;
+    // 3) shop closed until opening: lock every Add button, grey the Flash Sale, show "Opens on" on categories and in the cart
+    const lockTxt = `${sbSvg('lock', '', 2.2)}<span>${sbOpenShort()}</span>`;
+    root.querySelectorAll('[data-cart-add]').forEach(b => { if (b.dataset.sbLk) return; b.dataset.sbLk = '1'; b.classList.add('sb-lockbtn'); b.innerHTML = lockTxt; b.setAttribute('aria-disabled', 'true'); });
+    root.querySelectorAll('[data-cart-inc]').forEach(b => { b.style.opacity = '.4'; b.setAttribute('aria-disabled', 'true'); });
+    const pill = `<span class="sb-opens">${sbSvg('lock', '', 2.2)}<span><small>${sbL('Opens on', 'திறக்கும் நாள்')}</small><b>${sbDate(String(sbLockCfg().at).split('T')[0])}</b></span></span>`;
+    root.querySelectorAll('.fs-wrap').forEach(s => { if (s.dataset.sbLk) return; s.dataset.sbLk = '1'; s.querySelector('#sfFlash')?.classList.add('sb-grey'); const tm = s.querySelector('.fs-timer'); if (tm) { tm.style.display = 'none'; tm.insertAdjacentHTML('afterend', pill); } });
+    const cats = root.querySelector('[data-cz="bestsellers"]'); if (cats && !cats.dataset.sbLk) { cats.dataset.sbLk = '1'; const va = cats.querySelector('#sfAllCatsBtn'); if (va) { va.insertAdjacentHTML('beforebegin', pill); va.style.display = 'none'; } }
+    ['btnProceedCheckout', 'btnPayNow'].forEach(id => { const b = document.getElementById(id); if (b && !b.dataset.sbLk) { b.dataset.sbLk = '1'; b.classList.add('sb-lockbtn'); b.style.width = b.style.width || ''; b.innerHTML = `${sbSvg('lock', '', 2.2)}<span>${sbOpenText()}</span>`; } });
+  }
+  const sbLockMsg = () => sbL(`Shopping ${sbOpenText().replace(/^Opens/, 'opens')} at ${sbT(String(sbLockCfg().at).split('T')[1] || '07:00')}. You can book the ${sbCfg().name} now.`, `${sbOpenText()} (${sbT(String(sbLockCfg().at).split('T')[1] || '07:00')}). ${sbCfg().nameTa || sbCfg().name} இப்போதே முன்பதிவு செய்யலாம்.`);
+  // the click guard runs before the shop's own Add / Pay buttons
+  document.addEventListener('click', e => {
+    if (ui.mode !== 'storefront' || !sbLocked()) return;
+    const t = e.target && e.target.closest && e.target.closest('[data-cart-add],[data-cart-inc],#btnProceedCheckout,#btnPayNow');
+    if (!t) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    showToast(sbLockMsg(), 'info');
+  }, true);
+  { const _qc = quickCheckout; quickCheckout = function (store, cart) { if (ui.mode === 'storefront' && sbLocked()) { showToast(sbLockMsg(), 'info'); return; } return _qc.apply(this, arguments); }; }
+  { const _rs = renderStorefront; renderStorefront = function () { const out = _rs.apply(this, arguments); try { sbPatchStorefront(); } catch (err) { console.warn('booking patch', err); } return out; }; }
+  if (typeof SF_LAYERS !== 'undefined' && Array.isArray(SF_LAYERS)) SF_LAYERS.unshift([() => !!document.getElementById('sbPage'), () => sbBack()]);
+  // refresh live slot counts / server time quietly so the lock and the banner use the shop's clock
+  if (!IS_ADMIN_LINK() && !IS_PREVIEW) {
+    (window.__liveP || Promise.resolve()).then(() => setTimeout(() => { sbLoadSlots().then(s => { if (s) try { renderStorefront(); } catch {} }); sbRefreshMine(); sbFlushOrders(); sbCheckMyPhone(); }, 1500));
+    // came back from the UPI app and the page reloaded: show the booking again
+    setTimeout(() => { let t = null; try { t = sessionStorage.getItem('sathya_bk_show'); sessionStorage.removeItem('sathya_bk_show'); } catch {} if (t && !document.getElementById('sbPage') && sbFindMine(t)) { ui.sbDoneToken = t; sbOpen('done'); } }, 900);
+    // the lock opens by itself at the opening time
+    setInterval(() => { const was = ui.__sbWasLocked, now = sbLocked(); ui.__sbWasLocked = now; if (was && !now) { try { renderStorefront(); } catch {} } }, 30e3);
+    ui.__sbWasLocked = sbLocked();
+  }
+
+  // ---------- website orders reach the shop's Google Sheet; status comes back to the customer ----------
+  function sbOrderKeys() { try { return JSON.parse(localStorage.getItem('sathya_order_keys') || '{}') || {}; } catch { return {}; } }
+  function sbSetOrderKey(id, v) { const m = sbOrderKeys(); m[id] = v; const ks = Object.keys(m); if (ks.length > 60) ks.slice(0, ks.length - 60).forEach(k => delete m[k]); try { localStorage.setItem('sathya_order_keys', JSON.stringify(m)); } catch {} }
+  function sbOrderQueue() { try { return JSON.parse(localStorage.getItem('sathya_order_q') || '[]') || []; } catch { return []; } }
+  function sbSetQueue(q) { try { localStorage.setItem('sathya_order_q', JSON.stringify(q.slice(-20))); } catch {} }
+  function sbOrderBody(o) {
+    return { id: o.id, createdAt: o.createdAt, name: o.customerName, phone: o.phone, address: o.address, pincode: o.pincode || '', locationLink: o.locationLink || '', deliveryMode: o.deliveryMode || '', paymentMethod: o.paymentMethod, paymentStatus: o.paymentStatus, subtotal: o.subtotal, discount: o.discount, deliveryCharge: o.deliveryCharge, total: o.totalAmount, items: (o.items || []).map(i => ({ name: i.name, qty: i.qty, price: i.price, grams: i.grams || 0 })) };
+  }
+  async function sbSendOrder(o) {
+    if (sbOrderKeys()[o.id]) return true;
+    try { const j = await sbApi('webOrder', { order: sbOrderBody(o) }); if (j.rid) { sbSetOrderKey(o.id, { rid: j.rid, k: j.k }); return true; } } catch (e) { if (e.code === 'SHOP_CLOSED' || e.code === 'BAD_ORDER') return true; }
+    return false;
+  }
+  async function sbFlushOrders() {
+    const q = sbOrderQueue(); if (!q.length || !sbApiUrl()) return;
+    const left = [];
+    for (const id of q) { const o = state.orders.find(x => x.id === id); if (!o) continue; if (!(await sbSendOrder(o))) left.push(id); }
+    sbSetQueue(left);
+  }
+  if (!IS_ADMIN_LINK() && !IS_PREVIEW) {
+    const _co = createOrder;
+    createOrder = function () {
+      const o = _co.apply(this, arguments);
+      try { if (o && o.id) { const q = sbOrderQueue(); q.push(o.id); sbSetQueue(q); setTimeout(sbFlushOrders, 300); } } catch {}
+      return o;
+    };
+    // My Orders: take the latest status / payment the shop set
+    const _om = openCustomerOrdersModal;
+    openCustomerOrdersModal = function (store) {
+      const out = _om.apply(this, arguments);
+      const keys = sbOrderKeys(), items = Object.entries(keys).map(([id, v]) => ({ id, rid: v.rid, k: v.k }));
+      if (items.length && sbApiUrl()) sbApi('myOrders', { items }).then(j => {
+        let changed = false;
+        (j.items || []).forEach(r => { const o = state.orders.find(x => x.id === r.id); if (!o) return; if (r.status && o.status !== r.status) { o.status = r.status; changed = true; } if (r.paymentStatus && o.paymentStatus !== r.paymentStatus) { o.paymentStatus = r.paymentStatus; changed = true; } });
+        if (changed) { saveState(); if (document.getElementById('moPage')) _om.call(this, store); }
+      }).catch(() => {});
+      sbFlushOrders();
+      return out;
+    };
+  }
+
+  // ---------- admin: Combo Offer tab and Website Orders tab ----------
+  const SB_ADMIN_BOX = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4 shadow-sm';
+  const SB_INP = 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm';
+  function sbNeedSetup(el) {
+    if (sbApiUrl() && sbAdminKey()) return false;
+    el.innerHTML = `<div class="${SB_ADMIN_BOX} max-w-2xl"><h1 class="text-xl font-bold text-slate-900">Connect the booking sheet first</h1><p class="text-sm text-slate-600 mt-1">Bookings and website orders are kept in their own Google Sheet. Open <b>Combo Offer → Combo setup</b>, paste the booking Web app URL and your admin key, and press Save.</p><button type="button" class="mt-3 px-4 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold" data-sb-go-setup>Open Combo setup</button></div>`;
+    el.querySelector('[data-sb-go-setup]').addEventListener('click', () => { ui.adminTab = 'bookings'; ui.sbAdmTab = 'setup'; render(); });
+    return true;
+  }
+  function sbRenderAdminBookings(el) {
+    const st = sbStore(); const c = sbLocalCfg(), L = sbLockCfg();
+    const tab = ui.sbAdmTab || 'list';
+    const tabs = [['list', '🎟️ Bookings'], ['setup', '⚙️ Combo setup'], ['lock', '🔒 Shop opening']];
+    el.innerHTML = `<div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🎟️ Combo Offer</h1><p class="text-sm text-slate-500">${esc(c.name)} · ${sbDate(c.date, false, true)} · ${sbSlots(c).length} slots × ${c.cap} customers · tokens start at ${esc(c.prefix)} ${c.first}</p></div>
+      <div class="flex flex-wrap gap-2 mb-4">${tabs.map(([k, l]) => `<button data-sb-at="${k}" class="px-4 py-2 rounded-lg text-sm font-bold ${k === tab ? 'bg-violet-700 text-white' : 'bg-white border border-violet-200 text-violet-800'}">${l}</button>`).join('')}</div><div id="sbAdmBody"></div>`;
+    el.querySelectorAll('[data-sb-at]').forEach(b => b.addEventListener('click', () => { ui.sbAdmTab = b.dataset.sbAt; sbRenderAdminBookings(el); }));
+    const body = el.querySelector('#sbAdmBody');
+    if (tab === 'setup') return sbAdmSetup(body, st, c);
+    if (tab === 'lock') return sbAdmLock(body, st, L);
+    if (sbNeedSetup(body)) return;
+    sbAdmList(body, c);
+  }
+  function sbAdmSetup(body, st, c) {
+    const brk = (c.breaks || [])[0] || ['', ''];
+    const fld = (id, label, val, type = 'text', extra = '') => `<label class="block"><span class="block text-xs font-semibold text-slate-700 mb-1">${label}</span><input id="${id}" type="${type}" value="${esc(String(val ?? ''))}" class="${SB_INP}" ${extra}></label>`;
+    const chk = (id, label, on) => `<label class="flex items-center gap-2 text-sm font-semibold"><input id="${id}" type="checkbox" ${on ? 'checked' : ''} class="w-4 h-4">${label}</label>`;
+    const staffLink = new URL('token.html', location.href).href;
+    body.innerHTML = `<div class="${SB_ADMIN_BOX} max-w-3xl"><h2 class="font-bold text-slate-900">Booking sheet connection</h2>
+      <p class="text-xs text-slate-500 mt-1">This is a separate Google Apps Script with its own sheet (see the setup steps in booking-backend.gs). Your Sathya Field script is not changed.</p>
+      <div class="grid sm:grid-cols-2 gap-3 mt-3">${fld('sbUrl', 'Booking Web app URL (…/exec)', (st.booking || {}).apiUrl || '', 'url', 'placeholder="https://script.google.com/macros/s/…/exec"')}${fld('sbKey', 'Admin key (kept on this computer only)', sbAdminKey(), 'password', 'autocomplete="off"')}
+        ${fld('sbPin', 'Staff PIN for the token page (4–8 digits, leave empty to keep)', '', 'password', 'inputmode="numeric" autocomplete="off"')}<div class="text-xs text-slate-600 self-end pb-2">Staff page: <a class="text-violet-700 font-bold underline break-all" href="${esc(staffLink)}" target="_blank" rel="noopener">${esc(staffLink)}</a></div></div></div>
+      <div class="${SB_ADMIN_BOX} max-w-3xl">
+      ${chk('sbOn', 'Show the combo booking on the website', c.on !== false)}
+      <div class="grid sm:grid-cols-2 gap-3 mt-3">${fld('sbName', 'Combo name (English)', c.name)}${fld('sbNameTa', 'Combo name (Tamil)', c.nameTa)}${fld('sbMrp', 'MRP (₹)', c.mrp, 'number', 'min="1"')}${fld('sbPrice', 'Offer price (₹)', c.price, 'number', 'min="1"')}</div>
+      <div class="grid sm:grid-cols-3 gap-3 mt-3">${fld('sbDate', 'Booking date', c.date, 'date')}${fld('sbNote', 'Date note (English)', c.dateNote)}${fld('sbNoteTa', 'Date note (Tamil)', c.dateNoteTa)}
+        ${fld('sbStart', 'First slot starts', c.start, 'time', 'step="3600"')}${fld('sbEnd', 'Last slot ends', c.end, 'time', 'step="3600"')}${fld('sbCap', 'Customers per slot', c.cap, 'number', 'min="1"')}
+        ${fld('sbBrkS', 'Lunch break from', brk[0], 'time', 'step="3600"')}${fld('sbBrkE', 'Lunch break to', brk[1], 'time', 'step="3600"')}<div></div>
+        ${fld('sbPrefix', 'Token letters', c.prefix, 'text', 'maxlength="4"')}${fld('sbFirst', 'First token number', c.first, 'number', 'min="1"')}${fld('sbAdv', 'Advance amount (₹)', c.adv, 'number', 'min="1"')}</div>
+      <div class="flex flex-wrap gap-4 mt-3">${chk('sbPFull', 'Full payment by UPI', c.payFull !== false)}${chk('sbPAdv', 'Advance by UPI', c.payAdv !== false)}${chk('sbPCash', 'Cash at store', c.payCash !== false)}</div>
+      ${fld('sbImg', 'Banner picture (file in the site folder)', c.img)}
+      <p class="text-xs text-slate-500 mt-1">Example: combo/newyear-mega.webp. Upload that file to the site with the other files. If the picture is missing, the site shows a drawn banner with the prices.</p>
+      <div id="sbSetupMsg" class="text-sm mt-3"></div>
+      <div class="flex flex-wrap gap-2 mt-3"><button id="sbSaveSetup" class="px-4 py-2.5 rounded-lg bg-violet-700 text-white text-sm font-bold">Save combo setup</button><button id="sbPreviewBk" class="px-4 py-2.5 rounded-lg bg-white border border-violet-200 text-violet-800 text-sm font-bold">👁️ Preview</button></div>
+      <p class="text-xs text-slate-500 mt-3">Save sends the setup to the booking sheet (it checks slots, prices and tokens). Then open <b>Update Manager</b> and publish so the website shows the new text and prices. The token counter is never reset, so a token is never given twice.</p></div>`;
+    body.querySelector('#sbPreviewBk').addEventListener('click', () => { ui.adminTab = 'preview'; render(); });
+    body.querySelector('#sbSaveSetup').addEventListener('click', async () => {
+      const v = id => body.querySelector('#' + id).value.trim(), on = id => body.querySelector('#' + id).checked, msg = body.querySelector('#sbSetupMsg');
+      const its = c.items; // the combo items are fixed in the code (not edited here)
+      const url = v('sbUrl'), key = v('sbKey'), pin = v('sbPin');
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) { msg.innerHTML = '<span class="text-rose-700 font-bold">Please check: the Web app URL must look like https://script.google.com/macros/s/…/exec</span>'; return; }
+      if (pin && !/^\d{4,8}$/.test(pin)) { msg.innerHTML = '<span class="text-rose-700 font-bold">Please check: the staff PIN must be 4 to 8 digits</span>'; return; }
+      try { if (key) localStorage.setItem('sathya_bk_key', key); else localStorage.removeItem('sathya_bk_key'); } catch {}
+      const next = { ...c, apiUrl: url, on: on('sbOn'), name: v('sbName') || SB_DEF.name, nameTa: v('sbNameTa'), mrp: Number(v('sbMrp')), price: Number(v('sbPrice')), items: its, date: v('sbDate'), dateNote: v('sbNote'), dateNoteTa: v('sbNoteTa'),
+        start: v('sbStart').slice(0, 2) + ':00', end: v('sbEnd').slice(0, 2) + ':00', cap: Math.round(Number(v('sbCap'))), breaks: v('sbBrkS') && v('sbBrkE') ? [[v('sbBrkS').slice(0, 2) + ':00', v('sbBrkE').slice(0, 2) + ':00']] : [],
+        prefix: v('sbPrefix').toUpperCase() || 'SS', first: Math.round(Number(v('sbFirst'))), adv: Number(v('sbAdv')), payFull: on('sbPFull'), payAdv: on('sbPAdv'), payCash: on('sbPCash'), img: v('sbImg') };
+      const bad = !(next.mrp > 0) ? 'MRP' : !(next.price > 0) ? 'Offer price' : !its.length ? 'Items' : !/^\d{4}-\d{2}-\d{2}$/.test(next.date) ? 'Booking date' : !(next.end > next.start) ? 'Slot times' : !(next.cap > 0) ? 'Customers per slot' : !(next.first > 0) ? 'First token number' : (next.payAdv && !(next.adv > 0 && next.adv < next.price)) ? 'Advance amount' : !(next.payFull || next.payAdv || next.payCash) ? 'Payment options' : '';
+      if (bad) { msg.innerHTML = `<span class="text-rose-700 font-bold">Please check: ${bad}</span>`; return; }
+      st.booking = next; saveState(); addAudit(st.name, `Combo booking setup saved (${next.name}, ₹${next.price})`);
+      msg.innerHTML = '<span class="text-slate-600">Saved in this browser. Sending to the booking sheet…</span>';
+      if (!sbApiUrl() || !sbAdminKey()) { msg.innerHTML = '<span class="text-amber-700 font-bold">Saved in this browser only. Paste the booking Web app URL and your admin key above, then press Save again.</span>'; return; }
+      const { apiUrl: _u, ...cfgOnly } = next;
+      try { const j = await sbAdminApi('bkSetup', { cfg: cfgOnly, lock: st.shopLock || SB_LOCK_DEF, ...(pin ? { staffPin: pin } : {}) }); body.querySelector('#sbPin').value = ''; msg.innerHTML = `<span class="text-emerald-700 font-bold">Saved. The booking sheet now uses this setup. Next token: ${esc(next.prefix)} ${esc(j.nextToken || '')}. Publish from Update Manager to show it on the website.</span>`; }
+      catch (e) { msg.innerHTML = `<span class="text-rose-700 font-bold">Saved in this browser, but the booking sheet did not take it: ${esc(e.message)}</span>`; }
+    });
+  }
+  function sbAdmLock(body, st, L) {
+    const [d, t] = String(L.at || '').split('T');
+    body.innerHTML = `<div class="${SB_ADMIN_BOX} max-w-2xl"><h2 class="font-bold text-slate-900">Regular shopping opens on</h2>
+      <p class="text-sm text-slate-600 mt-1">Until this time customers can browse products and book the combo, but Add to cart, Flash Sale and checkout show "Opens on …". It opens by itself at this time (India time).</p>
+      <label class="flex items-center gap-2 text-sm font-semibold mt-3"><input id="sbLkOn" type="checkbox" class="w-4 h-4" ${L.on ? 'checked' : ''}>Keep regular shopping closed until the date below</label>
+      <div class="grid grid-cols-2 gap-3 mt-3"><label><span class="block text-xs font-semibold text-slate-700 mb-1">Date</span><input id="sbLkD" type="date" value="${esc(d || '')}" class="${SB_INP}"></label><label><span class="block text-xs font-semibold text-slate-700 mb-1">Time</span><input id="sbLkT" type="time" value="${esc(t || '07:00')}" class="${SB_INP}"></label></div>
+      <div class="mt-3 text-sm font-bold ${sbLockedAt(L) ? 'text-amber-700' : 'text-emerald-700'}">${sbLockedAt(L) ? '🔒 Shopping is closed now' : '✅ Shopping is open now'}</div>
+      <div id="sbLkMsg" class="text-sm mt-2"></div>
+      <button id="sbLkSave" class="mt-3 px-4 py-2.5 rounded-lg bg-violet-700 text-white text-sm font-bold">Save</button>
+      <p class="text-xs text-slate-500 mt-3">After Save, publish from Update Manager so the website gets it. The booking sheet also refuses website orders before this time.</p></div>`;
+    body.querySelector('#sbLkSave').addEventListener('click', async () => {
+      const on = body.querySelector('#sbLkOn').checked, dd = body.querySelector('#sbLkD').value, tt = body.querySelector('#sbLkT').value || '07:00', msg = body.querySelector('#sbLkMsg');
+      if (on && !dd) { msg.innerHTML = '<span class="text-rose-700 font-bold">Choose the date</span>'; return; }
+      st.shopLock = { on, at: dd ? dd + 'T' + tt.slice(0, 5) : '' }; saveState(); addAudit(st.name, on ? `Regular shopping closed until ${st.shopLock.at}` : 'Regular shopping lock turned off');
+      if (sbApiUrl() && sbAdminKey()) { try { await sbAdminApi('bkSetup', { lock: st.shopLock }); msg.innerHTML = '<span class="text-emerald-700 font-bold">Saved, also in the booking sheet. Publish from Update Manager.</span>'; } catch (e) { msg.innerHTML = `<span class="text-amber-700 font-bold">Saved here; the booking sheet did not take it: ${esc(e.message)}</span>`; } }
+      else msg.innerHTML = '<span class="text-emerald-700 font-bold">Saved. Publish from Update Manager.</span>';
+      setTimeout(() => sbRenderAdminBookings(body.closest('#adminContent') || body.parentElement), 900);
+    });
+  }
+  const sbLockedAt = L => !!(L.on && L.at && Date.now() < sbIstAt(L.at));
+  function sbCsv(rows) { return rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n'); }
+  async function sbAdmList(body, c) {
+    const f = ui.sbAdmF || (ui.sbAdmF = { slot: 'all', st: 'all', pay: 'all', q: '' });
+    const draw = () => {
+      const all = ui.sbAdmRows || [];
+      const q = f.q.trim().toLowerCase();
+      const list = all.filter(b => (f.slot === 'all' || b.slot === f.slot) && (f.st === 'all' || b.status === f.st) && (f.pay === 'all' || (f.pay === 'unpaid' ? b.payType !== 'cash' && !/paid/i.test(b.payStatus) && b.status !== 'Cancelled' : b.payType === f.pay)) && (!q || [b.token, b.name, b.phone].some(x => String(x || '').toLowerCase().includes(q))));
+      const live = all.filter(b => b.status !== 'Cancelled');
+      const slots = sbSlots(c);
+      const per = {}; live.forEach(b => { per[b.slot] = (per[b.slot] || 0) + 1; });
+      const money = live.reduce((s, b) => s + (/paid/i.test(b.payStatus) ? (b.payType === 'cash' ? Number(b.price) : Number(b.amount)) : 0), 0);
+      body.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">${[['Booked', live.length], ['Collected', live.filter(b => b.status === 'Completed').length], ['UPI to check', live.filter(b => b.payType !== 'cash' && !/paid/i.test(b.payStatus)).length], ['Received', sbMoney(money)]].map(([l, v]) => `<div class="bg-white rounded-2xl border border-violet-200 p-3"><div class="text-xs text-slate-500 font-semibold">${l}</div><div class="text-2xl font-black text-slate-900">${v}</div></div>`).join('')}</div>
+        <div class="${SB_ADMIN_BOX}"><div class="text-sm font-bold text-slate-800 mb-2">Slots</div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${slots.map((s, i) => { const n = per[s.id] || 0; return `<button data-sb-fslot="${s.id}" class="text-left rounded-xl border px-2.5 py-2 ${f.slot === s.id ? 'border-violet-600 bg-violet-50' : 'border-slate-200'}"><div class="text-[11px] text-slate-500">${sbPad(i + 1)} · ${sbSlotLabel(s.s, s.e)}</div><div class="font-black ${n >= c.cap ? 'text-rose-600' : 'text-slate-900'}">${n} / ${c.cap}</div></button>`; }).join('')}</div></div>
+        <div class="${SB_ADMIN_BOX} flex flex-wrap gap-2 items-center">
+          <input id="sbQ" value="${esc(f.q)}" placeholder="Search token, name or phone" class="flex-1 min-w-[180px] ${SB_INP}">
+          <select id="sbFSlot" class="border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="all">All slots</option>${slots.map(s => `<option value="${s.id}" ${f.slot === s.id ? 'selected' : ''}>${sbSlotLabel(s.s, s.e)}</option>`).join('')}</select>
+          <select id="sbFSt" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${['all', 'Pending', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${f.st === s ? 'selected' : ''}>${s === 'all' ? 'All statuses' : s}</option>`).join('')}</select>
+          <select id="sbFPay" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${[['all', 'All payments'], ['unpaid', 'UPI not yet confirmed'], ['full', 'Full UPI'], ['adv', 'Advance UPI'], ['cash', 'Cash at store']].map(([k, l]) => `<option value="${k}" ${f.pay === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <button id="sbReload" class="px-3 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">↻ Refresh</button><button id="sbCsvBtn" class="px-3 py-2 rounded-lg bg-white border border-violet-200 text-violet-800 text-sm font-bold">⬇ CSV</button></div>
+        <div class="bg-white rounded-2xl border border-violet-200 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-violet-50 text-xs text-slate-600 uppercase"><tr><th class="text-left px-3 py-2">Token</th><th class="text-left px-3 py-2">Customer</th><th class="text-left px-3 py-2">Slot</th><th class="text-left px-3 py-2">Payment</th><th class="text-left px-3 py-2">Status</th><th class="text-right px-3 py-2">Actions</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${list.length ? list.map(b => { const paid = /paid/i.test(b.payStatus), canc = b.status === 'Cancelled', done = b.status === 'Completed';
+            return `<tr class="${canc ? 'opacity-50' : ''}"><td class="px-3 py-2 font-black whitespace-nowrap">${esc(b.token)}</td><td class="px-3 py-2"><div class="font-semibold">${esc(b.name)}</div><a href="tel:${esc(b.phone)}" class="text-xs text-violet-700 font-mono">${esc(b.phone)}</a></td><td class="px-3 py-2 whitespace-nowrap text-xs">${esc(b.slotLabel)}</td>
+              <td class="px-3 py-2 text-xs"><div class="font-semibold">${esc(sbPayTypeText(b, true))}</div><div class="${paid ? 'text-emerald-700' : 'text-amber-700'} font-bold">${esc(b.payStatus || '')}</div>${b.paidBy ? `<div class="text-slate-400">by ${esc(b.paidBy)}</div>` : ''}</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${done ? 'bg-emerald-100 text-emerald-800' : canc ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${esc(b.status)}</span>${b.doneBy ? `<div class="text-[11px] text-slate-400">by ${esc(b.doneBy)}</div>` : ''}</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap">${canc ? '' : `${!paid ? `<button data-sb-act="paid" data-t="${esc(b.token)}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">${b.payType === 'cash' ? 'Cash received' : 'Mark paid'}</button>` : `<button data-sb-act="unpaid" data-t="${esc(b.token)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Undo paid</button>`}
+                ${!done ? `<button data-sb-act="done" data-t="${esc(b.token)}" class="px-2.5 py-1.5 rounded-lg bg-violet-700 text-white text-xs font-bold">Collected</button>` : `<button data-sb-act="undone" data-t="${esc(b.token)}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Undo collected</button>`}
+                <button data-sb-act="cancel" data-t="${esc(b.token)}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">Cancel</button>`}</td></tr>`; }).join('') : `<tr><td colspan="6" class="px-3 py-8 text-center text-slate-500">${ui.sbAdmRows ? 'No bookings match.' : 'Loading…'}</td></tr>`}</tbody></table></div>`;
+      body.querySelector('#sbQ').addEventListener('input', e => { f.q = e.target.value; clearTimeout(body.__t); body.__t = setTimeout(() => { draw(); const i = body.querySelector('#sbQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
+      body.querySelector('#sbFSlot').addEventListener('change', e => { f.slot = e.target.value; draw(); });
+      body.querySelector('#sbFSt').addEventListener('change', e => { f.st = e.target.value; draw(); });
+      body.querySelector('#sbFPay').addEventListener('change', e => { f.pay = e.target.value; draw(); });
+      body.querySelectorAll('[data-sb-fslot]').forEach(b => b.addEventListener('click', () => { f.slot = f.slot === b.dataset.sbFslot ? 'all' : b.dataset.sbFslot; draw(); }));
+      body.querySelector('#sbReload').addEventListener('click', load);
+      body.querySelector('#sbCsvBtn').addEventListener('click', () => {
+        const rows = [['Token', 'Name', 'Phone', 'Date', 'Slot', 'Payment type', 'Amount to pay online', 'Price', 'Payment status', 'Status', 'Booked at', 'Paid by', 'Collected by']].concat(list.map(b => [b.token, b.name, b.phone, b.date, b.slotLabel, sbPayTypeText(b, true), b.payType === 'cash' ? 0 : b.amount, b.price, b.payStatus, b.status, b.created, b.paidBy || '', b.doneBy || '']));
+        dlBlob(new Blob(['﻿' + sbCsv(rows)], { type: 'text/csv' }), `combo-bookings-${new Date().toISOString().slice(0, 10)}.csv`);
+      });
+      body.querySelectorAll('[data-sb-act]').forEach(b => b.addEventListener('click', async () => {
+        const act = b.dataset.sbAct, token = b.dataset.t;
+        if (act === 'cancel' && !confirm(`Cancel booking ${token}? Its place in the slot becomes free. This cannot be undone.`)) return;
+        if (act === 'unpaid' && !confirm(`Mark ${token} as NOT paid?`)) return;
+        b.disabled = true;
+        try { const j = await sbAdminApi('bkUpdate', { token, act }); const i = (ui.sbAdmRows || []).findIndex(x => x.token === token); if (i > -1 && j.booking) ui.sbAdmRows[i] = j.booking; showToast(`${token} updated`); draw(); }
+        catch (e) { showToast(e.message, 'error'); b.disabled = false; }
+      }));
+    };
+    const load = async () => { ui.sbAdmRows = null; draw(); try { const j = await sbAdminApi('bkList'); ui.sbAdmRows = j.items || []; draw(); } catch (e) { ui.sbAdmRows = []; draw(); showToast(e.message, 'error'); } };
+    if (!ui.sbAdmRows || ui.__sbAdmStale) { ui.__sbAdmStale = false; load(); } else draw();
+  }
+  const SB_PAY_STATUSES = ['Awaiting UPI payment', 'Payment successful', 'Cash on delivery', 'Paid in cash'];
+  function sbRenderAdminWebOrders(el) {
+    if (sbNeedSetup(el)) return;
+    const f = ui.woF || (ui.woF = { from: new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), to: new Date().toISOString().slice(0, 10), st: 'all', q: '' });
+    const draw = () => {
+      const all = ui.woRows; const q = f.q.trim().toLowerCase();
+      const list = (all || []).filter(o => (f.st === 'all' || o.status === f.st) && (!q || [o.id, o.name, o.phone].some(x => String(x || '').toLowerCase().includes(q))));
+      el.innerHTML = `<div class="mb-4"><h1 class="text-2xl font-bold text-slate-900">🛒 Website Orders</h1><p class="text-sm text-slate-500">Orders placed on the website, saved in the booking sheet. Change the status or payment here and the customer sees it in My Orders.</p></div>
+        <div class="${SB_ADMIN_BOX} flex flex-wrap gap-2 items-end">
+          <label><span class="block text-xs font-semibold text-slate-600">From</span><input id="woFrom" type="date" value="${esc(f.from)}" class="border border-slate-300 rounded-xl px-3 py-2 text-sm"></label>
+          <label><span class="block text-xs font-semibold text-slate-600">To</span><input id="woTo" type="date" value="${esc(f.to)}" class="border border-slate-300 rounded-xl px-3 py-2 text-sm"></label>
+          <select id="woSt" class="border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="all">All statuses</option>${ORDER_STATUSES.map(s => `<option ${f.st === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+          <input id="woQ" value="${esc(f.q)}" placeholder="Search order ID, name, phone" class="flex-1 min-w-[160px] border border-slate-300 rounded-xl px-3 py-2 text-sm">
+          <button id="woLoad" class="px-3 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">↻ Load</button></div>
+        <div class="space-y-3">${all == null ? '<div class="text-sm text-slate-500">Loading…</div>' : list.length ? list.map(o => `<div class="bg-white rounded-2xl border border-violet-200 p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2"><div><div class="font-mono text-xs font-bold text-slate-500">${esc(o.id)} · ${esc(String(o.created || '').replace('T', ' ').slice(0, 16))}</div><div class="font-bold text-slate-900">${esc(o.name)} · <a class="text-violet-700 font-mono" href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div><div class="text-xs text-slate-600">${esc(o.address || '')}${o.locationLink ? ` · <a class="text-violet-700 underline" target="_blank" rel="noopener" href="${esc(/^https:\/\/www\.google\.com\/maps\?q=[-\d.,]+$/.test(o.locationLink) ? o.locationLink : '#')}">map</a>` : ''}</div></div>
+              <div class="text-right"><div class="text-xl font-black">${sbMoney(o.total)}</div><div class="text-xs text-slate-500">${esc(o.paymentMethod || '')} · ${esc(o.deliveryMode || '')}</div></div></div>
+            <details class="mt-2"><summary class="text-sm font-semibold text-violet-800 cursor-pointer">${(o.items || []).length} items</summary><div class="mt-1 text-sm">${(o.items || []).map((i, n) => `<div>${n + 1}. ${esc(i.name)} × ${esc(i.qty)} = ${sbMoney((Number(i.price) || 0) * (Number(i.qty) || 0))}</div>`).join('')}<div class="text-xs text-slate-500 mt-1">Subtotal ${sbMoney(o.subtotal)} · Discount ${sbMoney(o.discount)} · Delivery ${sbMoney(o.deliveryCharge)}</div></div></details>
+            <div class="mt-3 flex flex-wrap gap-2 items-center"><select data-wo-st="${esc(o.rid)}" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${ORDER_STATUSES.map(s => `<option ${o.status === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+              <select data-wo-pay="${esc(o.rid)}" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${[...new Set([o.paymentStatus, ...SB_PAY_STATUSES].filter(Boolean))].map(s => `<option ${o.paymentStatus === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+              <button data-wo-save="${esc(o.rid)}" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-sm font-bold">Save</button>${o.updatedBy ? `<span class="text-xs text-slate-400">last change by ${esc(o.updatedBy)}</span>` : ''}</div></div>`).join('') : '<div class="text-sm text-slate-500">No website orders in these dates.</div>'}</div>`;
+      el.querySelector('#woFrom').addEventListener('change', e => { f.from = e.target.value; });
+      el.querySelector('#woTo').addEventListener('change', e => { f.to = e.target.value; });
+      el.querySelector('#woSt').addEventListener('change', e => { f.st = e.target.value; draw(); });
+      el.querySelector('#woQ').addEventListener('change', e => { f.q = e.target.value; draw(); });
+      el.querySelector('#woLoad').addEventListener('click', load);
+      el.querySelectorAll('[data-wo-save]').forEach(b => b.addEventListener('click', async () => {
+        const rid = b.dataset.woSave, status = el.querySelector(`[data-wo-st="${rid}"]`).value, paymentStatus = el.querySelector(`[data-wo-pay="${rid}"]`).value;
+        b.disabled = true;
+        try { const j = await sbAdminApi('webOrderUpdate', { rid, status, paymentStatus }); const i = ui.woRows.findIndex(x => x.rid === rid); if (i > -1 && j.order) ui.woRows[i] = j.order; showToast('Order updated — the customer will see it in My Orders'); draw(); }
+        catch (e) { showToast(e.message, 'error'); b.disabled = false; }
+      }));
+    };
+    const load = async () => { ui.woRows = null; draw(); try { const j = await sbAdminApi('webOrders', { from: f.from, to: f.to }); ui.woRows = j.items || []; } catch (e) { ui.woRows = []; showToast(e.message, 'error'); } draw(); };
+    if (ui.woRows == null) load(); else draw();
+  }
+  // ===== SB-MODULE END =====
 
   document.getElementById('btnGoAdmin').addEventListener('click', () => { ui.mode = 'admin'; render(); });
   document.getElementById('btnGoStorefront').addEventListener('click', () => {
