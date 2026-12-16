@@ -1886,8 +1886,9 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     document.getElementById('rcPrint').addEventListener('click', () => receiptPrint(store, order));
     document.getElementById('rcBack').addEventListener('click', () => openCustomerOrdersModal(store));
   }
-  function myOrderIds() { try { return JSON.parse(localStorage.getItem('sathya_my_orders') || '[]'); } catch { return []; } }
-  function rememberMyOrder(id) { try { const l = myOrderIds(); if (!l.includes(id)) l.unshift(id); localStorage.setItem('sathya_my_orders', JSON.stringify(l.slice(0, 50))); } catch {} }
+  function myOrderIdsAll() { try { const l = JSON.parse(localStorage.getItem('sathya_my_orders') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } }
+  function myOrderIds() { let ph = ''; try { ph = String((JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}).phone || '').replace(/\D/g, '').slice(-10); } catch {} if (ph.length !== 10) return []; return myOrderIdsAll().filter(id => { const o = (state.orders || []).find(x => x && x.id === id); return !!o && String(o.phone || '').replace(/\D/g, '').slice(-10) === ph; }); }
+  function rememberMyOrder(id) { try { const l = myOrderIdsAll(); if (!l.includes(id)) l.unshift(id); localStorage.setItem('sathya_my_orders', JSON.stringify(l.slice(0, 50))); } catch {} }
 
   function playIntro(store, done) {
     // 1) new Sathya Stores seal with a golden shine (~1.8 s)  2) then the scooter animation from before
@@ -6882,7 +6883,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.16-3';
+  const APP_BUILD = '2026.12.16-4';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -6996,7 +6997,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       }
       else if (k === 'logout') {
         if (!confirm(L('Remove your name, phone, saved addresses and combo bookings from this phone?', 'இந்த போனிலிருந்து உங்கள் பெயர், போன், முகவரிகள், காம்போ முன்பதிவுகளை நீக்கவா?'))) return;
-        ['sathya_last_customer', ADDR_KEY, 'sathya_bookings'].forEach(x => { try { localStorage.removeItem(x); } catch {} }); try { sbLoggedOut(); } catch {}
+        ['sathya_last_customer', ADDR_KEY, 'sathya_bookings', 'sathya_email', 'sathya_avatar', 'sathya_cust_synced', 'sathya_pending_wa'].forEach(x => { try { localStorage.removeItem(x); } catch {} }); try { sbLoggedOut(); } catch {}
         ui.sfProfView = ''; renderStorefront(); showToast(L('Logged out', 'வெளியேறினீர்கள்'));
       }
     }));
@@ -8077,7 +8078,9 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       // save onto what is stored now, so a logout during the check is not undone
       const now = sbMineAll(); if (!now.length) return [];
       now.forEach(x => { if (got[x.token]) x.b = { ...x.b, ...got[x.token], k: x.k }; });
-      sbSaveMine(now); return sbMine();
+      // a token that the sheet no longer has (for example after the test bookings were removed) is dropped from this phone
+      const asked = {}; a.forEach(x => { asked[x.token + '|' + x.k] = 1; });
+      sbSaveMine(now.filter(x => !asked[x.token + '|' + x.k] || got[x.token])); return sbMine();
     } catch {}
     return a;
   }
