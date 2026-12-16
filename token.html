@@ -43,8 +43,9 @@
     <div id="loginMsg" class="muted" style="margin-top:8px"></div>
   </div>
   <div id="work" class="hide">
+    <button class="pri" id="btnScan" style="margin:0 0 12px">📷 Scan token QR</button>
     <div class="box">
-      <label for="q">Token number or mobile number</label>
+      <label for="q">Or type the token number or mobile number</label>
       <div class="row"><input id="q" placeholder="SS 101 or 98xxxxxxxx" autocomplete="off"><button class="sec" id="btnFind" style="white-space:nowrap">Find</button></div>
       <div id="findMsg" class="muted" style="margin-top:8px"></div>
     </div>
@@ -55,16 +56,102 @@
 </main>
 <script>
 (() => {
+  // ---------- token QR scanner (same code in admin and the staff page) ----------
+  // The QR on a token holds: SATHYA|<token>|<mobile>|<secret>. The booking script checks all three
+  // against the sheet and refuses a second collection, so the page only shows what the script says.
+  function sbQrFrom(t) { let s = String(t || ''); try { s = decodeURIComponent(s); } catch (e) {} const m = /SATHYA\|[A-Z]{1,4} ?\d{1,7}\|\d{10}\|[0-9a-f]{32,64}/i.exec(s); return m ? m[0] : ''; }
+  const SB_SCAN_ERR = { INVALID_QR: 'Invalid QR. This code does not match any booking. Do not give the combo.', ALREADY_COLLECTED: 'Already collected. This token was used before. Do not give the combo again.', CANCELLED: 'This booking was cancelled. Do not give the combo.' };
+  function sbScanErrText(e) { const m = String((e && (e.code || e.message)) || e || ''); return SB_SCAN_ERR[m] || m || 'Something went wrong. Please try again.'; }
+  function sbScanEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function sbScanMoney(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function sbScanDue(b) { const paid = /paid/i.test(String(b.payStatus || '')); return paid ? (b.payType === 'adv' ? Math.max(0, Number(b.price) - Number(b.amount)) : 0) : Number(b.price) || 0; }
+  let sbJsQrP = null;
+  function sbLoadJsQr() {
+    if (window.jsQR) return Promise.resolve(true);
+    return sbJsQrP || (sbJsQrP = new Promise(res => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.async = true; s.onload = () => res(!!window.jsQR); s.onerror = () => { sbJsQrP = null; res(false); }; document.head.appendChild(s); }));
+  }
+  // opts: { lookup(qr) -> {state:'ok'|'collected', booking}, collect(qr, paid) -> {booking}, start: optional code to check without the camera }
+  function sbQrScanner(opts) {
+    document.getElementById('sbScan')?.remove();
+    const ov = document.createElement('div'); ov.id = 'sbScan';
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:95;background:rgba(20,0,35,.92);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif');
+    ov.innerHTML = `<div style="width:100%;max-width:440px;background:#fff;border-radius:20px;padding:14px;color:#1f1030">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:19px;color:#3f0264">Scan token QR</b><button type="button" data-sc-close style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 14px;background:#efe4fa;color:#4f0377">Close</button></div>
+      <div data-sc-cam style="margin-top:10px;position:relative;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:1/1"><video data-sc-video playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video><div style="position:absolute;inset:16%;border:3px solid #ffd23f;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
+      <div data-sc-msg style="margin-top:10px;font-size:14px;color:#6b5b7a">Starting the camera…</div>
+      <div data-sc-out></div></div>`;
+    document.body.appendChild(ov);
+    const $ = s => ov.querySelector(s), video = $('[data-sc-video]'), msg = $('[data-sc-msg]'), out = $('[data-sc-out]'), cam = $('[data-sc-cam]');
+    let stream = null, timer = 0, busy = false, closed = false, det = null, cv = null;
+    const stop = () => { clearTimeout(timer); timer = 0; if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); stream = null; } try { video.srcObject = null; } catch (e) {} };
+    const close = () => { closed = true; stop(); ov.remove(); };
+    $('[data-sc-close]').addEventListener('click', close);
+    const say = (html, col) => { msg.innerHTML = html; msg.style.color = col || '#6b5b7a'; };
+    const big = (bg, fg, t, sub) => `<div style="margin-top:10px;border-radius:16px;padding:14px;background:${bg};color:${fg};text-align:center"><div style="font-size:21px;font-weight:900">${t}</div>${sub ? `<div style="font-size:14px;font-weight:600;margin-top:4px">${sub}</div>` : ''}</div>`;
+    const nextBtn = `<button type="button" data-sc-next style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640">Scan next token</button>`;
+    const details = b => `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:15px">${[['Token', `<b style="font-size:20px;color:#3f0264">${sbScanEsc(b.token)}</b>`], ['Name', `<b>${sbScanEsc(b.name)}</b>`], ['Mobile', sbScanEsc(b.phone)], ['Date · slot', `${sbScanEsc(b.date)} · ${sbScanEsc(b.slotLabel || b.slot)}`], ['Payment', `${sbScanEsc(b.payType === 'adv' ? 'Advance ' + sbScanMoney(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)')}<br><b>${sbScanEsc(b.payStatus)}</b>`], ['Collect now', `<b style="font-size:18px">${sbScanMoney(sbScanDue(b))}</b>`]].concat(b.doneAt ? [['Collected', `${sbScanEsc(String(b.doneAt).replace('T', ' ').slice(0, 16))} · ${sbScanEsc(b.doneBy)}`]] : []).map(r => `<tr><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb;color:#6b5b7a;width:36%">${r[0]}</td><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb">${r[1]}</td></tr>`).join('')}</table>`;
+    const bindNext = () => { const n = $('[data-sc-next]'); if (n) n.addEventListener('click', () => { out.innerHTML = ''; startCam(); }); };
+    async function check(qr) {
+      busy = true; stop(); cam.style.display = 'none'; say('Checking with the booking sheet…');
+      if (!qr) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ Invalid QR', 'This is not a Sathya Stores token.') + nextBtn; bindNext(); busy = false; return; }
+      try {
+        const r = await opts.lookup(qr), b = r.booking || {};
+        say('');
+        if (r.state === 'collected') { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Already collected', 'Do not give the combo again.') + details(b) + nextBtn; bindNext(); busy = false; return; }
+        const due = sbScanDue(b);
+        out.innerHTML = big('#dcfce7', '#166534', '✔ Valid token', 'Not collected yet') + details(b) +
+          `<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" data-sc-paid style="width:22px;height:22px" ${due > 0 ? '' : 'disabled'}> Money received at the counter</label>
+          <button type="button" data-sc-ok style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:#15803d;color:#fff">OK · Give the combo, mark collected</button>
+          <button type="button" data-sc-skip style="width:100%;margin-top:8px;font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px;background:#efe4fa;color:#4f0377">Not now, scan another</button>`;
+        $('[data-sc-skip]').addEventListener('click', () => { out.innerHTML = ''; startCam(); });
+        $('[data-sc-ok]').addEventListener('click', async ev => {
+          const btn = ev.currentTarget; btn.disabled = true; btn.textContent = 'Saving…';
+          try { const j = await opts.collect(qr, !!($('[data-sc-paid]') || {}).checked); out.innerHTML = big('#dcfce7', '#166534', '✔ ' + sbScanEsc(j.booking.token) + ' collected', 'Saved in the booking sheet.') + details(j.booking) + nextBtn; bindNext(); if (opts.onDone) opts.onDone(j.booking); }
+          catch (e) { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Not saved', sbScanEsc(sbScanErrText(e))) + nextBtn; bindNext(); }
+        });
+      } catch (e) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ ' + sbScanEsc(sbScanErrText(e).split('. ')[0]), sbScanEsc(sbScanErrText(e).split('. ').slice(1).join('. '))) + nextBtn; bindNext(); }
+      busy = false;
+    }
+    async function tick() {
+      timer = 0; if (closed || busy || !stream) return;
+      let raw = '';
+      try {
+        if (det) { const f = await det.detect(video); raw = (f && f[0] && f[0].rawValue) || ''; }
+        else if (window.jsQR && video.videoWidth) { cv = cv || document.createElement('canvas'); const w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, w, h); const c = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); raw = (c && c.data) || ''; }
+      } catch (e) {}
+      if (closed || !stream) return;
+      if (raw) { if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} return check(sbQrFrom(raw)); }
+      timer = setTimeout(tick, 250);
+    }
+    async function startCam() {
+      if (closed) return; cam.style.display = ''; say('Point the camera at the QR on the customer’s token.');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.style.display = 'none'; say('This phone or browser cannot open the camera here. Open the page in Chrome over https, or search by token number.', '#b91c1c'); return; }
+      try {
+        if (!det && 'BarcodeDetector' in window) { try { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+        if (!det && !(await sbLoadJsQr())) { cam.style.display = 'none'; say('The QR reader could not load. Check the internet and try again, or search by token number.', '#b91c1c'); return; }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        if (closed) return stop();
+        video.srcObject = stream; try { await video.play(); } catch (e) {}
+        tick();
+      } catch (e) { stop(); cam.style.display = 'none'; say(/NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Camera permission was refused. Allow the camera for this site in the browser settings, then press Scan again.' : 'The camera could not start. Close other apps using the camera and try again.', '#b91c1c'); }
+    }
+    if (opts.start) check(sbQrFrom(opts.start)); else startCam();
+    return { close };
+  }
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
   const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
   let url = '';
+  // a token QR scanned with the phone's own camera opens this page with the code after #qr=
+  let pendingQr = sbQrFrom(location.hash.replace(/^#qr=/, ''));
+  if (location.hash) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   async function api(action, body) {
     const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action, pin: get('sathya_staff_pin'), staff: get('sathya_staff_name') }, body || {})) });
-    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Error'); return j;
+    const j = await r.json(); if (!j.ok) { const e = new Error(j.error || 'Error'); e.code = j.error; throw e; } return j;
   }
+  const scanOpts = start => ({ start, lookup: qr => api('bkStaffScan', { qr }), collect: (qr, paid) => api('bkStaffScanCollect', { qr, paid }) });
   function show(id) { ['login', 'work', 'noUrl'].forEach(x => $(x).classList.toggle('hide', x !== id)); }
   const slotText = b => esc(b.slotLabel || b.slot);
   const payTypeText = b => b.payType === 'adv' ? 'Advance ' + money(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)';
@@ -112,7 +199,8 @@
     if (!url) return show('noUrl');
     if (!get('sathya_staff_pin')) { $('who').value = get('sathya_staff_name'); return show('login'); }
     $('me').textContent = 'Signed in as ' + (get('sathya_staff_name') || 'staff');
-    show('work'); $('q').focus();
+    show('work');
+    if (pendingQr || location.hash) { const q = pendingQr; pendingQr = ''; sbQrScanner(scanOpts(q || 'none')); } else $('q').focus();
   }
   $('btnLogin').addEventListener('click', async () => {
     const who = $('who').value.trim(), pin = $('pin').value.trim();
@@ -124,6 +212,7 @@
     $('loginMsg').textContent = ''; start();
   });
   $('btnFind').addEventListener('click', find);
+  $('btnScan').addEventListener('click', () => sbQrScanner(scanOpts('')));
   $('q').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
   $('btnForget').addEventListener('click', () => { set('sathya_staff_pin', ''); $('results').innerHTML = ''; start(); });
   fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {

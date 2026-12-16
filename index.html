@@ -6882,7 +6882,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.16-2';
+  const APP_BUILD = '2026.12.16-3';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -8063,16 +8063,21 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---------- bookings saved on this phone ----------
-  function sbMine() { try { const a = JSON.parse(localStorage.getItem('sathya_bookings') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+  // bookings belong to the signed-in mobile number: a logged-out phone, or another number, shows none
+  function sbAcctPhone() { try { const me = JSON.parse(localStorage.getItem('sathya_last_customer') || '{}') || {}; return String(me.phone || '').replace(/\D/g, '').slice(-10); } catch { return ''; } }
+  function sbMineAll() { try { const a = JSON.parse(localStorage.getItem('sathya_bookings') || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } }
+  function sbMine() { const ph = sbAcctPhone(); if (!ph) return []; return sbMineAll().filter(x => x && x.b && String(x.b.phone || '').replace(/\D/g, '').slice(-10) === ph); }
   function sbSaveMine(a) { try { localStorage.setItem('sathya_bookings', JSON.stringify(a.slice(0, 20))); } catch {} }
-  function sbRemember(b) { const a = sbMine().filter(x => x.token !== b.token); a.unshift({ token: b.token, k: b.k, b }); sbSaveMine(a); }
+  function sbRemember(b) { const a = sbMineAll().filter(x => x.token !== b.token); a.unshift({ token: b.token, k: b.k, b }); sbSaveMine(a); }
   async function sbRefreshMine() {
     const a = sbMine(); if (!a.length || !sbApiUrl()) return a;
     try {
       const j = await sbApi('bkMine', { items: a.map(x => ({ token: x.token, k: x.k })) });
       const got = {}; (j.items || []).forEach(b => { got[b.token] = b; });
-      a.forEach(x => { if (got[x.token]) x.b = { ...x.b, ...got[x.token], k: x.k }; });
-      sbSaveMine(a);
+      // save onto what is stored now, so a logout during the check is not undone
+      const now = sbMineAll(); if (!now.length) return [];
+      now.forEach(x => { if (got[x.token]) x.b = { ...x.b, ...got[x.token], k: x.k }; });
+      sbSaveMine(now); return sbMine();
     } catch {}
     return a;
   }
@@ -8214,7 +8219,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         <button type="button" data-sb-confirm class="sb-btn sb-gold mt-4" ${cur ? '' : 'disabled'}>${btnTxt}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>
       </div></div>`;
   }
-  function sbFindMine(token) { const x = sbMine().find(y => y.token === token); return x ? { ...x.b, token: x.token, k: x.k } : null; }
+  function sbFindMine(token) { const x = sbMineAll().find(y => y.token === token); return x ? { ...x.b, token: x.token, k: x.k } : null; }
   function sbDoneHtml() {
     const b = sbFindMine(ui.sbDoneToken); if (!b) { ui.sbView = 'mine'; return sbMineHtml(); }
     const c = sbNorm(b.cfg || sbCfg());
@@ -8226,6 +8231,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       <div class="mt-2 text-white text-[24px] font-black leading-tight">${sbL('Your Combo is', 'உங்கள் காம்போ')}</div><div class="text-[26px] font-black leading-tight" style="color:#ffd23f">${sbL('Successfully Booked!', 'வெற்றிகரமாக முன்பதிவு!')}</div>
       <div class="mt-3 inline-block px-5 py-1.5 rounded-full bg-[#3a0262] border-2 border-violet-300 text-white text-[17px] font-black">${sbL('Token Number', 'டோக்கன் எண்')}</div>
       <div class="mt-2"><span class="sb-tok">${esc(b.token)}</span></div>
+      ${b.status !== 'Cancelled' && sbQrText(b) ? `<div class="mt-3 inline-block bg-white rounded-2xl p-3 shadow-lg"><div id="sbTokQr" data-qr="${esc(sbQrText(b))}" class="w-[180px] h-[180px] mx-auto flex items-center justify-center text-[12px] text-slate-500">QR…</div><div class="mt-1.5 text-[14px] font-black text-violet-900">${sbL('Show this QR at the counter', 'கவுண்டரில் இந்த QR-ஐ காட்டவும்')}</div></div>` : ''}
       <div class="sb-card text-left mt-5">${sbSummaryCard(c, b.slotLabel || '')}
         <div class="sb-soft mt-3 flex items-center gap-3"><div class="flex-1"><span class="sb-chip bg-emerald-600 text-white text-[12.5px]">${sbL('Payment Type', 'பணம் செலுத்தும் முறை')}</span><div class="mt-1 text-[16px] font-black text-violet-900">${sbPayTypeText(b)}</div><div class="text-[12.5px] font-bold ${paid ? 'text-emerald-700' : 'text-amber-700'}">${sbPayStatusText(b)}</div></div><div class="border-l border-violet-200 pl-3 text-center"><div class="text-[13px] font-bold">${sbL('Balance at Store', 'கடையில் மீதி')}</div><div class="text-[26px] font-black text-violet-800">${sbMoney(bal)}</div></div></div>
         ${isUpi && !paid && b.status !== 'Cancelled' ? `<button type="button" data-sb-upi="${esc(b.token)}" class="sb-out w-full mt-3">${sbL(`Pay ${sbMoney(b.amount)} by UPI`, `UPI-யில் ${sbMoney(b.amount)} செலுத்து`)}</button>${isPhone() ? '' : `<div class="mt-1 text-[12.5px] text-slate-600 text-center">${sbL('Open this page on your phone to pay with a UPI app, or pay to UPI ID', 'UPI ஆப்பில் செலுத்த போனில் திறக்கவும், அல்லது இந்த UPI ID-க்கு செலுத்தவும்')} <b class="font-mono">${esc(sbStore().upiId || '')}</b></div>`}` : ''}
@@ -8262,6 +8268,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     el.querySelectorAll('[data-sb-view]').forEach(b => b.addEventListener('click', () => { ui.sbDoneToken = b.dataset.sbView; ui.sbView = 'done'; sbDraw(); el.scrollTop = 0; }));
     el.querySelectorAll('[data-sb-jpg]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbJpg); if (bk) sbTokenJpg(bk); }));
     el.querySelectorAll('[data-sb-upi]').forEach(b => b.addEventListener('click', () => { const bk = sbFindMine(b.dataset.sbUpi); if (bk) sbPayUpi(bk); }));
+    const tq = el.querySelector('#sbTokQr'); if (tq) loadQrLib().then(ok => { if (!tq.isConnected) return; if (ok && window.QRCode) { tq.innerHTML = ''; new window.QRCode(tq, { text: tq.dataset.qr, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M }); } else tq.textContent = sbL('QR needs internet. Your token number still works.', 'QR-க்கு இணையம் தேவை. டோக்கன் எண் போதும்.'); });
     el.querySelector('[data-sb-confirm]')?.addEventListener('click', sbConfirm);
     el.querySelector('#sbPhone')?.addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); });
   }
@@ -8326,8 +8333,16 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (link) loadQrLib().then(ok => { const box = document.getElementById('sbUpiQr'); if (!box) return; if (ok && window.QRCode) { box.innerHTML = ''; new window.QRCode(box, { text: link, width: 184, height: 184, correctLevel: window.QRCode.CorrectLevel.M }); } else box.textContent = sbL('QR not available offline — use the button below', 'QR இல்லை — கீழே உள்ள பட்டனைப் பயன்படுத்தவும்'); });
   }
   // ---------- token picture (JPG) ----------
-  function sbTokenJpg(b) {
-    const c = sbNorm(b.cfg || sbCfg()), W = 900, H = 1780, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  // token QR: opens the staff page; the booking script checks token + mobile + secret before anything is collected
+  function sbQrText(b) { const ph = String(b.phone || '').replace(/\D/g, '').slice(-10); if (!b.k || !b.token || ph.length !== 10) return ''; return new URL('token.html', location.href).href.split('#')[0] + '#qr=' + encodeURIComponent('SATHYA|' + b.token + '|' + ph + '|' + b.k); }
+  async function sbQrCanvas(text, size) {
+    if (!text || !(await loadQrLib()) || !window.QRCode) return null;
+    const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(box);
+    try { new window.QRCode(box, { text, width: size, height: size, correctLevel: window.QRCode.CorrectLevel.M }); return box.querySelector('canvas'); } catch { return null; } finally { box.remove(); }
+  }
+  async function sbTokenJpg(b) {
+    const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 240);
+    const c = sbNorm(b.cfg || sbCfg()), W = 900, QH = qrCv ? 310 : 0, H = 1780 + QH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'), F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
     const ctr = (t, y, font, col) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, W / 2, y); };
@@ -8352,7 +8367,13 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; x.beginPath(); x.moveTo(70, 770); x.lineTo(830, 770); x.stroke();
     const det = (y, label, val) => { x.textAlign = 'left'; x.font = F(700, 28); x.fillStyle = '#5b2a86'; x.fillText(label, 80, y); x.font = F(900, val.length > 22 ? 30 : 36); x.fillStyle = '#1c0030'; x.fillText(val, 330, y); };
     det(745, 'Name', ': ' + String(b.name || '').slice(0, 30)); det(825, 'Mobile No.', ': ' + String(b.phone || ''));
-    x.save(); x.translate(0, 180);
+    if (qrCv) { // QR card: staff scan it at the counter
+      x.fillStyle = '#fff'; rr(40, 870, 820, 290, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 870, 820, 290, 28); x.stroke();
+      x.drawImage(qrCv, 75, 895, 240, 240);
+      x.textAlign = 'left'; x.font = F(900, 34); x.fillStyle = '#3f0264'; x.fillText('Show this QR', 350, 965); x.fillText('at the counter', 350, 1007);
+      x.font = F(600, 25); x.fillStyle = '#5b2a86'; x.fillText('Staff scan it to give your combo.', 350, 1060); x.fillText('It works only once.', 350, 1096);
+    }
+    x.save(); x.translate(0, 180 + QH);
     // date / slot / collection
     x.fillStyle = '#fff'; rr(40, 700, 820, 220, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 700, 820, 220, 28); x.stroke();
     x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; [313, 587].forEach(X => { x.beginPath(); x.moveTo(X, 730); x.lineTo(X, 890); x.stroke(); });
@@ -8389,7 +8410,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const slots = sbSlots(c), first = slots[0], last = slots[slots.length - 1];
     return `<section id="sbHomeBanner"><div class="sb-hb">${sbBannerArt(c)}
       <div class="sb-hb-row"><div class="sb-hc"><span class="text-emerald-700">${sbSvg('cal', 'sb-hi', 1.8)}</span><div class="leading-tight min-w-0"><div class="sb-hl font-bold text-slate-700">${sbL('Book Now for', 'முன்பதிவு தேதி')}</div><div class="sb-hv font-black text-emerald-800">${sbDate(c.date)}</div></div></div>
-        <div class="sb-hc border-l-2 border-[#f5c542]"><span class="text-violet-800">${sbSvg('clock', 'sb-hi', 1.8)}</span><div class="leading-tight min-w-0"><div class="sb-hl font-bold text-slate-700">${sbL('Time Slot', 'நேரம்')}</div><div class="sb-hv font-black text-violet-900">${first ? sbSlotLabel(first.s, last.e) : ''}</div></div></div></div>
+        <div class="sb-hc border-l-2 border-[#f5c542]"><span class="text-violet-800">${sbSvg('clock', 'sb-hi', 1.8)}</span><div class="leading-tight min-w-0"><div class="sb-hl font-bold text-slate-700">${sbL('Time Slot', 'நேரம்')}</div><div class="sb-hv font-black text-violet-900">${first ? sbSlotLabel(first.s, last.e).split(' – ').map(t => `<span style="white-space:nowrap">${t}</span>`).join(' – ') : ''}</div></div></div></div>
       ${!mine && ui.sbPhoneBooked ? `<button type="button" class="sb-hb-btn sb-lockbtn w-[calc(100%-20px)]" style="box-shadow:none" data-sb-home="book">${sbSvg('lock', 'w-6 h-6', 2.2)}${sbL('Not available · already booked', 'கிடைக்காது · ஏற்கனவே முன்பதிவு')}</button>` : `<button type="button" class="sb-hb-btn w-[calc(100%-20px)]" data-sb-home="${mine ? 'mine' : 'book'}">${sbSvg('cal', 'w-7 h-7', 2)}${mine ? sbL('View My Booking', 'என் முன்பதிவு') + ' · ' + esc(mine.token) : sbL('Book This Combo', 'இந்த காம்போவை முன்பதிவு செய்')}${sbSvg('arrow', 'w-6 h-6', 2.4)}</button>`}</div></section>`;
   }
   function sbPatchStorefront() {
@@ -8435,7 +8456,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   if (typeof SF_LAYERS !== 'undefined' && Array.isArray(SF_LAYERS)) SF_LAYERS.unshift([() => !!document.getElementById('sbPage'), () => sbBack()]);
   // refresh live slot counts / server time quietly so the lock and the banner use the shop's clock
   if (!IS_ADMIN_LINK() && !IS_PREVIEW) {
-    (window.__liveP || Promise.resolve()).then(() => setTimeout(() => { sbLoadSlots().then(s => { if (s) try { renderStorefront(); } catch {} }); sbRefreshMine(); sbFlushOrders(); sbCheckMyPhone(); }, 1500));
+    (window.__liveP || Promise.resolve()).then(() => setTimeout(() => { sbLoadSlots().then(s => { if (s) try { renderStorefront(); } catch {} }); if (!sbAcctPhone()) { try { localStorage.removeItem('sathya_bookings'); } catch {} } sbRefreshMine(); sbFlushOrders(); sbCheckMyPhone(); }, 1500));
     // came back from the UPI app and the page reloaded: show the booking again
     setTimeout(() => { let t = null; try { t = sessionStorage.getItem('sathya_bk_show'); sessionStorage.removeItem('sathya_bk_show'); } catch {} if (t && !document.getElementById('sbPage') && sbFindMine(t)) { ui.sbDoneToken = t; sbOpen('done'); } }, 900);
     // the lock opens by itself at the opening time
@@ -8484,6 +8505,88 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     };
   }
 
+  // ---------- token QR scanner (same code in admin and the staff page) ----------
+  // The QR on a token holds: SATHYA|<token>|<mobile>|<secret>. The booking script checks all three
+  // against the sheet and refuses a second collection, so the page only shows what the script says.
+  function sbQrFrom(t) { let s = String(t || ''); try { s = decodeURIComponent(s); } catch (e) {} const m = /SATHYA\|[A-Z]{1,4} ?\d{1,7}\|\d{10}\|[0-9a-f]{32,64}/i.exec(s); return m ? m[0] : ''; }
+  const SB_SCAN_ERR = { INVALID_QR: 'Invalid QR. This code does not match any booking. Do not give the combo.', ALREADY_COLLECTED: 'Already collected. This token was used before. Do not give the combo again.', CANCELLED: 'This booking was cancelled. Do not give the combo.' };
+  function sbScanErrText(e) { const m = String((e && (e.code || e.message)) || e || ''); return SB_SCAN_ERR[m] || m || 'Something went wrong. Please try again.'; }
+  function sbScanEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function sbScanMoney(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
+  function sbScanDue(b) { const paid = /paid/i.test(String(b.payStatus || '')); return paid ? (b.payType === 'adv' ? Math.max(0, Number(b.price) - Number(b.amount)) : 0) : Number(b.price) || 0; }
+  let sbJsQrP = null;
+  function sbLoadJsQr() {
+    if (window.jsQR) return Promise.resolve(true);
+    return sbJsQrP || (sbJsQrP = new Promise(res => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'; s.async = true; s.onload = () => res(!!window.jsQR); s.onerror = () => { sbJsQrP = null; res(false); }; document.head.appendChild(s); }));
+  }
+  // opts: { lookup(qr) -> {state:'ok'|'collected', booking}, collect(qr, paid) -> {booking}, start: optional code to check without the camera }
+  function sbQrScanner(opts) {
+    document.getElementById('sbScan')?.remove();
+    const ov = document.createElement('div'); ov.id = 'sbScan';
+    ov.setAttribute('style', 'position:fixed;inset:0;z-index:95;background:rgba(20,0,35,.92);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif');
+    ov.innerHTML = `<div style="width:100%;max-width:440px;background:#fff;border-radius:20px;padding:14px;color:#1f1030">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:19px;color:#3f0264">Scan token QR</b><button type="button" data-sc-close style="font:inherit;font-weight:800;border:0;border-radius:12px;padding:9px 14px;background:#efe4fa;color:#4f0377">Close</button></div>
+      <div data-sc-cam style="margin-top:10px;position:relative;border-radius:16px;overflow:hidden;background:#111;aspect-ratio:1/1"><video data-sc-video playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video><div style="position:absolute;inset:16%;border:3px solid #ffd23f;border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)"></div></div>
+      <div data-sc-msg style="margin-top:10px;font-size:14px;color:#6b5b7a">Starting the camera…</div>
+      <div data-sc-out></div></div>`;
+    document.body.appendChild(ov);
+    const $ = s => ov.querySelector(s), video = $('[data-sc-video]'), msg = $('[data-sc-msg]'), out = $('[data-sc-out]'), cam = $('[data-sc-cam]');
+    let stream = null, timer = 0, busy = false, closed = false, det = null, cv = null;
+    const stop = () => { clearTimeout(timer); timer = 0; if (stream) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); stream = null; } try { video.srcObject = null; } catch (e) {} };
+    const close = () => { closed = true; stop(); ov.remove(); };
+    $('[data-sc-close]').addEventListener('click', close);
+    const say = (html, col) => { msg.innerHTML = html; msg.style.color = col || '#6b5b7a'; };
+    const big = (bg, fg, t, sub) => `<div style="margin-top:10px;border-radius:16px;padding:14px;background:${bg};color:${fg};text-align:center"><div style="font-size:21px;font-weight:900">${t}</div>${sub ? `<div style="font-size:14px;font-weight:600;margin-top:4px">${sub}</div>` : ''}</div>`;
+    const nextBtn = `<button type="button" data-sc-next style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640">Scan next token</button>`;
+    const details = b => `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:15px">${[['Token', `<b style="font-size:20px;color:#3f0264">${sbScanEsc(b.token)}</b>`], ['Name', `<b>${sbScanEsc(b.name)}</b>`], ['Mobile', sbScanEsc(b.phone)], ['Date · slot', `${sbScanEsc(b.date)} · ${sbScanEsc(b.slotLabel || b.slot)}`], ['Payment', `${sbScanEsc(b.payType === 'adv' ? 'Advance ' + sbScanMoney(b.amount) + ' (UPI)' : b.payType === 'cash' ? 'Cash at store' : 'Full payment (UPI)')}<br><b>${sbScanEsc(b.payStatus)}</b>`], ['Collect now', `<b style="font-size:18px">${sbScanMoney(sbScanDue(b))}</b>`]].concat(b.doneAt ? [['Collected', `${sbScanEsc(String(b.doneAt).replace('T', ' ').slice(0, 16))} · ${sbScanEsc(b.doneBy)}`]] : []).map(r => `<tr><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb;color:#6b5b7a;width:36%">${r[0]}</td><td style="padding:5px 2px;border-bottom:1px solid #f1e4fb">${r[1]}</td></tr>`).join('')}</table>`;
+    const bindNext = () => { const n = $('[data-sc-next]'); if (n) n.addEventListener('click', () => { out.innerHTML = ''; startCam(); }); };
+    async function check(qr) {
+      busy = true; stop(); cam.style.display = 'none'; say('Checking with the booking sheet…');
+      if (!qr) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ Invalid QR', 'This is not a Sathya Stores token.') + nextBtn; bindNext(); busy = false; return; }
+      try {
+        const r = await opts.lookup(qr), b = r.booking || {};
+        say('');
+        if (r.state === 'collected') { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Already collected', 'Do not give the combo again.') + details(b) + nextBtn; bindNext(); busy = false; return; }
+        const due = sbScanDue(b);
+        out.innerHTML = big('#dcfce7', '#166534', '✔ Valid token', 'Not collected yet') + details(b) +
+          `<label style="display:flex;gap:8px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" data-sc-paid style="width:22px;height:22px" ${due > 0 ? '' : 'disabled'}> Money received at the counter</label>
+          <button type="button" data-sc-ok style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:13px;background:#15803d;color:#fff">OK · Give the combo, mark collected</button>
+          <button type="button" data-sc-skip style="width:100%;margin-top:8px;font:inherit;font-weight:800;border:0;border-radius:12px;padding:11px;background:#efe4fa;color:#4f0377">Not now, scan another</button>`;
+        $('[data-sc-skip]').addEventListener('click', () => { out.innerHTML = ''; startCam(); });
+        $('[data-sc-ok]').addEventListener('click', async ev => {
+          const btn = ev.currentTarget; btn.disabled = true; btn.textContent = 'Saving…';
+          try { const j = await opts.collect(qr, !!($('[data-sc-paid]') || {}).checked); out.innerHTML = big('#dcfce7', '#166534', '✔ ' + sbScanEsc(j.booking.token) + ' collected', 'Saved in the booking sheet.') + details(j.booking) + nextBtn; bindNext(); if (opts.onDone) opts.onDone(j.booking); }
+          catch (e) { out.innerHTML = big('#fee2e2', '#991b1b', '✖ Not saved', sbScanEsc(sbScanErrText(e))) + nextBtn; bindNext(); }
+        });
+      } catch (e) { say(''); out.innerHTML = big('#fee2e2', '#991b1b', '✖ ' + sbScanEsc(sbScanErrText(e).split('. ')[0]), sbScanEsc(sbScanErrText(e).split('. ').slice(1).join('. '))) + nextBtn; bindNext(); }
+      busy = false;
+    }
+    async function tick() {
+      timer = 0; if (closed || busy || !stream) return;
+      let raw = '';
+      try {
+        if (det) { const f = await det.detect(video); raw = (f && f[0] && f[0].rawValue) || ''; }
+        else if (window.jsQR && video.videoWidth) { cv = cv || document.createElement('canvas'); const w = Math.min(640, video.videoWidth), h = Math.round(video.videoHeight * w / video.videoWidth); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, w, h); const c = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'dontInvert' }); raw = (c && c.data) || ''; }
+      } catch (e) {}
+      if (closed || !stream) return;
+      if (raw) { if (navigator.vibrate) try { navigator.vibrate(80); } catch (e) {} return check(sbQrFrom(raw)); }
+      timer = setTimeout(tick, 250);
+    }
+    async function startCam() {
+      if (closed) return; cam.style.display = ''; say('Point the camera at the QR on the customer’s token.');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { cam.style.display = 'none'; say('This phone or browser cannot open the camera here. Open the page in Chrome over https, or search by token number.', '#b91c1c'); return; }
+      try {
+        if (!det && 'BarcodeDetector' in window) { try { const f = await window.BarcodeDetector.getSupportedFormats(); if (f.includes('qr_code')) det = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+        if (!det && !(await sbLoadJsQr())) { cam.style.display = 'none'; say('The QR reader could not load. Check the internet and try again, or search by token number.', '#b91c1c'); return; }
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        if (closed) return stop();
+        video.srcObject = stream; try { await video.play(); } catch (e) {}
+        tick();
+      } catch (e) { stop(); cam.style.display = 'none'; say(/NotAllowed|Permission/i.test(String(e && (e.name || e.message))) ? 'Camera permission was refused. Allow the camera for this site in the browser settings, then press Scan again.' : 'The camera could not start. Close other apps using the camera and try again.', '#b91c1c'); }
+    }
+    if (opts.start) check(sbQrFrom(opts.start)); else startCam();
+    return { close };
+  }
   // ---------- admin: Combo Offer tab and Website Orders tab ----------
   const SB_ADMIN_BOX = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4 shadow-sm';
   const SB_INP = 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm';
@@ -8588,7 +8691,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <select id="sbFSlot" class="border border-slate-300 rounded-xl px-3 py-2 text-sm"><option value="all">All slots</option>${slots.map(s => `<option value="${s.id}" ${f.slot === s.id ? 'selected' : ''}>${sbSlotLabel(s.s, s.e)}</option>`).join('')}</select>
           <select id="sbFSt" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${['all', 'Pending', 'Completed', 'Cancelled'].map(s => `<option value="${s}" ${f.st === s ? 'selected' : ''}>${s === 'all' ? 'All statuses' : s}</option>`).join('')}</select>
           <select id="sbFPay" class="border border-slate-300 rounded-xl px-3 py-2 text-sm">${[['all', 'All payments'], ['unpaid', 'UPI not yet confirmed'], ['full', 'Full UPI'], ['adv', 'Advance UPI'], ['cash', 'Cash at store']].map(([k, l]) => `<option value="${k}" ${f.pay === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
-          <button id="sbReload" class="px-3 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">↻ Refresh</button><button id="sbCsvBtn" class="px-3 py-2 rounded-lg bg-white border border-violet-200 text-violet-800 text-sm font-bold">⬇ CSV</button></div>
+          <button id="sbScanBtn" class="px-3 py-2 rounded-lg bg-amber-400 text-violet-950 text-sm font-black">📷 Scan token QR</button><button id="sbReload" class="px-3 py-2 rounded-lg bg-violet-700 text-white text-sm font-bold">↻ Refresh</button><button id="sbCsvBtn" class="px-3 py-2 rounded-lg bg-white border border-violet-200 text-violet-800 text-sm font-bold">⬇ CSV</button></div>
         <div class="bg-white rounded-2xl border border-violet-200 overflow-x-auto"><table class="w-full text-sm"><thead class="bg-violet-50 text-xs text-slate-600 uppercase"><tr><th class="text-left px-3 py-2">Token</th><th class="text-left px-3 py-2">Customer</th><th class="text-left px-3 py-2">Slot</th><th class="text-left px-3 py-2">Payment</th><th class="text-left px-3 py-2">Status</th><th class="text-right px-3 py-2">Actions</th></tr></thead>
           <tbody class="divide-y divide-slate-100">${list.length ? list.map(b => { const paid = /paid/i.test(b.payStatus), canc = b.status === 'Cancelled', done = b.status === 'Completed';
             return `<tr class="${canc ? 'opacity-50' : ''}"><td class="px-3 py-2 font-black whitespace-nowrap">${esc(b.token)}</td><td class="px-3 py-2"><div class="font-semibold">${esc(b.name)}</div><a href="tel:${esc(b.phone)}" class="text-xs text-violet-700 font-mono">${esc(b.phone)}</a></td><td class="px-3 py-2 whitespace-nowrap text-xs">${esc(b.slotLabel)}</td>
@@ -8603,6 +8706,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       body.querySelector('#sbFPay').addEventListener('change', e => { f.pay = e.target.value; draw(); });
       body.querySelectorAll('[data-sb-fslot]').forEach(b => b.addEventListener('click', () => { f.slot = f.slot === b.dataset.sbFslot ? 'all' : b.dataset.sbFslot; draw(); }));
       body.querySelector('#sbReload').addEventListener('click', load);
+      body.querySelector('#sbScanBtn').addEventListener('click', () => sbQrScanner({ lookup: qr => sbAdminApi('bkScan', { qr }), collect: (qr, paid) => sbAdminApi('bkScanCollect', { qr, paid }), onDone: () => load() }));
       body.querySelector('#sbCsvBtn').addEventListener('click', () => {
         const rows = [['Token', 'Name', 'Phone', 'Date', 'Slot', 'Payment type', 'Amount to pay online', 'Price', 'Payment status', 'Status', 'Booked at', 'Paid by', 'Collected by']].concat(list.map(b => [b.token, b.name, b.phone, b.date, b.slotLabel, sbPayTypeText(b, true), b.payType === 'cash' ? 0 : b.amount, b.price, b.payStatus, b.status, b.created, b.paidBy || '', b.doneBy || '']));
         dlBlob(new Blob(['﻿' + sbCsv(rows)], { type: 'text/csv' }), `combo-bookings-${new Date().toISOString().slice(0, 10)}.csv`);
