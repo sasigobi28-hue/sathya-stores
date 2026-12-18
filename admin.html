@@ -7002,7 +7002,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.16-5';
+  const APP_BUILD = '2026.12.18-1';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -8062,6 +8062,9 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   // the booking setup: the one the server sent wins (it is the one that checks bookings), then live.json / this browser, then the defaults above
   const sbCfg = () => sbNorm((ui.sbSrv && ui.sbSrv.cfg) || (sbStore() || {}).booking);
   const sbLocalCfg = () => sbNorm((sbStore() || {}).booking);
+  // a booking saved on this phone keeps the setup from the day it was made (old: time slots on Jan 1).
+  // Show it with today's setup from the booking sheet (date only, Jan 1–5), unless it is another combo.
+  const sbBCfg = b => { const cur = sbCfg(); return (!b || !b.cfg || !b.cfg.id || b.cfg.id === cur.id) ? cur : sbNorm(b.cfg); };
   const sbLockCfg = () => ({ ...SB_LOCK_DEF, ...((sbStore() || {}).shopLock || {}), ...((ui.sbSrv && ui.sbSrv.lock) || {}) });
   // all booking times are India time (IST, UTC+5:30), whatever the phone's own time zone is
   function sbIst(dateStr, hhmm) { const [y, m, d] = String(dateStr).split('-').map(Number); const [h, mi] = String(hhmm || '00:00').split(':').map(Number); return Date.UTC(y, m - 1, d, h || 0, mi || 0) - 330 * 60e3; }
@@ -8378,7 +8381,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   function sbFindMine(token) { const x = sbMineAll().find(y => y.token === token); return x ? { ...x.b, token: x.token, k: x.k } : null; }
   function sbDoneHtml() {
     const b = sbFindMine(ui.sbDoneToken); if (!b) { ui.sbView = 'mine'; return sbMineHtml(); }
-    const c = sbNorm(b.cfg || sbCfg());
+    const c = sbBCfg(b);
     const isUpi = b.payType !== 'cash', paid = /paid/i.test(b.payStatus || '');
     const bal = Math.max(0, (Number(b.price) || c.price) - (isUpi ? Number(b.amount) || 0 : 0));
     const rows = [[sbL('Combo', 'காம்போ'), `${esc(sbL(c.name, c.nameTa || c.name))} (${c.items.length} ${sbL('Items', 'பொருட்கள்')})`], [sbL('Token Number', 'டோக்கன் எண்'), esc(b.token)], [sbL('Name', 'பெயர்'), esc(b.name || '')], [sbL('Mobile Number', 'மொபைல் எண்'), esc(b.phone || '')], [sbL('Booking Date', 'முன்பதிவு தேதி'), sbDate(sbBDate(b, c))], ...(sbIsDays(c) ? [] : [[sbL('Time Slot', 'நேரம்'), esc(b.slotLabel || '')]]), [sbL('Payment Type', 'பணம் செலுத்தும் முறை'), sbPayTypeText(b)], [sbL('Payment Status', 'பண நிலை'), sbPayStatusText(b)], [sbL('Balance at Store', 'கடையில் மீதி'), sbMoney(bal)]];
@@ -8403,7 +8406,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const pend = all.filter(b => b.status !== 'Completed' && b.status !== 'Cancelled'), done = all.filter(b => b.status === 'Completed'), canc = all.filter(b => b.status === 'Cancelled');
     const tab = ui.sbMineTab === 'done' ? 'done' : 'pend';
     const list = tab === 'done' ? done : [...pend, ...canc];
-    const card = b => { const c = sbNorm(b.cfg || sbCfg()); const st = b.status === 'Completed' ? ['bg-emerald-600', sbL('Completed', 'பெறப்பட்டது')] : b.status === 'Cancelled' ? ['bg-rose-600', sbL('Cancelled', 'ரத்து')] : ['bg-amber-500', sbL('Pending', 'நிலுவையில்')];
+    const card = b => { const c = sbBCfg(b); const st = b.status === 'Completed' ? ['bg-emerald-600', sbL('Completed', 'பெறப்பட்டது')] : b.status === 'Cancelled' ? ['bg-rose-600', sbL('Cancelled', 'ரத்து')] : ['bg-amber-500', sbL('Pending', 'நிலுவையில்')];
       return `<div class="sb-card"><div class="flex justify-end"><span class="sb-chip ${st[0]} text-white text-[13px] !px-3 !py-1">${b.status === 'Completed' ? '✓ ' : ''}${st[1]}</span></div>
         <div class="flex items-center gap-3 mt-1">${sbComboImg(c, 'w-[100px] h-[80px] shrink-0')}<div class="flex-1 min-w-0 text-[18px] font-black leading-tight">${esc(sbL(c.name, c.nameTa || c.name))}<div class="text-[14px] font-semibold text-slate-600">(${c.items.length} ${sbL('Items', 'பொருட்கள்')})</div></div><div class="text-center border-l border-violet-100 pl-3"><div class="text-[12.5px] font-bold bg-violet-50 rounded-full px-2">${sbL('Token No.', 'டோக்கன்')}</div><div class="mt-1 sb-gold rounded-2xl px-3 py-1 text-[22px] font-black">${esc(b.token)}</div></div></div>
         <div class="mt-3 pt-3 border-t border-violet-100 grid grid-cols-3 gap-2 text-[13px]"><div class="flex items-start gap-1.5"><span class="text-emerald-700">${sbSvg('cal', 'w-6 h-6', 1.8)}</span><div><b>${sbDate(sbBDate(b, c), true)}</b>${c.dateNote ? `<div class="text-emerald-700 font-bold">(${esc(sbL(c.dateNote, c.dateNoteTa || c.dateNote))})</div>` : ''}</div></div>${sbIsDays(c) ? '<div class="border-x border-violet-100"></div>' : `<div class="flex items-start gap-1.5 border-x border-violet-100 px-1.5"><span class="text-violet-800">${sbSvg('clock', 'w-6 h-6', 1.8)}</span><b>${esc(b.slotLabel || '')}</b></div>`}<div><b>${sbPayTypeText(b)}</b><div class="${/paid/i.test(b.payStatus || '') ? 'text-emerald-700' : 'text-amber-700'} font-bold">${sbPayStatusText(b)}</div></div></div>
@@ -8499,7 +8502,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
   async function sbTokenJpg(b) {
     const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 360);
-    const c = sbNorm(b.cfg || sbCfg()), W = 900, QH = qrCv ? 440 : 0, F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
+    const c = sbBCfg(b), W = 900, QH = qrCv ? 440 : 0, F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
     const ny = c.id === SB_NY.id, nyLines = ny ? sbWrapText(document.createElement('canvas').getContext('2d'), SB_NY.tok, F(700, 36), 720) : [], GH = ny ? 190 + nyLines.length * 54 : 0;
     const H = 1780 + QH + GH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
@@ -8833,7 +8836,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     body.innerHTML = `<div class="${SB_ADMIN_BOX} max-w-3xl"><h2 class="font-bold text-slate-900">Booking sheet connection</h2>
       <p class="text-xs text-slate-500 mt-1">This is a separate Google Apps Script with its own sheet (see the setup steps in booking-backend.gs). Your Sathya Field script is not changed.</p>
       <div class="grid sm:grid-cols-2 gap-3 mt-3">${fld('sbUrl', 'Booking Web app URL (…/exec)', (st.booking || {}).apiUrl || '', 'url', 'placeholder="https://script.google.com/macros/s/…/exec"')}${fld('sbKey', 'Admin key (kept on this computer only)', sbAdminKey(), 'password', 'autocomplete="off"')}
-        ${fld('sbPin', 'Staff PIN for the token page (4–8 digits, leave empty to keep)', '', 'password', 'inputmode="numeric" autocomplete="off"')}<div class="text-xs text-slate-600 self-end pb-2">Staff page: <a class="text-violet-700 font-bold underline break-all" href="${esc(staffLink)}" target="_blank" rel="noopener">${esc(staffLink)}</a></div></div></div>
+        ${fld('sbPin', 'Staff PIN for the token page (4–8 digits, leave empty to keep)', '', 'password', 'inputmode="numeric" autocomplete="off"')}<div class="text-xs text-slate-600 self-end pb-2">Staff page: <a class="text-violet-700 font-bold underline break-all" href="${esc(staffLink)}" target="_blank" rel="noopener">${esc(staffLink)}</a><br>Book for a customer (shop counter, admin key): <a class="text-violet-700 font-bold underline break-all" href="${esc(new URL('counter.html', location.href).href)}" target="_blank" rel="noopener">${esc(new URL('counter.html', location.href).href)}</a></div></div></div>
       <div class="${SB_ADMIN_BOX} max-w-3xl">
       ${chk('sbOn', 'Show the combo booking on the website', c.on !== false)}
       <div class="grid sm:grid-cols-2 gap-3 mt-3">${fld('sbName', 'Combo name (English)', c.name)}${fld('sbNameTa', 'Combo name (Tamil)', c.nameTa)}${fld('sbMrp', 'MRP (₹)', c.mrp, 'number', 'min="1"')}${fld('sbPrice', 'Offer price (₹)', c.price, 'number', 'min="1"')}</div>

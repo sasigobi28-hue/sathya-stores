@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Sathya Stores · Counter booking</title>
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#3f0264">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",sans-serif;background:#f4eefb;color:#1f1030;min-height:100vh}
+  header{background:radial-gradient(120% 140% at 0% 0%,#7b0fb0 0%,#3f0264 60%,#2a0640 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 54px;display:flex;align-items:center;gap:12px}
+  header img{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,210,63,.6)}
+  header b{font-size:19px;font-weight:900;letter-spacing:.2px}
+  main{max-width:520px;margin:-40px auto 0;padding:0 14px 30px}
+  .box{background:#fff;border:1px solid #ecdff8;border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px rgba(63,2,100,.08)}
+  h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#3f0264}
+  label{display:block;font-size:14px;font-weight:800;color:#5b2a86;margin:12px 0 6px}
+  label small{font-weight:600;color:#8a76a0}
+  input[type=text],input[type=tel],input[type=password]{width:100%;font-size:19px;padding:13px 14px;border:1.5px solid #dccaf0;border-radius:14px;background:#fcfaff;outline:none}
+  input:focus{border-color:#7b0fb0;box-shadow:0 0 0 4px rgba(123,15,176,.12)}
+  button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:13px 16px;cursor:pointer}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.55}
+  .pri{background:linear-gradient(180deg,#ffe066,#f5b301);color:#2a0640;width:100%;font-size:18px;margin-top:14px;box-shadow:0 6px 16px rgba(245,179,1,.35)}
+  .sec{background:#efe4fa;color:#4f0377}
+  .ok{background:#16a34a;color:#fff}
+  .muted{color:#6b5b7a;font-size:13px}
+  .err{color:#b91c1c;font-weight:800}
+  .hide{display:none!important}
+  .days{display:grid;gap:8px}
+  .day{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:2px solid #22a35a;border-radius:16px;padding:10px 12px}
+  .day b{font-size:17px;flex:1}
+  .day span{font-size:13px;font-weight:800;color:#166534;white-space:nowrap}
+  .day.sel{border-color:#6b0aa3;background:#f5e4fc;box-shadow:0 0 0 3px #d8b4fe}
+  .day.full{border-color:#e11d48;background:#f3f3f5}
+  .day.full span{color:#b91c1c}
+  .chk{display:flex;gap:10px;align-items:center;font-weight:800;margin-top:14px;background:#faf5ff;border:1.5px solid #e9d5ff;border-radius:14px;padding:12px}
+  .chk input{width:24px;height:24px;accent-color:#16a34a}
+  .tok{display:inline-block;margin:6px 0 4px;padding:8px 30px;border-radius:18px;font-size:44px;font-weight:900;color:#2a0640;background:linear-gradient(180deg,#ffe680,#f5b301);box-shadow:0 5px 0 #b77d00}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px;text-align:left}
+  td{padding:7px 2px;border-bottom:1px solid #f1e4fb;vertical-align:top}
+  td:first-child{color:#6b5b7a;width:38%}
+  .row{display:flex;gap:8px;align-items:center}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .grid2 a,.grid2 button{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:800;border-radius:14px;padding:13px 10px;font-size:15px}
+  .list div{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #f1e4fb;font-size:14px}
+  .list b{color:#3f0264}
+  .foot{display:flex;justify-content:space-between;align-items:center;padding:4px}
+  @media print{
+    body{background:#fff}
+    header,.noprint,#login,#form,#recent,.foot{display:none!important}
+    main{margin:0;max-width:none}
+    #done{box-shadow:none;border:2px dashed #999}
+  }
+</style>
+</head>
+<body>
+<header><img src="icon-192.png" alt=""><div><b>கஸ்டமருக்கு புக்கிங்</b><div style="font-size:12px;opacity:.85">Sathya Stores · Counter booking (shop only)</div></div></header>
+<main>
+  <div id="noUrl" class="box hide"><b>Combo booking is not connected yet.</b><div class="muted" style="margin-top:6px">Connect the booking sheet in admin and publish from Update Manager, then open this page again.</div></div>
+
+  <div id="login" class="box hide">
+    <h2>அட்மின் கீ போடுங்க</h2>
+    <div class="muted">Type the admin key (the same key you use in admin → Combo). It stays on this phone until you press "கீ நீக்கு".</div>
+    <label for="key">Admin key</label><input id="key" type="password" autocomplete="off">
+    <button class="pri" id="btnLogin">தொடரு · Continue</button>
+    <div id="loginMsg" class="muted" style="margin-top:8px"></div>
+  </div>
+
+  <div id="form" class="box hide">
+    <h2 id="comboName">காம்போ புக்கிங்</h2>
+    <div class="muted" id="comboSub"></div>
+    <label for="name">கஸ்டமர் பெயர் <small>Name</small></label><input id="name" type="text" autocomplete="off" maxlength="60">
+    <label for="phone">கஸ்டமர் மொபைல் நம்பர் <small>10 digits, their own number</small></label><input id="phone" type="tel" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="98xxxxxxxx">
+    <label>தேதி <small>Date</small></label>
+    <div id="days" class="days"></div>
+    <label class="chk"><input type="checkbox" id="paid"> <span id="paidTxt">பணம் இப்போதே வாங்கிட்டேன் (Paid now at the counter)</span></label>
+    <div class="muted" style="margin-top:6px">Payment: cash at the shop. Leave the box empty if they will pay when they collect.</div>
+    <div id="formMsg" style="margin-top:10px"></div>
+    <button class="pri" id="btnBook">புக் பண்ணு · Book</button>
+  </div>
+
+  <div id="done" class="box hide" style="text-align:center"></div>
+
+  <div id="recent" class="box hide"><h2>இந்த போனில் புக் பண்ணவை</h2><div class="muted">Last bookings made on this page, on this phone.</div><div id="recentList" class="list" style="margin-top:6px"></div></div>
+
+  <div class="foot noprint"><span class="muted" id="countTxt"></span><button class="sec hide" id="btnForget">கீ நீக்கு</button></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+  const get = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const set = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+  const KEY = 'sathya_bk_key', DONE = 'sathya_counter_done';
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MON_TA = ['ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்', 'ஜூலை', 'ஆகஸ்ட்', 'செப்டம்பர்', 'அக்டோபர்', 'நவம்பர்', 'டிசம்பர்'];
+  const dayEn = d => { const [y, m, dd] = String(d).split('-').map(Number); return y ? `${dd} ${MON[m - 1]} ${y}` : String(d || ''); };
+  const dayTa = d => { const [y, m, dd] = String(d).split('-').map(Number); return y ? `${MON_TA[m - 1]} ${dd}` : String(d || ''); };
+  // India time
+  const ist = (d, hhmm) => { const [y, m, dd] = String(d).split('-').map(Number); const [h, mi] = String(hhmm || '00:00').split(':').map(Number); return Date.UTC(y, m - 1, dd, h || 0, mi || 0) - 330 * 60e3; };
+  let url = '', srv = null, sel = '', busy = false;
+
+  async function api(action, body) {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action }, body || {})) });
+    const j = await r.json(); if (!j.ok) { const e = new Error(j.error || 'Error'); e.code = j.error; throw e; } return j;
+  }
+  const ERR = {
+    ALREADY_BOOKED: 'இந்த மொபைல் நம்பருக்கு ஏற்கனவே டோக்கன் இருக்கு. ஒரு நம்பருக்கு ஒரு டோக்கன் தான். (This number already has a token.)',
+    SLOT_FULL: 'இந்த நாள் நிரம்பிடுச்சு (200). வேற தேதி தேர்ந்தெடுங்க. (This day is full.)',
+    SLOT_CLOSED: 'இந்த நாளுக்கான புக்கிங் முடிஞ்சுது. (Booking for this day is closed.)',
+    CLOSED: 'புக்கிங் முடிஞ்சுது. (Booking is closed.)',
+    'Unknown action': 'புக்கிங் ஷீட்டில் புதிய Code.gs இன்னும் deploy ஆகல. Apps Script-ல New version deploy பண்ணுங்க. (Deploy the new Code.gs first.)'
+  };
+  const errText = e => ERR[e.code] || ERR[e.message] || e.message || 'Something went wrong. Try again.';
+  function show(id) { ['noUrl', 'login', 'form', 'done'].forEach(x => $(x).classList.toggle('hide', x !== id)); $('btnForget').classList.toggle('hide', !get(KEY)); drawRecent(); }
+
+  async function loadSlots() {
+    const t0 = Date.now(); const j = await api('bkSlots');
+    srv = { cfg: j.cfg || {}, counts: j.counts || {}, off: j.nowMs ? j.nowMs - Math.round((t0 + Date.now()) / 2) : 0 };
+    return srv;
+  }
+  const now = () => Date.now() + ((srv && srv.off) || 0);
+  function dayList() {
+    const c = (srv && srv.cfg) || {};
+    if (Array.isArray(c.days) && c.days.length) return c.days.map(d => ({ id: d, date: d, end: c.end || '18:00' }));
+    return [];
+  }
+  function drawForm() {
+    const c = srv.cfg || {};
+    $('comboName').textContent = (c.nameTa || c.name || 'காம்போ') + ' · ' + money(c.price);
+    $('comboSub').textContent = (c.name || '') + (c.cap ? ` · ${c.cap} a day` : '');
+    $('paidTxt').textContent = `பணம் இப்போதே வாங்கிட்டேன் ${money(c.price)} (Paid now at the counter)`;
+    const days = dayList();
+    if (!days.length) { $('days').innerHTML = '<div class="err">The booking sheet is not set to date-only days. Check admin → Combo setup.</div>'; return; }
+    if (sel && !days.some(d => d.id === sel)) sel = '';
+    $('days').innerHTML = days.map(d => {
+      const n = Number(srv.counts[d.id]) || 0, cap = Number(c.cap) || 0, left = Math.max(0, cap - n);
+      const past = now() > ist(d.date, d.end), full = left <= 0;
+      const off = past || full;
+      if (off && sel === d.id) sel = '';
+      return `<button type="button" class="day ${full ? 'full' : ''} ${sel === d.id ? 'sel' : ''}" data-day="${esc(d.id)}" ${off ? 'disabled' : ''}><b>${esc(dayTa(d.date))} · ${esc(dayEn(d.date))}</b><span>${past ? 'முடிஞ்சது' : full ? 'நிரம்பியது' : `மீதி ${left} / ${cap}`}</span></button>`;
+    }).join('');
+    $('days').querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { sel = b.dataset.day; drawForm(); }));
+    const tot = days.reduce((a, d) => a + Math.min(Number(c.cap) || 0, Number(srv.counts[d.id]) || 0), 0);
+    $('countTxt').textContent = `மொத்தம் புக்கிங்: ${tot} / ${(Number(c.cap) || 0) * days.length}`;
+  }
+  function recent() { try { const a = JSON.parse(get(DONE) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function drawRecent() {
+    const a = recent(), on = !$('form').classList.contains('hide') || !$('done').classList.contains('hide');
+    $('recent').classList.toggle('hide', !a.length || !on);
+    $('recentList').innerHTML = a.slice(0, 30).map(b => `<div><span><b>${esc(b.token)}</b> · ${esc(b.name)}</span><span>${esc(b.phone)} · ${esc(dayEn(b.date))}</span></div>`).join('');
+  }
+  function smsText(b) {
+    return `Sathya Stores: New Year Combo booked. Token ${b.token}. Date ${dayEn(b.date)}. ${/paid/i.test(b.payStatus || '') ? 'Paid.' : 'Pay ' + money(b.price) + ' at the shop.'} Bring this token number to the shop.`;
+  }
+  function drawDone(b) {
+    const paid = /paid/i.test(String(b.payStatus || ''));
+    $('done').innerHTML = `<div style="font-size:15px;font-weight:900;color:#15803d">✔ புக் ஆயிடுச்சு · Booked</div>
+      <div class="muted" style="margin-top:4px">டோக்கன் எண் · Token number</div>
+      <div><span class="tok">${esc(b.token)}</span></div>
+      <table>
+        <tr><td>பெயர் · Name</td><td><b>${esc(b.name)}</b></td></tr>
+        <tr><td>மொபைல் · Mobile</td><td>${esc(b.phone)}</td></tr>
+        <tr><td>தேதி · Date</td><td><b>${esc(dayTa(b.date))} · ${esc(dayEn(b.date))}</b></td></tr>
+        <tr><td>பணம் · Payment</td><td>${paid ? 'Paid at the shop' : 'Pay ' + money(b.price) + ' at the shop'}</td></tr>
+      </table>
+      <div class="muted" style="margin-top:8px">Collect at Sathya Stores on this date with the token number.</div>
+      <div class="grid2 noprint">
+        <a class="ok" href="sms:+91${esc(b.phone)}?body=${encodeURIComponent(smsText(b))}">SMS அனுப்பு</a>
+        <button type="button" class="sec" id="btnPrint">பிரிண்ட் · Print</button>
+      </div>
+      <button type="button" class="pri noprint" id="btnNext">அடுத்த கஸ்டமர் · Next customer</button>`;
+    $('btnPrint').addEventListener('click', () => window.print());
+    $('btnNext').addEventListener('click', () => { $('name').value = ''; $('phone').value = ''; $('paid').checked = false; $('formMsg').innerHTML = ''; show('form'); drawForm(); loadSlots().then(drawForm).catch(() => {}); $('name').focus(); });
+    show('done'); window.scrollTo(0, 0);
+  }
+  async function book() {
+    if (busy) return;
+    const name = $('name').value.trim(), phone = $('phone').value.replace(/\D/g, '').slice(-10), paid = $('paid').checked;
+    const msg = $('formMsg');
+    if (name.length < 2) { msg.innerHTML = '<span class="err">கஸ்டமர் பெயர் போடுங்க (Type the name)</span>'; return; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { msg.innerHTML = '<span class="err">சரியான 10 இலக்க மொபைல் நம்பர் போடுங்க (10-digit mobile number)</span>'; return; }
+    if (!sel) { msg.innerHTML = '<span class="err">தேதி தேர்ந்தெடுங்க (Choose a date)</span>'; return; }
+    if (!confirm(`${name}\n${phone}\n${dayTa(sel)} · ${dayEn(sel)}\n${paid ? 'Paid now' : 'Pay at the shop'}\n\nபுக் பண்ணட்டுமா? (Book?)`)) return;
+    busy = true; $('btnBook').disabled = true; $('btnBook').textContent = 'புக் ஆகுது…'; msg.innerHTML = '';
+    try {
+      const j = await api('bkAdminBook', { key: get(KEY), name, phone, slot: sel, paid, lang: 'ta' });
+      const b = j.booking || {};
+      const a = recent().filter(x => x.token !== b.token); a.unshift({ token: b.token, name: b.name, phone: b.phone, date: b.date, at: Date.now() }); set(DONE, JSON.stringify(a.slice(0, 50)));
+      if (srv) srv.counts[b.slot] = (Number(srv.counts[b.slot]) || 0) + 1;
+      drawDone(b);
+    } catch (e) {
+      if (/admin key/i.test(e.message)) { set(KEY, ''); $('loginMsg').innerHTML = '<span class="err">அட்மின் கீ தவறு. மறுபடி போடுங்க. (Wrong admin key)</span>'; show('login'); }
+      else { msg.innerHTML = '<span class="err">' + esc(errText(e)) + '</span>'; if (e.code === 'SLOT_FULL' || e.code === 'SLOT_CLOSED') loadSlots().then(drawForm).catch(() => {}); }
+    }
+    busy = false; $('btnBook').disabled = false; $('btnBook').textContent = 'புக் பண்ணு · Book';
+  }
+  async function start() {
+    if (!url) return show('noUrl');
+    if (!get(KEY)) return show('login');
+    show('form'); $('days').innerHTML = '<div class="muted">Loading days…</div>';
+    try { await loadSlots(); drawForm(); } catch (e) { $('days').innerHTML = '<div class="err">' + esc(errText(e)) + ' <button type="button" class="sec" id="btnRetry">Try again</button></div>'; $('btnRetry').addEventListener('click', start); }
+  }
+  $('btnLogin').addEventListener('click', async () => {
+    const k = $('key').value.trim();
+    if (k.length < 6) { $('loginMsg').innerHTML = '<span class="err">Type the admin key</span>'; return; }
+    $('loginMsg').textContent = 'Checking…'; $('btnLogin').disabled = true;
+    try { await api('adminCheck', { key: k }); set(KEY, k); $('key').value = ''; $('loginMsg').textContent = ''; start(); }
+    catch (e) { $('loginMsg').innerHTML = '<span class="err">' + esc(/admin key/i.test(e.message) ? 'அட்மின் கீ தவறு (Wrong admin key)' : errText(e)) + '</span>'; }
+    $('btnLogin').disabled = false;
+  });
+  $('key').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnLogin').click(); });
+  $('btnBook').addEventListener('click', book);
+  $('btnForget').addEventListener('click', () => { if (!confirm('இந்த போனில் இருந்து அட்மின் கீயை நீக்கட்டுமா?')) return; set(KEY, ''); start(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && url && get(KEY) && !$('form').classList.contains('hide')) loadSlots().then(drawForm).catch(() => {}); });
+  fetch('live.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => {
+    const st = (j && j.store) || {}, bk = (st.settings && st.settings.booking) || st.booking || {}, u = bk.apiUrl;
+    if (u && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(u)) url = u;
+  }).catch(() => {}).then(start);
+})();
+</script>
+</body>
+</html>
