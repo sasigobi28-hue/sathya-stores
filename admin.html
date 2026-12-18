@@ -7002,7 +7002,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.18-1';
+  const APP_BUILD = '2026.12.18-2';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -8298,7 +8298,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     return `${sbHead(sbL(c.name, c.nameTa || c.name))}<div class="sb-wrap">
       <div class="rounded-[22px] overflow-hidden border-[3px] border-[#f5c542] mt-1" style="background:radial-gradient(130% 120% at 80% 0%,#b136d8 0%,#6b0aa3 45%,#3f0264 100%)">${sbNyStrip(c)}${sbBannerArt(c)}</div>
       <div class="sb-card"><h2 class="text-[20px] font-black text-[#5b0790]">${sbL('Combo Includes', 'காம்போவில் உள்ளவை')} (${c.items.length} ${sbL('Items', 'பொருட்கள்')})</h2>
-        <div class="mt-2 divide-y divide-violet-50">${c.items.map(it => `<div class="flex items-center gap-2 py-1.5"><span class="flex-1 text-[15px] font-bold">${esc(it.n)}${it.ta ? ` <span class="font-semibold text-slate-600">(${esc(it.ta)})</span>` : ''}</span><span class="px-3 py-0.5 rounded-full bg-violet-100 text-[14px] font-black text-[#3f0264] whitespace-nowrap">${esc(it.q)}</span></div>`).join('')}</div></div>
+        <div class="mt-2 divide-y divide-violet-50">${c.items.map(it => `<div class="flex items-center gap-2 py-1.5"><span class="flex-1 text-[15px] font-bold">${esc(it.n)}${it.ta ? ` <span class="font-semibold text-slate-600">(${esc(it.ta)})</span>` : ''}${(it.note || /white\s*rava/i.test(String(it.n || ''))) ? `<span class="block text-[13px] font-semibold text-[#7c11a6]">${esc(it.note || sbL('Anil Rava or Fortune Rava (any one of the two)', 'அனில் ரவா அல்லது ஃபார்ச்சூன் ரவா – இரண்டில் ஏதாவது ஒன்று'))}</span>` : ''}</span><span class="px-3 py-0.5 rounded-full bg-violet-100 text-[14px] font-black text-[#3f0264] whitespace-nowrap">${esc(it.q)}</span>${(it.free || /luggage\s*bag/i.test(String(it.n || ''))) ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[13px] font-black tracking-wide whitespace-nowrap">FREE</span>' : ''}</div>`).join('')}</div></div>
       <div class="mt-3 rounded-[22px] px-4 py-3 flex items-center gap-3" style="background:linear-gradient(180deg,#fffbe6,#fff3c4);border:3px solid #f5c542"><span class="text-emerald-700">${sbSvg('cal', 'w-11 h-11', 1.8)}</span><div><div class="text-[16px] font-bold">${sbL('Book for', 'முன்பதிவு தேதி')}</div><div class="text-[20px] font-black text-emerald-800 leading-tight">${sbRangeText(c)}${c.dateNote ? ` (${esc(sbL(c.dateNote, c.dateNoteTa || c.dateNote))})` : ''}</div></div></div>
       <div class="sb-card">
         <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2 text-[18px] font-black"><span class="text-violet-700">${sbSvg('clock', 'w-7 h-7', 2)}</span>${sbIsDays(c) ? sbL('Select Your Date', 'தேதியைத் தேர்ந்தெடுக்கவும்') : sbL('Select Your Time Slot', 'நேரத்தைத் தேர்ந்தெடுக்கவும்')}</div><span class="sb-chip border-2 border-violet-300 text-violet-800 text-[12.5px] inline-flex items-center gap-1">${sbSvg('users', 'w-4 h-4', 2)}${c.cap} ${sbIsDays(c) ? sbL('Customers / Day', 'பேர் / நாள்') : sbL('Customers / Slot', 'பேர் / நேரம்')}</span></div>
@@ -8339,7 +8339,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   // New Year greeting at the bottom of the token (big, centred)
   function sbNyTokenHtml(c) {
     if (!c || c.id !== SB_NY.id) return '';
-    return `<div class="mt-4 rounded-[22px] px-4 py-5 text-center" style="background:linear-gradient(180deg,#fff8d6,#ffe9a8);border:3px solid #f5b301"><div class="font-black leading-tight" style="color:#7a0a2a;font-size:clamp(22px,6.4vw,28px)">${esc(SB_NY.head)}</div><div class="mt-3 font-bold leading-relaxed" style="color:#3f0264;font-size:clamp(16px,4.6vw,19px)">${esc(SB_NY.tok)}</div></div>`;
+    return `<div class="mt-4 rounded-[22px] px-4 py-5 text-center" style="background:linear-gradient(160deg,#6b0aa3,#3f0264);border:3px solid #f5c542"><div class="font-black leading-tight" style="color:#ffd23f;font-size:clamp(22px,6.4vw,28px);text-shadow:0 2px 0 #2a0640,0 3px 8px rgba(0,0,0,.35)">${esc(SB_NY.head)}</div><div class="mt-3 font-bold leading-relaxed" style="color:#fff;font-size:clamp(16px,4.6vw,19px)">${esc(SB_NY.tok)}</div></div>`;
   }
   function sbWrapText(ctx, text, font, maxW) { ctx.font = font; const out = []; let line = ''; String(text).split(/\s+/).forEach(w => { const t = line ? line + ' ' + w : w; if (line && ctx.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); return out; }
   function sbBannerArt(c) {
@@ -8501,81 +8501,84 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     try { new window.QRCode(box, { text, width: size, height: size, correctLevel: window.QRCode.CorrectLevel.L }); return box.querySelector('canvas'); } catch { return null; } finally { box.remove(); }
   }
   async function sbTokenJpg(b) {
-    const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 360);
-    const c = sbBCfg(b), W = 900, QH = qrCv ? 440 : 0, F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif`;
-    const ny = c.id === SB_NY.id, nyLines = ny ? sbWrapText(document.createElement('canvas').getContext('2d'), SB_NY.tok, F(700, 36), 720) : [], GH = ny ? 190 + nyLines.length * 54 : 0;
-    const H = 1780 + QH + GH, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    // 9:16 portrait (1080 × 1920), sized for a phone screen; the QR stays big
+    const qrCv = b.status === 'Cancelled' ? null : await sbQrCanvas(sbQrText(b), 440);
+    const c = sbBCfg(b), W = 1080, H = 1920, F = (w, s) => `${w} ${s}px system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Tamil",Arial,sans-serif`;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d');
+    const ny = c.id === SB_NY.id, nyLines = ny ? sbWrapText(x, SB_NY.tok, F(700, 28), 960) : [];
     const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-    const ctr = (t, y, font, col) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, W / 2, y); };
+    const ctr = (t, y, font, col, cx = W / 2) => { x.font = font; x.fillStyle = col; x.textAlign = 'center'; x.fillText(t, cx, y); };
+    const fit = (t, w, max, min, wt) => { let s = max; x.font = F(wt, s); while (s > min && x.measureText(t).width > w) { s--; x.font = F(wt, s); } return F(wt, s); };
+    const card = (Y, h) => { x.fillStyle = '#fff'; rr(40, Y, W - 80, h, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, Y, W - 80, h, 28); x.stroke(); };
     const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#f6eefe'); bg.addColorStop(1, '#efe3fb'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
     // header band
     const hg = x.createLinearGradient(0, 0, W, 0); hg.addColorStop(0, '#3a0262'); hg.addColorStop(1, '#7b0fb0');
-    x.fillStyle = hg; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, 150); x.quadraticCurveTo(W / 2, 215, 0, 165); x.closePath(); x.fill();
-    x.strokeStyle = '#f5c542'; x.lineWidth = 8; x.beginPath(); x.moveTo(0, 172); x.quadraticCurveTo(W / 2, 222, W, 157); x.stroke();
-    x.font = F(900, 64); x.textAlign = 'center'; const t1 = 'Sathya ', t2 = 'Stores', w1 = x.measureText(t1).width, w2 = x.measureText(t2).width, sx = W / 2 - (w1 + w2) / 2;
-    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(t1, sx, 88); x.fillStyle = '#ffd23f'; x.fillText(t2, sx + w1, 88);
-    ctr('Wholesale Supermarket', 130, F(600, 30), '#f3e8ff');
-    ctr(c.name, 300, F('italic 900', 66), '#3f0264');
-    x.fillStyle = '#f5b301'; rr(210, 330, 480, 74, 16); x.fill(); ctr('Booking Token', 382, F(900, 44), '#2a0640');
+    x.fillStyle = hg; x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, 140); x.quadraticCurveTo(W / 2, 200, 0, 152); x.closePath(); x.fill();
+    x.strokeStyle = '#f5c542'; x.lineWidth = 8; x.beginPath(); x.moveTo(0, 158); x.quadraticCurveTo(W / 2, 208, W, 146); x.stroke();
+    x.font = F(900, 64); const t1 = 'Sathya ', t2 = 'Stores', w1 = x.measureText(t1).width, w2 = x.measureText(t2).width, sx = W / 2 - (w1 + w2) / 2;
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(t1, sx, 80); x.fillStyle = '#ffd23f'; x.fillText(t2, sx + w1, 80);
+    ctr('Wholesale Supermarket', 122, F(600, 28), '#f3e8ff');
+    ctr(c.name, 228, fit(c.name, W - 120, 56, 34, 'italic 900'), '#3f0264');
+    x.fillStyle = '#f5b301'; rr(W / 2 - 210, 248, 420, 58, 16); x.fill(); ctr('Booking Token', 290, F(900, 38), '#2a0640');
     // token box
-    const tg = x.createLinearGradient(0, 450, 0, 650); tg.addColorStop(0, '#5e0484'); tg.addColorStop(1, '#3a0262'); x.fillStyle = tg; rr(110, 470, 680, 190, 36); x.fill();
-    x.strokeStyle = '#f5c542'; x.lineWidth = 8; rr(110, 470, 680, 190, 36); x.stroke();
-    x.fillStyle = '#3a0262'; rr(285, 440, 330, 62, 30); x.fill(); ctr('Token Number', 483, F(800, 34), '#fff');
-    const parts = String(b.token).split(' '); x.font = F(900, 118); const pa = (parts[0] || '') + ' ', pb = parts.slice(1).join(' '), wa = x.measureText(pa).width, wb = x.measureText(pb).width, tx = W / 2 - (wa + wb) / 2;
-    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(pa, tx, 625); x.fillStyle = '#ffd23f'; x.fillText(pb, tx + wa, 625);
-    // customer details, each on its own line
-    x.fillStyle = '#fff'; rr(40, 690, 820, 160, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 690, 820, 160, 28); x.stroke();
-    x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; x.beginPath(); x.moveTo(70, 770); x.lineTo(830, 770); x.stroke();
-    const det = (y, label, val) => { x.textAlign = 'left'; x.font = F(700, 28); x.fillStyle = '#5b2a86'; x.fillText(label, 80, y); x.font = F(900, val.length > 22 ? 30 : 36); x.fillStyle = '#1c0030'; x.fillText(val, 330, y); };
-    det(745, 'Name', ': ' + String(b.name || '').slice(0, 30)); det(825, 'Mobile No.', ': ' + String(b.phone || ''));
-    if (qrCv) { // QR card: staff scan it at the counter
-      x.fillStyle = '#fff'; rr(40, 870, 820, 420, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 870, 820, 420, 28); x.stroke();
-      x.drawImage(qrCv, 70, 900, 360, 360);
-      x.textAlign = 'left'; x.font = F(900, 36); x.fillStyle = '#3f0264'; x.fillText('Show this QR', 460, 1020); x.fillText('at the counter', 460, 1064);
-      x.font = F(600, 26); x.fillStyle = '#5b2a86'; x.fillText('Staff scan it to give', 460, 1120); x.fillText('your combo.', 460, 1154); x.fillText('It works only once.', 460, 1200);
+    const tg = x.createLinearGradient(0, 340, 0, 490); tg.addColorStop(0, '#5e0484'); tg.addColorStop(1, '#3a0262'); x.fillStyle = tg; rr(150, 340, W - 300, 150, 36); x.fill();
+    x.strokeStyle = '#f5c542'; x.lineWidth = 8; rr(150, 340, W - 300, 150, 36); x.stroke();
+    x.fillStyle = '#3a0262'; rr(W / 2 - 150, 318, 300, 50, 26); x.fill(); ctr('Token Number', 353, F(800, 30), '#fff');
+    const parts = String(b.token).split(' '); x.font = F(900, 104); const pa = (parts[0] || '') + ' ', pb = parts.slice(1).join(' '), wa = x.measureText(pa).width, wb = x.measureText(pb).width, tx = W / 2 - (wa + wb) / 2;
+    x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText(pa, tx, 467); x.fillStyle = '#ffd23f'; x.fillText(pb, tx + wa, 467);
+    // name | mobile
+    let y = 506; card(y, 100);
+    x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; x.beginPath(); x.moveTo(660, y + 18); x.lineTo(660, y + 82); x.stroke();
+    x.textAlign = 'left'; x.font = F(700, 24); x.fillStyle = '#5b2a86'; x.fillText('Name', 76, y + 34); x.fillText('Mobile No.', 690, y + 34);
+    const nm = String(b.name || '').slice(0, 30); x.font = fit(nm, 560, 36, 22, 900); x.fillStyle = '#1c0030'; x.fillText(nm, 76, y + 78);
+    x.font = F(900, 36); x.fillText(String(b.phone || ''), 690, y + 78);
+    // booking date / (time slot) / collection, near the top
+    y = 618; card(y, 136);
+    const cols = sbIsDays(c) ? [W / 4 + 10, W * 3 / 4 - 10] : [W / 6 + 14, W / 2, W * 5 / 6 - 14], cw = sbIsDays(c) ? 420 : 300;
+    x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; cols.slice(0, -1).forEach((X, i) => { const m = (X + cols[i + 1]) / 2; x.beginPath(); x.moveTo(m, y + 20); x.lineTo(m, y + 120); x.stroke(); });
+    const col = (cx, title, a, bb) => { ctr(title, y + 36, F(800, 26), '#3f0264', cx); x.fillStyle = '#ffe37a'; rr(cx - cw / 2, y + 50, cw, 50, 16); x.fill(); ctr(a, y + 85, fit(a, cw - 16, 30, 16, 900), '#1c0030', cx); ctr(bb, y + 128, F(600, 22), '#5b2a86', cx); };
+    const dTxt = sbDate(sbBDate(b, c), false, true), note = c.dateNote ? `(${c.dateNote})` : '';
+    if (sbIsDays(c)) { col(cols[0], 'Booking Date', dTxt, note); col(cols[1], 'Collection', 'Store Pickup Only', '(No Home Delivery)'); }
+    else { col(cols[0], 'Booking Date', dTxt, note); col(cols[1], 'Time Slot', String(b.slotLabel || '').replace(' – ', '–'), 'India time'); col(cols[2], 'Collection', 'Store Pickup', '(No Home Delivery)'); }
+    // QR, with its line under it
+    y = 768;
+    if (qrCv) {
+      card(y, 530);
+      x.drawImage(qrCv, W / 2 - 220, y + 14, 440, 440);
+      ctr('Show this QR at the counter', y + 488, F(900, 38), '#3f0264');
+      ctr('Staff scan it to give your combo. It works only once.', y + 518, F(600, 24), '#5b2a86');
+      y += 544;
     }
-    x.save(); x.translate(0, 180 + QH);
-    // date / slot / collection
-    x.fillStyle = '#fff'; rr(40, 700, 820, 220, 28); x.fill(); x.strokeStyle = '#e9d5ff'; x.lineWidth = 3; rr(40, 700, 820, 220, 28); x.stroke();
-    x.strokeStyle = '#e9d5ff'; x.lineWidth = 2; (sbIsDays(c) ? [450] : [313, 587]).forEach(X => { x.beginPath(); x.moveTo(X, 730); x.lineTo(X, 890); x.stroke(); });
-    const col = (cx, title, a, bb) => { x.textAlign = 'center'; x.font = F(800, 28); x.fillStyle = '#3f0264'; x.fillText(title, cx, 780); x.fillStyle = '#ffe37a'; rr(cx - 125, 800, 250, 54, 18); x.fill(); let fz = 28; x.font = F(900, fz); while (fz > 16 && x.measureText(a).width > 236) { fz--; x.font = F(900, fz); } x.fillStyle = '#1c0030'; x.fillText(a, cx, 838); x.font = F(600, 24); x.fillStyle = '#5b2a86'; x.fillText(bb, cx, 892); };
-    if (sbIsDays(c)) { // date only, no time slot
-      col(245, 'Booking Date', sbDate(sbBDate(b, c), false, true), c.dateNote ? `(${c.dateNote})` : '');
-      col(655, 'Collection', 'Store Pickup Only', '(No Home Delivery)');
-    } else {
-      col(176, 'Booking Date', sbDate(sbBDate(b, c), false, true), c.dateNote ? `(${c.dateNote})` : '');
-      col(450, 'Time Slot', String(b.slotLabel || '').replace(' – ', '–'), 'India time');
-      col(724, 'Collection', 'Store Pickup Only', '(No Home Delivery)');
-    }
-    // payment band
-    x.fillStyle = hg; rr(40, 950, 820, 130, 30); x.fill();
-    x.textAlign = 'left'; x.font = F(800, 30); x.fillStyle = '#fff'; x.fillText('Payment Details', 80, 1000);
-    x.font = F(600, 25); x.fillStyle = '#e9d5ff'; x.fillText(sbPayTypeText(b, true), 80, 1040); x.fillText(sbPayStatusText(b, true), 80, 1068);
-    x.textAlign = 'right'; x.font = F(900, 70); x.fillStyle = '#ffd23f'; x.fillText(sbMoney(b.payType === 'cash' ? b.price : b.amount), 830, 1040);
-    // status
-    const done = b.status === 'Completed', canc = b.status === 'Cancelled';
-    x.fillStyle = done ? '#dcfce7' : canc ? '#ffe4e6' : '#fef3c7'; rr(60, 1110, 780, 96, 30); x.fill();
-    x.textAlign = 'center'; x.font = F(800, 34); x.fillStyle = '#1c0030'; const stw = done ? 'Completed' : canc ? 'Cancelled' : 'Pending';
-    x.fillText('Collection Status : ', W / 2 - 90, 1170); x.font = F(900, 40); x.fillStyle = done ? '#15803d' : canc ? '#be123c' : '#b45309'; x.fillText(stw, W / 2 + 190, 1172);
-    // instructions
-    x.fillStyle = '#fff'; rr(60, 1230, 780, 220, 28); x.fill(); x.strokeStyle = '#e9d5ff'; rr(60, 1230, 780, 220, 28); x.stroke();
-    x.textAlign = 'left'; x.font = F(900, 32); x.fillStyle = '#3f0264'; x.fillText('Important Instructions:', 100, 1285);
-    x.font = F(500, 25); x.fillStyle = '#1c0030';
-    ['• Please show this token at the store to collect your combo.', (sbIsDays(c) ? '• Collect only on your booked date.' : '• Collect only on your booked date and time slot.'), '• This token is valid for one-time collection only.', '• Please bring this token on your phone or as a printout.'].forEach((t, i) => x.fillText(t, 100, 1330 + i * 34));
-    // New Year greeting at the bottom of the token, big and centred
+    // payment band (and collection status)
+    x.fillStyle = hg; rr(40, y, W - 80, 118, 30); x.fill();
+    x.textAlign = 'left'; x.font = F(800, 30); x.fillStyle = '#fff'; x.fillText('Payment Details', 76, y + 42);
+    x.font = F(600, 24); x.fillStyle = '#e9d5ff'; x.fillText(sbPayTypeText(b, true), 76, y + 76); x.fillText(sbPayStatusText(b, true), 76, y + 104);
+    x.textAlign = 'right'; x.font = F(900, 64); x.fillStyle = '#ffd23f'; x.fillText(sbMoney(b.payType === 'cash' ? b.price : b.amount), W - 76, y + 70);
+    const done = b.status === 'Completed', canc = b.status === 'Cancelled', stw = done ? 'Completed' : canc ? 'Cancelled' : 'Pending';
+    x.font = F(800, 24); x.fillStyle = done ? '#86efac' : canc ? '#fda4af' : '#fde68a'; x.fillText('Status: ' + stw, W - 76, y + 104);
+    y += 130;
+    // New Year greeting, big and centred
     if (ny) {
-      const gy = 1475, gh = GH - 25, gg = x.createLinearGradient(0, gy, 0, gy + gh); gg.addColorStop(0, '#fff8d6'); gg.addColorStop(1, '#ffe9a8');
-      x.fillStyle = gg; rr(60, gy, 780, gh, 30); x.fill(); x.strokeStyle = '#f5b301'; x.lineWidth = 5; rr(60, gy, 780, gh, 30); x.stroke();
-      let hs = 54; x.font = F(900, hs); while (hs > 30 && x.measureText(SB_NY.head).width > 720) { hs--; x.font = F(900, hs); }
-      ctr(SB_NY.head, gy + 85, F(900, hs), '#7a0a2a');
-      nyLines.forEach((t, i) => ctr(t, gy + 150 + i * 54, F(700, 36), '#3f0264'));
-      x.translate(0, GH);
+      const gh = 74 + nyLines.length * 38, gg = x.createLinearGradient(0, y, 0, y + gh); gg.addColorStop(0, '#6b0aa3'); gg.addColorStop(1, '#3f0264');
+      x.fillStyle = gg; rr(40, y, W - 80, gh, 30); x.fill(); x.strokeStyle = '#f5c542'; x.lineWidth = 5; rr(40, y, W - 80, gh, 30); x.stroke();
+      { const hf = fit(SB_NY.head, W - 140, 42, 28, 900), hy = y + 52, hg = x.createLinearGradient(0, hy - 40, 0, hy + 6); hg.addColorStop(0, '#fff1a8'); hg.addColorStop(0.55, '#ffd23f'); hg.addColorStop(1, '#f0a800');
+        x.font = hf; x.textAlign = 'center'; x.lineJoin = 'round'; x.strokeStyle = '#2a0640'; x.lineWidth = 6; x.strokeText(SB_NY.head, W / 2, hy); x.fillStyle = hg; x.fillText(SB_NY.head, W / 2, hy); }
+      nyLines.forEach((t, i) => ctr(t, y + 96 + i * 38, F(700, 28), '#ffffff'));
+      y += gh + 12;
     }
-    // footer
-    x.fillStyle = hg; x.beginPath(); x.moveTo(0, 1490); x.quadraticCurveTo(W / 2, 1450, W, 1480); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
-    ctr('Thank You for Choosing', 1535, F('italic 700', 32), '#fff'); ctr('Sathya Stores!', 1582, F('italic 900', 46), '#ffd23f');
-    x.restore();
+    // instructions
+    const ins = [(sbIsDays(c) ? '• Show this token at the store on your booked date to collect your combo.' : '• Show this token at the store on your booked date and time slot.'), '• Valid for one-time collection only.', '• Bring it on your phone or as a printout.'];
+    card(y, 56 + ins.length * 30);
+    x.textAlign = 'left'; x.font = F(900, 27); x.fillStyle = '#3f0264'; x.fillText('Important Instructions:', 76, y + 38);
+    x.font = F(500, 23); x.fillStyle = '#1c0030'; ins.forEach((t, i) => x.fillText(t, 76, y + 72 + i * 30));
+    y += 56 + ins.length * 30 + 10;
+    // footer, at the bottom edge
+    const fy = Math.max(y, H - 70);
+    x.fillStyle = hg; x.beginPath(); x.moveTo(0, fy + 10); x.quadraticCurveTo(W / 2, fy - 12, W, fy + 4); x.lineTo(W, H); x.lineTo(0, H); x.closePath(); x.fill();
+    x.font = F('italic 700', 28); const f1 = 'Thank You for Choosing ', f2 = 'Sathya Stores!', fw1 = x.measureText(f1).width; x.font = F('italic 900', 34); const fw2 = x.measureText(f2).width, fx = W / 2 - (fw1 + fw2) / 2;
+    x.textAlign = 'left'; x.font = F('italic 700', 28); x.fillStyle = '#fff'; x.fillText(f1, fx, fy + 52); x.font = F('italic 900', 34); x.fillStyle = '#ffd23f'; x.fillText(f2, fx + fw1, fy + 52);
+    cv._sbFits = y <= H - 70; cv._sbY = y; // for checking: everything above the footer
     cv.toBlob(bl => { if (bl) dlBlob(bl, `Token-${String(b.token).replace(/\s+/g, '')}.jpg`); }, 'image/jpeg', 0.92);
     return cv;
   }
