@@ -134,6 +134,45 @@
   .gpsok { display: inline-flex; align-items: center; gap: 4px; }
   .seg svg, .mic svg { width: 18px; height: 18px; flex: none; }
   .itemsum { margin-top: 8px; border-top: 1px dashed var(--bd); }
+  /* attendance (Punch In / Punch Out) & My Earnings — Sathya Stores colours (same purple + gold as the shop app) */
+  :root { --s9: #1c0030; --s8: #3a0262; --s7: #4f0377; --s6: #6b0aa3; --s5: #7b0fb0; --s4: #8e1cc4; --gold: #f5c542; --sl: #f6effc; --sb: #ead9f7; }
+  .duty { display: flex; align-items: center; gap: 8px; margin-top: 10px; background: #ffffff12; border: 1px solid #f5c54255; border-radius: 12px; padding: 6px 6px 6px 12px; font-size: 12.5px; }
+  .duty .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px #f5c54240; flex: none; }
+  .duty b { font-weight: 700; color: var(--gold); }
+  .pout { display: inline-flex; align-items: center; gap: 5px; background: var(--gold); color: var(--s8); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+  .pout svg { width: 15px; height: 15px; }
+  .punch { text-align: center; padding: 22px 16px 20px; border-color: var(--sb); background: linear-gradient(180deg, #fff, var(--sl)); }
+  .pc-top { font-weight: 700; color: var(--s6); }
+  .pc-clock { font-size: 40px; font-weight: 800; letter-spacing: -.02em; margin-top: 4px; color: var(--s8); }
+  .pbtn { margin: 22px auto 0; width: 164px; height: 164px; border-radius: 50%; background: linear-gradient(180deg, var(--s6), var(--s8)); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 19px; box-shadow: 0 0 0 6px var(--gold), 0 0 0 14px #f5c54233, 0 14px 34px #3a026266; }
+  .pbtn svg { width: 44px; height: 44px; color: var(--gold); }
+  .pbtn:disabled { opacity: .6; }
+  .earn { background: linear-gradient(135deg, #1e003b, var(--s8) 55%, var(--s7)); color: #fff; border: 1px solid #f5c54255; }
+  .earn .e-lbl { font-size: 13px; opacity: .9; font-weight: 600; }
+  .earn .e-amt { font-size: 34px; font-weight: 800; margin-top: 2px; letter-spacing: -.01em; color: var(--gold); }
+  .earn .e-sub { font-size: 13px; opacity: .92; }
+  .earn .warn { color: #fde68a; font-weight: 700; }
+  .earn .btn { background: var(--gold); color: var(--s8); border: 0; font-weight: 800; }
+  .ehd { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; color: var(--s8); margin: 4px 2px 10px; }
+  .ehd svg { width: 20px; height: 20px; color: var(--s6); }
+  .etabs { display: flex; gap: 4px; background: #fff; border: 1px solid var(--sb); border-radius: 14px; padding: 4px; margin-bottom: 12px; }
+  .etabs button { flex: 1; padding: 10px 6px; border-radius: 10px; font-weight: 700; font-size: 14px; color: var(--s7); }
+  .etabs button.on { background: linear-gradient(135deg, var(--s8), var(--s5)); color: #fff; box-shadow: inset 0 -3px 0 var(--gold); }
+  .ecard { border-color: var(--sb); }
+  .ecard .h { color: var(--s8); } .ecard .h svg { color: var(--s6); }
+  .ecard .amt { color: var(--s8); }
+  .dayr { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #f1e6fa; }
+  .dayr:last-child { border-bottom: 0; }
+  .dayr .n { flex: 1; min-width: 0; }
+  .dayr .v { text-align: right; white-space: nowrap; } .dayr .v b { color: var(--s8); }
+  .mrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #f1e6fa; }
+  .mrow:last-child { border-bottom: 0; }
+  .mrow .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--sl); color: var(--s6); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex: none; }
+  .mrow .n { flex: 1; min-width: 0; } .mrow .n b { color: var(--s9); }
+  .mrow .v { font-weight: 800; font-size: 17px; color: var(--s8); }
+  .now { white-space: nowrap; display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--s8); background: #fdf3d0; border: 1px solid var(--gold); border-radius: 999px; padding: 1px 8px; }
+  .miss { color: #b4233f; font-size: 12px; font-weight: 700; }
+  @media (max-width: 420px) { .tabs.t4 .tab svg { display: none; } .tabs.t4 .tab { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } }
 </style>
 </head>
 <body>
@@ -145,7 +184,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
-  const K = { sess: 'sathya_staff_sess', lang: 'sathya_staff_lang', q: 'sathya_staff_queue', day: 'sathya_staff_daycache', api: 'sathya_staff_api', draft: 'sathya_staff_draft' };
+  const K = { att: 'sathya_staff_att', sess: 'sathya_staff_sess', lang: 'sathya_staff_lang', q: 'sathya_staff_queue', day: 'sathya_staff_daycache', api: 'sathya_staff_api', draft: 'sathya_staff_draft' };
   const pad = n => String(n).padStart(2, '0');
   const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const todayStr = () => ymd(new Date());
@@ -190,13 +229,14 @@
     sess: LS.get(K.sess, null), store: null, cat: [], cats: [], photos: {}, settings: {},
     tab: 'order', q: '', catSel: 'all', limit: 40,
     draft: LS.get(K.draft, null) || newDraft(),
-    day: LS.get(K.day, null), queue: LS.get(K.q, []), busy: false, sheet: null, done: null, shopSug: false
+    day: LS.get(K.day, null), queue: LS.get(K.q, []), busy: false, sheet: null, done: null, shopSug: false, att: LS.get(K.att, null)
   };
   function newDraft() { return { clientId: uid(), shop: '', shopPhone: '', area: '', address: '', lat: '', lng: '', deliveryDate: tomorrowStr(), note: '', items: {} }; }
   const saveDraft = () => LS.set(K.draft, S.draft);
   const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
   const defDelivery = () => addDays(Math.max(0, Number(FS().deliveryDays ?? 1)));
   if (S.day && S.day.date !== todayStr()) S.day = null;
+  if (S.att && (S.att.date !== todayStr() || !S.sess || S.att.id !== S.sess.id)) S.att = null;
   if (S.draft.deliveryDate && S.draft.deliveryDate <= todayStr()) S.draft.deliveryDate = tomorrowStr();
 
   // ---------------------------------------------------------------- api
@@ -239,6 +279,7 @@
       loadPhotos(j.photosV || j.updated || '');
       if (!Object.keys(S.draft.items).length && !S.draft.shop) { S.draft.deliveryDate = defDelivery(); saveDraft(); }
       document.title = appName();
+      if (S.sess) setTimeout(() => loadAtt(), 0);
     } catch {
       const c = LS.get('sathya_staff_cat', null);
       if (c) { S.cat = c.cat; S.cats = c.cats; S.settings = c.settings; loadPhotos(c.photosV); }
@@ -342,7 +383,7 @@
   function setQty(k, q) { q = Math.max(0, Math.min(9999, Math.round(Number(q) || 0))); if (q) S.draft.items[k] = q; else delete S.draft.items[k]; saveDraft(); }
 
   // ---------------------------------------------------------------- session / day
-  function logout(msg) { S.sess = null; LS.del(K.sess); S.day = null; LS.del(K.day); render(); if (msg) toast(msg, 1); }
+  function logout(msg) { S.sess = null; LS.del(K.sess); S.day = null; LS.del(K.day); S.att = null; LS.del(K.att); render(); if (msg) toast(msg, 1); }
   function checkDay() {
     if (S.sess && S.sess.day !== todayStr()) logout(L('New day — please log in again', 'புது நாள் — மீண்டும் login செய்யுங்கள்'));
   }
@@ -426,6 +467,133 @@
     }, 'image/png');
   }
 
+  // ---------------------------------------------------------------- attendance (Punch In / Punch Out) & My Earnings
+  // Attendance has its own Google Sheet + Web app ("Sathya Field Attendance"). Its link is set in
+  // Admin → Sathya Field → Attendance & Salary and reaches phones in live.json (settings.field.attUrl).
+  // Until that link is set the app works as before (no punch screen). Times come from Google's clock (India time).
+  const attUrl = () => String(FS().attUrl || '').trim();
+  async function attApi(action, body = {}) {
+    const url = attUrl(); if (!url) throw new Error('Unknown action');
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.sess && S.sess.token, ...body }), redirect: 'follow' });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === 'LOGIN_EXPIRED') { logout(L('Your login ended — please log in again', 'Login முடிந்தது — மீண்டும் login செய்யுங்கள்')); const e = new Error('LOGIN_EXPIRED'); e.silent = true; throw e; }
+      throw new Error(j.error || 'Error');
+    }
+    return j;
+  }
+  const attOn = () => !!(S.sess && S.att && !S.att.off && S.att.date === todayStr() && S.att.id === S.sess.id);
+  const onDuty = () => attOn() && !!S.att.open;
+  const needPunch = () => attOn() && !S.att.open;
+  const attKey = () => `${attOn()}|${onDuty()}`;
+  const tParse = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) - 330 * 60000) : null; };
+  const ampm = (h, m) => `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
+  const clock = s => { const m = String(s || '').match(/[ T](\d{2}):(\d{2})/); return m ? ampm(+m[1], +m[2]) : '—'; };
+  const nowClock = () => { const d = new Date(); return ampm(d.getHours(), d.getMinutes()); };
+  const hm = min => { min = Math.max(0, Math.round(Number(min) || 0)); const h = Math.floor(min / 60), m = min % 60; return lang === 'ta' ? (h ? `${h} மணி ${pad(m)} நிமி` : `${m} நிமி`) : (h ? `${h}h ${pad(m)}m` : `${m} min`); };
+  const openMin = () => { const t = S.att && S.att.open && tParse(S.att.open.inAt); return t ? Math.max(0, Math.round((Date.now() - t) / 60000)) : 0; };
+  const todayMin = () => ((S.att && S.att.todayMinutes) || 0) + openMin();
+  function setAtt(a) { S.att = { ...a, id: S.sess && S.sess.id, date: todayStr(), off: false }; LS.set(K.att, S.att); }
+  async function loadAtt(showToast) {
+    if (!S.sess) return;
+    const k0 = attKey();
+    try { const j = await attApi('attMe'); setAtt(j.att || {}); if (showToast) toast(L('Updated', 'புதுப்பிக்கப்பட்டது')); }
+    catch (e) {
+      if (e.silent) return;
+      if (/Unknown action/i.test(e.message)) { S.att = { id: S.sess.id, date: todayStr(), off: true }; LS.set(K.att, S.att); }
+      else if (showToast) toast(navigator.onLine ? e.message : L('No internet — showing saved details', 'இணையம் இல்லை — சேமித்த விவரம்'), 1);
+    }
+    if (!$('#hdr')) return;
+    if (attKey() !== k0) render(); else { renderHdr(); if (S.tab === 'punch' || S.tab === 'pay') renderBody(); }
+  }
+  function attGps() {
+    return new Promise(res => {
+      if (!navigator.geolocation) return res({});
+      let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+      setTimeout(() => fin({}), 8000);
+      navigator.geolocation.getCurrentPosition(p => fin({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }), () => fin({}), { enableHighAccuracy: true, timeout: 7500, maximumAge: 60000 });
+    });
+  }
+  async function punch(kind, btn) {
+    if (!navigator.onLine) { toast(L('Internet is needed to punch in or out', 'Punch செய்ய இணையம் வேண்டும்'), 1); return; }
+    if (kind === 'out' && !confirm(L(`Punch out now (${nowClock()})?`, `இப்போ Punch Out பண்ணவா (${nowClock()})?`))) return;
+    const btns = $$('[data-punch]'); btns.forEach(b => b.disabled = true);
+    const old = btn ? btn.innerHTML : ''; if (btn) btn.innerHTML = `<span class="spin"${kind === 'out' ? ' style="border-color:#b4233f44;border-top-color:#b4233f"' : ''}></span>`;
+    try {
+      const g = await attGps();
+      const j = await attApi(kind === 'in' ? 'attIn' : 'attOut', g); setAtt(j.att || {});
+      if (kind === 'in') { S.tab = 'order'; S.done = null; toast(L('Punched in at ', 'Punch In: ') + clock(S.att.open && S.att.open.inAt) + ' ✓'); }
+      else { S.tab = 'punch'; toast(L('Punched out ✓ Worked today: ', 'Punch Out ✓ இன்று வேலை: ') + hm(S.att.todayMinutes)); }
+      render(); window.scrollTo(0, 0);
+    } catch (e) {
+      if (e.silent) return;
+      toast(e.message === 'NOT_PUNCHED_IN' ? L('You are not punched in', 'நீங்கள் Punch In செய்யவில்லை') : (navigator.onLine ? e.message : L('No internet — try again', 'இணையம் இல்லை — மீண்டும் முயற்சி')), 1);
+      btns.forEach(b => b.disabled = false); if (btn) btn.innerHTML = old;
+      loadAtt();
+    }
+  }
+  const dutyText = () => `${L('On duty since', 'வேலை தொடக்கம்')} <b>${clock(S.att.open.inAt)}</b> · ${L('Today', 'இன்று')} <b>${hm(todayMin())}</b>`;
+  const dutyStrip = () => onDuty() ? `<div class="duty"><span class="dot"></span><span id="dutyTxt">${dutyText()}</span><span class="sp"></span><button class="pout" data-punch="out">${I.logout}Punch Out</button></div>` : '';
+  const sessLine = x => `${clock(x.inAt)} – ${x.outAt ? clock(x.outAt) : x.status === 'in' ? L('now', 'இப்போ') : `<span class="miss">${L('no punch-out', 'Punch Out இல்லை')}</span>`}`;
+  const missNote = () => `<div class="miss">${L('Punch-out missed — ask admin to fix', 'Punch Out செய்யவில்லை — admin-இடம் சொல்லுங்கள்')}</div>`;
+  function yCard(a, link) {
+    const y = (a.days || []).find(d => d.date === a.yesterday);
+    return `<div class="card earn"><div class="e-lbl">${L("Yesterday's salary", 'நேற்றைய சம்பளம்')} · ${fmtDate(a.yesterday || '')}</div>
+      ${y ? `<div class="e-amt">${money(y.pay)}</div><div class="e-sub">${L('Worked', 'வேலை நேரம்')} ${hm(y.minutes)} · ${y.sessions.map(sessLine).join(', ')}</div>${y.missed ? `<div class="e-sub warn">${L('Punch-out missed — ask admin to fix', 'Punch Out செய்யவில்லை — admin-இடம் சொல்லுங்கள்')}</div>` : ''}`
+        : `<div class="e-amt" style="opacity:.65">₹0</div><div class="e-sub">${L('No work recorded yesterday', 'நேற்று வேலை பதிவு இல்லை')}</div>`}
+      ${link ? `<button class="btn b-w" style="margin-top:12px" data-gopay>${I.wallet} ${L('Open My Earnings', 'My Earnings பார்க்க')}</button>` : ''}</div>`;
+  }
+  function punchView() {
+    const a = S.att || {}, today = a.today || [], h = new Date().getHours();
+    const greet = h < 12 ? L('Good morning', 'காலை வணக்கம்') : h < 17 ? L('Good afternoon', 'மதிய வணக்கம்') : L('Good evening', 'மாலை வணக்கம்');
+    return `<div class="card punch">
+        <div class="pc-top">${greet}, ${esc(S.sess.name)}</div>
+        <div class="pc-clock" id="pcClock">${nowClock()}</div><div class="muted">${fmtDate(todayStr())}</div>
+        <button class="pbtn" data-punch="in">${I.clock}<span>${today.length ? L('Punch In again', 'மீண்டும் Punch In') : 'Punch In'}</span></button>
+        <div class="muted" style="margin-top:16px">${today.length ? L('You have punched out. Punch in again to start work.', 'நீங்கள் Punch Out செய்துவிட்டீர்கள். மீண்டும் வேலை தொடங்க Punch In பண்ணுங்க.') : L('Punch in to start your work. Your working hours are saved automatically.', 'வேலை தொடங்க Punch In பண்ணுங்க. உங்க வேலை நேரம் தானாக சேமிக்கப்படும்.')}</div>
+        ${navigator.onLine ? '' : `<div class="note" style="margin:12px 0 0">${L('Internet is needed to punch in', 'Punch In செய்ய இணையம் வேண்டும்')}</div>`}
+      </div>
+      ${today.length ? `<div class="card"><div class="h">${I.clock} ${L('Today', 'இன்று')}</div>${today.map(x => `<div class="li"><span class="n">${sessLine(x)}</span><b>${hm(x.minutes)}</b></div>`).join('')}<div class="tot" style="font-size:16px"><span>${L('Worked today', 'இன்று வேலை')}</span><span>${hm(a.todayMinutes)}</span></div></div>` : ''}
+      ${yCard(a, true)}`;
+  }
+  const monthName = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { month: 'long', year: 'numeric' }); };
+  const rateLine = a => a.salarySet ? (a.salaryType === 'month' ? `${L('Pay rate this month', 'இந்த மாத rate')}: <b>${money(a.hourly)}</b> ${L('per hour', 'ஒரு மணிக்கு')} (${a.monthDays} ${L('days', 'நாள்')})` : `${L('Your pay rate', 'உங்கள் rate')}: <b>${money(a.hourly)}</b> ${L('per hour', 'ஒரு மணிக்கு')}`) : L('Your salary is not set yet — ask admin', 'உங்கள் சம்பளம் இன்னும் set ஆகவில்லை — admin-இடம் கேளுங்கள்');
+  function payView() {
+    const a = S.att || {}, days = a.days || [], months = a.months || [], years = a.years || [], pt = S.payTab || 'daily';
+    const thisYm = todayStr().slice(0, 7), thisY = todayStr().slice(0, 4);
+    const sumRow = (x, title, cur, ic) => `<div class="mrow"><span class="ic">${ic}</span><div class="n"><b>${title}</b>${cur ? `<span class="now">${L('so far', 'இதுவரை')}</span>` : ''}<div class="muted">${x.days} ${L(x.days === 1 ? 'day' : 'days', 'நாள்')} · ${hm(x.minutes)}</div>${x.missed ? missNote() : ''}</div><div class="v">${money(x.pay)}</div></div>`;
+    let inner;
+    if (pt === 'monthly') {
+      inner = `<div class="card ecard"><div class="h">${I.list} ${L('Month by month', 'மாதம் வாரியாக')}</div>
+        ${months.length ? months.map(x => sumRow(x, monthName(x.key), x.key === thisYm, new Date(+x.key.slice(0, 4), +x.key.slice(5) - 1, 1).toLocaleDateString('en-IN', { month: 'short' }))).join('') : `<div class="empty">${L('No salary yet', 'இன்னும் சம்பளம் இல்லை')}</div>`}
+        <div class="muted" style="margin-top:8px">${rateLine(a)}</div><div class="muted">${L("Today's salary is added tomorrow", 'இன்றைய சம்பளம் நாளை சேரும்')}</div></div>`;
+    } else if (pt === 'yearly') {
+      inner = `<div class="card ecard"><div class="h">${I.list} ${L('Year by year', 'வருடம் வாரியாக')}</div>
+        ${years.length ? years.map(x => sumRow(x, x.key, x.key === thisY, "'" + x.key.slice(2))).join('') : `<div class="empty">${L('No salary yet', 'இன்னும் சம்பளம் இல்லை')}</div>`}
+        <div class="muted" style="margin-top:8px">${L("Today's salary is added tomorrow", 'இன்றைய சம்பளம் நாளை சேரும்')}</div></div>`;
+    } else {
+      inner = `${yCard(a, false)}
+      <div class="card ecard"><div class="row2">
+          <div><div class="muted">${L('Today', 'இன்று')}</div><div class="amt">${hm(todayMin())}</div><div class="muted">${L("Today's salary shows tomorrow", 'இன்றைய சம்பளம் நாளை தெரியும்')}</div></div>
+          <div><div class="muted">${L('This month so far', 'இந்த மாதம் இதுவரை')}</div><div class="amt">${money((months.find(x => x.key === thisYm) || {}).pay || 0)}</div></div></div>
+        <div class="muted" style="margin-top:8px">${rateLine(a)}</div></div>
+      <div class="card ecard"><div class="h">${I.list} ${L('Day by day', 'தினசரி')}</div>
+        ${days.length ? days.map(d => `<div class="dayr"><div class="n"><b>${fmtDate(d.date)}</b><div class="muted">${d.sessions.map(sessLine).join(', ')}</div>${d.missed ? missNote() : ''}</div><div class="v"><b>${money(d.pay)}</b><div class="muted">${hm(d.minutes)}</div></div></div>`).join('') : `<div class="empty">${L('No working days yet', 'இன்னும் வேலை நாட்கள் இல்லை')}</div>`}
+      </div>`;
+    }
+    return `<div class="ehd">${I.wallet} My Earnings</div>
+      <div class="etabs">${[['daily', 'Daily'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([k, l]) => `<button data-ptab="${k}" class="${pt === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      ${inner}
+      <button class="btn b-o b-w" id="attRf">${I.refresh} ${L('Refresh', 'புதுப்பி')}</button>`;
+  }
+  function bindAtt(root) {
+    $$('[data-punch]', root).forEach(b => b.onclick = () => punch(b.dataset.punch, b));
+    $$('[data-gopay]', root).forEach(b => b.onclick = () => { S.tab = 'pay'; renderHdr(); renderBody(); window.scrollTo(0, 0); loadAtt(); });
+    const r = $('#attRf', root); if (r) r.onclick = () => loadAtt(true);
+    $$('[data-ptab]', root).forEach(b => b.onclick = () => { S.payTab = b.dataset.ptab; renderBody(); window.scrollTo(0, 0); });
+  }
+  setInterval(() => { const d = $('#dutyTxt'); if (d && onDuty()) d.innerHTML = dutyText(); const c = $('#pcClock'); if (c) c.textContent = nowClock(); }, 30000);
+
   // ---------------------------------------------------------------- views
   const lgBtn = () => `<button class="pill" data-lang>${lang === 'ta' ? 'EN' : 'தமிழ்'}</button>`;
   function render() {
@@ -462,6 +630,7 @@
       try {
         const j = await api('login', { id: $('#lid').value.trim(), pass: $('#lpw').value });
         S.sess = { token: j.token, id: j.id, name: j.name, day: j.today || todayStr() }; LS.set(K.sess, S.sess);
+        S.att = null; LS.del(K.att); await loadAtt();
         S.tab = 'order'; render(); refreshDay(true); flushQueue();
       } catch (er) { toast(navigator.onLine ? (er.message === 'Wrong user ID or password' ? L('Wrong user ID or password', 'User ID அல்லது password தவறு') : er.message) : L('No internet — connect to log in', 'இணையம் இல்லை'), 1); b.disabled = false; b.textContent = L('Log in', 'Login'); }
     };
@@ -471,19 +640,22 @@
     const qOrders = S.queue.filter(j => j.type === 'order').length;
     return { taken: openOrders().length, del: doneOrders().length };
   }
-  function fixTab() { const ok = { order: can('order'), today: can('orders'), del: can('completed') }; if (!ok[S.tab]) S.tab = ['order', 'today', 'del'].find(k => ok[k]) || 'order'; }
+  function fixTab() { if (needPunch()) { if (S.tab !== 'pay') S.tab = 'punch'; return; } if (S.tab === 'pay' && attOn()) return; const ok = { order: can('order'), today: can('orders'), del: can('completed') }; if (!ok[S.tab]) S.tab = ['order', 'today', 'del'].find(k => ok[k]) || 'order'; }
   function renderHdr() {
     fixTab();
     const h = $('#hdr'); if (!h) return; const c = counts();
     h.innerHTML = `<div class="hdr"><div class="hrow"><img class="logo" src="icon-192.png" alt="" /><div><div class="ttl">${esc(S.sess.name)}</div><div class="sub">${fmtDate(todayStr())} · ${esc(appName())}</div></div><span class="sp"></span>${lgBtn()}<button class="pill" id="lo" style="display:inline-flex;align-items:center;gap:4px">${I.logout}${L('Logout', 'வெளியேறு')}</button></div>
-      <div class="tabs">${can('order') ? `<button class="tab ${S.tab === 'order' ? 'on' : ''}" data-tab="order">${I.plus}${L('New order', 'புது ஆர்டர்')}</button>` : ''}${can('orders') ? `<button class="tab ${S.tab === 'today' ? 'on' : ''}" data-tab="today">${I.list}${L('Orders', 'ஆர்டர்கள்')}${c.taken ? `<b>${c.taken}</b>` : ''}</button>` : ''}${can('completed') ? `<button class="tab ${S.tab === 'del' ? 'on' : ''}" data-tab="del">${I.truck}${L('Completed', 'முடிந்தது')}${c.del ? `<b>${c.del}</b>` : ''}</button>` : ''}</div></div>`;
+      ${dutyStrip()}<div class="tabs${attOn() && !needPunch() ? ' t4' : ''}">${needPunch() ? `<button class="tab ${S.tab === 'punch' ? 'on' : ''}" data-tab="punch">${I.clock}${L('Attendance', 'வருகை')}</button><button class="tab ${S.tab === 'pay' ? 'on' : ''}" data-tab="pay">${I.wallet}My Earnings</button>` : `${can('order') ? `<button class="tab ${S.tab === 'order' ? 'on' : ''}" data-tab="order">${I.plus}${L('New order', 'புது ஆர்டர்')}</button>` : ''}${can('orders') ? `<button class="tab ${S.tab === 'today' ? 'on' : ''}" data-tab="today">${I.list}${L('Orders', 'ஆர்டர்கள்')}${c.taken ? `<b>${c.taken}</b>` : ''}</button>` : ''}${can('completed') ? `<button class="tab ${S.tab === 'del' ? 'on' : ''}" data-tab="del">${I.truck}${L('Completed', 'முடிந்தது')}${c.del ? `<b>${c.del}</b>` : ''}</button>` : ''}${attOn() ? `<button class="tab ${S.tab === 'pay' ? 'on' : ''}" data-tab="pay">${I.wallet}My Earnings</button>` : ''}`}</div></div>`;
     $('#lo').onclick = () => { if (confirm(L('Log out?', 'வெளியேறவா?'))) logout(); };
-    $$('[data-tab]', h).forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.done = null; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab !== 'order') refreshDay(true); });
+    $$('[data-tab]', h).forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.done = null; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab === 'pay' || S.tab === 'punch') loadAtt(); else if (S.tab !== 'order') refreshDay(true); });
+    bindAtt(h);
   }
   function renderBody() {
     const el = $('#body'); if (!el) return;
     fixTab();
-    if (!can('order') && !can('orders') && !can('completed')) el.innerHTML = `<div class="empty">${L('No access yet — ask admin.', 'அனுமதி இல்லை — admin-இடம் கேளுங்கள்.')}</div>`;
+    if (S.tab === 'punch') el.innerHTML = punchView();
+    else if (S.tab === 'pay') el.innerHTML = payView();
+    else if (!can('order') && !can('orders') && !can('completed')) el.innerHTML = `<div class="empty">${L('No access yet — ask admin.', 'அனுமதி இல்லை — admin-இடம் கேளுங்கள்.')}</div>`;
     else if (S.tab === 'order') el.innerHTML = S.done ? doneView() : orderView();
     else if (S.tab === 'today') el.innerHTML = todayView();
     else el.innerHTML = delView();
@@ -684,7 +856,7 @@
     $$('[data-qi]', root).forEach(i => { i.onfocus = () => i.select(); i.onchange = () => { setQty(i.dataset.qi, i.value); after(); }; });
   }
   function bindBody() {
-    const el = $('#body'); bindMics(el);
+    const el = $('#body'); bindMics(el); bindAtt(el);
     $$('[data-lang]').forEach(b => b.onclick = () => { lang = lang === 'ta' ? 'en' : 'ta'; LS.set(K.lang, lang); render(); });
     $('#rf') && ($('#rf').onclick = () => { flushQueue(); refreshDay(); });
     const field = (id, k) => { const i = $('#' + id); if (i) i.oninput = () => { S.draft[k] = i.value; saveDraft(); if (k === 'shop') { S.shopSug = true; const pos = i.selectionStart; renderBody(); const n = $('#fShop'); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }; };
@@ -711,11 +883,11 @@
   // ---------------------------------------------------------------- start
   window.addEventListener('online', () => { render(); flushQueue(); });
   window.addEventListener('offline', render);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDay(); if (S.sess) { flushQueue(); refreshDay(true); } } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDay(); if (S.sess) { flushQueue(); refreshDay(true); loadAtt(); } } });
   setInterval(checkDay, 60000);
   render();
   loadCatalogue();
-  if (S.sess) { refreshDay(true); flushQueue(); }
+  if (S.sess) { refreshDay(true); flushQueue(); loadAtt(); }
   window.__staff = S;
 })();
 </script>

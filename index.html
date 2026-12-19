@@ -3830,7 +3830,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
   };
   // ---------------- SATHYA FIELD (staff order-taking & delivery app: field.html) ----------------
-  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [], perms: {} };
+  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [], perms: {}, attUrl: '' };
   const FIELD_PERMS = [['order', 'Take new orders', true], ['orders', 'See Orders list', true], ['edit', 'Edit · payment & delivery (mark delivered)', true], ['credit', 'Give credit (கடன்)', true], ['collect', 'Collect balance', true], ['completed', 'See Completed tab', true], ['whatsapp', 'WhatsApp buttons', true], ['receipt', 'Receipt download / share', true], ['directions', 'Directions & call', true], ['undo', 'Undo delivery', true], ['gstZero', 'Put GST 0% on a bill', false]];
   function fieldCfg() {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
@@ -3860,7 +3860,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       }).catch(() => {});
     }
     const tab = ui.fdTab || (f.apiUrl && fieldKey() ? 'staff' : 'setup');
-    const tabs = [['staff', '👥 Staff'], ['orders', '🧾 Orders'], ['cats', '📂 Categories'], ['settings', '⚙️ Settings'], ['setup', '🔌 Setup']];
+    const tabs = [['staff', '👥 Staff'], ['att', '🕒 Attendance & Salary'], ['orders', '🧾 Orders'], ['cats', '📂 Categories'], ['settings', '⚙️ Settings'], ['setup', '🔌 Setup']];
     const box = 'bg-white rounded-2xl border border-violet-200 p-4 mb-4';
     const inp = 'w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm';
     const btnP = 'px-4 py-2.5 rounded-xl bg-violet-700 text-white text-sm font-bold';
@@ -3980,6 +3980,166 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         b.disabled = false;
       });
       fieldApi('staffList').then(j => draw(j.staff)).catch(e => { list.innerHTML = `<div class="text-sm text-rose-700">${esc(e.message)}${/URL|key/i.test(e.message) ? ' — open the Setup tab.' : ''}</div>`; });
+      return;
+    }
+
+    if (tab === 'att') {
+      // ---- Staff attendance (Punch In / Punch Out from the Sathya Field app) & salary
+      const ymdOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const monthRange = back => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); const a = ymdOf(d); d.setMonth(d.getMonth() + 1); d.setDate(0); const b = ymdOf(d); return [a, back ? b : fdToday()]; };
+      if (!ui.atFrom) [ui.atFrom, ui.atTo] = monthRange(0);
+      const money = n => formatMoney(Math.round(Number(n) || 0));
+      const clk = s => { const m = String(s || '').match(/[ T](\d{2}):(\d{2})/); if (!m) return '—'; const h = +m[1]; return `${h % 12 || 12}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`; };
+      const hhmm = s => { const m = String(s || '').match(/[ T](\d{2}:\d{2})/); return m ? m[1] : ''; };
+      const hm = min => { min = Math.round(Number(min) || 0); return `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`; };
+      const TYPES = [['month', 'Per month'], ['day', 'Per day'], ['hour', 'Per hour']];
+      const nd = new Date(), monDays = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate(), monName = nd.toLocaleDateString('en-IN', { month: 'short' });
+      // monthly salary is shared over the real days of each month (28 to 31), so the hourly rate changes a little from month to month
+      const hourlyOf = r => { const a = Number(r.amount) || 0, h = Number(r.hoursPerDay) || 0; return r.type === 'hour' ? a : r.type === 'day' ? (h ? a / h : 0) : (h ? a / (h * monDays) : 0); };
+      // attendance has its own Google Sheet + Web app; its link is kept in the Sathya Field settings (f.attUrl → live.json)
+      const attApi = async (action, data = {}) => {
+        if (!f.attUrl) throw new Error('NO_ATT_URL');
+        const r = await fetch(f.attUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, key: fieldKey(), ...data }) });
+        const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Error'); return j;
+      };
+      body.innerHTML = `
+        <div class="${box} text-sm"><div class="font-bold text-slate-900 mb-1">🕒 Staff attendance & salary</div>
+          <div class="text-slate-600">Staff press <b>Punch In</b> after they log in to the Sathya Field app, and <b>Punch Out</b> when they finish. The time comes from Google's clock. Pay = hours worked × hourly rate, worked out by itself. Each morning staff see yesterday's pay in <b>My Earnings</b>.</div></div>
+        <details id="atSetup" class="${box} text-sm" ${f.attUrl ? '' : 'open'}><summary class="cursor-pointer font-bold text-slate-900">🔌 Attendance sheet setup ${f.attUrl ? '<span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-800">link saved</span>' : '<span class="ml-1 px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800">one-time setup</span>'}</summary>
+          <ol class="list-decimal pl-5 mt-3 space-y-1.5 text-slate-700">
+            <li>Open <a class="text-violet-700 underline" href="https://sheets.new" target="_blank">sheets.new</a> → name it <b>Sathya Field Attendance</b>. (A new sheet, only for attendance. Your other sheets are not touched.)</li>
+            <li>In that sheet: <b>Extensions → Apps Script</b>. Delete what is there, then paste the script (button below) and Save.</li>
+            <li><b>Deploy → New deployment</b> → type <b>Web app</b> → Execute as <b>Me</b> → Who has access <b>Anyone</b> → <b>Deploy</b> → allow access.</li>
+            <li>Copy the <b>Web app URL</b>, paste it below and press <b>Save & test</b>.</li>
+            <li>Publish <b>live.json</b> in Update Manager so staff phones get the link. Until then the staff app works as before, with no Punch In.</li>
+          </ol>
+          <button type="button" class="${btnO} mt-3" id="atScript">📋 Copy Attendance script</button>
+          <form id="atUrlF" class="mt-3 flex flex-wrap gap-2 items-end"><label class="flex-1 min-w-[260px] font-semibold">Attendance Web app URL<input name="u" value="${esc(f.attUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec" class="${inp} mt-1" /></label><button class="${btnP}">Save & test</button><span id="atTest" class="text-sm"></span></form>
+          <div class="text-xs text-slate-500 mt-2">The admin key is the same Sathya Field admin key saved on this computer.</div></details>
+        <div id="atSal" class="${box}"><div class="text-sm text-slate-500">Loading…</div></div>
+        <div class="${box} flex flex-wrap items-end gap-2 text-sm">
+          <label class="font-semibold">From<input id="atFrom" type="date" value="${ui.atFrom}" class="${inp} mt-1" /></label>
+          <label class="font-semibold">To<input id="atTo" type="date" value="${ui.atTo}" class="${inp} mt-1" /></label>
+          <label class="font-semibold">Staff<select id="atWho" class="${inp} mt-1"><option value="">All staff</option></select></label>
+          <button class="${btnP}" id="atGo">Show</button><button class="${btnO}" id="atThis">This month</button><button class="${btnO}" id="atLast">Last month</button><button class="${btnO}" id="atYear">This year</button><button class="${btnO}" id="atCsv">⬇️ CSV</button></div>
+        <div id="atOut"><div class="text-sm text-slate-500">Loading…</div></div>`;
+      const salEl = body.querySelector('#atSal'), out = body.querySelector('#atOut'), who = body.querySelector('#atWho');
+      let D = { rows: [], salary: [], staff: [] };
+      const staffList = () => { const m = {}; (ui.fdStaff || []).forEach(s => m[s.id] = s); (D.staff || []).forEach(s => { if (!m[s.id]) m[s.id] = s; }); (D.salary || []).forEach(s => { if (!m[s.staffId]) m[s.staffId] = { id: s.staffId, name: s.name, active: true }; }); return Object.values(m).sort((a, b) => String(a.name).localeCompare(String(b.name))); };
+      const salOf = id => (D.salary || []).find(s => s.staffId === id);
+      const notReady = msg => {
+        salEl.innerHTML = msg === 'NO_ATT_URL' ? '<div class="text-sm text-amber-900">First do the one-time <b>Attendance sheet setup</b> above, then come back here.</div>'
+          : `<div class="text-sm text-rose-700">${esc(msg)}${/key/i.test(msg) ? ' — check the admin key in the 🔌 Setup tab.' : ''}</div>`;
+        out.innerHTML = '';
+      };
+      body.querySelector('#atScript').addEventListener('click', async () => {
+        try { const t = await fetch('attendance-backend.gs', { cache: 'no-store' }).then(r => { if (!r.ok) throw 0; return r.text(); }); await navigator.clipboard.writeText(t); showToast('Attendance script copied — paste it in Apps Script'); }
+        catch { window.open('attendance-backend.gs', '_blank'); }
+      });
+      body.querySelector('#atUrlF').addEventListener('submit', async e => {
+        e.preventDefault(); const t = body.querySelector('#atTest');
+        f.attUrl = String(new FormData(e.target).get('u') || '').trim(); saveState();
+        if (!f.attUrl) { t.textContent = ''; showToast('Link removed — publish live.json to turn attendance off on staff phones'); load(); return; }
+        t.textContent = 'Testing…'; t.className = 'text-sm text-slate-500';
+        try { await attApi('attCheck'); t.textContent = '✓ Connected'; t.className = 'text-sm font-bold text-emerald-700'; showToast('Connected — now publish live.json in Update Manager'); load(); }
+        catch (er) { t.textContent = '✕ ' + er.message; t.className = 'text-sm font-bold text-rose-700'; }
+      });
+      const drawSalary = () => {
+        const list = staffList();
+        salEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">💰 Salary for each staff</div>
+          <div class="text-xs text-slate-500 mb-3">Type the salary the way you pay it. The app turns it into a rate per hour. A monthly salary is shared over all the days of that month from the calendar (28, 29, 30 or 31), and every day a staff member punches counts. A new salary applies from the next Punch Out; days already paid keep their old rate.</div>
+          ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Staff</th><th class="p-2">Salary</th><th class="p-2">Amount ₹</th><th class="p-2">Hours a day</th><th class="p-2">Per hour</th><th class="p-2"></th></tr></thead><tbody>
+          ${list.map(s => { const r = salOf(s.id) || { type: 'month', amount: '', hoursPerDay: 10 }; return `<tr class="border-t" data-at-sal="${esc(s.id)}">
+            <td class="p-2 font-semibold whitespace-nowrap">${esc(s.name)} <span class="text-xs font-mono text-violet-700">@${esc(s.id)}</span>${s.active === false ? ' <span class="text-xs text-slate-400">(off)</span>' : ''}</td>
+            <td class="p-2"><select data-k="type" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white">${TYPES.map(([k, l]) => `<option value="${k}" ${r.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+            <td class="p-2"><input data-k="amount" type="number" min="0" step="1" value="${esc(r.amount)}" placeholder="15000" class="w-28 border border-slate-300 rounded-lg px-2 py-1.5" /></td>
+            <td class="p-2"><input data-k="hoursPerDay" type="number" min="1" max="24" step="0.5" value="${esc(r.hoursPerDay || 10)}" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5" /></td>
+            <td class="p-2 font-bold text-emerald-700 whitespace-nowrap" data-k="rate"></td>
+            <td class="p-2"><button class="${btnP} !py-1.5" data-at-save="${esc(s.id)}">Save</button></td></tr>`; }).join('')}</tbody></table></div>`
+          : '<div class="text-sm text-slate-500">No staff yet — add staff in the 👥 Staff tab.</div>'}`;
+        salEl.querySelectorAll('[data-at-sal]').forEach(tr => {
+          const val = k => tr.querySelector(`[data-k="${k}"]`).value;
+          const calc = () => {
+            const r = { type: val('type'), amount: val('amount'), hoursPerDay: val('hoursPerDay') };
+            tr.querySelector('[data-k="hoursPerDay"]').disabled = r.type === 'hour';
+            tr.querySelector('[data-k="rate"]').textContent = r.amount === '' ? '—' : '₹' + (Math.round(hourlyOf(r) * 100) / 100).toLocaleString('en-IN') + ' / hr' + (r.type === 'month' ? ` (${monName}: ${monDays} days)` : '');
+          };
+          tr.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', calc)); calc();
+          tr.querySelector('[data-at-save]').addEventListener('click', async e => {
+            const b = e.currentTarget; if (val('amount') === '') { showToast('Type the salary amount', 'error'); return; }
+            b.disabled = true;
+            try {
+              const s = staffList().find(x => x.id === tr.dataset.atSal) || {};
+              D = await attApi('attSalarySave', { staffId: tr.dataset.atSal, name: s.name, type: val('type'), amount: Number(val('amount')), hoursPerDay: Number(val('hoursPerDay')), from: ui.atFrom, to: ui.atTo });
+              showToast(`Salary saved for ${s.name || tr.dataset.atSal}` + (D.priced ? ` — ${D.priced} earlier entr${D.priced > 1 ? 'ies' : 'y'} without salary now priced` : ''));
+              drawSalary(); drawRows();
+            } catch (er) { fail(er); b.disabled = false; }
+          });
+        });
+      };
+      const drawRows = () => {
+        const list = staffList();
+        who.innerHTML = '<option value="">All staff</option>' + list.map(s => `<option value="${esc(s.id)}" ${ui.atWho === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+        const rows = (D.rows || []).filter(r => !ui.atWho || r.staffId === ui.atWho);
+        const today = fdToday(), onNow = (D.rows || []).filter(r => r.status === 'in' && r.date === today);
+        const per = {}; rows.forEach(r => { const p = per[r.staffId] || (per[r.staffId] = { id: r.staffId, name: r.staffName, days: new Set(), min: 0, pay: 0, miss: 0 }); if (r.minutes > 0) p.days.add(r.date); p.min += r.minutes; p.pay += r.pay; if (r.status === 'missed') p.miss++; });
+        const sums = Object.values(per).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        const totalPay = sums.reduce((t, p) => t + p.pay, 0);
+        const badge = r => r.status === 'in' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">On duty</span>' : r.status === 'missed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Punch-out missed</span>' : r.status === 'fixed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Changed by admin</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Done</span>';
+        const pin = (lat, lng, l) => lat && lng ? `<a class="text-violet-700 underline" target="_blank" href="https://maps.google.com/?q=${esc(lat)},${esc(lng)}">📍${l}</a>` : '';
+        out.innerHTML = `
+          ${onNow.length ? `<div class="${box} text-sm"><div class="font-bold text-slate-900 mb-1">🟢 On duty now</div>${onNow.map(r => `<div>${esc(r.staffName)} — since ${clk(r.inAt)}</div>`).join('')}</div>` : ''}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">${[['Total salary', money(totalPay)], ['Staff worked', sums.length], ['Hours', hm(sums.reduce((t, p) => t + p.min, 0))], ['Punch-out missed', sums.reduce((t, p) => t + p.miss, 0)]].map(([k, v]) => `<div class="bg-white rounded-2xl border border-violet-200 p-3"><div class="text-xs text-slate-500">${k}</div><div class="text-lg font-extrabold text-slate-900">${v}</div></div>`).join('')}</div>
+          ${sums.length ? `<div class="${box} overflow-x-auto"><div class="font-bold text-slate-900 mb-2">Salary for ${esc(ui.atFrom)} to ${esc(ui.atTo)}</div><table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Staff</th><th class="p-2">Days</th><th class="p-2">Hours</th><th class="p-2">Missed</th><th class="p-2 text-right">Salary</th></tr></thead><tbody>${sums.map(p => `<tr class="border-t"><td class="p-2 font-semibold">${esc(p.name)}</td><td class="p-2">${p.days.size}</td><td class="p-2">${hm(p.min)}</td><td class="p-2 ${p.miss ? 'text-rose-700 font-bold' : ''}">${p.miss}</td><td class="p-2 text-right font-extrabold">${money(p.pay)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+          <form id="atAdd" class="${box} grid sm:grid-cols-6 gap-2 items-end text-sm"><div class="sm:col-span-6 font-bold text-slate-900">＋ Add a day by hand <span class="font-normal text-slate-500">(staff forgot to punch in)</span></div>
+            <label class="font-semibold">Staff<select name="staffId" required class="${inp} mt-1">${list.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>
+            <label class="font-semibold">Date<input name="date" type="date" required value="${today}" class="${inp} mt-1" /></label>
+            <label class="font-semibold">In<input name="in" type="time" required value="09:00" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Out<input name="out" type="time" required value="19:00" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Note<input name="note" class="${inp} mt-1" /></label>
+            <button class="${btnP}">Add</button></form>
+          <div class="${box} overflow-x-auto"><div class="font-bold text-slate-900 mb-2">Daily register</div>
+            ${rows.length ? `<table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Date</th><th class="p-2">Staff</th><th class="p-2">In</th><th class="p-2">Out</th><th class="p-2">Hours</th><th class="p-2 text-right">Pay</th><th class="p-2">Status</th><th class="p-2"></th></tr></thead><tbody>
+            ${rows.map(r => ui.atEdit === r.id ? `<tr class="border-t bg-violet-50" data-at-row="${esc(r.id)}"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2">${esc(r.staffName)}</td>
+                <td class="p-2"><input type="time" data-e="in" value="${hhmm(r.inAt)}" class="border border-slate-300 rounded-lg px-2 py-1" /></td><td class="p-2"><input type="time" data-e="out" value="${hhmm(r.outAt)}" class="border border-slate-300 rounded-lg px-2 py-1" /></td>
+                <td class="p-2" colspan="3"><input data-e="note" value="${esc(r.note || '')}" placeholder="Note" class="w-full border border-slate-300 rounded-lg px-2 py-1" /></td>
+                <td class="p-2 whitespace-nowrap"><button class="${btnP} !py-1" data-at-ok="${esc(r.id)}">Save</button> <button class="${btnO} !py-1" data-at-cancel>✕</button></td></tr>`
+              : `<tr class="border-t align-top"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2 font-semibold">${esc(r.staffName)}</td>
+                <td class="p-2 whitespace-nowrap">${clk(r.inAt)} ${pin(r.inLat, r.inLng, '')}</td><td class="p-2 whitespace-nowrap">${r.outAt ? clk(r.outAt) : '—'} ${pin(r.outLat, r.outLng, '')}</td>
+                <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '…' : hm(r.minutes)}</td><td class="p-2 text-right font-bold">${r.status === 'in' ? '—' : money(r.pay)}</td>
+                <td class="p-2">${badge(r)}${r.note ? `<div class="text-xs text-slate-500">${esc(r.note)}</div>` : ''}</td>
+                <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '' : `<button class="${btnO} !py-1" data-at-edit="${esc(r.id)}">✏️ Fix time</button> `}<button class="${btnO} !py-1 text-rose-700" data-at-del="${esc(r.id)}">Delete</button></td></tr>`).join('')}
+            </tbody></table>` : '<div class="text-sm text-slate-500">No attendance in these dates.</div>'}</div>`;
+        const send = async (action, data, msg) => { try { D = await attApi(action, { ...data, from: ui.atFrom, to: ui.atTo }); ui.atEdit = ''; drawRows(); showToast(msg); } catch (e) { fail(e); } };
+        out.querySelectorAll('[data-at-edit]').forEach(b => b.addEventListener('click', () => { ui.atEdit = b.dataset.atEdit; drawRows(); }));
+        out.querySelector('[data-at-cancel]')?.addEventListener('click', () => { ui.atEdit = ''; drawRows(); });
+        out.querySelectorAll('[data-at-ok]').forEach(b => b.addEventListener('click', () => {
+          const tr = b.closest('tr'), r = (D.rows || []).find(x => x.id === b.dataset.atOk), v = k => tr.querySelector(`[data-e="${k}"]`).value;
+          if (!v('in') || !v('out')) { showToast('Type both in and out time', 'error'); return; }
+          send('attFix', { id: r.id, inAt: `${r.date} ${v('in')}`, outAt: `${r.date} ${v('out')}`, note: v('note') }, 'Time fixed — pay worked out again');
+        }));
+        out.querySelectorAll('[data-at-del]').forEach(b => b.addEventListener('click', () => { if (confirm('Delete this attendance entry? Its pay is removed too.')) send('attDelete', { id: b.dataset.atDel }, 'Deleted'); }));
+        out.querySelector('#atAdd')?.addEventListener('submit', e => { e.preventDefault(); const fd = new FormData(e.target); send('attAdd', { staffId: fd.get('staffId'), name: (staffList().find(x => x.id === fd.get('staffId')) || {}).name, inAt: `${fd.get('date')} ${fd.get('in')}`, outAt: `${fd.get('date')} ${fd.get('out')}`, note: fd.get('note') || 'Added by admin' }, 'Day added'); });
+        body.querySelector('#atCsv').onclick = () => {
+          const csv = [['Date', 'Staff', 'User ID', 'In', 'Out', 'Hours', 'Rate per hour', 'Pay', 'Status', 'Note']].concat(rows.slice().reverse().map(r => [r.date, r.staffName, r.staffId, clk(r.inAt), r.outAt ? clk(r.outAt) : '', (r.minutes / 60).toFixed(2), r.rate, r.pay, r.status, r.note]))
+            .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+          const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' })); a.download = `sathya-attendance-${ui.atFrom}_to_${ui.atTo}.csv`; a.click();
+        };
+      };
+      const load = async () => {
+        out.innerHTML = '<div class="text-sm text-slate-500">Loading…</div>';
+        try {
+          D = await attApi('attList', { from: ui.atFrom, to: ui.atTo });
+          if (!(ui.fdStaff || []).length && f.apiUrl) { try { ui.fdStaff = (await fieldApi('staffList')).staff || []; } catch {} }
+          drawSalary(); drawRows();
+        } catch (e) { notReady(e.message || String(e)); }
+      };
+      body.querySelector('#atGo').addEventListener('click', () => { ui.atFrom = body.querySelector('#atFrom').value || ui.atFrom; ui.atTo = body.querySelector('#atTo').value || ui.atFrom; load(); });
+      body.querySelector('#atThis').addEventListener('click', () => { [ui.atFrom, ui.atTo] = monthRange(0); body.querySelector('#atFrom').value = ui.atFrom; body.querySelector('#atTo').value = ui.atTo; load(); });
+      body.querySelector('#atLast').addEventListener('click', () => { [ui.atFrom, ui.atTo] = monthRange(1); body.querySelector('#atFrom').value = ui.atFrom; body.querySelector('#atTo').value = ui.atTo; load(); });
+      body.querySelector('#atYear').addEventListener('click', () => { ui.atFrom = fdToday().slice(0, 4) + '-01-01'; ui.atTo = fdToday(); body.querySelector('#atFrom').value = ui.atFrom; body.querySelector('#atTo').value = ui.atTo; load(); });
+      who.addEventListener('change', () => { ui.atWho = who.value; drawRows(); });
+      load();
       return;
     }
 
