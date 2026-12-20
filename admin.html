@@ -4135,6 +4135,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <button type="button" class="${btnO} mt-3" id="atScript">📋 Copy Attendance script</button>
           <form id="atUrlF" class="mt-3 flex flex-wrap gap-2 items-end"><label class="flex-1 min-w-[260px] font-semibold">Attendance Web app URL<input name="u" value="${esc(f.attUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec" class="${inp} mt-1" /></label><button class="${btnP}">Save & test</button><span id="atTest" class="text-sm"></span></form>
           <div class="text-xs text-slate-500 mt-2">The admin key is the same Sathya Field admin key saved on this computer.</div></details>
+        <div id="atGeo" class="${box} text-sm"></div>
         <div id="atSal" class="${box}"><div class="text-sm text-slate-500">Loading…</div></div>
         <div class="${box} flex flex-wrap items-end gap-2 text-sm">
           <label class="font-semibold">From<input id="atFrom" type="date" value="${ui.atFrom}" class="${inp} mt-1" /></label>
@@ -4142,7 +4143,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <label class="font-semibold">Staff<select id="atWho" class="${inp} mt-1"><option value="">All staff</option></select></label>
           <button class="${btnP}" id="atGo">Show</button><button class="${btnO}" id="atThis">This month</button><button class="${btnO}" id="atLast">Last month</button><button class="${btnO}" id="atYear">This year</button><button class="${btnO}" id="atCsv">⬇️ CSV</button></div>
         <div id="atOut"><div class="text-sm text-slate-500">Loading…</div></div>`;
-      const salEl = body.querySelector('#atSal'), out = body.querySelector('#atOut'), who = body.querySelector('#atWho');
+      const geoEl = body.querySelector('#atGeo'), salEl = body.querySelector('#atSal'), out = body.querySelector('#atOut'), who = body.querySelector('#atWho');
       let D = { rows: [], salary: [], staff: [] };
       const staffList = () => { const m = {}; (ui.fdStaff || []).forEach(s => m[s.id] = s); (D.staff || []).forEach(s => { if (!m[s.id]) m[s.id] = s; }); (D.salary || []).forEach(s => { if (!m[s.staffId]) m[s.staffId] = { id: s.staffId, name: s.name, active: true }; }); return Object.values(m).sort((a, b) => String(a.name).localeCompare(String(b.name))); };
       const salOf = id => (D.salary || []).find(s => s.staffId === id);
@@ -4163,6 +4164,43 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         try { await attApi('attCheck'); t.textContent = '✓ Connected'; t.className = 'text-sm font-bold text-emerald-700'; showToast('Connected — now publish live.json in Update Manager'); load(); }
         catch (er) { t.textContent = '✕ ' + er.message; t.className = 'text-sm font-bold text-rose-700'; }
       });
+      const mDist = d => d === '' || d === undefined || d === null ? '' : (Number(d) >= 1000 ? (Number(d) / 1000).toFixed(1) + ' km' : Math.round(Number(d)) + ' m');
+      // ---- work area: Punch In / Out only within this distance of the shop (checked on Google's side too)
+      const drawGeo = () => {
+        const g = D.geo || { on: false, lat: 0, lng: 0, radius: 50 };
+        const has = g.lat || g.lng;
+        geoEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">📍 Work area — Punch In / Out only at the shop</div>
+          <div class="text-xs text-slate-500 mb-3">Stand inside the shop and press <b>Use my current location</b>, or type the shop's latitude and longitude. Staff can punch only when their phone is within this distance. Phone GPS inside a building can be off by 10–20 m, so 50 m is a good start. If a staff member lives right next to the shop, keep the distance small and look at the metres shown on each punch and hourly check below.</div>
+          <div class="grid sm:grid-cols-4 gap-2 items-end">
+            <label class="font-semibold">Latitude<input id="gLat" inputmode="decimal" value="${has ? esc(g.lat) : ''}" placeholder="11.341000" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Longitude<input id="gLng" inputmode="decimal" value="${has ? esc(g.lng) : ''}" placeholder="77.717000" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Distance (metres)<input id="gRad" type="number" min="10" max="5000" step="5" value="${esc(g.radius || 50)}" class="${inp} mt-1" /></label>
+            <label class="flex items-center gap-2 font-semibold pb-2"><input id="gOn" type="checkbox" ${g.on ? 'checked' : ''} class="w-5 h-5 accent-violet-700" /> Turn on work area</label>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center mt-3">
+            <button type="button" class="${btnO}" id="gHere">📍 Use my current location</button>
+            <a class="${btnO} ${has ? '' : 'hidden'}" id="gMap" target="_blank" href="https://maps.google.com/?q=${esc(g.lat)},${esc(g.lng)}">🗺 Check on map</a>
+            <button type="button" class="${btnP}" id="gSave">Save work area</button>
+            <span id="gMsg" class="text-sm ${g.on ? 'font-bold text-emerald-700' : 'text-slate-500'}">${g.on ? `On — punch only within ${esc(g.radius)} m` : 'Off — staff can punch from anywhere'}</span></div>`;
+        const msg = (t, cls) => { const m = geoEl.querySelector('#gMsg'); m.textContent = t; m.className = 'text-sm ' + cls; };
+        geoEl.querySelector('#gHere').addEventListener('click', () => {
+          if (!navigator.geolocation) { msg('This computer has no location', 'text-rose-700 font-bold'); return; }
+          msg('Finding location…', 'text-slate-500');
+          navigator.geolocation.getCurrentPosition(p => {
+            geoEl.querySelector('#gLat').value = p.coords.latitude.toFixed(6); geoEl.querySelector('#gLng').value = p.coords.longitude.toFixed(6);
+            const a = geoEl.querySelector('#gMap'); a.href = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; a.classList.remove('hidden');
+            msg(`Got it (accurate to about ${Math.round(p.coords.accuracy)} m). Press Save work area.`, 'text-emerald-700 font-bold');
+          }, e => msg(e.code === 1 ? 'Location is blocked — allow Location for this site' : 'Could not get the location — try again', 'text-rose-700 font-bold'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+        geoEl.querySelector('#gSave').addEventListener('click', async e => {
+          const b = e.currentTarget, v = id => geoEl.querySelector(id).value.trim();
+          b.disabled = true;
+          try {
+            const r = await attApi('attGeoSave', { on: geoEl.querySelector('#gOn').checked, lat: v('#gLat'), lng: v('#gLng'), radius: Number(v('#gRad')) || 50 });
+            D.geo = r.geo; drawGeo(); showToast(r.geo.on ? `Work area saved — staff can punch only within ${r.geo.radius} m` : 'Saved — work area is off');
+          } catch (er) { if (/Unknown action/i.test(er.message)) showToast('Paste the new Attendance script and deploy a New version first', 'error'); else fail(er); b.disabled = false; }
+        });
+      };
       const drawSalary = () => {
         const list = staffList();
         salEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">💰 Salary for each staff</div>
@@ -4205,6 +4243,41 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         const sums = Object.values(per).sort((a, b) => String(a.name).localeCompare(String(b.name)));
         const totalPay = sums.reduce((t, p) => t + p.pay, 0);
         const badge = r => r.status === 'in' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">On duty</span>' : r.status === 'missed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Punch-out missed</span>' : r.status === 'fixed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Changed by admin</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Done</span>';
+        const R0 = (D.geo && D.geo.radius) || 50;
+        const distTag = d => d === '' || d === undefined || d === null ? '' : `<div class="text-xs font-semibold ${Number(d) <= R0 ? 'text-emerald-700' : 'text-rose-700'}">${mDist(d)} from shop</div>`;
+        // ---- hour by hour: for each working hour, was the phone inside the work area?
+        const hourly = (() => {
+          const checks = (D.checks || []).filter(c => !ui.atWho || c.staffId === ui.atWho);
+          const groups = {}; rows.forEach(r => { const k = r.staffId + '|' + r.date; (groups[k] = groups[k] || { id: r.staffId, name: r.staffName, date: r.date, rows: [] }).rows.push(r); });
+          const list = Object.values(groups).sort((a, b) => b.date.localeCompare(a.date) || String(a.name).localeCompare(String(b.name)));
+          if (!list.length || !(D.geo && (D.geo.lat || D.geo.lng) || checks.length)) return '';
+          const hr = s => Number(String(s || '').slice(11, 13));
+          const nowH = new Date().getHours();
+          const line = gp => {
+            const sess = gp.rows.filter(r => r.inAt).map(r => ({ a: hr(r.inAt), b: r.outAt ? hr(r.outAt) : (gp.date === fdToday() ? nowH : hr(r.inAt)), r }));
+            if (!sess.length) return '';
+            const h0 = Math.min(...sess.map(x => x.a)), h1 = Math.max(...sess.map(x => x.b));
+            const ev = checks.filter(c => c.staffId === gp.id && c.date === gp.date).map(c => ({ h: c.hour, at: c.at, dist: c.dist, ok: c.inArea, kind: c.kind === 'tap' ? "I'm here" : 'auto check' }));
+            gp.rows.forEach(r => { if (r.inAt && r.inDist !== '') ev.push({ h: hr(r.inAt), at: r.inAt, dist: r.inDist, ok: r.inDist <= R0 ? 'yes' : 'no', kind: 'Punch In' }); if (r.outAt && r.outDist !== '') ev.push({ h: hr(r.outAt), at: r.outAt, dist: r.outDist, ok: r.outDist <= R0 ? 'yes' : 'no', kind: 'Punch Out' }); });
+            const cells = [];
+            for (let h = h0; h <= h1; h++) {
+              const onDutyH = sess.some(x => h >= x.a && h <= x.b), e = ev.filter(x => x.h === h);
+              const tip = e.map(x => `${clk(x.at)} ${x.kind}: ${x.ok === 'no location' ? 'no location' : mDist(x.dist)}`).join('\n');
+              const lab = `${h % 12 || 12}${h >= 12 ? 'pm' : 'am'}`;
+              let cls, mark;
+              if (!onDutyH) { cls = 'bg-slate-50 text-slate-300 border-slate-100'; mark = 'off'; }
+              else if (e.some(x => x.ok === 'no')) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; mark = '✕ ' + mDist(Math.max(...e.filter(x => x.ok === 'no').map(x => Number(x.dist) || 0))); }
+              else if (e.some(x => x.ok === 'yes')) { cls = 'bg-emerald-50 text-emerald-800 border-emerald-200'; mark = '✓ ' + mDist(Math.max(...e.filter(x => x.ok === 'yes').map(x => Number(x.dist) || 0))); }
+              else if (e.length) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; mark = '? no GPS'; }
+              else { cls = 'bg-slate-100 text-slate-500 border-slate-200'; mark = '– no check'; }
+              cells.push(`<div title="${esc(tip)}" class="shrink-0 w-[74px] rounded-lg border px-1.5 py-1 text-center ${cls}"><div class="text-[11px] font-bold">${lab}</div><div class="text-[11px] whitespace-nowrap">${esc(mark)}</div></div>`);
+            }
+            return `<div class="py-2 border-t"><div class="text-sm font-semibold text-slate-800 mb-1">${esc(gp.name)} · ${esc(gp.date)}</div><div class="flex gap-1.5 overflow-x-auto pb-1">${cells.join('')}</div></div>`;
+          };
+          return `<div class="${box}"><div class="font-bold text-slate-900">📍 Hour by hour — was the staff member at the shop?</div>
+            <div class="text-xs text-slate-500 mb-2">From Punch In / Out and the hourly location check. <span class="text-emerald-700 font-bold">✓ inside</span> · <span class="text-rose-700 font-bold">✕ outside</span> · <b>– no check</b> (app was closed that hour) · <span class="text-amber-700 font-bold">? no GPS</span>. The number is the distance from the shop. Tap or hover a box for the times.</div>
+            ${list.map(line).join('')}</div>`;
+        })();
         const pin = (lat, lng, l) => lat && lng ? `<a class="text-violet-700 underline" target="_blank" href="https://maps.google.com/?q=${esc(lat)},${esc(lng)}">📍${l}</a>` : '';
         out.innerHTML = `
           ${onNow.length ? `<div class="${box} text-sm"><div class="font-bold text-slate-900 mb-1">🟢 On duty now</div>${onNow.map(r => `<div>${esc(r.staffName)} — since ${clk(r.inAt)}</div>`).join('')}</div>` : ''}
@@ -4217,6 +4290,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             <label class="font-semibold">Out<input name="out" type="time" required value="19:00" class="${inp} mt-1" /></label>
             <label class="font-semibold">Note<input name="note" class="${inp} mt-1" /></label>
             <button class="${btnP}">Add</button></form>
+          ${hourly}
           <div class="${box} overflow-x-auto"><div class="font-bold text-slate-900 mb-2">Daily register</div>
             ${rows.length ? `<table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Date</th><th class="p-2">Staff</th><th class="p-2">In</th><th class="p-2">Out</th><th class="p-2">Hours</th><th class="p-2 text-right">Pay</th><th class="p-2">Status</th><th class="p-2"></th></tr></thead><tbody>
             ${rows.map(r => ui.atEdit === r.id ? `<tr class="border-t bg-violet-50" data-at-row="${esc(r.id)}"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2">${esc(r.staffName)}</td>
@@ -4224,7 +4298,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
                 <td class="p-2" colspan="3"><input data-e="note" value="${esc(r.note || '')}" placeholder="Note" class="w-full border border-slate-300 rounded-lg px-2 py-1" /></td>
                 <td class="p-2 whitespace-nowrap"><button class="${btnP} !py-1" data-at-ok="${esc(r.id)}">Save</button> <button class="${btnO} !py-1" data-at-cancel>✕</button></td></tr>`
               : `<tr class="border-t align-top"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2 font-semibold">${esc(r.staffName)}</td>
-                <td class="p-2 whitespace-nowrap">${clk(r.inAt)} ${pin(r.inLat, r.inLng, '')}</td><td class="p-2 whitespace-nowrap">${r.outAt ? clk(r.outAt) : '—'} ${pin(r.outLat, r.outLng, '')}</td>
+                <td class="p-2 whitespace-nowrap">${clk(r.inAt)} ${pin(r.inLat, r.inLng, '')}${distTag(r.inDist)}</td><td class="p-2 whitespace-nowrap">${r.outAt ? clk(r.outAt) : '—'} ${pin(r.outLat, r.outLng, '')}${distTag(r.outDist)}</td>
                 <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '…' : hm(r.minutes)}</td><td class="p-2 text-right font-bold">${r.status === 'in' ? '—' : money(r.pay)}</td>
                 <td class="p-2">${badge(r)}${r.note ? `<div class="text-xs text-slate-500">${esc(r.note)}</div>` : ''}</td>
                 <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '' : `<button class="${btnO} !py-1" data-at-edit="${esc(r.id)}">✏️ Fix time</button> `}<button class="${btnO} !py-1 text-rose-700" data-at-del="${esc(r.id)}">Delete</button></td></tr>`).join('')}
@@ -4250,8 +4324,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         try {
           D = await attApi('attList', { from: ui.atFrom, to: ui.atTo });
           if (!(ui.fdStaff || []).length && f.apiUrl) { try { ui.fdStaff = (await fieldApi('staffList')).staff || []; } catch {} }
-          drawSalary(); drawRows();
-        } catch (e) { notReady(e.message || String(e)); }
+          drawGeo(); drawSalary(); drawRows();
+        } catch (e) { geoEl.innerHTML = ''; notReady(e.message || String(e)); }
       };
       body.querySelector('#atGo').addEventListener('click', () => { ui.atFrom = body.querySelector('#atFrom').value || ui.atFrom; ui.atTo = body.querySelector('#atTo').value || ui.atFrom; load(); });
       body.querySelector('#atThis').addEventListener('click', () => { [ui.atFrom, ui.atTo] = monthRange(0); body.querySelector('#atFrom').value = ui.atFrom; body.querySelector('#atTo').value = ui.atTo; load(); });

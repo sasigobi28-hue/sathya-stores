@@ -172,6 +172,21 @@
   .mrow .v { font-weight: 800; font-size: 17px; color: var(--s8); }
   .now { white-space: nowrap; display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--s8); background: #fdf3d0; border: 1px solid var(--gold); border-radius: 999px; padding: 1px 8px; }
   .miss { color: #b4233f; font-size: 12px; font-weight: 700; }
+  .geo { text-align: center; padding: 6px 4px 4px; }
+  .geo .gi { width: 76px; height: 76px; border-radius: 50%; margin: 4px auto 12px; display: flex; align-items: center; justify-content: center; background: #fdecef; color: #b4233f; box-shadow: 0 0 0 8px #fdecef80; }
+  .geo .gi svg { width: 38px; height: 38px; }
+  .geo .gt { font-size: 19px; font-weight: 800; color: var(--s8); }
+  .geo .gta { font-size: 15px; font-weight: 700; color: var(--s6); margin-top: 2px; }
+  .geo .gd { margin: 14px 0 4px; background: var(--sl); border: 1px solid var(--sb); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: #2a2438; }
+  .geo .gd b { color: var(--s8); }
+  .geo .btn { margin-top: 10px; }
+  .duty2 { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; opacity: .95; padding: 0 2px; }
+  .duty2 svg { width: 14px; height: 14px; color: var(--gold); flex: none; }
+  .here { display: inline-flex; align-items: center; gap: 4px; border: 1px solid #f5c54299; color: #fff; border-radius: 999px; padding: 4px 10px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+  .here.due { background: var(--gold); color: var(--s8); border-color: var(--gold); animation: pulse2 1.6s infinite; }
+  @keyframes pulse2 { 0% { box-shadow: 0 0 0 0 #f5c54299; } 100% { box-shadow: 0 0 0 10px #f5c54200; } }
+  .garea { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--s7); background: var(--sl); border: 1px solid var(--sb); border-radius: 999px; padding: 5px 12px; }
+  .garea svg { width: 15px; height: 15px; color: var(--s6); }
   @media (max-width: 420px) { .tabs.t4 .tab svg { display: none; } .tabs.t4 .tab { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } }
 </style>
 </head>
@@ -505,35 +520,81 @@
     }
     if (!$('#hdr')) return;
     if (attKey() !== k0) render(); else { renderHdr(); if (S.tab === 'punch' || S.tab === 'pay') renderBody(); }
+    maybeCheck();
   }
-  function attGps() {
+  // phone location for punch; when the work area is on it is required (longer wait, clear error)
+  function attGps(need) {
     return new Promise(res => {
-      if (!navigator.geolocation) return res({});
+      if (!navigator.geolocation) return res(need ? { err: 'nogps' } : {});
       let done = false; const fin = v => { if (!done) { done = true; res(v); } };
-      setTimeout(() => fin({}), 8000);
-      navigator.geolocation.getCurrentPosition(p => fin({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }), () => fin({}), { enableHighAccuracy: true, timeout: 7500, maximumAge: 60000 });
+      setTimeout(() => fin(need ? { err: 'timeout' } : {}), need ? 20000 : 8000);
+      navigator.geolocation.getCurrentPosition(p => fin({ lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy || 0) }),
+        e => fin(need ? { err: e && e.code === 1 ? 'denied' : 'unavailable' } : {}), { enableHighAccuracy: true, timeout: need ? 18000 : 7500, maximumAge: need ? 15000 : 60000 });
     });
   }
-  async function punch(kind, btn) {
+  const geoOf = () => (S.att && S.att.geo && S.att.geo.on && S.att.geo.lat) ? S.att.geo : null;
+  const distM = (a, b, c, d) => { const R = 6371000, r = Math.PI / 180, x = (c - a) * r, y = (d - b) * r; const h = Math.sin(x / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(y / 2) ** 2; return Math.round(2 * R * Math.asin(Math.min(1, Math.sqrt(h)))); };
+  const fmtM = m => m >= 1000 ? `${(m / 1000).toFixed(m >= 10000 ? 0 : 1)} km` : `${m} m`;
+  function geoSheet(kind, info, punchKind) {
+    const sh = $('#sheet'); if (!sh) { toast(kind === 'out' ? L('You are not in the work area', 'நீங்கள் வேலை இடத்தில் இல்லை') : L('Turn on Location', 'Location-ஐ on பண்ணுங்க'), 1); return; }
+    const body = kind === 'out'
+      ? `<div class="gt">You are not in the work area</div><div class="gta">நீங்கள் வேலை இடத்தில் இல்லை</div>
+         <div class="gd">${info.d != null ? `${L('You are', 'நீங்கள் கடையிலிருந்து')} <b>${fmtM(info.d)}</b> ${L('away from the shop.', 'தூரத்தில் இருக்கீங்க.')}<br>` : ''}${L('Punch In / Punch Out works only within', 'Punch In / Punch Out கடையிலிருந்து')} <b>${fmtM(info.r)}</b>${L(' of the shop.', ' உள்ளே மட்டும் வேலை செய்யும்.')}</div>
+         <div class="muted">${L('Go to the shop and try again.', 'கடைக்கு போய் மீண்டும் முயற்சி பண்ணுங்க.')}</div>`
+      : `<div class="gt">Turn on Location</div><div class="gta">Location-ஐ on பண்ணுங்க</div>
+         <div class="gd">${info.err === 'denied' ? L('Location is blocked for this app. Allow Location for this site in the browser settings, then try again.', 'இந்த app-க்கு Location அனுமதி இல்லை. Browser settings-ல இந்த site-க்கு Location Allow பண்ணிட்டு மீண்டும் முயற்சி பண்ணுங்க.') : L('Could not find your location. Switch on GPS / Location on the phone, then try again.', 'உங்க இடம் கிடைக்கவில்லை. Phone-ல GPS / Location on பண்ணிட்டு மீண்டும் முயற்சி பண்ணுங்க.')}</div>
+         <div class="muted">${L('Punch In / Punch Out needs your location.', 'Punch In / Punch Out செய்ய உங்க location வேண்டும்.')}</div>`;
+    sh.innerHTML = `<div class="sheet" id="geoBg"><div><div class="geo"><div class="gi">${I.pin}</div>${body}
+      <button class="btn b-p b-w" id="geoTry">${I.refresh} ${L('Try again', 'மீண்டும் முயற்சி')}</button><button class="btn b-o b-w" id="geoX">${L('Close', 'மூடு')}</button></div></div></div>`;
+    const close = () => { sh.innerHTML = ''; };
+    $('#geoX').onclick = close; $('#geoBg').onclick = e => { if (e.target.id === 'geoBg') close(); };
+    $('#geoTry').onclick = () => { close(); const b = $(`[data-punch="${punchKind}"]`); punch(punchKind, b, true); };
+  }
+  async function punch(kind, btn, again) {
     if (!navigator.onLine) { toast(L('Internet is needed to punch in or out', 'Punch செய்ய இணையம் வேண்டும்'), 1); return; }
-    if (kind === 'out' && !confirm(L(`Punch out now (${nowClock()})?`, `இப்போ Punch Out பண்ணவா (${nowClock()})?`))) return;
+    if (kind === 'out' && !again && !confirm(L(`Punch out now (${nowClock()})?`, `இப்போ Punch Out பண்ணவா (${nowClock()})?`))) return;
     const btns = $$('[data-punch]'); btns.forEach(b => b.disabled = true);
     const old = btn ? btn.innerHTML : ''; if (btn) btn.innerHTML = `<span class="spin"${kind === 'out' ? ' style="border-color:#b4233f44;border-top-color:#b4233f"' : ''}></span>`;
+    const restore = () => { btns.forEach(b => b.disabled = false); if (btn) btn.innerHTML = old; };
     try {
-      const g = await attGps();
+      const geo = geoOf(), g = await attGps(!!geo);
+      if (geo) {
+        if (g.err) { restore(); geoSheet('noloc', g, kind); return; }
+        const d = distM(geo.lat, geo.lng, Number(g.lat), Number(g.lng));
+        if (d > geo.radius) { restore(); geoSheet('out', { d, r: geo.radius }, kind); return; }
+      }
       const j = await attApi(kind === 'in' ? 'attIn' : 'attOut', g); setAtt(j.att || {});
       if (kind === 'in') { S.tab = 'order'; S.done = null; toast(L('Punched in at ', 'Punch In: ') + clock(S.att.open && S.att.open.inAt) + ' ✓'); }
       else { S.tab = 'punch'; toast(L('Punched out ✓ Worked today: ', 'Punch Out ✓ இன்று வேலை: ') + hm(S.att.todayMinutes)); }
       render(); window.scrollTo(0, 0);
     } catch (e) {
       if (e.silent) return;
+      const m = String(e.message || '').split('|');
+      if (m[0] === 'OUT_OF_AREA' || m[0] === 'NO_LOCATION') { restore(); geoSheet(m[0] === 'OUT_OF_AREA' ? 'out' : 'noloc', m[0] === 'OUT_OF_AREA' ? { d: Number(m[1]), r: Number(m[2]) } : { err: 'unavailable' }, kind); loadAtt(); return; }
       toast(e.message === 'NOT_PUNCHED_IN' ? L('You are not punched in', 'நீங்கள் Punch In செய்யவில்லை') : (navigator.onLine ? e.message : L('No internet — try again', 'இணையம் இல்லை — மீண்டும் முயற்சி')), 1);
-      btns.forEach(b => b.disabled = false); if (btn) btn.innerHTML = old;
+      restore();
       loadAtt();
     }
   }
   const dutyText = () => `${L('On duty since', 'வேலை தொடக்கம்')} <b>${clock(S.att.open.inAt)}</b> · ${L('Today', 'இன்று')} <b>${hm(todayMin())}</b>`;
-  const dutyStrip = () => onDuty() ? `<div class="duty"><span class="dot"></span><span id="dutyTxt">${dutyText()}</span><span class="sp"></span><button class="pout" data-punch="out">${I.logout}Punch Out</button></div>` : '';
+  const checkDue = () => { if (!onDuty() || !geoOf()) return false; const last = Math.max(tParse(S.att.lastCheck) || 0, tParse(S.att.open.inAt) || 0); return Date.now() - last >= 55 * 60000; };
+  const checkLine = () => `${I.pin}<span>${S.att.lastCheck ? `${L('Last location check', 'கடைசி location check')} <b>${clock(S.att.lastCheck)}</b>` : L('Location is checked every hour', 'ஒவ்வொரு மணி நேரமும் location check ஆகும்')}</span><span class="sp"></span><button class="here${checkDue() ? ' due' : ''}" data-here>${L("I'm here", 'நான் இங்கே')}</button>`;
+  const dutyStrip = () => onDuty() ? `<div class="duty"><span class="dot"></span><span id="dutyTxt">${dutyText()}</span><span class="sp"></span><button class="pout" data-punch="out">${I.logout}Punch Out</button></div>${geoOf() ? `<div class="duty2" id="duty2">${checkLine()}</div>` : ''}` : '';
+  // hourly "I'm here": saved by itself about once an hour while the app is open (and when they tap the button)
+  async function hereCheck(kind) {
+    if (S.checking || !onDuty() || !geoOf() || !navigator.onLine) { if (kind === 'tap' && !navigator.onLine) toast(L('No internet — try again', 'இணையம் இல்லை — மீண்டும் முயற்சி'), 1); return; }
+    S.checking = true; const b = $('[data-here]'); if (b) { b.disabled = true; b.innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px"></span>'; }
+    try {
+      const g = await attGps(true);
+      const j = await attApi('attHere', { kind, lat: g.lat, lng: g.lng, acc: g.acc }); setAtt(j.att || {});
+      const c = j.check || {};
+      if (c.inArea === 'no') toast(L(`You are outside the work area (${fmtM(c.dist)} away) — saved for this hour`, `நீங்கள் வேலை இடத்துக்கு வெளியே இருக்கீங்க (${fmtM(c.dist)}) — இந்த மணி நேரத்துக்கு பதிவு ஆனது`), 1);
+      else if (c.inArea === 'no location') toast(L('Location is off — turn on Location and tap "I\'m here"', 'Location off — Location on பண்ணிட்டு "நான் இங்கே" தட்டுங்க'), 1);
+      else if (kind === 'tap') toast(L('Saved ✓ You are in the work area', 'பதிவு ஆனது ✓ நீங்கள் வேலை இடத்தில் இருக்கீங்க'));
+    } catch (e) { if (!e.silent && kind === 'tap') toast(e.message === 'NOT_PUNCHED_IN' ? L('You are not punched in', 'நீங்கள் Punch In செய்யவில்லை') : e.message, 1); }
+    S.checking = false; const d = $('#duty2'); if (d) { d.innerHTML = checkLine(); bindAtt(d); }
+  }
+  const maybeCheck = () => { if (checkDue() && !document.hidden) hereCheck('auto'); };
   const sessLine = x => `${clock(x.inAt)} – ${x.outAt ? clock(x.outAt) : x.status === 'in' ? L('now', 'இப்போ') : `<span class="miss">${L('no punch-out', 'Punch Out இல்லை')}</span>`}`;
   const missNote = () => `<div class="miss">${L('Punch-out missed — ask admin to fix', 'Punch Out செய்யவில்லை — admin-இடம் சொல்லுங்கள்')}</div>`;
   function yCard(a, link) {
@@ -551,6 +612,7 @@
         <div class="pc-clock" id="pcClock">${nowClock()}</div><div class="muted">${fmtDate(todayStr())}</div>
         <button class="pbtn" data-punch="in">${I.clock}<span>${today.length ? L('Punch In again', 'மீண்டும் Punch In') : 'Punch In'}</span></button>
         <div class="muted" style="margin-top:16px">${today.length ? L('You have punched out. Punch in again to start work.', 'நீங்கள் Punch Out செய்துவிட்டீர்கள். மீண்டும் வேலை தொடங்க Punch In பண்ணுங்க.') : L('Punch in to start your work. Your working hours are saved automatically.', 'வேலை தொடங்க Punch In பண்ணுங்க. உங்க வேலை நேரம் தானாக சேமிக்கப்படும்.')}</div>
+        ${geoOf() ? `<div class="garea">${I.pin} ${L('Punch works only at the shop', 'கடையில் மட்டும் Punch வேலை செய்யும்')} · ${fmtM(geoOf().radius)}</div>` : ''}
         ${navigator.onLine ? '' : `<div class="note" style="margin:12px 0 0">${L('Internet is needed to punch in', 'Punch In செய்ய இணையம் வேண்டும்')}</div>`}
       </div>
       ${today.length ? `<div class="card"><div class="h">${I.clock} ${L('Today', 'இன்று')}</div>${today.map(x => `<div class="li"><span class="n">${sessLine(x)}</span><b>${hm(x.minutes)}</b></div>`).join('')}<div class="tot" style="font-size:16px"><span>${L('Worked today', 'இன்று வேலை')}</span><span>${hm(a.todayMinutes)}</span></div></div>` : ''}
@@ -588,11 +650,12 @@
   }
   function bindAtt(root) {
     $$('[data-punch]', root).forEach(b => b.onclick = () => punch(b.dataset.punch, b));
+    $$('[data-here]', root).forEach(b => b.onclick = () => hereCheck('tap'));
     $$('[data-gopay]', root).forEach(b => b.onclick = () => { S.tab = 'pay'; renderHdr(); renderBody(); window.scrollTo(0, 0); loadAtt(); });
     const r = $('#attRf', root); if (r) r.onclick = () => loadAtt(true);
     $$('[data-ptab]', root).forEach(b => b.onclick = () => { S.payTab = b.dataset.ptab; renderBody(); window.scrollTo(0, 0); });
   }
-  setInterval(() => { const d = $('#dutyTxt'); if (d && onDuty()) d.innerHTML = dutyText(); const c = $('#pcClock'); if (c) c.textContent = nowClock(); }, 30000);
+  setInterval(() => { const d = $('#dutyTxt'); if (d && onDuty()) d.innerHTML = dutyText(); const c = $('#pcClock'); if (c) c.textContent = nowClock(); const h = $('[data-here]'); if (h && !S.checking) h.classList.toggle('due', checkDue()); maybeCheck(); }, 30000);
 
   // ---------------------------------------------------------------- views
   const lgBtn = () => `<button class="pill" data-lang>${lang === 'ta' ? 'EN' : 'தமிழ்'}</button>`;

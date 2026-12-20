@@ -491,7 +491,40 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     .emj-pop .g button{height:36px;border-radius:9px;font-size:21px;display:flex;align-items:center;justify-content:center}
     .emj-pop .g button:hover{background:#f3e8ff}
     .wt-select { appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; padding-right: 26px; }
-  </style>
+  
+  /* App Creator page (Sathya Stores app only) */
+  .ac-hdr{overflow:hidden}
+  .ac-hdr #sfAboutClose{border-radius:12px;background:rgba(255,255,255,.16)}
+  .ac-hdr > div.text-lg{font-size:22px}
+  .ac-hwave{position:absolute;right:0;top:0;height:100%;width:55%;pointer-events:none}
+  .ac-page{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+  .ac-card{background:#fff;border-radius:22px;box-shadow:0 6px 20px rgba(58,2,98,.10),0 1px 3px rgba(58,2,98,.06);overflow:hidden}
+  .ac-head{position:relative;display:flex;align-items:center;gap:14px;padding:16px 16px;background:linear-gradient(115deg,#2c0150 0%,#3a0262 40%,#5a0a8e 100%);overflow:hidden}
+  .ac-wave{position:absolute;right:0;top:0;width:62%;height:100%;pointer-events:none}
+  .ac-av{position:relative;width:58px;height:58px;border-radius:14px;background:rgba(255,255,255,.10);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:#f5c542;flex-shrink:0}
+  .ac-av svg{width:34px;height:34px}
+  .ac-div{position:relative;width:1.5px;height:44px;background:rgba(255,255,255,.45);flex-shrink:0}
+  .ac-nm{position:relative;min-width:0}
+  .ac-name{font-size:25px;font-weight:800;color:#fff;line-height:1.15;letter-spacing:.2px}
+  .ac-badge{display:inline-block;margin-top:6px;padding:4px 16px;border-radius:999px;background:#fff;color:#4f0377;font-size:12px;font-weight:800;letter-spacing:.3px;white-space:nowrap}
+  .ac-lines{padding:8px 14px 12px}
+  .ac-ln{display:flex;align-items:center;gap:14px}
+  .ac-ti{width:42px;height:42px;border-radius:11px;background:#f3ecfb;box-shadow:0 1px 2px rgba(58,2,98,.08);display:flex;align-items:center;justify-content:center;color:#3a0262;flex-shrink:0;margin:5px 0}
+  .ac-ti svg{width:23px;height:23px}
+  .ac-tx{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;padding:9px 0;font-size:14.5px;line-height:1.4;color:#1f1530;border-bottom:1px solid #e9e1f1}
+  .ac-ln:last-child .ac-tx{border-bottom:0}
+  .ac-contact{padding:16px 10px 14px}
+  .ac-ch{display:flex;align-items:center;gap:10px;padding:0 4px}
+  .ac-ch span{font-size:14px;font-weight:800;color:#3a0262;letter-spacing:.2px;white-space:nowrap}
+  .ac-ch i{flex:1;height:1.5px;background:linear-gradient(90deg,#6b0aa3,rgba(107,10,163,.15))}
+  .ac-tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) minmax(0,1.2fr);gap:8px;margin-top:12px}
+  .ac-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 3px;border-radius:14px;background:#fff;box-shadow:0 3px 10px rgba(58,2,98,.10);color:#4f0377;text-decoration:none;text-align:center;min-width:0}
+  .ac-tile svg{width:24px;height:24px}
+  .ac-tile b{font-size:13px;font-weight:800;color:#1f1530;line-height:1.25;word-break:break-word}
+  .ac-tile b.ac-em{font-size:clamp(9px,2.7vw,10.5px);overflow-wrap:anywhere;max-width:100%}
+  .ac-tile b.ac-ph{white-space:nowrap;font-size:clamp(11px,3.4vw,13.5px)}
+  .ac-ig{color:#d6249f}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -4016,6 +4049,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <button type="button" class="${btnO} mt-3" id="atScript">📋 Copy Attendance script</button>
           <form id="atUrlF" class="mt-3 flex flex-wrap gap-2 items-end"><label class="flex-1 min-w-[260px] font-semibold">Attendance Web app URL<input name="u" value="${esc(f.attUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec" class="${inp} mt-1" /></label><button class="${btnP}">Save & test</button><span id="atTest" class="text-sm"></span></form>
           <div class="text-xs text-slate-500 mt-2">The admin key is the same Sathya Field admin key saved on this computer.</div></details>
+        <div id="atGeo" class="${box} text-sm"></div>
         <div id="atSal" class="${box}"><div class="text-sm text-slate-500">Loading…</div></div>
         <div class="${box} flex flex-wrap items-end gap-2 text-sm">
           <label class="font-semibold">From<input id="atFrom" type="date" value="${ui.atFrom}" class="${inp} mt-1" /></label>
@@ -4023,7 +4057,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <label class="font-semibold">Staff<select id="atWho" class="${inp} mt-1"><option value="">All staff</option></select></label>
           <button class="${btnP}" id="atGo">Show</button><button class="${btnO}" id="atThis">This month</button><button class="${btnO}" id="atLast">Last month</button><button class="${btnO}" id="atYear">This year</button><button class="${btnO}" id="atCsv">⬇️ CSV</button></div>
         <div id="atOut"><div class="text-sm text-slate-500">Loading…</div></div>`;
-      const salEl = body.querySelector('#atSal'), out = body.querySelector('#atOut'), who = body.querySelector('#atWho');
+      const geoEl = body.querySelector('#atGeo'), salEl = body.querySelector('#atSal'), out = body.querySelector('#atOut'), who = body.querySelector('#atWho');
       let D = { rows: [], salary: [], staff: [] };
       const staffList = () => { const m = {}; (ui.fdStaff || []).forEach(s => m[s.id] = s); (D.staff || []).forEach(s => { if (!m[s.id]) m[s.id] = s; }); (D.salary || []).forEach(s => { if (!m[s.staffId]) m[s.staffId] = { id: s.staffId, name: s.name, active: true }; }); return Object.values(m).sort((a, b) => String(a.name).localeCompare(String(b.name))); };
       const salOf = id => (D.salary || []).find(s => s.staffId === id);
@@ -4044,6 +4078,43 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         try { await attApi('attCheck'); t.textContent = '✓ Connected'; t.className = 'text-sm font-bold text-emerald-700'; showToast('Connected — now publish live.json in Update Manager'); load(); }
         catch (er) { t.textContent = '✕ ' + er.message; t.className = 'text-sm font-bold text-rose-700'; }
       });
+      const mDist = d => d === '' || d === undefined || d === null ? '' : (Number(d) >= 1000 ? (Number(d) / 1000).toFixed(1) + ' km' : Math.round(Number(d)) + ' m');
+      // ---- work area: Punch In / Out only within this distance of the shop (checked on Google's side too)
+      const drawGeo = () => {
+        const g = D.geo || { on: false, lat: 0, lng: 0, radius: 50 };
+        const has = g.lat || g.lng;
+        geoEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">📍 Work area — Punch In / Out only at the shop</div>
+          <div class="text-xs text-slate-500 mb-3">Stand inside the shop and press <b>Use my current location</b>, or type the shop's latitude and longitude. Staff can punch only when their phone is within this distance. Phone GPS inside a building can be off by 10–20 m, so 50 m is a good start. If a staff member lives right next to the shop, keep the distance small and look at the metres shown on each punch and hourly check below.</div>
+          <div class="grid sm:grid-cols-4 gap-2 items-end">
+            <label class="font-semibold">Latitude<input id="gLat" inputmode="decimal" value="${has ? esc(g.lat) : ''}" placeholder="11.341000" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Longitude<input id="gLng" inputmode="decimal" value="${has ? esc(g.lng) : ''}" placeholder="77.717000" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Distance (metres)<input id="gRad" type="number" min="10" max="5000" step="5" value="${esc(g.radius || 50)}" class="${inp} mt-1" /></label>
+            <label class="flex items-center gap-2 font-semibold pb-2"><input id="gOn" type="checkbox" ${g.on ? 'checked' : ''} class="w-5 h-5 accent-violet-700" /> Turn on work area</label>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center mt-3">
+            <button type="button" class="${btnO}" id="gHere">📍 Use my current location</button>
+            <a class="${btnO} ${has ? '' : 'hidden'}" id="gMap" target="_blank" href="https://maps.google.com/?q=${esc(g.lat)},${esc(g.lng)}">🗺 Check on map</a>
+            <button type="button" class="${btnP}" id="gSave">Save work area</button>
+            <span id="gMsg" class="text-sm ${g.on ? 'font-bold text-emerald-700' : 'text-slate-500'}">${g.on ? `On — punch only within ${esc(g.radius)} m` : 'Off — staff can punch from anywhere'}</span></div>`;
+        const msg = (t, cls) => { const m = geoEl.querySelector('#gMsg'); m.textContent = t; m.className = 'text-sm ' + cls; };
+        geoEl.querySelector('#gHere').addEventListener('click', () => {
+          if (!navigator.geolocation) { msg('This computer has no location', 'text-rose-700 font-bold'); return; }
+          msg('Finding location…', 'text-slate-500');
+          navigator.geolocation.getCurrentPosition(p => {
+            geoEl.querySelector('#gLat').value = p.coords.latitude.toFixed(6); geoEl.querySelector('#gLng').value = p.coords.longitude.toFixed(6);
+            const a = geoEl.querySelector('#gMap'); a.href = `https://maps.google.com/?q=${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`; a.classList.remove('hidden');
+            msg(`Got it (accurate to about ${Math.round(p.coords.accuracy)} m). Press Save work area.`, 'text-emerald-700 font-bold');
+          }, e => msg(e.code === 1 ? 'Location is blocked — allow Location for this site' : 'Could not get the location — try again', 'text-rose-700 font-bold'), { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+        });
+        geoEl.querySelector('#gSave').addEventListener('click', async e => {
+          const b = e.currentTarget, v = id => geoEl.querySelector(id).value.trim();
+          b.disabled = true;
+          try {
+            const r = await attApi('attGeoSave', { on: geoEl.querySelector('#gOn').checked, lat: v('#gLat'), lng: v('#gLng'), radius: Number(v('#gRad')) || 50 });
+            D.geo = r.geo; drawGeo(); showToast(r.geo.on ? `Work area saved — staff can punch only within ${r.geo.radius} m` : 'Saved — work area is off');
+          } catch (er) { if (/Unknown action/i.test(er.message)) showToast('Paste the new Attendance script and deploy a New version first', 'error'); else fail(er); b.disabled = false; }
+        });
+      };
       const drawSalary = () => {
         const list = staffList();
         salEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">💰 Salary for each staff</div>
@@ -4086,6 +4157,41 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         const sums = Object.values(per).sort((a, b) => String(a.name).localeCompare(String(b.name)));
         const totalPay = sums.reduce((t, p) => t + p.pay, 0);
         const badge = r => r.status === 'in' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">On duty</span>' : r.status === 'missed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">Punch-out missed</span>' : r.status === 'fixed' ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Changed by admin</span>' : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Done</span>';
+        const R0 = (D.geo && D.geo.radius) || 50;
+        const distTag = d => d === '' || d === undefined || d === null ? '' : `<div class="text-xs font-semibold ${Number(d) <= R0 ? 'text-emerald-700' : 'text-rose-700'}">${mDist(d)} from shop</div>`;
+        // ---- hour by hour: for each working hour, was the phone inside the work area?
+        const hourly = (() => {
+          const checks = (D.checks || []).filter(c => !ui.atWho || c.staffId === ui.atWho);
+          const groups = {}; rows.forEach(r => { const k = r.staffId + '|' + r.date; (groups[k] = groups[k] || { id: r.staffId, name: r.staffName, date: r.date, rows: [] }).rows.push(r); });
+          const list = Object.values(groups).sort((a, b) => b.date.localeCompare(a.date) || String(a.name).localeCompare(String(b.name)));
+          if (!list.length || !(D.geo && (D.geo.lat || D.geo.lng) || checks.length)) return '';
+          const hr = s => Number(String(s || '').slice(11, 13));
+          const nowH = new Date().getHours();
+          const line = gp => {
+            const sess = gp.rows.filter(r => r.inAt).map(r => ({ a: hr(r.inAt), b: r.outAt ? hr(r.outAt) : (gp.date === fdToday() ? nowH : hr(r.inAt)), r }));
+            if (!sess.length) return '';
+            const h0 = Math.min(...sess.map(x => x.a)), h1 = Math.max(...sess.map(x => x.b));
+            const ev = checks.filter(c => c.staffId === gp.id && c.date === gp.date).map(c => ({ h: c.hour, at: c.at, dist: c.dist, ok: c.inArea, kind: c.kind === 'tap' ? "I'm here" : 'auto check' }));
+            gp.rows.forEach(r => { if (r.inAt && r.inDist !== '') ev.push({ h: hr(r.inAt), at: r.inAt, dist: r.inDist, ok: r.inDist <= R0 ? 'yes' : 'no', kind: 'Punch In' }); if (r.outAt && r.outDist !== '') ev.push({ h: hr(r.outAt), at: r.outAt, dist: r.outDist, ok: r.outDist <= R0 ? 'yes' : 'no', kind: 'Punch Out' }); });
+            const cells = [];
+            for (let h = h0; h <= h1; h++) {
+              const onDutyH = sess.some(x => h >= x.a && h <= x.b), e = ev.filter(x => x.h === h);
+              const tip = e.map(x => `${clk(x.at)} ${x.kind}: ${x.ok === 'no location' ? 'no location' : mDist(x.dist)}`).join('\n');
+              const lab = `${h % 12 || 12}${h >= 12 ? 'pm' : 'am'}`;
+              let cls, mark;
+              if (!onDutyH) { cls = 'bg-slate-50 text-slate-300 border-slate-100'; mark = 'off'; }
+              else if (e.some(x => x.ok === 'no')) { cls = 'bg-rose-50 text-rose-700 border-rose-200'; mark = '✕ ' + mDist(Math.max(...e.filter(x => x.ok === 'no').map(x => Number(x.dist) || 0))); }
+              else if (e.some(x => x.ok === 'yes')) { cls = 'bg-emerald-50 text-emerald-800 border-emerald-200'; mark = '✓ ' + mDist(Math.max(...e.filter(x => x.ok === 'yes').map(x => Number(x.dist) || 0))); }
+              else if (e.length) { cls = 'bg-amber-50 text-amber-800 border-amber-200'; mark = '? no GPS'; }
+              else { cls = 'bg-slate-100 text-slate-500 border-slate-200'; mark = '– no check'; }
+              cells.push(`<div title="${esc(tip)}" class="shrink-0 w-[74px] rounded-lg border px-1.5 py-1 text-center ${cls}"><div class="text-[11px] font-bold">${lab}</div><div class="text-[11px] whitespace-nowrap">${esc(mark)}</div></div>`);
+            }
+            return `<div class="py-2 border-t"><div class="text-sm font-semibold text-slate-800 mb-1">${esc(gp.name)} · ${esc(gp.date)}</div><div class="flex gap-1.5 overflow-x-auto pb-1">${cells.join('')}</div></div>`;
+          };
+          return `<div class="${box}"><div class="font-bold text-slate-900">📍 Hour by hour — was the staff member at the shop?</div>
+            <div class="text-xs text-slate-500 mb-2">From Punch In / Out and the hourly location check. <span class="text-emerald-700 font-bold">✓ inside</span> · <span class="text-rose-700 font-bold">✕ outside</span> · <b>– no check</b> (app was closed that hour) · <span class="text-amber-700 font-bold">? no GPS</span>. The number is the distance from the shop. Tap or hover a box for the times.</div>
+            ${list.map(line).join('')}</div>`;
+        })();
         const pin = (lat, lng, l) => lat && lng ? `<a class="text-violet-700 underline" target="_blank" href="https://maps.google.com/?q=${esc(lat)},${esc(lng)}">📍${l}</a>` : '';
         out.innerHTML = `
           ${onNow.length ? `<div class="${box} text-sm"><div class="font-bold text-slate-900 mb-1">🟢 On duty now</div>${onNow.map(r => `<div>${esc(r.staffName)} — since ${clk(r.inAt)}</div>`).join('')}</div>` : ''}
@@ -4098,6 +4204,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             <label class="font-semibold">Out<input name="out" type="time" required value="19:00" class="${inp} mt-1" /></label>
             <label class="font-semibold">Note<input name="note" class="${inp} mt-1" /></label>
             <button class="${btnP}">Add</button></form>
+          ${hourly}
           <div class="${box} overflow-x-auto"><div class="font-bold text-slate-900 mb-2">Daily register</div>
             ${rows.length ? `<table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Date</th><th class="p-2">Staff</th><th class="p-2">In</th><th class="p-2">Out</th><th class="p-2">Hours</th><th class="p-2 text-right">Pay</th><th class="p-2">Status</th><th class="p-2"></th></tr></thead><tbody>
             ${rows.map(r => ui.atEdit === r.id ? `<tr class="border-t bg-violet-50" data-at-row="${esc(r.id)}"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2">${esc(r.staffName)}</td>
@@ -4105,7 +4212,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
                 <td class="p-2" colspan="3"><input data-e="note" value="${esc(r.note || '')}" placeholder="Note" class="w-full border border-slate-300 rounded-lg px-2 py-1" /></td>
                 <td class="p-2 whitespace-nowrap"><button class="${btnP} !py-1" data-at-ok="${esc(r.id)}">Save</button> <button class="${btnO} !py-1" data-at-cancel>✕</button></td></tr>`
               : `<tr class="border-t align-top"><td class="p-2 whitespace-nowrap">${esc(r.date)}</td><td class="p-2 font-semibold">${esc(r.staffName)}</td>
-                <td class="p-2 whitespace-nowrap">${clk(r.inAt)} ${pin(r.inLat, r.inLng, '')}</td><td class="p-2 whitespace-nowrap">${r.outAt ? clk(r.outAt) : '—'} ${pin(r.outLat, r.outLng, '')}</td>
+                <td class="p-2 whitespace-nowrap">${clk(r.inAt)} ${pin(r.inLat, r.inLng, '')}${distTag(r.inDist)}</td><td class="p-2 whitespace-nowrap">${r.outAt ? clk(r.outAt) : '—'} ${pin(r.outLat, r.outLng, '')}${distTag(r.outDist)}</td>
                 <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '…' : hm(r.minutes)}</td><td class="p-2 text-right font-bold">${r.status === 'in' ? '—' : money(r.pay)}</td>
                 <td class="p-2">${badge(r)}${r.note ? `<div class="text-xs text-slate-500">${esc(r.note)}</div>` : ''}</td>
                 <td class="p-2 whitespace-nowrap">${r.status === 'in' ? '' : `<button class="${btnO} !py-1" data-at-edit="${esc(r.id)}">✏️ Fix time</button> `}<button class="${btnO} !py-1 text-rose-700" data-at-del="${esc(r.id)}">Delete</button></td></tr>`).join('')}
@@ -4131,8 +4238,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         try {
           D = await attApi('attList', { from: ui.atFrom, to: ui.atTo });
           if (!(ui.fdStaff || []).length && f.apiUrl) { try { ui.fdStaff = (await fieldApi('staffList')).staff || []; } catch {} }
-          drawSalary(); drawRows();
-        } catch (e) { notReady(e.message || String(e)); }
+          drawGeo(); drawSalary(); drawRows();
+        } catch (e) { geoEl.innerHTML = ''; notReady(e.message || String(e)); }
       };
       body.querySelector('#atGo').addEventListener('click', () => { ui.atFrom = body.querySelector('#atFrom').value || ui.atFrom; ui.atTo = body.querySelector('#atTo').value || ui.atFrom; load(); });
       body.querySelector('#atThis').addEventListener('click', () => { [ui.atFrom, ui.atTo] = monthRange(0); body.querySelector('#atFrom').value = ui.atFrom; body.querySelector('#atTo').value = ui.atTo; load(); });
@@ -6183,8 +6290,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             <div class="rounded-2xl p-4 text-white mb-3" style="background:linear-gradient(135deg,#3a0262,#7b0fb0)"><div class="text-[17px] font-extrabold">${L('How can we help?', 'எப்படி உதவலாம்?')}</div><div class="text-[12.5px] opacity-90">${L('Tap a topic below, or chat with us on WhatsApp.', 'கீழே ஒரு தலைப்பைத் தொடுங்கள், அல்லது WhatsApp-ல் பேசுங்கள்.')}</div></div>
             ${secRows([['how', '🛒', L('How to order', 'எப்படி ஆர்டர் செய்வது'), L('Step by step, in 1 minute', 'படிப்படியாக')], ['delivery', '🚚', L('Delivery & charges', 'டெலிவரி & கட்டணம்'), L('Inside / outside Erode', 'ஈரோட்டுக்குள் / வெளியே')], ['dpolicy', '🗓️', L('Delivery policy', 'டெலிவரி கொள்கை'), L('Erode 2 days · outside 5–6 days', 'ஈரோடு 2 நாள் · வெளியே 5–6 நாள்')], ['track', '📦', L('Track courier (Tracking ID)', 'கொரியர் Tracking ID'), 'ST Courier'], ['pay', '💳', L('Payment', 'பணம் செலுத்துதல்'), L('UPI and Cash on Delivery', 'UPI, Cash on Delivery')], ['change', '✏️', L('Change or cancel order', 'ஆர்டர் மாற்றம் / ரத்து'), L('Before packing', 'பேக் செய்யும் முன்')], ['returns', '🔄', L('Returns', 'திருப்பி அனுப்புதல்'), L('Damaged or wrong items', 'சேதமான / தவறான பொருள்')], ['refunds', '💰', L('Refunds', 'பணம் திருப்பி'), L('Back to the same UPI', 'அதே UPI-க்கு')], ['app', '📱', L('Using the app', 'ஆப் பயன்படுத்துவது'), L('Install, language, notifications', 'நிறுவல், மொழி, அறிவிப்பு')], ['update', '🔄', L('App update', 'ஆப் அப்டேட்'), ui.sfUpdateAvail ? `<span class="text-rose-600 font-bold">${L('New version available', 'புதிய பதிப்பு உள்ளது')}</span>` : L('Version ', 'பதிப்பு ') + APP_BUILD], ['contact', '📞', L('Contact us', 'தொடர்புக்கு'), L('Call, WhatsApp, address', 'அழைப்பு, WhatsApp, முகவரி')]])}`);
           if (pv === 'info') return wrap(L('General Info', 'பொது தகவல்'), `
-            ${secRows([['who', '🏪', L('About Sathya Stores', 'சத்யா ஸ்டோர்ஸ் பற்றி'), L('Our shop and what we sell', 'எங்கள் கடை')], ['licence', '🛡️', L('Business details', 'வணிக விவரங்கள்'), 'FSSAI · GST · Udyam'], ['delivery', '🚚', L('Delivery details', 'டெலிவரி விவரம்'), L('Charges inside / outside Erode', 'கட்டணம்')], ['dpolicy', '🗓️', L('Delivery policy', 'டெலிவரி கொள்கை'), L('Erode 2 days · outside 5–6 days', 'ஈரோடு 2 நாள் · வெளியே 5–6 நாள்')], ['prices', '🏷️', L('Prices & MRP', 'விலை & MRP'), L('GST included', 'GST சேர்த்து')], ['images', '🖼️', L('Product images', 'பொருள் படங்கள்'), L('For illustration purpose only', 'விளக்கத்திற்காக மட்டும்')], ['returns', '🔄', L('Returns & refunds', 'திருப்பி அனுப்புதல்'), ''], ['terms', '📜', L('Terms & Conditions', 'விதிமுறைகள்'), ''], ['privacy', '🔒', L('Privacy Policy', 'தனியுரிமைக் கொள்கை'), ''], ['appearance', '🎨', L('Appearance', 'தோற்றம்'), L('Text size', 'எழுத்து அளவு')], ['update', '🔄', L('App update', 'ஆப் அப்டேட்'), ui.sfUpdateAvail ? `<span class="text-rose-600 font-bold">${L('New version available', 'புதிய பதிப்பு உள்ளது')}</span>` : L('Version ', 'பதிப்பு ') + APP_BUILD], ['contact', '📞', L('Contact us', 'தொடர்புக்கு'), '']])}
-            <div class="mt-5 text-center"><img src="icon-192.png?v=4" alt="" class="w-14 h-14 rounded-full mx-auto shadow" /><div class="mt-1.5 text-[13px] font-bold text-slate-700">${esc(store.name)}</div><div class="text-[11px] text-slate-500">${L('App version', 'ஆப் பதிப்பு')} ${APP_BUILD}</div><div class="text-[11px] text-slate-400">GSTIN ${BIZ.gstin} · FSSAI ${BIZ.fssai}</div></div>`);
+            ${secRows([['who', '🏪', L('About Sathya Stores', 'சத்யா ஸ்டோர்ஸ் பற்றி'), L('Our shop and what we sell', 'எங்கள் கடை')], ['licence', '🛡️', L('Business details', 'வணிக விவரங்கள்'), 'FSSAI · GST · Udyam'], ['delivery', '🚚', L('Delivery details', 'டெலிவரி விவரம்'), L('Charges inside / outside Erode', 'கட்டணம்')], ['dpolicy', '🗓️', L('Delivery policy', 'டெலிவரி கொள்கை'), L('Erode 2 days · outside 5–6 days', 'ஈரோடு 2 நாள் · வெளியே 5–6 நாள்')], ['prices', '🏷️', L('Prices & MRP', 'விலை & MRP'), L('GST included', 'GST சேர்த்து')], ['images', '🖼️', L('Product images', 'பொருள் படங்கள்'), L('For illustration purpose only', 'விளக்கத்திற்காக மட்டும்')], ['returns', '🔄', L('Returns & refunds', 'திருப்பி அனுப்புதல்'), ''], ['terms', '📜', L('Terms & Conditions', 'விதிமுறைகள்'), ''], ['privacy', '🔒', L('Privacy Policy', 'தனியுரிமைக் கொள்கை'), ''], ['appearance', '🎨', L('Appearance', 'தோற்றம்'), L('Text size', 'எழுத்து அளவு')], ['update', '🔄', L('App update', 'ஆப் அப்டேட்'), ui.sfUpdateAvail ? `<span class="text-rose-600 font-bold">${L('New version available', 'புதிய பதிப்பு உள்ளது')}</span>` : L('Version ', 'பதிப்பு ') + APP_BUILD], ['contact', '📞', L('Contact us', 'தொடர்புக்கு'), ''], ['creator', '👨‍💻', L('App Creator', 'ஆப் உருவாக்கியவர்'), 'Sasi Kumar R · Riyasri P']])}
+            <div class="mt-5 text-center"><img src="icon-192.png?v=4" alt="" class="w-14 h-14 rounded-full mx-auto shadow" /><div class="mt-1.5 text-[13px] font-bold text-slate-700">${esc(store.name)}</div><div class="text-[11px] text-slate-500">${L('App version', 'ஆப் பதிப்பு')} ${APP_BUILD}</div><div class="text-[11px] text-slate-400">GSTIN ${BIZ.gstin} · FSSAI ${BIZ.fssai}</div><button type="button" data-sf-about-sec="creator" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-bold" style="background:#3a0262;color:#f5c542">👨‍💻 ${L('App made by Sasi Kumar R', 'ஆப் உருவாக்கியவர்: Sasi Kumar R')} ›</button></div>`);
           if (pv === 'rate') return wrap(L('Rate us', 'மதிப்பிடுங்கள்'), `
             <div class="bg-white rounded-2xl border border-violet-100 p-5 text-center">
               <div class="text-[17px] font-extrabold text-slate-900">${L('How was your experience?', 'உங்கள் அனுபவம் எப்படி?')}</div>
@@ -6239,12 +6346,13 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
                 ${row('data-sf-about-sec="appearance"', '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="15.5" cy="10" r="1.2"/><path d="M12 21a3 3 0 0 1 0-6h1.5"/>', L('Appearance', 'தோற்றம்'), L('Text size', 'எழுத்து அளவு'))}
                 ${row('data-sf-about-sec="update"', I.gear, L('App Update', 'ஆப் அப்டேட்'), ui.sfUpdateAvail ? `<span class="text-rose-600 font-bold">${L('New version available', 'புதிய பதிப்பு உள்ளது')}</span>` : L('Your app is up to date', 'சமீபத்திய பதிப்பு') + ' · ' + APP_BUILD)}
                 ${row('data-pf="info"', I.info, L('General Info', 'பொது தகவல்'))}
+                ${row('data-sf-about-sec="creator"', '<circle cx="12" cy="8" r="3.6"/><path d="M5 20.5c.4-3.8 3.3-6.2 7-6.2s6.6 2.4 7 6.2"/>', L('App Creator', 'ஆப் உருவாக்கியவர்'), 'Sasi Kumar R · Riyasri P')}
               </div>
               ${(() => { const ns = liveNotices(store).slice(0, 10), un = new Set(unreadNotices(store).map(n => n.id)); if (!ns.length || !ui.sfShowNotices) return '';
                 setTimeout(() => markNoticesRead(store), 0);
                 return `<div id="pfNotices" class="mt-4"><div class="text-xs font-bold text-slate-600 mb-2">🔔 ${L('Offers & notifications', 'சலுகைகள் & அறிவிப்புகள்')}</div><div class="space-y-2">${ns.map(n => `<button type="button" data-notice="${esc(n.id)}" class="w-full text-left rounded-2xl border ${un.has(n.id) ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-white'} p-3"><span class="flex items-center gap-1.5 text-[14px] font-bold text-slate-900">${un.has(n.id) ? '<span class="w-2 h-2 rounded-full bg-rose-500"></span>' : ''}${esc(n.title)}</span><span class="block text-[12px] text-slate-600">${esc(n.body || '')}</span></button>`).join('')}</div></div>`; })()}
               ${me.customerName || me.phone ? `<button type="button" data-pf="logout" class="ck-pay mt-6 w-full h-[56px] text-[19px]" style="border:0"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>${L('Log Out', 'வெளியேறு')}</button>` : ''}
-              <div class="mt-4 text-center text-[11px] text-slate-400">${esc(store.name)} · ${L('App version', 'பதிப்பு')} ${APP_BUILD}</div>
+              <div class="mt-4 text-center text-[11px] text-slate-400">${esc(store.name)} · ${L('App version', 'பதிப்பு')} ${APP_BUILD}</div><div class="text-center"><button type="button" data-sf-about-sec="creator" class="mt-1 text-[11.5px] font-bold" style="color:#6b0aa3">${L('App made by Sasi Kumar R', 'ஆப் உருவாக்கியவர்: Sasi Kumar R')} ›</button></div>
             </div>
           </div>`;
         }
@@ -6427,15 +6535,56 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           ['contact', '📞', L('Contact us', 'தொடர்புக்கு'), L('Call, WhatsApp, address', 'அழைப்பு, WhatsApp, முகவரி'), `${store.address ? `<div>📍 ${esc(store.address)}</div>` : ''}
               ${wa ? `<div>📞 ${L('Call / WhatsApp', 'அழைப்பு / WhatsApp')}: <a class="font-bold text-violet-800" href="tel:+${esc(waNumber(wa))}">${esc(wa)}</a></div>` : ''}
               ${wa ? `<a href="https://wa.me/${esc(waNumber(wa))}" target="_blank" rel="noopener" class="mt-2 flex items-center justify-center gap-2 w-full py-3 rounded-2xl text-white font-extrabold" style="background:#16a34a">💬 ${L('Chat with us on WhatsApp', 'WhatsApp-ல் பேசுங்கள்')}</a>` : ''}`]
+          ,['creator', '👨‍💻', 'App Creator', 'Sasi Kumar R · Riyasri P', (() => {
+            const sv = (d, c = '#3a0262') => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.replace(/currentColor/g, c)}</svg>`;
+            const IC = {
+              phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+              code: '<path d="m8 7.5-4.5 4.5L8 16.5M16 7.5l4.5 4.5-4.5 4.5M13.6 5.5l-3.2 13"/>',
+              layers: '<path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
+              ticket: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v1.7a2.8 2.8 0 0 0 0 5.6v1.7a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-1.7a2.8 2.8 0 0 0 0-5.6Z"/>',
+              qr: '<path d="M4 8V5.2C4 4.5 4.5 4 5.2 4H8M16 4h2.8c.7 0 1.2.5 1.2 1.2V8M20 16v2.8c0 .7-.5 1.2-1.2 1.2H16M8 20H5.2C4.5 20 4 19.5 4 18.8V16"/><rect x="8.5" y="8.5" width="2.6" height="2.6" rx=".4"/><rect x="12.9" y="8.5" width="2.6" height="2.6" rx=".4"/><rect x="8.5" y="12.9" width="2.6" height="2.6" rx=".4"/><rect x="12.9" y="12.9" width="2.6" height="2.6" rx=".4"/>',
+              people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.4-3.3 2.9-5.3 6-5.3s5.6 2 6 5.3"/><circle cx="16.8" cy="9.3" r="2.5"/><path d="M16.5 14.4c2.5.1 4.2 1.9 4.5 4.6"/>',
+              ai: '<path d="M9.5 3.5 11 7.8l4.3 1.5-4.3 1.5-1.5 4.3L8 10.8 3.7 9.3 8 7.8Z"/><path d="M17.5 3.5v3M16 5h3"/><path d="m13.5 20.5 2.2-6 2.2 6M14.3 18.6h2.8M20.8 14.5v6"/>',
+              target: '<circle cx="11" cy="13" r="7.5"/><circle cx="11" cy="13" r="4"/><circle cx="11" cy="13" r=".9" fill="currentColor"/><path d="m11 13 7.5-7.5M16 4.5l2.5 1 1 2.5"/>',
+              growth: '<path d="M5 20v-3M9 20v-5.5M13 20v-4M17 20v-8"/><path d="m4 12.5 5-5 3.5 3L19 4.5M15.5 4.5H19V8"/>',
+              chat: '<path d="M12 4c4.4 0 8 3 8 6.8s-3.6 6.8-8 6.8c-1 0-2-.2-2.9-.5L5 19l1.2-3.5C4.8 14.3 4 12.6 4 10.8 4 7 7.6 4 12 4Z"/>',
+              bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/>',
+              palette: '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-1.3-1.2-1.7-1.2-2.9 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="9.5" cy="7.5" r="1"/><circle cx="14" cy="6.8" r="1"/><circle cx="17.2" cy="9.8" r="1"/>',
+              phonechk: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="m9.6 12 1.8 1.8 3.2-3.4"/>',
+              hands: '<path d="M2.5 11.5 6 8h3.5l2.5 2"/><path d="M21.5 11.5 18 8h-3.5l-4.6 3.9a1.3 1.3 0 0 0 1.8 1.9l2-1.5 4.8 4.3"/><path d="M2.5 11.5 8 17a1.3 1.3 0 0 0 1.9-1.8m0 0 1 1a1.3 1.3 0 0 0 1.9-1.8m-1.9 1.8-1-1m2.9 1.8.9.9a1.3 1.3 0 0 0 1.9-1.8"/>',
+              user: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.4-4 3.6-6.4 7.5-6.4s7.1 2.4 7.5 6.4"/>',
+              call: '<path d="M5 4h3.6l1.9 4.6-2.3 1.5a11 11 0 0 0 5.7 5.7l1.5-2.3 4.6 1.9V19a2 2 0 0 1-2 2A16.5 16.5 0 0 1 3 6a2 2 0 0 1 2-2Z"/>',
+              mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+              insta: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".9" fill="currentColor"/>'
+            };
+            const me = [['phone', 'Sasi Kumar R is the creator of the Sathya Stores app.'], ['code', 'He designed and built the whole app from scratch.'], ['layers', 'He built Sathya Field for the field staff.'], ['ticket', 'He built Sathya Counter for combo token booking at the shop counter.'], ['qr', 'He built the combo token scanner and the admin panel.'], ['people', 'He added staff attendance with automatic salary in My Earnings.'], ['ai', 'He uses AI to create posters, videos and ads for local businesses.'], ['target', 'His goal is to make shopping at Sathya Stores quick and easy for everyone.'], ['growth', 'He keeps improving the app with new features.'], ['chat', 'For a new app, website or any help, call or message him anytime.']];
+            const her = [['bulb', 'Riyasri P is the Co-Creator of the Sathya Stores app.'], ['palette', 'She gave the design ideas for the app.'], ['layers', 'She helped shape the look, colours and layout.'], ['phonechk', 'Her ideas made the app simple and easy for customers.'], ['hands', 'She supported the project from start to finish.']];
+            const wave = `<svg class="ac-wave" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M70 100C110 96 120 40 200 22V100Z" fill="#9b2fd6" opacity=".45"/><path d="M110 100C140 90 150 55 200 48V100Z" fill="#c26df0" opacity=".45"/><path d="M40 0C90 30 150 0 200 0" fill="none" stroke="#c26df0" stroke-opacity=".35" stroke-width="2"/></svg>`;
+            const person = (name, badge, lines) => `<div class="ac-card">
+                <div class="ac-head">${wave}<div class="ac-av">${sv(IC.user, '#f5c542')}</div><div class="ac-div"></div><div class="ac-nm"><div class="ac-name">${name}</div><span class="ac-badge">${badge}</span></div></div>
+                <div class="ac-lines">${lines.map(([k, t]) => `<div class="ac-ln"><span class="ac-ti">${sv(IC[k])}</span><span class="ac-tx">${t}</span></div>`).join('')}</div>
+              </div>`;
+            return `<div class="ac-page">
+              ${person('Sasi Kumar R', 'APP CREATOR', me)}
+              ${person('Riyasri P', 'CO-CREATOR · DESIGN &amp; IDEAS', her)}
+              <div class="ac-card ac-contact">
+                <div class="ac-ch"><span>CONTACT FOR NEW APPS &amp; HELP</span><i></i></div>
+                <div class="ac-tiles">
+                  <a href="tel:+919087030178" class="ac-tile">${sv(IC.call, '#4f0377')}<b class="ac-ph">90870 30178</b></a>
+                  <a href="mailto:sasigobi28@gmail.com" class="ac-tile">${sv(IC.mail, '#4f0377')}<b class="ac-em">sasigobi28@gmail.com</b></a>
+                  <a href="https://www.instagram.com/mr.sasi_aicreater/" target="_blank" rel="noopener" class="ac-tile ac-ig">${sv(IC.insta, '#d6249f')}<b class="ac-em">@mr.sasi_aicreater</b></a>
+                </div>
+              </div>
+            </div>`; })()]
         ];
         const cur = SECS.find(x => x[0] === ui.sfAboutSec);
         return `<div id="sfAbout" class="fixed inset-0 z-[62] overflow-y-auto" style="overscroll-behavior:contain;padding-bottom:env(safe-area-inset-bottom);background:#f5e6fc">
-          <div class="sticky top-0 z-10 flex items-center gap-3 px-3 py-3 text-white" style="background:linear-gradient(135deg,#1e003b,#3a0262 55%,#4f0377)">
+          <div class="sticky top-0 z-10 flex items-center gap-3 px-3 py-3 text-white ${cur && cur[0] === 'creator' ? 'ac-hdr' : ''}" style="background:linear-gradient(135deg,#1e003b,#3a0262 55%,#4f0377)">${cur && cur[0] === 'creator' ? '<svg class="ac-hwave" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M60 60C110 58 130 10 200 0V60Z" fill="#9b2fd6" opacity=".5"/><path d="M120 60C150 50 165 25 200 20V60Z" fill="#c26df0" opacity=".5"/></svg>' : ''}
             <button id="sfAboutClose" type="button" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-2xl" aria-label="Back">‹</button>
             <div class="text-lg font-extrabold">${cur ? cur[2] : L('About us', 'எங்களைப் பற்றி')}</div>
           </div>
           ${cur ? `<div class="ab-page max-w-2xl mx-auto p-3 pb-16">
-            <div class="bg-white rounded-3xl p-5 shadow-sm"><div class="ab-ico">${cur[1]}</div><h2 class="mt-3 text-[20px] font-extrabold text-slate-900">${cur[2]}</h2><div class="mt-3 text-[14px] leading-relaxed text-slate-700 space-y-2">${cur[4]}</div></div>
+            ${cur[0] === 'creator' ? cur[4] : `<div class="bg-white rounded-3xl p-5 shadow-sm"><div class="ab-ico">${cur[1]}</div><h2 class="mt-3 text-[20px] font-extrabold text-slate-900">${cur[2]}</h2><div class="mt-3 text-[14px] leading-relaxed text-slate-700 space-y-2">${cur[4]}</div></div>`}
             ${(() => { const k = SECS.indexOf(cur), nx = SECS[k + 1]; return nx ? `<button type="button" data-ab-sec="${nx[0]}" class="ab-next mt-3 w-full flex items-center gap-3 p-4 bg-white rounded-2xl shadow-sm text-left"><span class="text-xl">${nx[1]}</span><span class="flex-1"><span class="block text-[11px] text-slate-500">${L('Next', 'அடுத்து')}</span><span class="font-bold text-slate-900">${nx[2]}</span></span><span class="text-violet-700 text-xl">›</span></button>` : ''; })()}
           </div>` : `<div class="max-w-2xl mx-auto p-3 pb-16">
             <div class="ab-hero rounded-3xl p-5 text-white text-center shadow" style="background:linear-gradient(135deg,#3a0262,#7b0fb0)">
@@ -7043,7 +7192,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.18-2';
+  const APP_BUILD = '2026.12.20-1';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
