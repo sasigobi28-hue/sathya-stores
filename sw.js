@@ -6,11 +6,21 @@ try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')
 const SHELL = 'sathya-shell-v2';
 self.addEventListener('install', () => self.skipWaiting());
 const isShop = u => /\/(index\.html)?$/.test(u.pathname) && !/admin|field|counter|token/.test(u.pathname);
+// staff app (Sathya Field): always fresh when online; the saved copy opens it when there is no internet (SOS etc.)
+const isField = u => /\/field\.html$/.test(u.pathname);
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || r.mode !== 'navigate') return;
   const u = new URL(r.url);
-  if (u.origin !== self.location.origin || !isShop(u)) return;
+  if (u.origin !== self.location.origin) return;
+  if (isField(u)) {
+    e.respondWith((async () => {
+      try { const net = await fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }); if (net.ok && !net.redirected) { try { await (await caches.open(SHELL)).put('field', net.clone()); } catch (x) {} } return net; }
+      catch (err) { const hit = await (await caches.open(SHELL)).match('field'); if (hit) return hit; throw err; }
+    })().catch(() => fetch(r)));
+    return;
+  }
+  if (!isShop(u)) return;
   e.respondWith((async () => {
     try {
       const net = await fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' });

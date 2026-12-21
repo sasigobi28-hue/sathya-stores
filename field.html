@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut" />
 <title>Sathya Field</title>
-<meta name="theme-color" content="#3f1683" />
+<meta name="theme-color" content="#2a0148" />
 <meta name="robots" content="noindex" />
 <link rel="icon" href="icon-192.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -188,10 +188,294 @@
   .garea { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 12.5px; font-weight: 600; color: var(--s7); background: var(--sl); border: 1px solid var(--sb); border-radius: 999px; padding: 5px 12px; }
   .garea svg { width: 15px; height: 15px; color: var(--s6); }
   @media (max-width: 420px) { .tabs.t4 .tab svg { display: none; } .tabs.t4 .tab { font-size: 12.5px; padding-left: 2px; padding-right: 2px; } }
+  #sosBtn { position: fixed; left: 12px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 60; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 30%, #ff5a6a, #c8102e); color: #fff; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .5px; box-shadow: 0 6px 18px rgba(200,16,46,.45); animation: sosP 2.2s infinite; }
+  @keyframes sosP { 0%,100% { box-shadow: 0 6px 18px rgba(200,16,46,.45), 0 0 0 0 rgba(200,16,46,.45) } 60% { box-shadow: 0 6px 18px rgba(200,16,46,.45), 0 0 0 14px rgba(200,16,46,0) } }
+  #sosBg { position: fixed; inset: 0; z-index: 80; background: rgba(20,0,10,.6); display: flex; align-items: flex-end; justify-content: center; }
+  #sosBg > div { width: 100%; max-width: 480px; background: #fff; border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .sos-a { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 16px; margin-top: 10px; text-decoration: none; color: #fff; font-weight: 900; font-size: 18px; }
+  .sos-a small { display: block; font-weight: 600; font-size: 13px; opacity: .9 }
+
+  /* ================= Sathya Field — new look (Dec 2026) ================= */
+  :root { --p9:#1c0030; --p8:#2e0150; --p7:#4a0480; --p6:#6a12b0; --p5:#8a2be2; --pl:#f4ecff; --pb:#e6d6fb; --gd:#f7c23c; --gd2:#ffdf7e; --tbh:64px; --nav:76px; }
+  html, body { background: #f3ecfd; }
+  body.nf { padding-bottom: calc(var(--nav) + 22px + env(safe-area-inset-bottom)); }
+  .tb { position: fixed; left: 0; right: 0; top: 0; z-index: 50; height: calc(var(--tbh) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 14px 0; display: flex; align-items: center; gap: 10px; color: #fff;
+    background: radial-gradient(120% 140% at 80% -20%, #9b3cf0 0%, transparent 55%), linear-gradient(135deg, #2a0148, #4f0384 60%, #3a0264); box-shadow: 0 6px 22px #2a014855; transition: transform .38s cubic-bezier(.2,.8,.2,1); }
+  body.tb-hide .tb { transform: translateY(-110%); }
+  .tb .brand { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 22px; letter-spacing: -.01em; }
+  .tb .brand svg { width: 34px; height: 34px; }
+  .tb .brand b { color: var(--gd); font-weight: 800; }
+  .tb .side { width: 74px; display: flex; justify-content: flex-end; }
+  .tb .side.l { justify-content: flex-start; }
+  .lgp { border: 1.5px solid #ffffff66; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+  .lgp svg { width: 14px; height: 14px; }
+  .shell { padding-top: calc(var(--tbh) + env(safe-area-inset-top)); }
+  .hero { position: relative; color: #fff; padding: 14px 16px 22px; background: radial-gradient(90% 120% at 100% 0%, #a347f5 0%, transparent 60%), linear-gradient(160deg, #3b0368, #5a0a96 60%, #6d16b4); border-radius: 0 0 30px 30px; overflow: hidden; }
+  .hero:after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -40px; height: 90px; background: radial-gradient(60% 100% at 30% 0%, #ffffff18, transparent 70%); pointer-events: none; }
+  .hero .hrow { display: flex; align-items: center; gap: 12px; }
+  .av { width: 64px; height: 64px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px; color: var(--p8); background: linear-gradient(145deg, #fff3cf, #ffd667); box-shadow: 0 0 0 3px var(--gd), 0 8px 22px #0005; }
+  .av.lg { width: 104px; height: 104px; font-size: 38px; box-shadow: 0 0 0 4px var(--gd), 0 0 0 10px #f7c23c33, 0 12px 30px #0006; }
+  .av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .hero h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  .hero .mut { color: #e6d4ff; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .hero .mut svg { width: 15px; height: 15px; }
+  .ptl { position: sticky; top: calc(var(--tbh) + env(safe-area-inset-top)); z-index: 30; display: flex; align-items: center; gap: 10px; padding: 12px 16px; margin: 0 -0px; background: #f3ecfdf0; backdrop-filter: blur(10px); transition: top .38s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  body.tb-hide .ptl, body.tb-hide .stk { top: env(safe-area-inset-top); }
+  .ptl.sh { box-shadow: 0 8px 18px -10px #3a026440; }
+  .ptl .pt { font-size: 24px; font-weight: 800; color: var(--p8); letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+  .ptl .pt i { display: block; height: 4px; width: 60%; border-radius: 4px; background: linear-gradient(90deg, var(--gd), transparent); margin-top: 3px; }
+  .ptl .pi { width: 30px; height: 30px; color: var(--gd); flex: none; }
+  .ptl .ps { font-size: 13px; color: #6b5a86; font-weight: 500; }
+  .datec { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #cdb6f0; background: #fff; color: var(--p8); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .datec svg { width: 16px; height: 16px; }
+  .pg { padding: 4px 14px 16px; max-width: 720px; margin: 0 auto; }
+  .ani > * { animation: fup .55s cubic-bezier(.2,.8,.2,1) both; }
+  .ani > *:nth-child(1) { animation-delay: .02s } .ani > *:nth-child(2) { animation-delay: .07s } .ani > *:nth-child(3) { animation-delay: .12s } .ani > *:nth-child(4) { animation-delay: .17s } .ani > *:nth-child(5) { animation-delay: .22s } .ani > *:nth-child(6) { animation-delay: .27s } .ani > *:nth-child(7) { animation-delay: .32s } .ani > *:nth-child(n+8) { animation-delay: .36s }
+  @keyframes fup { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .kp { position: relative; border-radius: 20px; padding: 14px 12px; display: flex; align-items: center; gap: 10px; overflow: hidden; min-height: 92px; }
+  .kp .ki { width: 46px; height: 46px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center; }
+  .kp .ki svg { width: 26px; height: 26px; }
+  .kp .kl { font-size: 13px; font-weight: 600; opacity: .95; }
+  .kp .kv { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; white-space: nowrap; }
+  .kp.dk { color: #fff; background: linear-gradient(145deg, #3b0468, #24013f); box-shadow: 0 0 0 2px #f7c23c, 0 10px 24px #3a026444, inset 0 0 30px #8a2be233; }
+  .kp.dk .ki { background: linear-gradient(145deg, #5b10a0, #3a0468); color: var(--gd); box-shadow: inset 0 0 0 1.5px #f7c23c88; }
+  .kp.dk .kv { color: var(--gd); text-shadow: 0 0 18px #f7c23c55; }
+  .kp.gl { color: var(--p8); background: linear-gradient(145deg, #fff6d8, #ffd667); box-shadow: 0 0 0 2px #ffe8a3, 0 10px 24px #c9900033; }
+  .kp.gl .ki { background: linear-gradient(145deg, #4a0480, #2e0150); color: var(--gd); }
+  .kp:before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, #ffffff30 45%, transparent 60%); transform: translateX(-120%); animation: shine 4.5s 1s infinite; pointer-events: none; }
+  @keyframes shine { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+  .mini { border-radius: 18px; padding: 12px 10px; display: flex; align-items: center; gap: 8px; border: 1.5px solid; background: #fff; }
+  .mini svg { width: 30px; height: 30px; flex: none; }
+  .mini .ml { font-size: 12.5px; font-weight: 700; color: #2a1640; line-height: 1.15; }
+  .mini .mv { font-size: 24px; font-weight: 800; color: var(--p8); line-height: 1.1; }
+  .mini.c1 { background: linear-gradient(160deg, #effdf3, #d9f7e3); border-color: #b5ebc6; } .mini.c1 svg { color: #16a34a; }
+  .mini.c2 { background: linear-gradient(160deg, #faf6ff, #efe6fd); border-color: #dccbf7; } .mini.c2 svg { color: var(--p6); }
+  .mini.c3 { background: linear-gradient(160deg, #f1f7ff, #dfeefe); border-color: #c4dcfb; } .mini.c3 svg { color: #2563eb; }
+  .wc { background: #fff; border: 1px solid #eadcfb; border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px #2e01500a, 0 10px 26px -14px #4a048033; }
+  .wc .wh { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--p8); margin-bottom: 10px; }
+  .wc .wh svg { width: 22px; height: 22px; color: var(--gd); }
+  .wc .wh .r { margin-left: auto; }
+  .dutyc { display: flex; align-items: center; gap: 10px; }
+  .dutyc .fp { width: 50px; height: 50px; border-radius: 14px; background: var(--pl); color: var(--p6); display: flex; align-items: center; justify-content: center; flex: none; }
+  .dutyc .fp svg { width: 30px; height: 30px; }
+  .dutyc .dl { font-size: 13px; color: #5d4b78; font-weight: 600; }
+  .dutyc .dv { font-size: 21px; font-weight: 800; color: #15803d; line-height: 1.15; }
+  .dutyc .dv.k { color: #1d1b26; }
+  .dutyc .sepv { width: 1.5px; align-self: stretch; background: #eadcfb; }
+  .gbtn { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #ffe08a, #f7b733); color: var(--p8); border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 14.5px; box-shadow: 0 6px 16px #f7b73355, inset 0 1px 0 #fff8; white-space: nowrap; }
+  .gbtn svg { width: 18px; height: 18px; }
+  .locl { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #eadcfb; font-size: 12.5px; color: #5d4b78; }
+  .locl svg { width: 15px; height: 15px; color: var(--p6); }
+  .locl .here { border-color: #cdb6f0; color: var(--p7); }
+  .locl .here.due { background: var(--gd); color: var(--p8); border-color: var(--gd); }
+  .dk2 { background: radial-gradient(120% 120% at 100% 0%, #7a1fc6 0%, transparent 55%), linear-gradient(160deg, #3a0466, #24013f); color: #fff; border: 0; box-shadow: 0 0 0 1.5px #a35ef0, 0 14px 30px -10px #3a0264aa; }
+  .dk2 .wh { color: #fff; }
+  .seg2 { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #ffffff55; border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; color: #fff; background: transparent; }
+  .seg2 svg { width: 14px; height: 14px; }
+  .ov { display: grid; grid-template-columns: 112px 1fr; gap: 10px; align-items: stretch; }
+  .ovs { display: flex; flex-direction: column; gap: 8px; }
+  .ovs > div { border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; }
+  .ovs svg { width: 26px; height: 26px; flex: none; }
+  .ovs .l { font-size: 11.5px; font-weight: 600; color: #3b2a55; }
+  .ovs .v { font-size: 20px; font-weight: 800; color: #1d1b26; line-height: 1.1; }
+  .ovs .a { background: #f1e9ff; } .ovs .a svg { color: var(--p6); }
+  .ovs .b { background: #dcfce7; } .ovs .b svg { color: #16a34a; }
+  .ovs .c { background: #fff1c7; } .ovs .c svg { color: #d97706; }
+  .chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart .ln { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 1.6s .2s cubic-bezier(.4,0,.2,1) forwards; }
+  .chart .ar { opacity: 0; animation: fin .9s .9s ease forwards; }
+  .chart .pt { opacity: 0; animation: fin .4s ease forwards; }
+  .chart .lst { animation: fin .4s 1.6s ease forwards, glowp 1.8s 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .chart .glow { animation: gl 2.6s ease-in-out infinite; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fin { to { opacity: 1; } }
+  @keyframes glowp { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+  @keyframes gl { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+  .todo li { list-style: none; display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px dashed #eadcfb; }
+  .todo { margin: 0; padding: 0; } .todo li:last-child { border-bottom: 0; }
+  .todo .ic { width: 36px; height: 36px; border-radius: 11px; background: var(--pl); color: var(--p6); display: flex; align-items: center; justify-content: center; flex: none; }
+  .todo .ic svg { width: 20px; height: 20px; }
+  .todo .n { flex: 1; min-width: 0; font-weight: 700; color: #2a1640; font-size: 14px; }
+  .todo .n small { display: block; font-weight: 500; color: #7a6a93; font-size: 12px; }
+  .todo .v { font-weight: 800; color: var(--p8); font-size: 18px; }
+  .prog { height: 14px; border-radius: 999px; background: #efe6fd; overflow: hidden; position: relative; }
+  .prog i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(90deg, #8a2be2, #f7c23c); width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 14px #f7c23c88; }
+  .prog i:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #ffffff66, transparent); animation: shine2 2.2s infinite; }
+  @keyframes shine2 { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+  .bnav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 55; max-width: 700px; margin: 0 auto; height: var(--nav); border-radius: 30px; display: flex; padding: 6px; gap: 2px;
+    background: linear-gradient(180deg, #3d0870, #24013f); box-shadow: 0 0 0 1.5px #a35ef0aa, 0 14px 34px #24013f66, inset 0 1px 0 #ffffff22; }
+  .bnav button { flex: 1; position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #e9dcff; font-size: 12px; font-weight: 600; border-radius: 24px; transition: color .3s; }
+  .bnav button svg { width: 26px; height: 26px; transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .bnav button.on { color: var(--gd); }
+  .bnav button.on svg { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 8px #f7c23c88); }
+  .bnav .ind { position: absolute; z-index: 0; top: 6px; bottom: 6px; border-radius: 24px; background: linear-gradient(180deg, #6a2aa8, #4a0f86); box-shadow: inset 0 0 0 1.5px #f7c23caa, 0 0 18px #f7c23c44; transition: left .45s cubic-bezier(.2,.8,.2,1), width .45s; }
+  .bnav button b { position: absolute; top: 4px; right: calc(50% - 22px); min-width: 18px; height: 18px; border-radius: 9px; background: #ef4444; color: #fff; font-size: 10.5px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+  #sosBtn { bottom: calc(var(--nav) + 24px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 14px; }
+  body.nf2 #sosBtn { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  /* punch screen */
+  .ptop { color: #fff; padding: calc(16px + env(safe-area-inset-top)) 16px 18px; background: radial-gradient(90% 120% at 100% 0%, #a347f5 0%, transparent 60%), linear-gradient(160deg, #2e0150, #4f0384 70%, #6512a8); }
+  .ptop .hrow { display: flex; align-items: center; gap: 12px; }
+  .ptop h2 { margin: 0; font-size: 22px; font-weight: 800; }
+  .stabs { display: flex; margin-top: 16px; border: 1.5px solid #ffffff3a; border-radius: 999px; padding: 5px; background: #ffffff10; position: relative; }
+  .stabs button { flex: 1; position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 8px; border-radius: 999px; font-weight: 700; font-size: 16px; color: #fff; transition: color .3s; }
+  .stabs button svg { width: 22px; height: 22px; }
+  .stabs button.on { color: var(--p8); }
+  .stabs .ind { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f7b733); box-shadow: 0 6px 16px #f7b73366; transition: left .45s cubic-bezier(.2,.8,.2,1), width .45s; }
+  .pcard { position: relative; margin: 16px 14px; border-radius: 26px; padding: 22px 14px 26px; text-align: center; background: linear-gradient(180deg, #fbf8ff, #efe4fd); border: 1px solid #e3d2fa; box-shadow: 0 16px 40px -18px #4a048055; overflow: hidden; }
+  .pcard svg.wv { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 58%; z-index: 0; }
+  .pcard > *:not(.wv) { position: relative; z-index: 1; }
+  .pcard .gr { font-size: 22px; font-weight: 800; color: var(--p8); }
+  .pcard .dt { font-size: 17px; color: #4c3a68; margin-top: 4px; }
+  .pcard .ck { font-size: 56px; font-weight: 800; color: var(--p8); letter-spacing: -.03em; margin: 8px 0 6px; line-height: 1; }
+  .stchip { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 15px; background: #dcfce7; color: #166534; }
+  .stchip i { width: 11px; height: 11px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 0 #16a34a88; animation: dotp 1.8s infinite; }
+  .stchip.off { background: #fff1c7; color: #92400e; } .stchip.off i { background: #f59e0b; }
+  @keyframes dotp { 0% { box-shadow: 0 0 0 0 #16a34a88; } 100% { box-shadow: 0 0 0 10px #16a34a00; } }
+  .fpb { margin: 26px auto 0; width: 188px; height: 188px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #fff; font-weight: 800; font-size: 26px;
+    background: radial-gradient(circle at 35% 25%, #a646f0, #6a12b0 45%, #3a0466 85%); box-shadow: 0 0 0 7px #f7c23c, 0 0 0 16px #f7c23c2a, 0 0 46px 18px #f7c23c40, 0 18px 40px #3a026488; animation: breathe 2.8s ease-in-out infinite; }
+  .fpb svg { width: 58px; height: 58px; }
+  .fpb:active { transform: scale(.96); }
+  .fpb:disabled { opacity: .7; animation: none; }
+  @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 7px #f7c23c, 0 0 0 16px #f7c23c2a, 0 0 36px 12px #f7c23c33, 0 18px 40px #3a026488; } 50% { box-shadow: 0 0 0 7px #f7c23c, 0 0 0 22px #f7c23c1c, 0 0 56px 22px #f7c23c50, 0 18px 40px #3a026488; } }
+  .pcard .ht { color: #5d4b78; font-size: 15px; margin-top: 20px; padding: 0 10px; }
+  /* orders */
+  .icb { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #cdb6f0; background: #fff; color: var(--p8); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .icb svg { width: 22px; height: 22px; }
+  .icb.on { background: var(--p8); color: var(--gd); border-color: var(--p8); }
+  .stk { position: sticky; top: calc(var(--tbh) + env(safe-area-inset-top)); z-index: 29; background: #f3ecfdf2; backdrop-filter: blur(10px); padding: 8px 14px 10px; margin: 0 -14px; transition: top .38s cubic-bezier(.2,.8,.2,1); }
+  .fch { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; }
+  .fch::-webkit-scrollbar { display: none; }
+  .fch button { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid #cdb6f0; background: #fff; color: var(--p8); border-radius: 999px; padding: 9px 14px; font-weight: 700; font-size: 14.5px; transition: all .3s; }
+  .fch button b { min-width: 24px; height: 24px; border-radius: 12px; background: var(--p8); color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+  .fch button.on { background: linear-gradient(180deg, #ffe08a, #f7b733); border-color: #f7b733; box-shadow: 0 6px 14px #f7b73355; }
+  .srch { position: relative; }
+  .srch svg.s { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; color: var(--p7); }
+  .srch .in { padding-left: 44px; border-radius: 999px; border-color: #d9c6f5; background: #fff; height: 48px; }
+  .oc2 { background: #fff; border: 1px solid #eadcfb; border-radius: 20px; padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 26px -16px #4a048044; }
+  .oc2 .t { display: flex; gap: 12px; align-items: flex-start; }
+  .oc2 .si { width: 50px; height: 50px; border-radius: 14px; background: var(--pl); color: var(--p6); display: flex; align-items: center; justify-content: center; flex: none; }
+  .oc2 .si svg { width: 28px; height: 28px; }
+  .oc2 .nm { font-weight: 800; font-size: 17px; color: #1d1b26; line-height: 1.2; }
+  .oc2 .id { font-size: 13px; color: #6b5a86; margin-top: 2px; }
+  .oc2 .ar { font-size: 13px; color: #4c3a68; display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+  .oc2 .ar svg { width: 14px; height: 14px; color: var(--p6); }
+  .oc2 .tg { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; margin-left: auto; }
+  .oc2 .chev { width: 30px; height: 30px; color: var(--p7); flex: none; align-self: center; }
+  .st { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .st svg { width: 15px; height: 15px; }
+  .st.pe { background: #fff1c7; color: #b45309; } .st.pr { background: #e0edff; color: #1d4ed8; } .st.co { background: #dcfce7; color: #15803d; } .st.du { background: #ffe4e8; color: #be123c; } .st.q { background: #ede9fe; color: #5b21b6; } .st.lt { background: #ffe4e8; color: #be123c; font-size: 12px; }
+  .oc2 .mt { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1e8fc; font-size: 13.5px; color: #3b2a55; }
+  .oc2 .mt svg { width: 18px; height: 18px; color: var(--p7); flex: none; }
+  .oc2 .mt .s { width: 1px; height: 20px; background: #e6d8fa; }
+  .oc2 .mt .am { margin-left: auto; font-weight: 800; font-size: 18px; color: #1d1b26; }
+  .oc2 .ab { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 8px; margin-top: 12px; }
+  .oc2 .ab .btn { padding: 10px 6px; font-size: 13.5px; border-radius: 999px; gap: 6px; }
+  .b-v { background: #f1e9ff; color: var(--p7); }
+  .b-wa2 { background: linear-gradient(180deg, #22c55e, #15a34a); color: #fff; }
+  .b-ol { border: 1.5px solid #b996ec; color: var(--p7); background: #fff; }
+  .exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2,.8,.2,1); }
+  .exp > div { overflow: hidden; }
+  .exp.open { grid-template-rows: 1fr; }
+  /* new order */
+  .ic-in { position: relative; } .ic-in > svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--p7); pointer-events: none; }
+  .ic-in .in { padding-left: 42px; }
+  .gpsb { width: 100%; margin-top: 12px; border-radius: 999px; padding: 13px; background: #efe4fd; color: var(--p7); font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .gpsb svg { width: 20px; height: 20px; }
+  .sab { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid #cdb6f0; background: #faf6ff; color: var(--p7); border-radius: 999px; padding: 7px 12px; font-weight: 700; font-size: 13px; }
+  .pr2 { display: flex; gap: 10px; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1e8fc; animation: fup .4s ease both; }
+  .pr2 img, .pr2 .ph { width: 64px; height: 64px; border-radius: 12px; object-fit: contain; background: #faf6ff; flex: none; display: flex; align-items: center; justify-content: center; font-size: 28px; }
+  .pr2 .pn { font-size: 15.5px; font-weight: 800; color: #1d1b26; }
+  .pr2 .pp { font-size: 16px; }
+  .stp2 { display: inline-flex; align-items: center; border: 1.5px solid #e0d0f7; border-radius: 999px; background: #fff; }
+  .stp2 button { width: 36px; height: 36px; font-size: 20px; font-weight: 700; color: var(--p8); }
+  .stp2 input { width: 34px; text-align: center; border: 0; outline: none; font-weight: 800; font-size: 16px; background: transparent; }
+  .lt { min-width: 72px; text-align: center; background: #e3f8e9; color: #15803d; border-radius: 10px; padding: 8px 6px; font-weight: 800; font-size: 14.5px; }
+  .add2 { border: 1.5px solid #16a34a; color: #15803d; background: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 800; }
+  .cobar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--nav) + 18px + env(safe-area-inset-bottom)); z-index: 54; max-width: 700px; margin: 0 auto; animation: fup .35s ease both; }
+  .cobar .sm { display: flex; align-items: center; gap: 10px; background: #efe4fd; border: 1px solid #dcc8f8; border-radius: 18px 18px 0 0; padding: 10px 16px; font-weight: 700; color: #2a1640; }
+  .cobar .sm svg { width: 22px; height: 22px; color: var(--p7); }
+  .cobar .sm b { margin-left: auto; font-size: 22px; font-weight: 800; color: #1d1b26; }
+  .cobar .cb { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px; border-radius: 0 0 18px 18px; background: linear-gradient(180deg, #3d0870, #24013f); color: var(--gd); font-weight: 800; font-size: 20px; box-shadow: 0 0 0 2px #f7c23c, 0 12px 26px #24013f66; }
+  .cobar .cb svg { width: 24px; height: 24px; }
+  body.has-co { padding-bottom: calc(var(--nav) + 150px + env(safe-area-inset-bottom)); }
+  /* earnings */
+  .etb { display: flex; position: relative; border: 1.5px solid #cdb6f0; border-radius: 999px; padding: 5px; background: linear-gradient(180deg, #3d0870, #2a0148); }
+  .etb button { flex: 1; position: relative; z-index: 1; padding: 10px 4px; border-radius: 999px; font-weight: 700; font-size: 14.5px; color: #fff; transition: color .3s; }
+  .etb button.on { color: var(--p8); }
+  .etb .ind { position: absolute; z-index: 0; top: 5px; bottom: 5px; border-radius: 999px; background: linear-gradient(180deg, #ffe08a, #f7b733); transition: left .45s cubic-bezier(.2,.8,.2,1), width .45s; }
+  .eb { display: grid; grid-template-columns: 1fr 1px 1fr; gap: 12px; align-items: center; border-radius: 22px; padding: 16px 14px; color: #fff; background: linear-gradient(145deg, #3b0468, #24013f); box-shadow: 0 0 0 2px #f7c23c, 0 0 26px #f7c23c33, 0 14px 30px #3a026455; margin-bottom: 12px; position: relative; overflow: hidden; }
+  .eb .s { background: #ffffff33; align-self: stretch; }
+  .eb .c { display: flex; align-items: center; gap: 10px; }
+  .eb .ki { width: 46px; height: 46px; border-radius: 14px; background: #ffffff14; display: flex; align-items: center; justify-content: center; color: var(--gd); flex: none; box-shadow: inset 0 0 0 1.5px #f7c23c66; }
+  .eb .ki svg { width: 26px; height: 26px; }
+  .eb .l { font-size: 13px; font-weight: 600; opacity: .95; }
+  .eb .v { font-size: 26px; font-weight: 800; color: var(--gd); line-height: 1.1; text-shadow: 0 0 18px #f7c23c55; white-space: nowrap; }
+  .est { display: grid; grid-template-columns: 1fr 1fr 1fr; background: #fff; border: 1px solid #eadcfb; border-radius: 18px; padding: 12px 6px; margin-bottom: 12px; }
+  .est > div { display: flex; gap: 8px; align-items: center; padding: 0 6px; }
+  .est > div + div { border-left: 1px solid #eadcfb; }
+  .est svg { width: 26px; height: 26px; color: var(--p6); flex: none; }
+  .est .l { font-size: 11.5px; color: #4c3a68; font-weight: 600; line-height: 1.15; }
+  .est .v { font-size: 17px; font-weight: 800; color: #1d1b26; white-space: nowrap; }
+  .est .v.g { color: #15803d; }
+  .dr { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f1e8fc; animation: fup .4s ease both; }
+  .dr:last-child { border-bottom: 0; }
+  .dr .ci { width: 44px; height: 44px; border-radius: 12px; background: var(--pl); color: var(--p7); display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; font-size: 11px; font-weight: 800; line-height: 1; }
+  .dr .ci svg { width: 22px; height: 22px; }
+  .dr .n { flex: 1; min-width: 0; } .dr .n b { font-size: 15.5px; color: #1d1b26; } .dr .n div { font-size: 13px; color: #6b5a86; }
+  .dr .pay { background: #e3f8e9; color: #15803d; border-radius: 12px; padding: 7px 12px; font-weight: 800; font-size: 16px; white-space: nowrap; }
+  .rfb { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 7px 12px; background: #f1e9ff; color: var(--p7); font-weight: 700; font-size: 13.5px; }
+  .rfb svg { width: 16px; height: 16px; }
+  /* profile */
+  .phero { position: relative; padding: 18px 16px 26px; color: #fff; display: flex; gap: 16px; align-items: center; background: radial-gradient(90% 120% at 100% 0%, #a347f5 0%, transparent 60%), linear-gradient(160deg, #3b0368, #5a0a96 60%, #6d16b4); border-radius: 0 0 32px 32px; }
+  .phero h2 { margin: 0; font-size: 24px; font-weight: 800; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(180deg, #ffe08a, #f7b733); color: var(--p8); border-radius: 999px; padding: 4px 12px; font-weight: 800; font-size: 13px; margin: 6px 0; }
+  .badge svg { width: 15px; height: 15px; }
+  .pst { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: -14px 14px 14px; position: relative; z-index: 2; border-radius: 22px; padding: 14px 6px; color: #fff; background: linear-gradient(145deg, #4a0b80, #2e0150); box-shadow: 0 0 0 1.5px #a35ef0, 0 14px 30px -10px #2e015099; }
+  .pst > div { display: flex; gap: 8px; align-items: center; padding: 0 8px; }
+  .pst > div + div { border-left: 1px solid #ffffff2a; }
+  .pst svg { width: 28px; height: 28px; color: var(--gd); flex: none; }
+  .pst .l { font-size: 11.5px; opacity: .9; font-weight: 600; } .pst .v { font-size: 18px; font-weight: 800; white-space: nowrap; }
+  .pl { background: #fff; border: 1px solid #eadcfb; border-radius: 22px; margin: 0 14px 14px; overflow: hidden; box-shadow: 0 10px 26px -16px #4a048044; }
+  .pli { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; text-align: left; border-bottom: 1px solid #f1e8fc; }
+  .pli .i { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .pli .i svg { width: 26px; height: 26px; }
+  .pli .i.p { background: #efe4fd; color: var(--p7); } .pli .i.y { background: #fff1c7; color: #b45309; }
+  .pli .t { flex: 1; min-width: 0; } .pli .t b { display: block; font-size: 17px; color: #1d1b26; } .pli .t small { color: #6b5a86; font-size: 13.5px; }
+  .pli .cv { width: 24px; height: 24px; color: var(--p7); transition: transform .35s; }
+  .pli.open .cv { transform: rotate(90deg); }
+  .pbody { padding: 0 16px; background: #fbf8ff; }
+  .pbody > div { padding: 12px 0 14px; }
+  .kvr { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed #eadcfb; font-size: 14px; } .kvr:last-child { border-bottom: 0; } .kvr span { color: #6b5a86; } .kvr b { color: #1d1b26; text-align: right; }
+  .lgo { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 14px 20px; width: calc(100% - 28px); padding: 15px; border-radius: 999px; border: 2px solid #f4a3b4; background: #fff5f7; color: #dc2626; font-weight: 800; font-size: 19px; }
+  .lgo svg { width: 24px; height: 24px; }
+  .sw { position: relative; width: 52px; height: 30px; border-radius: 999px; background: #d6c7ec; transition: background .3s; flex: none; }
+  .sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px #0003; transition: left .3s cubic-bezier(.2,.8,.2,1); }
+  .sw.on { background: #16a34a; } .sw.on i { left: 25px; }
+  .phero .mut svg, .ptop .hrow svg { width: 16px; height: 16px; flex: none; }
+  .oc2 .tg { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 8px 0 0; gap: 6px; }
+  .oc2 .ab .btn { font-size: 13px; white-space: nowrap; padding: 10px 4px; } .oc2 .ab .btn svg { width: 16px; height: 16px; }
+  .oc2 .mt span { white-space: nowrap; } .oc2 .mt { flex-wrap: wrap; row-gap: 6px; }
+  body.has-co #sosBtn { bottom: calc(var(--nav) + 168px + env(safe-area-inset-bottom)); }
+  .dutyc .dv { font-size: 18px; white-space: nowrap; }
+  .dutyc { flex-wrap: wrap; row-gap: 10px; } .dutyc .dl { white-space: nowrap; } .dutyc .gbtn { margin-left: auto; }
+  .pst .l { line-height: 1.15; } .pst .v { font-size: 17px; }
+  .sub { padding-top: 6px; }
+  .subh { display: flex; align-items: center; gap: 12px; padding: 12px 14px 14px; }
+  .subh .i { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+  .subh .i svg { width: 26px; height: 26px; } .subh .i.p { background: #efe4fd; color: var(--p7); } .subh .i.y { background: #fff1c7; color: #b45309; }
+  .subh .pt2 { font-size: 22px; font-weight: 800; color: var(--p8); } .subh .ps { font-size: 13px; color: #6b5a86; }
+  .sub .seg button { padding: 14px 6px; font-size: 16px; }
+  .pgin { animation: pgin .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes pgin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 380px) { .kp .kv, .eb .v { font-size: 22px; } .mini .mv { font-size: 20px; } .bnav button { font-size: 10.5px; } .tb .brand { font-size: 19px; } }
+  @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation: none !important; transition: none !important; } .chart .ln { stroke-dashoffset: 0; } .chart .ar, .chart .pt { opacity: 1; } }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script>try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}</script>
 <script>
 (() => {
   'use strict';
@@ -242,7 +526,7 @@
   // ---------------------------------------------------------------- state
   const S = {
     sess: LS.get(K.sess, null), store: null, cat: [], cats: [], photos: {}, settings: {},
-    tab: 'order', q: '', catSel: 'all', limit: 40,
+    tab: 'dash', q: '', catSel: 'all', limit: 40,
     draft: LS.get(K.draft, null) || newDraft(),
     day: LS.get(K.day, null), queue: LS.get(K.q, []), busy: false, sheet: null, done: null, shopSug: false, att: LS.get(K.att, null)
   };
@@ -294,7 +578,7 @@
       loadPhotos(j.photosV || j.updated || '');
       if (!Object.keys(S.draft.items).length && !S.draft.shop) { S.draft.deliveryDate = defDelivery(); saveDraft(); }
       document.title = appName();
-      if (S.sess) setTimeout(() => loadAtt(), 0);
+      if (S.sess) setTimeout(() => { loadAtt(); refreshDay(true); flushQueue(); }, 0);
     } catch {
       const c = LS.get('sathya_staff_cat', null);
       if (c) { S.cat = c.cat; S.cats = c.cats; S.settings = c.settings; loadPhotos(c.photosV); }
@@ -404,8 +688,11 @@
   }
   async function refreshDay(silent) {
     if (!S.sess) return;
+    const d0 = JSON.stringify(S.day || {}) + S.queue.length;
     try { const j = await api('myDay'); S.day = { date: todayStr(), taken: j.taken || [], deliveries: j.deliveries || [], shops: j.shops || [] }; LS.set(K.day, S.day); if (!silent) toast(L('Updated', 'புதுப்பிக்கப்பட்டது')); }
     catch (e) { if (!e.silent && !silent) toast(navigator.onLine ? e.message : L('No internet — showing saved list', 'இணையம் இல்லை — சேமித்த பட்டியல்'), 1); }
+    if (JSON.stringify(S.day || {}) + S.queue.length === d0 && silent && S.tab !== 'order') return;
+    if (S.tab === 'order' && silent && $('#fQ')) { renderHdr(); renderBar(); return; }
     renderBody(); renderHdr();
   }
   async function flushQueue() {
@@ -501,6 +788,10 @@
   const onDuty = () => attOn() && !!S.att.open;
   const needPunch = () => attOn() && !S.att.open;
   const attKey = () => `${attOn()}|${onDuty()}`;
+  // today's pay, live: finished sessions (priced at Punch Out) + the open session at this hour's rate
+  const todayPay = () => { const a = S.att || {}; if (!a.salarySet) return 0; return (a.today || []).reduce((x, r) => x + (r.status === 'in' ? 0 : Number(r.pay) || 0), 0) + Math.round(openMin() / 60 * (Number(a.hourly) || 0)); };
+  // add today's live minutes / pay to this month's and this year's rows
+  const withToday = (list, key) => { const tp = todayPay(), tm = todayMin(); if (!tm) return list; const out = list.map(x => ({ ...x })); let x = out.find(r => r.key === key); if (!x) { x = { key, days: 0, minutes: 0, pay: 0, missed: 0 }; out.unshift(x); } x.days += 1; x.minutes += tm; x.pay += tp; return out; };
   const tParse = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) - 330 * 60000) : null; };
   const ampm = (h, m) => `${h % 12 || 12}:${pad(m)} ${h >= 12 ? 'PM' : 'AM'}`;
   const clock = s => { const m = String(s || '').match(/[ T](\d{2}):(\d{2})/); return m ? ampm(+m[1], +m[2]) : '—'; };
@@ -511,7 +802,7 @@
   function setAtt(a) { S.att = { ...a, id: S.sess && S.sess.id, date: todayStr(), off: false }; LS.set(K.att, S.att); }
   async function loadAtt(showToast) {
     if (!S.sess) return;
-    const k0 = attKey();
+    const k0 = attKey(), a0 = JSON.stringify(S.att || {});
     try { const j = await attApi('attMe'); setAtt(j.att || {}); if (showToast) toast(L('Updated', 'புதுப்பிக்கப்பட்டது')); }
     catch (e) {
       if (e.silent) return;
@@ -519,7 +810,7 @@
       else if (showToast) toast(navigator.onLine ? e.message : L('No internet — showing saved details', 'இணையம் இல்லை — சேமித்த விவரம்'), 1);
     }
     if (!$('#hdr')) return;
-    if (attKey() !== k0) render(); else { renderHdr(); if (S.tab === 'punch' || S.tab === 'pay') renderBody(); }
+    if (attKey() !== k0) render(); else if (JSON.stringify(S.att || {}) !== a0 || showToast) { renderHdr(); if (['punch', 'pay', 'dash', 'prof'].includes(S.tab)) renderBody(); }
     maybeCheck();
   }
   // phone location for punch; when the work area is on it is required (longer wait, clear error)
@@ -564,7 +855,7 @@
         if (d > geo.radius) { restore(); geoSheet('out', { d, r: geo.radius }, kind); return; }
       }
       const j = await attApi(kind === 'in' ? 'attIn' : 'attOut', g); setAtt(j.att || {});
-      if (kind === 'in') { S.tab = 'order'; S.done = null; toast(L('Punched in at ', 'Punch In: ') + clock(S.att.open && S.att.open.inAt) + ' ✓'); }
+      if (kind === 'in') { S.tab = 'dash'; S.done = null; toast(L('Punched in at ', 'Punch In: ') + clock(S.att.open && S.att.open.inAt) + ' ✓'); }
       else { S.tab = 'punch'; toast(L('Punched out ✓ Worked today: ', 'Punch Out ✓ இன்று வேலை: ') + hm(S.att.todayMinutes)); }
       render(); window.scrollTo(0, 0);
     } catch (e) {
@@ -576,7 +867,7 @@
       loadAtt();
     }
   }
-  const dutyText = () => `${L('On duty since', 'வேலை தொடக்கம்')} <b>${clock(S.att.open.inAt)}</b> · ${L('Today', 'இன்று')} <b>${hm(todayMin())}</b>`;
+  const dutyText = () => `${L('On duty since', 'வேலை தொடக்கம்')} <b>${clock(S.att.open.inAt)}</b> · ${L('Today', 'இன்று')} <b>${hm(todayMin())}</b>${S.att.salarySet ? ` · <b>${money(todayPay())}</b>` : ''}`;
   const checkDue = () => { if (!onDuty() || !geoOf()) return false; const last = Math.max(tParse(S.att.lastCheck) || 0, tParse(S.att.open.inAt) || 0); return Date.now() - last >= 55 * 60000; };
   const checkLine = () => `${I.pin}<span>${S.att.lastCheck ? `${L('Last location check', 'கடைசி location check')} <b>${clock(S.att.lastCheck)}</b>` : L('Location is checked every hour', 'ஒவ்வொரு மணி நேரமும் location check ஆகும்')}</span><span class="sp"></span><button class="here${checkDue() ? ' due' : ''}" data-here>${L("I'm here", 'நான் இங்கே')}</button>`;
   const dutyStrip = () => onDuty() ? `<div class="duty"><span class="dot"></span><span id="dutyTxt">${dutyText()}</span><span class="sp"></span><button class="pout" data-punch="out">${I.logout}Punch Out</button></div>${geoOf() ? `<div class="duty2" id="duty2">${checkLine()}</div>` : ''}` : '';
@@ -604,7 +895,7 @@
         : `<div class="e-amt" style="opacity:.65">₹0</div><div class="e-sub">${L('No work recorded yesterday', 'நேற்று வேலை பதிவு இல்லை')}</div>`}
       ${link ? `<button class="btn b-w" style="margin-top:12px" data-gopay>${I.wallet} ${L('Open My Earnings', 'My Earnings பார்க்க')}</button>` : ''}</div>`;
   }
-  function punchView() {
+  function punchView_old() {
     const a = S.att || {}, today = a.today || [], h = new Date().getHours();
     const greet = h < 12 ? L('Good morning', 'காலை வணக்கம்') : h < 17 ? L('Good afternoon', 'மதிய வணக்கம்') : L('Good evening', 'மாலை வணக்கம்');
     return `<div class="card punch">
@@ -615,28 +906,29 @@
         ${geoOf() ? `<div class="garea">${I.pin} ${L('Punch works only at the shop', 'கடையில் மட்டும் Punch வேலை செய்யும்')} · ${fmtM(geoOf().radius)}</div>` : ''}
         ${navigator.onLine ? '' : `<div class="note" style="margin:12px 0 0">${L('Internet is needed to punch in', 'Punch In செய்ய இணையம் வேண்டும்')}</div>`}
       </div>
-      ${today.length ? `<div class="card"><div class="h">${I.clock} ${L('Today', 'இன்று')}</div>${today.map(x => `<div class="li"><span class="n">${sessLine(x)}</span><b>${hm(x.minutes)}</b></div>`).join('')}<div class="tot" style="font-size:16px"><span>${L('Worked today', 'இன்று வேலை')}</span><span>${hm(a.todayMinutes)}</span></div></div>` : ''}
+      ${today.length ? `<div class="card"><div class="h">${I.clock} ${L('Today', 'இன்று')}</div>${today.map(x => `<div class="li"><span class="n">${sessLine(x)}</span><b>${hm(x.minutes)}</b></div>`).join('')}<div class="tot" style="font-size:16px"><span>${L('Worked today', 'இன்று வேலை')}</span><span>${hm(a.todayMinutes)}</span></div>${a.salarySet ? `<div class="tot" style="font-size:16px"><span>${L("Today's salary", 'இன்றைய சம்பளம்')}</span><span>${money(todayPay())}</span></div>` : ''}</div>` : ''}
       ${yCard(a, true)}`;
   }
   const monthName = ym => { const [y, m] = ym.split('-').map(Number); return new Date(y, m - 1, 1).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-IN', { month: 'long', year: 'numeric' }); };
   const rateLine = a => a.salarySet ? (a.salaryType === 'month' ? `${L('Pay rate this month', 'இந்த மாத rate')}: <b>${money(a.hourly)}</b> ${L('per hour', 'ஒரு மணிக்கு')} (${a.monthDays} ${L('days', 'நாள்')})` : `${L('Your pay rate', 'உங்கள் rate')}: <b>${money(a.hourly)}</b> ${L('per hour', 'ஒரு மணிக்கு')}`) : L('Your salary is not set yet — ask admin', 'உங்கள் சம்பளம் இன்னும் set ஆகவில்லை — admin-இடம் கேளுங்கள்');
-  function payView() {
-    const a = S.att || {}, days = a.days || [], months = a.months || [], years = a.years || [], pt = S.payTab || 'daily';
+  function payView_old() {
+    const a = S.att || {}, days = a.days || [], pt = S.payTab || 'daily';
     const thisYm = todayStr().slice(0, 7), thisY = todayStr().slice(0, 4);
+    const months = withToday(a.months || [], thisYm), years = withToday(a.years || [], thisY);
     const sumRow = (x, title, cur, ic) => `<div class="mrow"><span class="ic">${ic}</span><div class="n"><b>${title}</b>${cur ? `<span class="now">${L('so far', 'இதுவரை')}</span>` : ''}<div class="muted">${x.days} ${L(x.days === 1 ? 'day' : 'days', 'நாள்')} · ${hm(x.minutes)}</div>${x.missed ? missNote() : ''}</div><div class="v">${money(x.pay)}</div></div>`;
     let inner;
     if (pt === 'monthly') {
       inner = `<div class="card ecard"><div class="h">${I.list} ${L('Month by month', 'மாதம் வாரியாக')}</div>
         ${months.length ? months.map(x => sumRow(x, monthName(x.key), x.key === thisYm, new Date(+x.key.slice(0, 4), +x.key.slice(5) - 1, 1).toLocaleDateString('en-IN', { month: 'short' }))).join('') : `<div class="empty">${L('No salary yet', 'இன்னும் சம்பளம் இல்லை')}</div>`}
-        <div class="muted" style="margin-top:8px">${rateLine(a)}</div><div class="muted">${L("Today's salary is added tomorrow", 'இன்றைய சம்பளம் நாளை சேரும்')}</div></div>`;
+        <div class="muted" style="margin-top:8px">${rateLine(a)}</div><div class="muted">${L("Includes today so far", 'இன்று இதுவரை உள்ளதும் சேர்த்து')}</div></div>`;
     } else if (pt === 'yearly') {
       inner = `<div class="card ecard"><div class="h">${I.list} ${L('Year by year', 'வருடம் வாரியாக')}</div>
         ${years.length ? years.map(x => sumRow(x, x.key, x.key === thisY, "'" + x.key.slice(2))).join('') : `<div class="empty">${L('No salary yet', 'இன்னும் சம்பளம் இல்லை')}</div>`}
-        <div class="muted" style="margin-top:8px">${L("Today's salary is added tomorrow", 'இன்றைய சம்பளம் நாளை சேரும்')}</div></div>`;
+        <div class="muted" style="margin-top:8px">${L("Includes today so far", 'இன்று இதுவரை உள்ளதும் சேர்த்து')}</div></div>`;
     } else {
       inner = `${yCard(a, false)}
       <div class="card ecard"><div class="row2">
-          <div><div class="muted">${L('Today', 'இன்று')}</div><div class="amt">${hm(todayMin())}</div><div class="muted">${L("Today's salary shows tomorrow", 'இன்றைய சம்பளம் நாளை தெரியும்')}</div></div>
+          <div><div class="muted">${L('Today', 'இன்று')}</div><div class="amt">${a.salarySet ? money(todayPay()) : hm(todayMin())}</div><div class="muted">${a.salarySet ? `${hm(todayMin())} · ${L('so far', 'இதுவரை')}` : ''}</div></div>
           <div><div class="muted">${L('This month so far', 'இந்த மாதம் இதுவரை')}</div><div class="amt">${money((months.find(x => x.key === thisYm) || {}).pay || 0)}</div></div></div>
         <div class="muted" style="margin-top:8px">${rateLine(a)}</div></div>
       <div class="card ecard"><div class="h">${I.list} ${L('Day by day', 'தினசரி')}</div>
@@ -659,8 +951,30 @@
 
   // ---------------------------------------------------------------- views
   const lgBtn = () => `<button class="pill" data-lang>${lang === 'ta' ? 'EN' : 'தமிழ்'}</button>`;
-  function render() {
-    checkDay();
+  // ---------------------------------------------------------------- SOS (plain phone call: works without internet; owner call needs recharge, 112 works without)
+  function sosNum() {
+    const f = FS(); let n = String(f.ownerPhone || (S.settings || {}).phone || '').replace(/[^\d+]/g, '');
+    if (n) LS.set('sathya_sos_num', n); else n = LS.get('sathya_sos_num', '');
+    return n;
+  }
+  function sosInit() {
+    if (document.getElementById('sosBtn')) return;
+    const b = document.createElement('button'); b.id = 'sosBtn'; b.type = 'button'; b.textContent = 'SOS'; b.setAttribute('aria-label', 'SOS emergency call');
+    b.onclick = sosOpen; document.body.appendChild(b);
+  }
+  function sosOpen() {
+    const n = sosNum(), name = FS().ownerName || 'Owner', show = n.replace(/^\+?91/, '');
+    const d = document.createElement('div'); d.id = 'sosBg';
+    d.innerHTML = `<div><div style="display:flex;align-items:center;gap:10px"><b style="font-size:20px;color:#c8102e">🆘 ${L('Emergency call', 'அவசர அழைப்பு')}</b><span style="flex:1"></span><button class="chip" id="sosX">✕</button></div>
+      <div class="muted" style="font-size:12.5px;margin-top:4px">${L('A normal phone call — works without internet.', 'சாதாரண phone call — இணையம் தேவையில்லை.')}</div>
+      ${n ? `<a class="sos-a" style="background:linear-gradient(135deg,#6b0aa3,#3f0264)" href="tel:${n}">📞<span>${L('Call', 'அழை')} ${esc(name)}<small>${esc(show)} · ${L('needs SIM recharge', 'SIM recharge தேவை')}</small></span></a>` : `<div class="note" style="margin-top:10px">${L('Owner number not set yet — ask admin.', 'Owner நம்பர் இன்னும் சேர்க்கவில்லை — admin-இடம் கேளுங்கள்.')}</div>`}
+      <a class="sos-a" style="background:linear-gradient(135deg,#ff4d5e,#c8102e)" href="tel:112">🚨<span>112 · ${L('Police / Ambulance', 'காவல் / ஆம்புலன்ஸ்')}<small>${L('works even without recharge', 'recharge இல்லாமலும் வேலை செய்யும்')}</small></span></a>
+    </div>`;
+    document.body.appendChild(d);
+    d.onclick = e => { if (e.target === d || e.target.id === 'sosX') d.remove(); };
+  }
+  function render_old() {
+    checkDay(); sosInit();
     const app = $('#app');
     if (!S.sess) { app.innerHTML = loginView(); bindLogin(); return; }
     app.innerHTML = `<div id="hdr"></div>${navigator.onLine ? '' : `<div class="offl">${L('Offline — orders are saved on this phone and sent when internet comes back', 'இணையம் இல்லை — ஆர்டர்கள் phone-ல் சேமிக்கப்பட்டு, இணையம் வந்ததும் அனுப்பப்படும்')}</div>`}<main id="body"></main><div id="bar"></div><div id="sheet"></div>`;
@@ -694,7 +1008,7 @@
         const j = await api('login', { id: $('#lid').value.trim(), pass: $('#lpw').value });
         S.sess = { token: j.token, id: j.id, name: j.name, day: j.today || todayStr() }; LS.set(K.sess, S.sess);
         S.att = null; LS.del(K.att); await loadAtt();
-        S.tab = 'order'; render(); refreshDay(true); flushQueue();
+        S.tab = 'dash'; render(); refreshDay(true); flushQueue();
       } catch (er) { toast(navigator.onLine ? (er.message === 'Wrong user ID or password' ? L('Wrong user ID or password', 'User ID அல்லது password தவறு') : er.message) : L('No internet — connect to log in', 'இணையம் இல்லை'), 1); b.disabled = false; b.textContent = L('Log in', 'Login'); }
     };
   }
@@ -703,8 +1017,8 @@
     const qOrders = S.queue.filter(j => j.type === 'order').length;
     return { taken: openOrders().length, del: doneOrders().length };
   }
-  function fixTab() { if (needPunch()) { if (S.tab !== 'pay') S.tab = 'punch'; return; } if (S.tab === 'pay' && attOn()) return; const ok = { order: can('order'), today: can('orders'), del: can('completed') }; if (!ok[S.tab]) S.tab = ['order', 'today', 'del'].find(k => ok[k]) || 'order'; }
-  function renderHdr() {
+  function fixTab_old() { if (needPunch()) { if (S.tab !== 'pay') S.tab = 'punch'; return; } if (S.tab === 'pay' && attOn()) return; const ok = { order: can('order'), today: can('orders'), del: can('completed') }; if (!ok[S.tab]) S.tab = ['order', 'today', 'del'].find(k => ok[k]) || 'order'; }
+  function renderHdr_old() {
     fixTab();
     const h = $('#hdr'); if (!h) return; const c = counts();
     h.innerHTML = `<div class="hdr"><div class="hrow"><img class="logo" src="icon-192.png" alt="" /><div><div class="ttl">${esc(S.sess.name)}</div><div class="sub">${fmtDate(todayStr())} · ${esc(appName())}</div></div><span class="sp"></span>${lgBtn()}<button class="pill" id="lo" style="display:inline-flex;align-items:center;gap:4px">${I.logout}${L('Logout', 'வெளியேறு')}</button></div>
@@ -713,7 +1027,7 @@
     $$('[data-tab]', h).forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.done = null; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab === 'pay' || S.tab === 'punch') loadAtt(); else if (S.tab !== 'order') refreshDay(true); });
     bindAtt(h);
   }
-  function renderBody() {
+  function renderBody_old() {
     const el = $('#body'); if (!el) return;
     fixTab();
     if (S.tab === 'punch') el.innerHTML = punchView();
@@ -724,7 +1038,7 @@
     else el.innerHTML = delView();
     renderBar(); bindBody();
   }
-  function orderView() {
+  function orderView_old() {
     const d = S.draft, list = filtered(), shown = list.slice(0, S.limit);
     const img = p => S.photos[p.code] ? `<img loading="lazy" src="${S.photos[p.code]}" alt="" />` : `<span class="ph">${p.icon || '🛒'}</span>`;
     const row = p => {
@@ -820,7 +1134,7 @@
         <div class="acts" style="margin-top:6px">${due && can('collect') ? `<button class="btn b-g" data-collect="${esc(o.id)}">${I.wallet} ${L('Collect balance', 'பாக்கி வாங்கு')}</button>` : ''}${can('undo') && (String(o.deliveredAt || '').slice(0, 10) === todayStr() || q) ? `<button class="btn b-r" data-undo="${esc(o.id)}">${I.undo} ${L('Undo delivery', 'டெலிவரி திரும்ப')}</button>` : ''}</div></div>`; }).join('')
       : `<div class="empty">${L('No deliveries completed yet today.', 'இன்று இன்னும் டெலிவரி முடியவில்லை.')}</div>`}`;
   }
-  function renderBar() {
+  function renderBar_old() {
     const b = $('#bar'); if (!b) return;
     const n = Object.keys(S.draft.items).length;
     if (S.tab !== 'order' || S.done || !n) { b.innerHTML = ''; return; }
@@ -942,6 +1256,451 @@
     $$('[data-collect]').forEach(b => b.onclick = () => { const o = findO(b.dataset.collect); if (o) openCollect(o); });
     $$('[data-undo]').forEach(b => b.onclick = () => { if (confirm(L('Undo delivered?', 'டெலிவரியை திரும்பப் பெறவா?'))) sendDeliver({ id: b.dataset.undo, undo: true }); });
   }
+
+
+  // ================================================================ new look (Dec 2026): bottom navigation, dashboard, orders, earnings, profile
+  const FIELD_BUILD = '2026.12.21-1';
+  const J = {
+    fp: SV('<path d="M12 11v3a8 8 0 0 1-1.3 4.4"/><path d="M8.5 9.5a3.5 3.5 0 0 1 7 0v2.6a12 12 0 0 1-1 4.8"/><path d="M5.5 15.5A12 12 0 0 0 6 11a6 6 0 0 1 10.3-4.2"/><path d="M18 10a6 6 0 0 1 .1 1.5c0 2-.3 3.9-.9 5.7"/><path d="M4.3 8.3A8.5 8.5 0 0 1 12 2.5a8.5 8.5 0 0 1 8 5.6"/><path d="M9.3 20.6A12 12 0 0 0 10 15"/>'),
+    home: SV('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>'),
+    box: SV('<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>'),
+    plusc: SV('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+    bars: SV('<path d="M5 20V12M10 20V6M15 20V10M20 20V4"/>'),
+    user: SV('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'),
+    cal: SV('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    search: SV('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'),
+    filter: SV('<path d="M4 5h16l-6 7.5V19l-4 2v-8.5z"/>'),
+    store: SV('<path d="M4 10v10h16V10"/><path d="M3 10l1.6-5.5h14.8L21 10a2.6 2.6 0 0 1-4.5 1.7A2.7 2.7 0 0 1 12 11.7a2.7 2.7 0 0 1-4.5 0A2.6 2.6 0 0 1 3 10z"/><path d="M9.5 20v-5h5v5"/>'),
+    chev: SV('<path d="m9 5 7 7-7 7"/>'), down: SV('<path d="m6 9 6 6 6-6"/>'),
+    rupee: SV('<path d="M7 5h10M7 9h10M8.5 5c4.5 0 6 4 0 4H7l8 10"/>'),
+    coins: SV('<ellipse cx="9" cy="6.5" rx="5.5" ry="2.5"/><path d="M3.5 6.5v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4"/><path d="M9.5 15.5c.4 1.2 2.8 2 5.5 2 3 0 5.5-1.1 5.5-2.5v-4c0-1.4-2.5-2.5-5.5-2.5"/><path d="M20.5 15v4c0 1.4-2.5 2.5-5.5 2.5s-5.5-1.1-5.5-2.5v-4"/>'),
+    wallet: SV('<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M6 6l9-3 1 3"/>'),
+    boxp: SV('<path d="M3.5 7.5 12 3l8.5 4.5v6"/><path d="M3.5 7.5v9L12 21"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/><circle cx="18" cy="18" r="3.6"/><path d="M18 16.4v3.2M16.4 18h3.2"/>'),
+    clip: SV('<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 10h7M8.5 14h7M8.5 18h4"/>'),
+    vtruck: SV('<path d="M2.5 6h11v10h-11zM13.5 9.5h4.5l3.5 3.5v3h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><path d="M5 9h5M4 12h4"/>'),
+    timer: SV('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),
+    lock: SV('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4"/>'),
+    lang: SV('<path d="M4 5h9M8.5 3v2c0 4-2 7-5 8.5"/><path d="M6 9c1 2 3 3.5 5 4"/><path d="M13 21l4-9 4 9M14.3 18h5.4"/>'),
+    info: SV('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+    dl: SV('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'), phone: I.phone, pin: I.pin, chat: I.chat,
+    target: SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'),
+    route: SV('<circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/>'),
+    check: SV('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>'), hour: SV('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>'),
+    out: SV('<path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/>'), staff: SV('<circle cx="12" cy="8" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>'),
+    upd: SV('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'), receipt: SV('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'), share: I.share, eye: SV('<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'),
+    edit: I.edit, nav: I.nav, cash: I.cash
+  };
+  const LOGO = `<svg viewBox="0 0 48 48" fill="none"><path d="M5 9h6l5 20h20l5-14H14" stroke="#f7c23c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="37" r="3" fill="#f7c23c"/><circle cx="33" cy="37" r="3" fill="#f7c23c"/><path d="M27 13c0-5 4-8 9-8-1 5-4 8-9 8z" fill="#f7c23c"/><path d="M27 13c-1-3-3-5-6-5 0 3 2 5 6 5z" fill="#ffdf7e"/></svg>`;
+  const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const longDate = () => new Date().toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  const shortDate = () => new Date().toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const appWord = () => esc(appName());
+  const wa2 = () => waNum(FS().ownerWa || S.settings.whatsappNumber);
+
+  // ---- my own history, kept on this phone (the order server only sends today's lists)
+  const HK = 'sathya_staff_hist';
+  function hist() { const all = LS.get(HK, {}); return (S.sess && all[S.sess.id]) || {}; }
+  function syncHist() {
+    if (!S.sess || !S.day) return;
+    const all = LS.get(HK, {}), me = all[S.sess.id] || (all[S.sess.id] = {}), t = todayStr();
+    const taken = (S.day.taken || []).filter(o => o.status !== 'cancelled').length + S.queue.filter(j => j.type === 'order').length;
+    const done = [...allKnown().values()].filter(o => isDone(o) && String(o.deliveredAt || '').slice(0, 10) === t).length;
+    const sales = r2((S.day.taken || []).reduce((a, o) => a + (Number(o.total) || 0), 0));
+    me[t] = { t: Math.max(taken, (me[t] || {}).t || 0), d: Math.max(done, (me[t] || {}).d || 0), s: Math.max(sales, (me[t] || {}).s || 0) };
+    const keys = Object.keys(me).sort(); while (keys.length > 400) delete me[keys.shift()];
+    LS.set(HK, all);
+  }
+  const dayKey = d => ymd(d);
+  const weekDays = off => { const d = new Date(); d.setDate(d.getDate() - 6 - off * 7); return [...Array(7)].map((_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return x; }); };
+
+  // ---- count-up numbers
+  function countUp(root) {
+    $$('[data-cu]', root).forEach(el => {
+      const to = Number(el.dataset.cu) || 0, fmt = el.dataset.fmt, t0 = performance.now(), dur = 900;
+      const f = v => fmt === 'm' ? money(Math.round(v)) : String(Math.round(v));
+      if (!to) { el.textContent = f(0); return; }
+      const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = f(to * e); if (p < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    });
+  }
+  const CU = (v, m) => `<span data-cu="${v}" data-fmt="${m ? 'm' : ''}">${m ? money(v) : v}</span>`;
+
+  // ---- glowing line chart
+  function lineChart(vals, labels, o = {}) {
+    const W = o.w || 330, H = o.h || 190, pl = o.pl || 34, pr = 16, pt = 38, pb = 26;
+    const max0 = Math.max(1, ...vals), raw = max0 / 4, NICE = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000];
+    const step = NICE.find(x => x >= raw) || Math.ceil(raw), max = step * 4, n = vals.length;
+    const X = i => pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)), Y = v => pt + (H - pt - pb) * (1 - v / max);
+    const pts = vals.map((v, i) => [X(i), Y(v)]);
+    const path = pts.map((p, i) => { if (!i) return `M${p[0]},${p[1]}`; const q = pts[i - 1], cx = (q[0] + p[0]) / 2; return `C${cx},${q[1]} ${cx},${p[1]} ${p[0]},${p[1]}`; }).join(' ');
+    const area = `${path} L${pts[n - 1][0]},${H - pb} L${pts[0][0]},${H - pb} Z`;
+    const id = 'c' + Math.random().toString(36).slice(2, 7), dark = o.dark !== false;
+    const grid = [...Array(5)].map((_, i) => { const v = max * i / 4, y = Y(v); return `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="${dark ? '#ffffff22' : '#e6d8fa'}" stroke-dasharray="3 4"/><text x="${pl - 6}" y="${y + 4}" text-anchor="end" font-size="11" fill="${dark ? '#e9dcff' : '#6b5a86'}">${o.money ? '₹' + Math.round(v) : Math.round(v)}</text>`; }).join('');
+    const last = n - 1;
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}"><defs>
+      <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c06bff" stop-opacity=".75"/><stop offset="1" stop-color="#8a2be2" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="${o.money ? '#ffe08a' : '#f3e8ff'}"/><stop offset="1" stop-color="${o.money ? '#f7b733' : '#ffffff'}"/></linearGradient>
+      <filter id="${id}g" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+      ${grid}${labels.map((l, i) => `<text x="${X(i)}" y="${H - 6}" text-anchor="middle" font-size="11.5" font-weight="600" fill="${dark ? '#f3e8ff' : '#3b2a55'}">${esc(l)}</text>`).join('')}
+      <path class="ar" d="${area}" fill="url(#${id}a)"/>
+      <path class="ln glow" d="${path}" fill="none" stroke="${o.money ? '#f7c23c' : '#d9a8ff'}" stroke-width="7" filter="url(#${id}g)" opacity=".8"/>
+      <path class="ln" d="${path}" fill="none" stroke="url(#${id}l)" stroke-width="3.2" stroke-linecap="round"/>
+      ${pts.map((p, i) => i === last ? '' : `<g class="pt" style="animation-delay:${.4 + i * .12}s"><circle cx="${p[0]}" cy="${p[1]}" r="5.5" fill="${o.money ? '#f7c23c' : '#f3e8ff'}" stroke="${o.money ? '#fff' : '#a35ef0'}" stroke-width="2"/><text x="${p[0]}" y="${p[1] - 11}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${o.money ? '₹' + Math.round(vals[i]) : vals[i]}</text></g>`).join('')}
+      <g class="lst"><circle cx="${pts[last][0]}" cy="${pts[last][1]}" r="11" fill="#f7c23c" opacity=".35" filter="url(#${id}g)"/><circle cx="${pts[last][0]}" cy="${pts[last][1]}" r="6.5" fill="#fff" stroke="#f7c23c" stroke-width="3"/></g>
+      <g class="pt" style="animation-delay:1.5s"><rect x="${Math.min(W - 58, Math.max(0, pts[last][0] - 26))}" y="${Math.max(0, pts[last][1] - 34)}" width="52" height="22" rx="7" fill="#f7c23c"/><text x="${Math.min(W - 32, Math.max(26, pts[last][0]))}" y="${Math.max(15, pts[last][1] - 19)}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2e0150">${o.money ? '₹' + Math.round(vals[last]) : vals[last]}</text></g>
+    </svg>`;
+  }
+
+  // ---- shell: top bar (hides when you scroll down, comes back when you scroll up) + bottom navigation
+  const NAV = () => [['dash', J.home, L('Dashboard', 'முகப்பு')], ...(can('orders') || can('completed') ? [['orders', J.box, L('Orders', 'ஆர்டர்கள்')]] : []), ...(can('order') ? [['order', J.plusc, L('New Order', 'புது ஆர்டர்')]] : []), ...(attOn() ? [['pay', J.bars, L('Earnings', 'வருமானம்')]] : []), ['prof', J.user, L('Profile', 'சுயவிவரம்')]];
+  const lgPill = () => `<button class="lgp" data-lang>${lang === 'ta' ? 'English' : 'தமிழ்'} ${J.down}</button>`;
+  function fixTab() {
+    if (S.tab === 'today' || S.tab === 'del') { S.ofilt = S.tab === 'del' ? 'co' : S.ofilt; S.tab = 'orders'; }
+    if (needPunch()) { if (S.tab !== 'prof') S.tab = 'punch'; return; }
+    if (S.tab === 'punch') S.tab = 'dash';
+    if (!NAV().some(n => n[0] === S.tab)) S.tab = 'dash';
+  }
+  function render() {
+    checkDay(); sosInit();
+    const app = $('#app');
+    document.body.classList.remove('nf', 'nf2', 'has-co', 'tb-hide');
+    if (!S.sess) { app.innerHTML = loginView(); bindLogin(); return; }
+    fixTab();
+    if (needPunch()) {
+      document.body.classList.add('nf2');
+      app.innerHTML = `<div id="hdr"></div><main id="body"></main><div id="sheet"></div>`;
+    } else {
+      document.body.classList.add('nf');
+      app.innerHTML = `<header class="tb" id="tb"><div class="side l"></div><div class="brand">${LOGO}<span>Sathya <b>Stores</b></span></div><div class="side">${lgPill()}</div></header>
+        <div class="shell">${navigator.onLine ? '' : `<div class="offl">${L('Offline — orders are saved on this phone and sent when internet comes back', 'இணையம் இல்லை — ஆர்டர்கள் phone-ல் சேமிக்கப்பட்டு, இணையம் வந்ததும் அனுப்பப்படும்')}</div>`}<main id="body"></main></div>
+        <div id="bar"></div><nav class="bnav" id="bnav"></nav><div id="hdr" class="hide"></div><div id="sheet"></div>`;
+      $$('[data-lang]', $('#tb')).forEach(b => b.onclick = toggleLang);
+    }
+    renderHdr(); renderBody();
+  }
+  const toggleLang = () => { lang = lang === 'ta' ? 'en' : 'ta'; LS.set(K.lang, lang); render(); };
+  function moveInd(wrap) { const on = $('button.on', wrap), ind = $('.ind', wrap); if (!on || !ind) return; ind.style.left = on.offsetLeft + 'px'; ind.style.width = on.offsetWidth + 'px'; }
+  function renderHdr() {
+    fixTab();
+    if (needPunch()) {
+      const h = $('#hdr'); if (!h) { render(); return; }
+      if ($('#bnav')) { render(); return; }
+      h.innerHTML = `<div class="ptop"><div class="hrow"><div class="av">${esc(initials(S.sess.name))}</div><div style="flex:1;min-width:0"><h2>${esc(S.sess.name)}</h2><div class="mut" style="color:#e6d4ff;display:flex;gap:5px;align-items:center;font-size:14px">${J.pin} ${appWord()}</div></div>${lgPill()}</div>
+        <div class="stabs"><span class="ind"></span><button data-tab="punch" class="${S.tab === 'punch' ? 'on' : ''}">${I.clock} ${L('Attendance', 'வருகை')}</button><button data-tab="prof" class="${S.tab === 'prof' ? 'on' : ''}">${J.user} ${L('Profile', 'சுயவிவரம்')}</button></div></div>`;
+      $$('[data-lang]', h).forEach(b => b.onclick = toggleLang);
+      $$('[data-tab]', h).forEach(b => b.onclick = () => { if (S.tab === b.dataset.tab) return; S.tab = b.dataset.tab; S.pSub = ''; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab === 'punch') loadAtt(); });
+      requestAnimationFrame(() => moveInd($('.stabs', h)));
+      return;
+    }
+    const n = $('#bnav'); if (!n) { render(); return; }
+    const c = counts();
+    n.innerHTML = `<span class="ind"></span>` + NAV().map(([k, ic, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${ic}<span>${l}</span>${k === 'orders' && c.taken ? `<b>${c.taken}</b>` : ''}</button>`).join('');
+    $$('[data-tab]', n).forEach(b => b.onclick = () => { if (S.tab === b.dataset.tab) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } S.tab = b.dataset.tab; S.done = null; S.pSub = ''; renderHdr(); renderBody(); window.scrollTo(0, 0); document.body.classList.remove('tb-hide');
+      if (S.tab === 'pay' || S.tab === 'dash' || S.tab === 'prof') loadAtt(); if (S.tab !== 'order' && S.tab !== 'pay') refreshDay(true); });
+    requestAnimationFrame(() => moveInd(n));
+  }
+  function renderBody() {
+    const el = $('#body'); if (!el) return;
+    fixTab(); syncHist();
+    if ((S.tab === 'punch' || S.tab === 'prof') && needPunch() !== !!$('#hdr .ptop') && $('#hdr')) { /* layout switch */ }
+    let html;
+    if (S.tab === 'punch') html = punchView();
+    else if (S.tab === 'prof') html = profView();
+    else if (S.tab === 'pay') html = payView();
+    else if (S.tab === 'dash') html = dashView();
+    else if (S.tab === 'orders') html = ordersView();
+    else if (S.tab === 'order') html = S.done ? `<div class="pg" style="padding-top:14px">${doneView()}</div>` : orderView();
+    else html = dashView();
+    el.innerHTML = `<div class="pgin">${html}</div>`;
+    renderBar(); bindBody(); bindNew(el); countUp(el);
+    requestAnimationFrame(() => { $$('.etb', el).forEach(moveInd); $$('.prog i', el).forEach(i => i.style.width = i.dataset.w); });
+  }
+  // scroll: hide the top bar going down, show it coming up; shadow under a stuck title
+  let lastY = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY, b = document.body;
+    if (!$('#tb')) return;
+    if (y > lastY + 6 && y > 80) b.classList.add('tb-hide'); else if (y < lastY - 6 || y < 40) b.classList.remove('tb-hide');
+    lastY = y;
+    const t = $('.ptl, .stk'); if (t) t.classList.toggle('sh', t.getBoundingClientRect().top <= (b.classList.contains('tb-hide') ? 1 : 70));
+  }, { passive: true });
+
+  // ---------------------------------------------------------------- Attendance (before Punch In)
+  function punchView() {
+    const a = S.att || {}, today = a.today || [], h = new Date().getHours();
+    const greet = h < 12 ? L('Good morning', 'காலை வணக்கம்') : h < 17 ? L('Good afternoon', 'மதிய வணக்கம்') : L('Good evening', 'மாலை வணக்கம்');
+    return `<div class="ani"><div class="pcard">
+        <svg class="wv" viewBox="0 0 400 300" preserveAspectRatio="none"><path d="M0 90 C 90 20, 160 40, 230 110 S 360 150, 400 80 V300 H0Z" fill="#e2cdfb" opacity=".7"/><path d="M0 160 C 100 100, 190 120, 260 170 S 360 200, 400 150 V300 H0Z" fill="#d3b5f8" opacity=".55"/></svg>
+        <div class="gr">${greet}, ${esc(S.sess.name)} 👋</div><div class="dt">${longDate()}</div>
+        <div class="ck" id="pcClock">${nowClock()}</div>
+        ${today.length ? `<span class="stchip off"><i></i>${L('Punched out', 'Punch Out ஆனது')} · ${hm(a.todayMinutes)}</span>` : `<span class="stchip"><i></i>${L('Not Punched In', 'Punch In செய்யவில்லை')}</span>`}
+        <button class="fpb" data-punch="in">${J.fp}<span>${today.length ? L('Punch In', 'Punch In') : 'Punch In'}</span></button>
+        <div class="ht">${today.length ? L('Punch in again to start work.', 'மீண்டும் வேலை தொடங்க Punch In பண்ணுங்க.') : L('Punch in to start your work. Your working hours are saved automatically.', 'வேலை தொடங்க Punch In பண்ணுங்க. உங்க வேலை நேரம் தானாக சேமிக்கப்படும்.')}</div>
+        ${geoOf() ? `<div class="garea">${I.pin} ${L('Punch works only at the shop', 'கடையில் மட்டும் Punch வேலை செய்யும்')} · ${fmtM(geoOf().radius)}</div>` : ''}
+        ${navigator.onLine ? '' : `<div class="note" style="margin:12px 0 0">${L('Internet is needed to punch in', 'Punch In செய்ய இணையம் வேண்டும்')}</div>`}
+      </div>
+      ${today.length ? `<div class="pg"><div class="wc"><div class="wh">${I.clock} ${L('Today', 'இன்று')}</div>${today.map(x => `<div class="li"><span class="n">${sessLine(x)}</span><b>${hm(x.minutes)}</b></div>`).join('')}
+        <div class="tot" style="font-size:16px"><span>${L('Worked today', 'இன்று வேலை')}</span><span>${hm(a.todayMinutes)}</span></div>${a.salarySet ? `<div class="tot" style="font-size:16px;padding-top:0"><span>${L("Today's salary", 'இன்றைய சம்பளம்')}</span><span>${money(todayPay())}</span></div>` : ''}</div></div>` : ''}</div>`;
+  }
+
+  // ---------------------------------------------------------------- Dashboard
+  function dashView() {
+    const a = S.att || {}, c = counts(), H = hist(), t = todayStr();
+    const ym = t.slice(0, 7), mon = withToday(a.months || [], ym).find(x => x.key === ym) || { pay: 0 };
+    const wk = S.dashWk || 0, days = weekDays(wk), vals = days.map(d => ((H[dayKey(d)] || {}).t) || 0);
+    const done = days.reduce((s, d) => s + (((H[dayKey(d)] || {}).d) || 0), 0), tot = vals.reduce((s, v) => s + v, 0);
+    const lbl = days.map(d => d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'short' }));
+    const todayTaken = (H[t] || {}).t || 0;
+    const target = Math.max(1, Number(FS().monthTarget) || 100), mOrders = Object.keys(H).filter(k => k.startsWith(ym)).reduce((s, k) => s + (H[k].t || 0), 0), pct = Math.min(100, Math.round(mOrders / target * 100));
+    const dl = (S.day && S.day.deliveries || []).filter(o => o.status !== 'cancelled'), dlOpen = dl.filter(o => !isDone(o));
+    const due = [...allKnown().values()].filter(o => isDone(o) && dueOf(o) > 0);
+    return `<div class="hero"><div class="hrow"><div class="av">${esc(initials(S.sess.name))}</div><div style="min-width:0"><h2>${L('Hi', 'வணக்கம்')}, ${esc(S.sess.name)}</h2><div class="mut">${L('Staff ID', 'Staff ID')} : ${esc(S.sess.id)}</div><div class="mut">${J.pin} ${appWord()}</div></div></div></div>
+      <div class="ptl"><div><div class="pt">${J.bars.replace('<svg', '<svg class="pi"')}${L('Dashboard', 'முகப்பு')}</div></div><span class="datec">${J.cal} ${longDate()}</span></div>
+      <div class="pg ani">
+        ${a.salarySet || attOn() ? `<div class="g2"><div class="kp dk"><span class="ki">${J.rupee}</span><div><div class="kl">${L("Today's Earnings", 'இன்றைய வருமானம்')}</div><div class="kv">${CU(todayPay(), 1)}</div></div></div>
+          <div class="kp gl"><span class="ki">${J.wallet}</span><div><div class="kl">${L('This Month', 'இந்த மாதம்')}</div><div class="kv">${CU(mon.pay || 0, 1)}</div></div></div></div>` : ''}
+        <div class="g3"><div class="mini c1">${J.boxp}<div><div class="ml">${L('New Orders', 'புது ஆர்டர்')}</div><div class="mv">${CU(todayTaken)}</div></div></div>
+          <div class="mini c2">${J.clip}<div><div class="ml">${L('Orders', 'ஆர்டர்கள்')}</div><div class="mv">${CU(c.taken)}</div></div></div>
+          <div class="mini c3">${J.vtruck}<div><div class="ml">${L('Completed', 'முடிந்தது')}</div><div class="mv">${CU(c.del)}</div></div></div></div>
+        ${onDuty() ? `<div class="wc"><div class="dutyc"><span class="fp">${J.fp}</span><div><div class="dl">${L('On Duty Since', 'வேலை தொடக்கம்')}</div><div class="dv">${clock(S.att.open.inAt)}</div></div><span class="sepv"></span><div><div class="dl">${L('Today', 'இன்று')}</div><div class="dv k" id="dashMin">${hm(todayMin())}</div></div><span class="sp"></span><button class="gbtn" data-punch="out">${J.out} Punch Out</button></div>
+          ${geoOf() ? `<div class="locl" id="duty2">${checkLine()}</div>` : ''}</div>` : ''}
+        <div class="wc dk2"><div class="wh">${J.bars} ${L('Orders Overview', 'ஆர்டர் விவரம்')}<button class="seg2 r" data-wk>${wk ? L('Week before', 'முந்தைய வாரம்') : L('Last 7 days', 'கடைசி 7 நாள்')} ${J.down}</button></div>
+          <div class="ov"><div class="ovs"><div class="a">${J.cart || I.cart}<div><div class="l">${L('Total Orders', 'மொத்த ஆர்டர்')}</div><div class="v">${CU(tot)}</div></div></div><div class="b">${J.check}<div><div class="l">${L('Completed', 'முடிந்தது')}</div><div class="v">${CU(done)}</div></div></div><div class="c">${I.clock}<div><div class="l">${L('Pending', 'நிலுவை')}</div><div class="v">${CU(c.taken)}</div></div></div></div>
+          <div>${lineChart(vals, lbl, { w: 260, h: 200, pl: 26 })}</div></div></div>
+        <div class="wc"><div class="wh">${J.route} ${L("Today's Work", 'இன்றைய வேலை')}</div><ul class="todo">
+          <li><span class="ic">${J.store}</span><span class="n">${L('Shops to deliver today', 'இன்று டெலிவரி கடைகள்')}<small>${dlOpen.slice(0, 3).map(o => esc(o.shop)).join(', ') || L('No deliveries left today', 'இன்று டெலிவரி இல்லை')}</small></span><span class="v">${CU(dlOpen.length)}</span></li>
+          <li><span class="ic">${I.clock}</span><span class="n">${L('Pending orders to deliver', 'டெலிவரி ஆகாத ஆர்டர்கள்')}<small>${L('All orders not delivered yet', 'இன்னும் டெலிவரி ஆகாதவை')}</small></span><span class="v">${CU(openOrders().filter(o => !isDone(o)).length)}</span></li>
+          ${due.length ? `<li><span class="ic">${J.cash}</span><span class="n">${L('Balance to collect', 'வசூலிக்க வேண்டிய பாக்கி')}<small>${due.length} ${L('shops', 'கடைகள்')}</small></span><span class="v" style="font-size:16px">${money(due.reduce((s, o) => s + dueOf(o), 0))}</span></li>` : ''}
+        </ul></div>
+        <div class="wc"><div class="wh">${J.target} ${L('This Month Target', 'இந்த மாத இலக்கு')}<span class="r" style="font-size:15px">${mOrders} / ${target}</span></div>
+          <div class="prog"><i data-w="${pct}%"></i></div><div class="muted" style="margin-top:8px">${pct >= 100 ? L('Target reached! Great work 🎉', 'இலக்கை அடைந்துவிட்டீர்கள்! 🎉') : `${L('Orders taken this month', 'இந்த மாதம் எடுத்த ஆர்டர்கள்')} · ${pct}% · ${target - mOrders} ${L('more to go', 'இன்னும்')}`}</div></div>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- Orders
+  const stOf = o => { if (o._queued) return 'q'; if (isDone(o)) return dueOf(o) > 0 ? 'du' : 'co'; return String(o.deliveryDate || '') <= todayStr() ? 'pr' : 'pe'; };
+  const ST = () => ({ pe: [L('Pending', 'நிலுவை'), I.clock], pr: [L('Processing', 'டெலிவரிக்கு'), J.upd], co: [L('Completed', 'முடிந்தது'), J.check], du: [L('Balance due', 'பாக்கி'), J.cash], q: [L('Waiting for internet', 'அனுப்ப காத்திருக்கிறது'), J.upd] });
+  function allOrders() {
+    const m = new Map(); [...openOrders(), ...doneOrders()].forEach(o => { const k = o.id || o.clientId; if (!m.has(k)) m.set(k, o); });
+    return [...m.values()].sort((x, y) => String(y.createdAt || y.orderDate || '').localeCompare(String(x.createdAt || x.orderDate || '')));
+  }
+  function ordersView() {
+    const all = allOrders(), f = S.ofilt || 'all', q = (S.oq || '').trim().toLowerCase();
+    const grp = { all: all, pe: all.filter(o => ['pe', 'q'].includes(stOf(o))), pr: all.filter(o => stOf(o) === 'pr'), co: all.filter(o => ['co', 'du'].includes(stOf(o))) };
+    let list = grp[f] || all;
+    if (q) list = list.filter(o => [o.shop, o.shopPhone, o.id, o.area].join(' ').toLowerCase().includes(q));
+    if (S.oSortOld) list = list.slice().reverse();
+    const chip = (k, l) => `<button data-of="${k}" class="${f === k ? 'on' : ''}">${l} <b>${grp[k].length}</b></button>`;
+    return `<div class="ptl"><svg class="pi" viewBox="0 0 24 24" fill="none" stroke="#f7c23c" stroke-width="1.9" style="width:40px;height:40px">${J.clip.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div style="min-width:0"><div class="pt">${L('Orders', 'ஆர்டர்கள்')}</div><div class="ps">${L('Manage and track all orders', 'எல்லா ஆர்டர்களையும் பாருங்கள்')}</div></div><span class="sp"></span><button class="icb" id="oSrch">${J.search}</button><button class="icb ${S.oSortOld ? 'on' : ''}" id="oSort" title="${L('Oldest first', 'பழையது முதலில்')}">${J.filter}</button></div>
+      <div class="pg"><div class="fch">${chip('all', L('All Orders', 'எல்லாம்'))}${chip('pe', L('Pending', 'நிலுவை'))}${chip('pr', L('Processing', 'டெலிவரிக்கு'))}${chip('co', L('Completed', 'முடிந்தது'))}</div>
+        <div class="srch" style="margin-bottom:12px">${J.search.replace('<svg', '<svg class="s"')}<input id="oQ" class="in" type="search" value="${esc(S.oq || '')}" placeholder="${L('Search by shop name, phone or order ID', 'கடை பெயர், phone, ஆர்டர் எண் தேடுங்கள்')}" autocomplete="off" />${micBtn('oQ')}</div>
+        <div class="ani">${list.length ? list.map(oCard).join('') : `<div class="empty">${f === 'co' ? L('No deliveries completed yet today.', 'இன்று இன்னும் டெலிவரி முடியவில்லை.') : L('No orders here.', 'ஆர்டர் இல்லை.')}</div>`}</div>
+        <div style="text-align:center;margin-top:4px"><button class="rfb" id="rf">${J.upd} ${L('Refresh', 'புதுப்பி')}</button></div></div>`;
+  }
+  function oCard(o) {
+    const s = stOf(o), [sl, si] = ST()[s], k = 'id:' + (o.id || o.clientId), open = S.oOpen === (o.id || o.clientId), dn = isDone(o);
+    const n = daysSince(o.orderDate), late = !dn && !o._queued && n ? `<span class="st lt">${I.clock} ${n} ${n === 1 ? L('day pending', 'நாள் நிலுவை') : L('days pending', 'நாள் நிலுவை')}</span>` : '';
+    return `<div class="oc2"><div class="t"><span class="si">${J.store}</span><div style="min-width:0;flex:1"><div class="nm">${esc(o.shop)}</div><div class="id">${esc(o.id || L('Not sent yet', 'இன்னும் அனுப்பவில்லை'))}</div>${o.area ? `<div class="ar">${J.pin} ${esc(o.area)}</div>` : ''}
+        <div class="tg"><span class="st ${s === 'q' ? 'q' : s}">${si} ${sl}</span>${late}</div></div>${o._queued ? '' : `<button data-od="${esc(o.id)}" aria-label="Open">${J.chev.replace('<svg', '<svg class="chev"')}</button>`}</div>
+      <div class="mt">${J.cart || I.cart}<span>${(o.items || []).length} ${L('Items', 'பொருட்கள்')}</span><span class="s"></span>${J.cal}<span>${dn ? L('Delivered', 'டெலிவரி') : L('Delivery', 'டெலிவரி')}: ${fmtDate(dn && o.deliveredAt ? String(o.deliveredAt).slice(0, 10) : o.deliveryDate)}</span><span class="am">${money(o.total)}</span></div>
+      ${s === 'du' ? `<div class="due"><span>${L('Balance due', 'பாக்கி')} ${money(dueOf(o))}</span></div>` : ''}
+      <div class="ab"><button class="btn b-v" data-ov="${esc(o.id || o.clientId)}">${J.eye} ${L('View Items', 'பொருட்கள்')}</button>
+        ${dn ? `${can('receipt') ? `<button class="btn b-ol" data-dl="${k}">${J.dl} ${L('Receipt', 'ரசீது')}</button><button class="btn b-ol" data-share="${k}">${J.share} ${L('Share', 'பகிர்')}</button>` : ''}`
+          : `${can('whatsapp') ? `<button class="btn b-wa2" data-wa="shop" data-o="${k}">${I.chat} ${L('Shop WhatsApp', 'கடை WhatsApp')}</button>` : '<span></span>'}${o.shopPhone ? `<a class="btn b-ol" style="text-decoration:none" href="tel:${esc(o.shopPhone)}">${I.phone} ${L('Call', 'அழை')}</a>` : '<span></span>'}`}</div>
+      <div class="exp ${open ? 'open' : ''}"><div>${(o.items || []).map(it => `<div class="li"><span class="n">${esc(lang === 'ta' && it.nameTa ? it.nameTa : it.name)} <small class="muted">${esc(it.unit)}</small></span><b>× ${it.qty}</b><span style="min-width:64px;text-align:right">${money(it.amount)}</span></div>`).join('')}</div></div></div>`;
+  }
+  // full order: every action from before (payment & delivery, balance, directions, owner WhatsApp, receipt, undo)
+  function openOrderSheet(o) {
+    const due = isDone(o) && dueOf(o) > 0, k = 'id:' + o.id, dn = isDone(o), q = S.queue.find(j => j.type === 'deliver' && j.body.id === o.id);
+    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:18px">${esc(o.shop)}</b><button class="x" id="shX">✕</button></div>
+      <div class="muted">${esc([o.shopPhone, o.address || o.area].filter(Boolean).join(' · '))}</div>${metaLine(o)}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px"><span class="muted">${L('Bill amount', 'பில் தொகை')}</span><span class="amt">${money(o.total)}</span></div>
+      ${gstHtml(o, S.gstOpenId === o.id).replace('data-gsttog', `data-gsttog="${esc(o.id)}"`)}
+      ${due ? `<div class="due"><span>${L('Balance due', 'பாக்கி')} ${money(dueOf(o))}</span></div>` : ''}
+      <div class="acts">${waBtns(k, o)}</div>
+      ${can('receipt') ? `<div class="acts" style="margin-top:6px"><button class="btn b-o" data-dl="${k}">${I.download} ${L('Receipt', 'ரசீது')}</button><button class="btn b-o" data-share="${k}">${I.share} ${L('Share image', 'படம் பகிர்')}</button></div>` : ''}
+      ${can('directions') ? `<div class="acts" style="margin-top:6px"><a class="btn b-o" style="text-decoration:none" href="${mapsLink(o)}" target="_blank">${I.nav} ${L('Directions', 'வழி')}</a>${o.shopPhone ? `<a class="btn b-o" style="text-decoration:none" href="tel:${esc(o.shopPhone)}">${I.phone} ${L('Call', 'அழை')}</a>` : ''}</div>` : ''}
+      ${!dn && can('edit') ? `<button class="btn b-p b-w" style="margin-top:12px" data-edit="${esc(o.id)}">${I.edit} ${L('Edit · payment & delivery', 'Edit · பணம் & டெலிவரி')}</button>` : ''}
+      ${due && can('collect') ? `<button class="btn b-g b-w" style="margin-top:10px" data-collect="${esc(o.id)}">${I.wallet} ${L('Collect balance', 'பாக்கி வாங்கு')}</button>` : ''}
+      ${dn && can('undo') && (String(o.deliveredAt || '').slice(0, 10) === todayStr() || q) ? `<button class="btn b-r b-w" style="margin-top:10px" data-undo="${esc(o.id)}">${I.undo} ${L('Undo delivery', 'டெலிவரி திரும்ப')}</button>` : ''}
+    </div></div>`;
+    const sh = $('#sheet');
+    $('#shX').onclick = () => { sh.innerHTML = ''; }; $('#shBg').onclick = e => { if (e.target.id === 'shBg') sh.innerHTML = ''; };
+    const pick = kk => findO(kk.slice(3));
+    $$('[data-dl]', sh).forEach(b => b.onclick = () => { const x = pick(b.dataset.dl); if (x) downloadReceipt({ staffName: S.sess.name, ...x }); });
+    $$('[data-share]', sh).forEach(b => b.onclick = () => { const x = pick(b.dataset.share); if (x) shareReceipt({ staffName: S.sess.name, ...x }); });
+    $$('[data-wa]', sh).forEach(b => b.onclick = () => { const x = pick(b.dataset.o); if (x) sendWa({ staffName: S.sess.name, ...x }, b.dataset.wa); });
+    $$('[data-edit]', sh).forEach(b => b.onclick = () => { sh.innerHTML = ''; const x = findO(b.dataset.edit); if (x) openDeliver(x); });
+    $$('[data-collect]', sh).forEach(b => b.onclick = () => { sh.innerHTML = ''; const x = findO(b.dataset.collect); if (x) openCollect(x); });
+    $$('[data-undo]', sh).forEach(b => b.onclick = () => { if (confirm(L('Undo delivered?', 'டெலிவரியை திரும்பப் பெறவா?'))) { sh.innerHTML = ''; sendDeliver({ id: b.dataset.undo, undo: true }); } });
+    $$('[data-gsttog]', sh).forEach(b => b.onclick = () => { S.gstOpenId = S.gstOpenId === b.dataset.gsttog ? '' : b.dataset.gsttog; openOrderSheet(o); });
+  }
+
+  // ---------------------------------------------------------------- New Order
+  function orderView() {
+    const d = S.draft, list = filtered(), shown = list.slice(0, S.limit);
+    const img = p => S.photos[p.code] ? `<img loading="lazy" src="${S.photos[p.code]}" alt="" />` : `<span class="ph">${p.icon || '🛒'}</span>`;
+    const row = p => {
+      const g = p.byWeight ? Number(S.wsel?.[p.id] || p.wopts[0]) : 0, k = keyOf(p.id, g), q = d.items[k] || 0;
+      const price = g ? r2(p.price * g / 1000) : p.price, m = p.mrp ? (g ? r2(p.mrp * g / 1000) : p.mrp) : 0;
+      return `<div class="pr2">${img(p)}<div style="flex:1;min-width:0"><div class="pn">${esc(pName(p))}</div><div class="pu">${p.byWeight ? `${money(p.price)}/kg` : esc(p.unit || '')}</div>
+        ${p.byWeight ? `<select class="wsel" data-w="${p.id}">${p.wopts.map(x => `<option value="${x}" ${x === g ? 'selected' : ''}>${gramsLabel(x)}</option>`).join('')}</select>` : ''}
+        <div class="pp">${money(price)}${m > price ? ` <s class="pu" style="font-weight:500">MRP ${money(m)}</s> <span style="color:#2563eb;font-size:12.5px;font-weight:700">${Math.round((m - price) / m * 100)}% OFF</span>` : ''}</div></div>
+        ${q ? `<div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="stp2"><button data-dec="${k}">−</button><input inputmode="numeric" data-qi="${k}" value="${q}" /><button data-inc="${k}">+</button></span><span class="lt">${money(r2(price * q))}</span></div>` : `<button class="add2" data-inc="${k}">${L('ADD', 'சேர்')}</button>`}</div>`;
+    };
+    const shops = (S.day && S.day.shops) || [];
+    const sug = S.shopSug && d.shop.trim().length >= 1 ? shops.filter(s => (s.shop + ' ' + s.shopPhone).toLowerCase().includes(d.shop.trim().toLowerCase())).slice(0, 6) : [];
+    return `<div class="ptl" style="position:relative;top:0"><svg viewBox="0 0 24 24" fill="none" stroke="#f7c23c" stroke-width="1.9" style="width:40px;height:40px">${J.boxp.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div><div class="pt">${L('New Order', 'புது ஆர்டர்')}</div><div class="ps">${L('Create a new order for a shop', 'கடைக்கு புது ஆர்டர் எடுங்கள்')}</div></div></div>
+      <div class="pg">
+      <div class="wc"><div class="wh">${J.store} ${L('Shop Details', 'கடை விவரம்')}</div>
+        <label class="lbl" for="fShop">${L('Shop Name', 'கடை பெயர்')} *</label>
+        <div class="wrap"><input id="fShop" class="in" value="${esc(d.shop)}" autocomplete="off" placeholder="${L('Type or speak the shop name', 'கடை பெயரை டைப் அல்லது பேசுங்கள்')}" />${micBtn('fShop')}
+          ${sug.length ? `<div class="sugg">${sug.map((s, i) => `<button type="button" data-sug="${i}"><b>${esc(s.shop)}</b><br><small>${esc([s.shopPhone, s.area].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : ''}</div>
+        <div class="row2"><div><label class="lbl" for="fPhone">${L('Phone Number', 'Phone நம்பர்')}</label><div class="ic-in">${I.phone}<input id="fPhone" class="in" inputmode="tel" maxlength="13" value="${esc(d.shopPhone)}" placeholder="98XXXXXXXX" /></div></div>
+          <div><label class="lbl" for="fArea">${L('Area', 'பகுதி')}</label><div class="ic-in">${I.pin}<input id="fArea" class="in" value="${esc(d.area)}" placeholder="${L('Enter area', 'பகுதி')}" /></div></div></div>
+        <label class="lbl" for="fAddr">${L('Address', 'முகவரி')}</label>
+        <div class="wrap ic-in">${I.pin}<input id="fAddr" class="in" value="${esc(d.address)}" placeholder="${L('Comes automatically from GPS or type address', 'GPS-ல் தானாக வரும் அல்லது டைப் பண்ணுங்க')}" />${micBtn('fAddr')}</div>
+        <button type="button" class="gpsb" id="btnGps">${I.pin} ${d.lat ? L('Update Shop GPS Location', 'GPS மீண்டும் எடு') : L('Get Shop GPS Location', 'கடை GPS Location எடு')}</button>
+        ${d.lat ? `<div style="text-align:center;margin-top:6px"><span class="gpsok">${I.check} ${L('GPS saved', 'GPS சேமிக்கப்பட்டது')}</span> · <a class="muted" href="${pinLink(d)}" target="_blank">${L('See on map', 'Map-ல் பார்')}</a></div>` : ''}
+        <label class="lbl" for="fDate">${L('Delivery date', 'டெலிவரி தேதி')}</label><div class="ic-in">${J.cal}<input id="fDate" type="date" class="in" min="${todayStr()}" value="${esc(d.deliveryDate)}" /></div>
+      </div>
+      <div class="wc" style="padding-top:0"><div class="stk" style="margin:0 -14px;padding:14px 14px 4px;border-radius:20px 20px 0 0"><div class="wh" style="margin-bottom:10px">${I.cart} ${L('Add Products', 'பொருட்கள் சேர்')}</div>
+        <div class="srch">${J.search.replace('<svg', '<svg class="s"')}<input id="fQ" class="in" type="search" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" placeholder="${L('Search atta, dal, sugar…', 'ஆட்டா, பருப்பு, சர்க்கரை… தேடுங்கள்')}" />${micBtn('fQ')}</div>
+        ${S.q ? '' : `<div class="chips"><button class="chip ${S.catSel === 'all' ? 'on' : ''}" data-cat="all">${L('All', 'எல்லாம்')}</button>${S.cats.map(c => `<button class="chip ${S.catSel === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''} ${esc(c.name)}</button>`).join('')}</div>`}</div>
+        <div class="plist">${S.cat.length ? (shown.length ? shown.map(row).join('') : `<div class="empty">${L('No product found for', 'கிடைக்கவில்லை')} “${esc(S.q)}”</div>`) : `<div class="empty"><span class="spin" style="display:inline-block;border-color:#7c3aed44;border-top-color:#7c3aed"></span><br>${L('Loading products…', 'பொருட்கள் வருகிறது…')}</div>`}</div>
+        ${list.length > shown.length ? `<button class="btn b-o more" id="more">${L('Show more', 'மேலும்')} (${list.length - shown.length})</button>` : ''}
+      </div></div>`;
+  }
+  function renderBar() {
+    const b = $('#bar'); if (!b) return;
+    const lines = draftLines(), n = lines.length;
+    document.body.classList.toggle('has-co', S.tab === 'order' && !S.done && !!n);
+    if (S.tab !== 'order' || S.done || !n) { b.innerHTML = ''; return; }
+    const qty = lines.reduce((s, l) => s + l.qty, 0);
+    b.innerHTML = `<div class="cobar"><div class="sm">${I.cart} ${L('Items', 'பொருட்கள்')}: ${n}${qty !== n ? ` <span class="muted" style="font-weight:600">(${qty} ${L('qty', 'எண்ணிக்கை')})</span>` : ''}<b>${money(draftTotal())}</b></div><button class="cb" id="review">${I.cart} ${L('Create Order', 'ஆர்டர் உருவாக்கு')}</button></div>`;
+    $('#review').onclick = () => openReview();
+  }
+
+  // ---------------------------------------------------------------- Earnings
+  function payRows(pt) {
+    const a = S.att || {}, t = todayStr(), tm = todayMin(), tp = todayPay();
+    const days = [...(tm ? [{ date: t, minutes: tm, pay: tp, sessions: a.today || [], live: true }] : []), ...(a.days || [])];
+    if (pt === 'daily') return days.map(d => ({ key: d.date, title: fmtDate(d.date), sub: d.sessions && d.sessions.length ? `${clock(d.sessions[0].inAt)} – ${d.live && onDuty() ? L('now', 'இப்போ') : clock(d.sessions[d.sessions.length - 1].outAt)}` : hm(d.minutes), pay: d.pay, minutes: d.minutes, ic: new Date(d.date).getDate() }));
+    if (pt === 'weekly') {
+      const m = {}; days.forEach(d => { const x = new Date(d.date + 'T12:00:00'), dow = (x.getDay() + 6) % 7; x.setDate(x.getDate() - dow); const k = ymd(x); const w = m[k] || (m[k] = { key: k, pay: 0, minutes: 0, n: 0 }); w.pay += d.pay; w.minutes += d.minutes; w.n++; });
+      return Object.values(m).sort((p, q) => q.key.localeCompare(p.key)).map(w => { const e = new Date(w.key + 'T12:00:00'); e.setDate(e.getDate() + 6); const f = s => new Date(s).toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { day: 'numeric', month: 'short' }); return { key: w.key, title: `${f(w.key + 'T12:00:00')} – ${f(e)}`, sub: `${w.n} ${L('days', 'நாள்')} · ${hm(w.minutes)}`, pay: w.pay, minutes: w.minutes, ic: 'W' }; });
+    }
+    if (pt === 'monthly') return withToday(a.months || [], t.slice(0, 7)).map(x => ({ key: x.key, title: monthName(x.key), sub: `${x.days} ${L('days', 'நாள்')} · ${hm(x.minutes)}`, pay: x.pay, minutes: x.minutes, ic: new Date(+x.key.slice(0, 4), +x.key.slice(5) - 1, 1).toLocaleDateString('en-IN', { month: 'short' }) }));
+    return withToday(a.years || [], t.slice(0, 4)).map(x => ({ key: x.key, title: x.key, sub: `${x.days} ${L('days', 'நாள்')} · ${hm(x.minutes)}`, pay: x.pay, minutes: x.minutes, ic: "'" + x.key.slice(2) }));
+  }
+  function payView() {
+    const a = S.att || {}, pt = S.payTab || 'daily', rows = payRows(pt), t = todayStr();
+    const mon = withToday(a.months || [], t.slice(0, 7)).find(x => x.key === t.slice(0, 7)) || { pay: 0 };
+    const taken = (hist()[t] || {}).t || 0, tp = todayPay();
+    const ch = rows.slice(0, pt === 'daily' ? 7 : 6).reverse();
+    const lab = ch.map(r => pt === 'daily' ? new Date(r.key + 'T12:00:00').toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'short' }) : pt === 'weekly' ? new Date(r.key + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : pt === 'monthly' ? String(r.ic) : r.key);
+    const tabs = [['daily', 'Daily', 'தினசரி'], ['weekly', 'Weekly', 'வாரம்'], ['monthly', 'Monthly', 'மாதம்'], ['yearly', 'Yearly', 'வருடம்']];
+    const head = { daily: L('Day by Day Details', 'தினசரி விவரம்'), weekly: L('Week by Week', 'வாரம் வாரியாக'), monthly: L('Month by Month', 'மாதம் வாரியாக'), yearly: L('Year by Year', 'வருடம் வாரியாக') }[pt];
+    return `<div class="ptl" style="position:relative;top:0"><svg viewBox="0 0 24 24" fill="none" stroke="#f7c23c" stroke-width="1.9" style="width:42px;height:42px">${J.coins.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div><div class="pt">My Earnings</div><div class="ps">${L('Track your duty, work time and earnings', 'உங்கள் வேலை நேரம், வருமானம்')}</div></div></div>
+      <div class="pg"><div class="stk" style="padding-bottom:12px"><div class="etb"><span class="ind"></span>${tabs.map(([k, en, ta]) => `<button data-ptab="${k}" class="${pt === k ? 'on' : ''}">${L(en, ta)}</button>`).join('')}</div></div>
+      <div class="ani">
+        <div class="eb"><div class="c"><span class="ki">${J.rupee}</span><div><div class="l">${L("Today's Earnings", 'இன்றைய வருமானம்')}</div><div class="v">${CU(tp, 1)}</div></div></div><span class="s"></span><div class="c"><span class="ki">${J.cal}</span><div><div class="l">${L('This Month', 'இந்த மாதம்')}</div><div class="v">${CU(mon.pay || 0, 1)}</div></div></div></div>
+        <div class="est"><div>${I.clock}<div><div class="l">${L("Today's Work", 'இன்றைய வேலை')}</div><div class="v g" id="payMin">${hm(todayMin())}</div></div></div><div>${J.clip}<div><div class="l">${L('Orders Handled', 'எடுத்த ஆர்டர்')}</div><div class="v">${CU(taken)}</div></div></div><div>${J.rupee}<div><div class="l">${L('Avg. per Order', 'ஒரு ஆர்டருக்கு')}</div><div class="v">${taken ? money(r2(tp / taken)) : '—'}</div></div></div></div>
+        <div class="wc dk2"><div class="wh">${J.bars} ${L('Earnings Overview', 'வருமான விவரம்')}<span class="seg2 r">${{ daily: L('This Week', 'இந்த வாரம்'), weekly: L('Weeks', 'வாரங்கள்'), monthly: L('Months', 'மாதங்கள்'), yearly: L('Years', 'வருடங்கள்') }[pt]}</span></div>
+          ${ch.length ? lineChart(ch.map(r => Math.round(r.pay)), lab, { money: 1, w: 340, h: 210, pl: 40 }) : `<div class="empty" style="color:#e9dcff">${L('No earnings yet', 'இன்னும் வருமானம் இல்லை')}</div>`}</div>
+        <div class="wc"><div class="wh">${J.eye} ${head}<span class="r" style="display:flex;gap:6px"><button class="rfb" id="payDl" aria-label="Download" title="Download">${J.dl}</button><button class="rfb" id="attRf" aria-label="Refresh" title="Refresh">${J.upd}</button></span></div>
+          ${rows.length ? rows.map((r, i) => `<div class="dr" style="animation-delay:${Math.min(i, 10) * .04}s"><span class="ci">${pt === 'daily' ? `${J.cal.replace('<svg', '<svg style="width:18px;height:18px"')}<span>${r.ic}</span>` : esc(r.ic)}</span><div class="n"><b>${esc(r.title)}</b><div>${esc(r.sub)}</div></div><span class="pay">${money(r.pay)}</span></div>`).join('') : `<div class="empty">${L('No working days yet', 'இன்னும் வேலை நாட்கள் இல்லை')}</div>`}
+          <div class="muted" style="margin-top:8px">${rateLine(a)}</div></div>
+      </div></div>`;
+  }
+  // simple download: a picture of the list above
+  function payImage() {
+    const pt = S.payTab || 'daily', rows = payRows(pt), W = 760, rh = 56, H = 230 + rows.length * rh + 60;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    const F = (w, s) => `${w} ${s}px system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Tamil', sans-serif`;
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, '#2a0148'); g.addColorStop(1, '#6a12b0'); x.fillStyle = g; x.fillRect(0, 0, W, 140);
+    x.fillStyle = '#fff'; x.font = F(800, 34); x.fillText('Sathya Stores — My Earnings', 32, 58);
+    x.fillStyle = '#f7c23c'; x.font = F(700, 22); x.fillText(`${S.sess.name} · ${S.sess.id} · ${{ daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' }[pt]}`, 32, 98);
+    x.fillStyle = '#e9dcff'; x.font = F(500, 17); x.fillText(new Date().toLocaleString('en-IN'), 32, 126);
+    let y = 176; x.fillStyle = '#f4ecff'; x.fillRect(20, y - 30, W - 40, 44); x.fillStyle = '#2e0150'; x.font = F(800, 18);
+    x.fillText(L('Date', 'தேதி'), 36, y); x.fillText(L('Hours', 'நேரம்'), 430, y); x.textAlign = 'right'; x.fillText(L('Pay', 'சம்பளம்'), W - 36, y); x.textAlign = 'left'; y += 46;
+    let tot = 0, mins = 0;
+    rows.forEach(r => { tot += r.pay; mins += r.minutes; x.fillStyle = '#1d1b26'; x.font = F(700, 20); x.fillText(r.title, 36, y); x.font = F(500, 16); x.fillStyle = '#6b5a86'; x.fillText(r.sub.slice(0, 34), 36, y + 22);
+      x.font = F(600, 19); x.fillStyle = '#1d1b26'; x.fillText(hm(r.minutes), 430, y + 8); x.textAlign = 'right'; x.font = F(800, 21); x.fillStyle = '#15803d'; x.fillText(money(r.pay), W - 36, y + 8); x.textAlign = 'left';
+      x.strokeStyle = '#efe6fd'; x.beginPath(); x.moveTo(24, y + 34); x.lineTo(W - 24, y + 34); x.stroke(); y += rh; });
+    x.fillStyle = '#dcfce7'; x.fillRect(20, y - 16, W - 40, 54); x.fillStyle = '#15803d'; x.font = F(900, 24); x.fillText(L('TOTAL', 'மொத்தம்'), 36, y + 20); x.fillText(hm(mins), 430, y + 20); x.textAlign = 'right'; x.fillText(money(tot), W - 36, y + 20);
+    c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `Earnings-${S.sess.id}-${pt}-${todayStr()}.png`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast(L('Downloaded ✓', 'Download ஆனது ✓')); }, 'image/png');
+  }
+
+  // ---------------------------------------------------------------- Profile (details only)
+  function profView() {
+    const a = S.att || {}, H = hist(), t = todayStr();
+    const totOrders = Object.values(H).reduce((s, d) => s + (d.t || 0), 0);
+    const yrs = withToday(a.years || [], t.slice(0, 4)), totPay = yrs.reduce((s, y) => s + (y.pay || 0), 0), totMin = yrs.reduce((s, y) => s + (y.minutes || 0), 0);
+    const op = S.pOpen || '', wa = wa2();
+    const pages = {};
+    const item = (k, ic, cls, title, sub, body) => { pages[k] = { ic, cls, title, sub, body }; return `<button class="pli" data-pk="${k}"><span class="i ${cls}">${ic}</span><span class="t"><b>${title}</b><small>${sub}</small></span>${J.chev.replace('<svg', '<svg class="cv"')}</button>`; };
+    const kv = (k, v) => `<div class="kvr"><span>${k}</span><b>${v}</b></div>`;
+    const main = `<div class="ani">${needPunch() ? '' : `<div class="ptl" style="position:relative;top:0"><svg viewBox="0 0 24 24" fill="none" stroke="#f7c23c" stroke-width="1.9" style="width:40px;height:40px">${J.user.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><div><div class="pt">${L('Profile', 'சுயவிவரம்')}</div><div class="ps">${L('Your account details', 'உங்கள் கணக்கு விவரம்')}</div></div></div>`}
+      <div class="phero"><div class="av lg">${esc(initials(S.sess.name))}</div><div style="min-width:0"><h2>${esc(S.sess.name)}</h2><span class="badge">${J.staff} Staff</span><div class="mut" style="color:#e6d4ff;font-size:15px">Staff ID : ${esc(S.sess.id)}</div><div class="mut" style="color:#e6d4ff;font-size:15px;display:flex;align-items:center;gap:5px">${J.pin} ${appWord()}</div></div></div>
+      <div class="pst"><div>${J.cal}<div><div class="l">${L('Total Orders', 'மொத்த ஆர்டர்')}</div><div class="v">${CU(totOrders)}</div></div></div><div>${J.coins}<div><div class="l">${L('Total Earnings', 'மொத்த வருமானம்')}</div><div class="v">${CU(totPay, 1)}</div></div></div><div>${I.clock}<div><div class="l">${L('Total Work Time', 'மொத்த நேரம்')}</div><div class="v">${Math.round(totMin / 60)} hr</div></div></div></div>
+      <div class="pl">
+        ${item('det', J.user, 'p', L('My Details', 'என் விவரம்'), L('Your profile details', 'உங்கள் விவரங்கள்'), kv(L('Name', 'பெயர்'), esc(S.sess.name)) + kv('Staff ID', esc(S.sess.id)) + kv(L('App', 'App'), appWord()) + kv(L('Pay rate', 'சம்பள rate'), a.salarySet ? `${money(a.hourly)} / ${L('hour', 'மணி')}` : L('Not set yet', 'இன்னும் இல்லை')) + kv(L('Work area', 'வேலை இடம்'), geoOf() ? `${fmtM(geoOf().radius)} ${L('around the shop', 'கடையைச் சுற்றி')}` : L('Any place', 'எங்கும்')) + kv(L('Login date', 'Login தேதி'), fmtDate(S.sess.day || t)))}
+        ${item('pw', J.lock, 'y', L('Change Password', 'Password மாற்ற'), L('Ask the admin to change it', 'Admin மூலம் மாற்றலாம்'), `<div class="muted" style="font-size:14px;color:#3b2a55">${L('Only the admin can change staff passwords. Contact the admin — they will give you a new password.', 'Staff password-ஐ admin மட்டுமே மாற்ற முடியும். Admin-ஐ தொடர்பு கொள்ளுங்கள் — புது password தருவார்.')}</div>
+          ${wa ? `<a class="btn b-wa b-w" style="margin-top:10px;text-decoration:none" href="https://wa.me/${wa}?text=${encodeURIComponent(`Sathya Field: please change my password. My user ID: ${S.sess.id}`)}" target="_blank">${I.chat} ${L('Contact admin on WhatsApp', 'Admin-க்கு WhatsApp')} · +${wa}</a>` : ''}`)}
+        ${item('lg', J.lang, 'p', L('Language', 'மொழி'), 'தமிழ் / English', `<div class="seg" style="margin:0"><button data-setlang="ta" class="${lang === 'ta' ? 'on' : ''}">தமிழ்</button><button data-setlang="en" class="${lang === 'en' ? 'on' : ''}">English</button></div>`)}
+        ${item('rep', J.dl, 'y', L('Download Reports', 'Report Download'), L('Orders, Earnings & Attendance', 'ஆர்டர், வருமானம், வருகை'), `<div class="muted" style="font-size:13.5px;color:#3b2a55;margin-bottom:8px">${L('Simple Excel (CSV) files:', 'எளிய Excel (CSV) file:')}</div>
+          <div class="kvr"><span>${L('Orders', 'ஆர்டர்கள்')}</span><b style="font-weight:500;font-size:13px">${L('Order ID, date, shop, phone, area, items, total, status, payment', 'ஆர்டர் எண், தேதி, கடை, phone, பகுதி, பொருட்கள், தொகை, நிலை, பணம்')}</b></div>
+          <div class="kvr"><span>${L('Earnings & attendance', 'வருமானம் & வருகை')}</span><b style="font-weight:500;font-size:13px">${L('Date, punch in, punch out, hours, pay', 'தேதி, Punch In, Punch Out, நேரம், சம்பளம்')}</b></div>
+          <div class="acts"><button class="btn b-p" id="repO">${J.dl} ${L('Orders', 'ஆர்டர்கள்')}</button><button class="btn b-o" id="repE">${J.dl} ${L('Earnings', 'வருமானம்')}</button></div>`)}
+        ${item('ab', J.info, 'y', L('About App', 'App பற்றி'), `${L('Version', 'Version')} ${FIELD_BUILD}`, kv('App', appWord()) + kv(L('Version', 'Version'), FIELD_BUILD) + `<div style="font-weight:800;color:var(--p8);margin:12px 0 6px;display:flex;align-items:center;gap:6px">${J.upd.replace('<svg', '<svg style="width:18px;height:18px"')} ${L('Update manager', 'Update manager')}</div>
+          <div class="muted" id="updMsg" style="font-size:13.5px">${L('Check whether a newer version of this app is ready.', 'இந்த app-க்கு புது version இருக்கான்னு பாருங்க.')}</div><button class="btn b-p b-w" style="margin-top:10px" id="updChk">${J.upd} ${L('Check for update', 'Update இருக்கா பார்')}</button>`)}
+      </div>
+      <button class="lgo" id="lo2">${J.out} ${L('Logout', 'வெளியேறு')}</button></div>`;
+    const P = S.pSub && pages[S.pSub];
+    return P ? `<div class="sub ani"><div class="subh"><button class="icb" id="pBack" aria-label="Back">${J.chev.replace('<svg', '<svg style="transform:rotate(180deg)"')}</button><span class="i ${P.cls}">${P.ic}</span><div style="min-width:0"><div class="pt2">${P.title}</div><div class="ps">${P.sub}</div></div></div>
+      <div class="wc" style="margin:0 14px 14px">${P.body}</div></div>` : main;
+  }
+  const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
+  function saveCsv(name, rows) { const b = new Blob([csv(rows)], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast(L('Downloaded ✓', 'Download ஆனது ✓')); }
+  async function checkUpdate() {
+    const m = $('#updMsg'), b = $('#updChk'); if (!m) return;
+    if (!navigator.onLine) { m.textContent = L('No internet — connect and try again.', 'இணையம் இல்லை.'); return; }
+    b.disabled = true; m.textContent = L('Checking…', 'பார்க்கிறது…');
+    try {
+      const txt = await fetch('field.html?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text());
+      const v = (txt.match(/FIELD_BUILD = '([^']+)'/) || [])[1];
+      if (v && v !== FIELD_BUILD) {
+        m.innerHTML = `<b style="color:#15803d">${L('New version', 'புது version')} ${esc(v)} ${L('is ready.', 'ready.')}</b>`;
+        b.disabled = false; b.innerHTML = `${J.upd} ${L('Update now', 'இப்போ Update')}`;
+        b.onclick = async () => { try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {} location.reload(); };
+      } else { m.innerHTML = `<b style="color:#15803d">✓ ${L('You have the latest version', 'புதிய version தான் இருக்கு')} (${FIELD_BUILD})</b>`; b.disabled = false; }
+    } catch { m.textContent = L('Could not check — try again.', 'பார்க்க முடியவில்லை — மீண்டும் முயற்சி.'); b.disabled = false; }
+  }
+
+  // ---------------------------------------------------------------- events for the new screens
+  function bindNew(el) {
+    $$('[data-lang]', el).forEach(b => b.onclick = toggleLang);
+    $$('[data-setlang]', el).forEach(b => b.onclick = () => { lang = b.dataset.setlang; LS.set(K.lang, lang); render(); });
+    $$('[data-of]', el).forEach(b => b.onclick = () => { S.ofilt = b.dataset.of; renderBody(); });
+    $$('[data-ov]', el).forEach(b => b.onclick = () => { const id = b.dataset.ov; S.oOpen = S.oOpen === id ? '' : id; const ex = b.closest('.oc2').querySelector('.exp'); $$('.oc2 .exp.open', el).forEach(x => x !== ex && x.classList.remove('open')); ex.classList.toggle('open', S.oOpen === id); });
+    $$('[data-od]', el).forEach(b => b.onclick = () => { const o = findO(b.dataset.od); if (o) openOrderSheet(o); });
+    const oq = $('#oQ', el); if (oq) oq.oninput = () => { S.oq = oq.value; clearTimeout(S.__oqt); S.__oqt = setTimeout(() => { const p = oq.selectionStart; renderBody(); const n = $('#oQ'); n.focus(); try { n.setSelectionRange(p, p); } catch {} }, 220); };
+    $('#oSrch', el) && ($('#oSrch', el).onclick = () => { const i = $('#oQ'); i.focus(); i.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    $('#oSort', el) && ($('#oSort', el).onclick = () => { S.oSortOld = !S.oSortOld; toast(S.oSortOld ? L('Oldest first', 'பழையது முதலில்') : L('Newest first', 'புதியது முதலில்')); renderBody(); });
+    $('[data-wk]', el) && ($('[data-wk]', el).onclick = () => { S.dashWk = S.dashWk ? 0 : 1; renderBody(); });
+    $('#payDl', el) && ($('#payDl', el).onclick = payImage);
+    $$('[data-pk]', el).forEach(b => b.onclick = () => { S.pSub = b.dataset.pk; renderBody(); window.scrollTo(0, 0); try { history.pushState({ sub: 1 }, ''); } catch {} });
+    $('#pBack', el) && ($('#pBack', el).onclick = () => { if (history.state && history.state.sub) history.back(); else { S.pSub = ''; renderBody(); window.scrollTo(0, 0); } });
+    $('#lo2', el) && ($('#lo2', el).onclick = () => { if (confirm(L('Log out?', 'வெளியேறவா?'))) logout(); });
+    $('#updChk', el) && ($('#updChk', el).onclick = checkUpdate);
+    $('#repO', el) && ($('#repO', el).onclick = () => saveCsv(`Orders-${S.sess.id}-${todayStr()}.csv`, [['Order ID', 'Order date', 'Delivery date', 'Shop', 'Phone', 'Area', 'Items', 'Total', 'Status', 'Paid by', 'Paid']].concat(allOrders().map(o => [o.id || 'not sent', o.orderDate || todayStr(), o.deliveryDate, o.shop, o.shopPhone, o.area, (o.items || []).map(i => `${i.name} ${i.unit} x${i.qty}`).join('; '), o.total, ST()[stOf(o)][0], o.payMode || '', o.paid ?? '']))));
+    $('#repE', el) && ($('#repE', el).onclick = () => { const a = S.att || {}, rows = []; (a.today || []).concat(...(a.days || []).map(d => d.sessions.map(s => ({ ...s, date: d.date })))).forEach(s => rows.push([s.date || todayStr(), clock(s.inAt), s.outAt ? clock(s.outAt) : '', (s.minutes / 60).toFixed(2), s.pay || 0, s.status || ''])); saveCsv(`Earnings-${S.sess.id}-${todayStr()}.csv`, [['Date', 'Punch in', 'Punch out', 'Hours', 'Pay', 'Status']].concat(rows)); });
+  }
+  // phone Back button closes a profile page
+  window.addEventListener('popstate', () => { if (S.pSub) { S.pSub = ''; renderBody(); window.scrollTo(0, 0); } });
+  setInterval(() => { const m = $('#dashMin'); if (m && onDuty()) m.textContent = hm(todayMin()); const p = $('#payMin'); if (p) p.textContent = hm(todayMin()); }, 30000);
 
   // ---------------------------------------------------------------- start
   window.addEventListener('online', () => { render(); flushQueue(); });

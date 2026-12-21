@@ -1469,7 +1469,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId);
     let storeLive = null;
     if (st) {
-      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst', 'flash', 'wtDelivery', 'booking', 'shopLock'];
+      const keys = ['deliveryCharge', 'smallOrderLimit', 'smallOrderCharge', 'freeDeliveryAbove', 'deliveryType', 'smallOrderType', 'extraCharges', 'ads', 'notices', 'autoMsgs', 'discountSlabs', 'whatsappNumber', 'upiId', 'upiName', 'retailMarkupPct', 'upiQr', 'colorZones', 'notifAsk', 'festival', 'festTitle', 'festSub', 'festAnim', 'festRain', 'stickers', 'zoneName', 'zoneRadiusKm', 'zonePincodes', 'zoneAreas', 'selectedCategories', 'wholesaleMode', 'address', 'phone', 'field', 'gst', 'flash', 'orderDesk', 'wtDelivery', 'booking', 'shopLock'];
       const items = {}, masters = {};
       Object.entries(st.products || {}).forEach(([pid, sp]) => {
         items[pid] = { price: sp.price, stock: sp.stock, available: sp.available, costPrice: sp.costPrice, oos: !!sp.oos };
@@ -2160,6 +2160,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (__same) requestAnimationFrame(() => { const m = document.getElementById('adminContent'); if (m && __t) m.scrollTop = __t; if (__y) window.scrollTo(0, __y); });
     const navItems = [
       ['overview', '📊', 'Overview'],
+      ['desk', '🖥️', 'Sathya Order Desk'],
       ['whatsapp', '💬', 'WhatsApp Orders'],
       ['weborders', '🛒', 'Website Orders'],
       ['bookings', '🎟️', 'Combo Offer'],
@@ -2210,14 +2211,16 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       photos: '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-9 8"/>',
       settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
     };
-    const NAV_GROUPS = [['Sales', ['overview', 'weborders', 'bookings', 'customers', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos', 'flash']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
+    const DESK_ONLY = /[?&]desk=1/.test(location.search);
+    if (DESK_ONLY) { ui.adminTab = 'desk'; document.title = 'Sathya Order Desk'; }
+    const NAV_GROUPS = DESK_ONLY ? [] : [['Sales', ['overview', 'desk', 'weborders', 'bookings', 'customers', 'whatsapp']], ['Sathya Field', ['field']], ['Catalogue', ['products', 'categories', 'gst', 'photos', 'combos', 'flash']], ['Marketing', ['ads', 'notify', 'colors']], ['Money', ['charges', 'reports', 'expenses']], ['System', ['preview', 'updates', 'stores', 'backups', 'settings']]];
     const navLabel = Object.fromEntries(navItems.map(([k, , l]) => [k, l]));
     const navBtn = key => `<button data-admin-tab="${key}" class="admin-nav-btn adm-nav ${ui.adminTab === key ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${NAV_ICON[key] || ''}</svg><span>${esc(navLabel[key] || key)}</span></button>`;
     const root = document.getElementById('appRoot');
     root.innerHTML = `
       <div class="flex-1 flex flex-col lg:flex-row min-h-0">
         <!-- Admin Sidebar -->
-        <aside class="adm-side lg:w-[248px] text-slate-200 flex-shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+        <aside class="adm-side ${DESK_ONLY ? 'hidden' : ''} lg:w-[248px] text-slate-200 flex-shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
           <div class="px-5 pt-5 pb-4 flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl flex items-center justify-center font-black text-lg text-white" style="background:linear-gradient(135deg,#a855f7,#7b0fb0);box-shadow:0 8px 20px -8px rgba(168,85,247,.8)"><span class="text-[15px] tracking-tight">SK</span></span>
             <div class="min-w-0"><div class="text-[15px] font-extrabold text-white tracking-tight leading-tight">SK Studio</div><div class="text-[11px] text-violet-300/80 font-medium">Admin console</div></div>
@@ -2265,6 +2268,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else if (ui.adminTab === 'preview') renderAdminPreview(content);
     else if (ui.adminTab === 'bookings') sbRenderAdminBookings(content);
     else if (ui.adminTab === 'weborders') sbRenderAdminWebOrders(content);
+    else if (ui.adminTab === 'desk') renderOrderDesk(content);
   }
 
   // Preview: the customer site with the changes saved in THIS browser (not yet live)
@@ -3863,7 +3867,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     combo: { on: true, title: '🎁 New combo offer', body: 'A new money-saving combo has been added. Tap to see it.' }
   };
   // ---------------- SATHYA FIELD (staff order-taking & delivery app: field.html) ----------------
-  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [], perms: {}, attUrl: '' };
+  const FIELD_DEF = { appName: 'Sathya Field', apiUrl: '', ownerWa: '', ownerName: 'Owner', ownerPhone: '', monthTarget: 100, deliveryDays: 1, requirePhone: true, requireGps: false, receiptFooter: 'Thank you!', hideCats: [], perms: {}, attUrl: '' };
   const FIELD_PERMS = [['order', 'Take new orders', true], ['orders', 'See Orders list', true], ['edit', 'Edit · payment & delivery (mark delivered)', true], ['credit', 'Give credit (கடன்)', true], ['collect', 'Collect balance', true], ['completed', 'See Completed tab', true], ['whatsapp', 'WhatsApp buttons', true], ['receipt', 'Receipt download / share', true], ['directions', 'Directions & call', true], ['undo', 'Undo delivery', true], ['gstZero', 'Put GST 0% on a bill', false]];
   function fieldCfg() {
     const st = state.stores.find(x => x.id === LIVE_CONFIG.storeId) || state.stores[0];
@@ -3951,8 +3955,11 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           <label class="block font-semibold">Receipt footer<input name="receiptFooter" value="${esc(f.receiptFooter)}" class="${inp} mt-1" /></label>
           <label class="block font-semibold">2nd WhatsApp — name<input name="ownerName" value="${esc(f.ownerName)}" placeholder="Owner" class="${inp} mt-1" /></label>
           <label class="block font-semibold">2nd WhatsApp — number<input name="ownerWa" value="${esc(f.ownerWa)}" inputmode="tel" placeholder="10-digit number" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">🆘 SOS — owner phone<input name="ownerPhone" value="${esc(f.ownerPhone || '')}" inputmode="tel" placeholder="10-digit number" class="${inp} mt-1" /></label>
+          <label class="block font-semibold">🎯 Monthly order target (per staff)<input name="monthTarget" type="number" min="1" max="10000" value="${esc(f.monthTarget || 100)}" class="${inp} mt-1" /></label>
           <label class="block font-semibold">Default delivery after (days)<input name="deliveryDays" type="number" min="0" max="7" value="${Number(f.deliveryDays ?? 1)}" class="${inp} mt-1" /></label>
         </div>
+        <p class="text-xs text-slate-500">🆘 SOS: staff see a red SOS button in the app. It calls this owner number (or 112 for police / ambulance). It is a normal phone call, so it works without internet — but the staff SIM needs a recharge for the owner call; 112 works even without recharge.</p>
         <p class="text-xs text-slate-500">After each order the staff gets two WhatsApp buttons: <b>1st</b> = the shop's own number (from the order), <b>2nd</b> = the number above.</p>
         <label class="flex items-center gap-2"><input type="checkbox" name="requirePhone" ${f.requirePhone !== false ? 'checked' : ''} class="accent-violet-700" /> Shop phone number is required</label>
         <label class="flex items-center gap-2"><input type="checkbox" name="requireGps" ${f.requireGps ? 'checked' : ''} class="accent-violet-700" /> Shop GPS location is required</label>
@@ -3961,7 +3968,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       body.querySelector('#fdSet').addEventListener('submit', e => {
         e.preventDefault(); const fd = new FormData(e.target);
         Object.assign(f, { appName: String(fd.get('appName') || '').trim() || 'Sathya Field', receiptFooter: String(fd.get('receiptFooter') || '').trim(), ownerName: String(fd.get('ownerName') || '').trim() || 'Owner',
-          ownerWa: String(fd.get('ownerWa') || '').replace(/[^\d+]/g, ''), deliveryDays: Math.max(0, Math.min(7, Number(fd.get('deliveryDays')) || 0)), requirePhone: fd.get('requirePhone') === 'on', requireGps: fd.get('requireGps') === 'on' });
+          ownerWa: String(fd.get('ownerWa') || '').replace(/[^\d+]/g, ''), ownerPhone: String(fd.get('ownerPhone') || '').replace(/[^\d+]/g, ''), monthTarget: Math.max(1, Math.min(10000, Number(fd.get('monthTarget')) || 100)), deliveryDays: Math.max(0, Math.min(7, Number(fd.get('deliveryDays')) || 0)), requirePhone: fd.get('requirePhone') === 'on', requireGps: fd.get('requireGps') === 'on' });
         saveCfg();
       });
       return;
@@ -4081,14 +4088,17 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       const mDist = d => d === '' || d === undefined || d === null ? '' : (Number(d) >= 1000 ? (Number(d) / 1000).toFixed(1) + ' km' : Math.round(Number(d)) + ' m');
       // ---- work area: Punch In / Out only within this distance of the shop (checked on Google's side too)
       const drawGeo = () => {
-        const g = D.geo || { on: false, lat: 0, lng: 0, radius: 50 };
+        const g = D.geo || { on: false, lat: 0, lng: 0, radius: 30 };
         const has = g.lat || g.lng;
         geoEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">📍 Work area — Punch In / Out only at the shop</div>
           <div class="text-xs text-slate-500 mb-3">Stand inside the shop and press <b>Use my current location</b>, or type the shop's latitude and longitude. Staff can punch only when their phone is within this distance. Phone GPS inside a building can be off by 10–20 m, so 50 m is a good start. If a staff member lives right next to the shop, keep the distance small and look at the metres shown on each punch and hourly check below.</div>
+          <label class="font-semibold block mb-2">Paste a location link (WhatsApp location, Google Maps link or "11.34, 77.71")
+            <input id="gPaste" placeholder="https://maps.google.com/?q=11.341,77.717" class="${inp} mt-1" /></label>
+          <div id="gPasteMsg" class="text-xs mb-2 hidden"></div>
           <div class="grid sm:grid-cols-4 gap-2 items-end">
             <label class="font-semibold">Latitude<input id="gLat" inputmode="decimal" value="${has ? esc(g.lat) : ''}" placeholder="11.341000" class="${inp} mt-1" /></label>
             <label class="font-semibold">Longitude<input id="gLng" inputmode="decimal" value="${has ? esc(g.lng) : ''}" placeholder="77.717000" class="${inp} mt-1" /></label>
-            <label class="font-semibold">Distance (metres)<input id="gRad" type="number" min="10" max="5000" step="5" value="${esc(g.radius || 50)}" class="${inp} mt-1" /></label>
+            <label class="font-semibold">Distance (metres)<input id="gRad" type="number" min="10" max="5000" step="5" value="${esc(g.radius || 30)}" class="${inp} mt-1" /></label>
             <label class="flex items-center gap-2 font-semibold pb-2"><input id="gOn" type="checkbox" ${g.on ? 'checked' : ''} class="w-5 h-5 accent-violet-700" /> Turn on work area</label>
           </div>
           <div class="flex flex-wrap gap-2 items-center mt-3">
@@ -4097,6 +4107,21 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             <button type="button" class="${btnP}" id="gSave">Save work area</button>
             <span id="gMsg" class="text-sm ${g.on ? 'font-bold text-emerald-700' : 'text-slate-500'}">${g.on ? `On — punch only within ${esc(g.radius)} m` : 'Off — staff can punch from anywhere'}</span></div>`;
         const msg = (t, cls) => { const m = geoEl.querySelector('#gMsg'); m.textContent = t; m.className = 'text-sm ' + cls; };
+        // a location someone sent (WhatsApp / Google Maps link, or "lat, lng") → fill latitude & longitude
+        geoEl.querySelector('#gPaste').addEventListener('input', e => {
+          const t = decodeURIComponent(String(e.target.value || '')), pm = geoEl.querySelector('#gPasteMsg');
+          const m = t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) || t.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/) || t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+          pm.classList.toggle('hidden', !t.trim());
+          if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) {
+            const la = (+m[1]).toFixed(6), ln = (+m[2]).toFixed(6);
+            geoEl.querySelector('#gLat').value = la; geoEl.querySelector('#gLng').value = ln;
+            const a = geoEl.querySelector('#gMap'); a.href = `https://maps.google.com/?q=${la},${ln}`; a.classList.remove('hidden');
+            pm.textContent = `Got it: ${la}, ${ln}. Press "Check on map" to be sure it is the shop, then Save work area.`; pm.className = 'text-xs mb-2 font-bold text-emerald-700';
+          } else {
+            pm.textContent = /goo\.gl|maps\.app/i.test(t) ? 'This short link has no numbers in it. Open it, then copy the link from the browser bar (it has @11.3…,77.7…) and paste that here.' : 'No location found in this text.';
+            pm.className = 'text-xs mb-2 font-bold text-rose-700';
+          }
+        });
         geoEl.querySelector('#gHere').addEventListener('click', () => {
           if (!navigator.geolocation) { msg('This computer has no location', 'text-rose-700 font-bold'); return; }
           msg('Finding location…', 'text-slate-500');
@@ -4110,7 +4135,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           const b = e.currentTarget, v = id => geoEl.querySelector(id).value.trim();
           b.disabled = true;
           try {
-            const r = await attApi('attGeoSave', { on: geoEl.querySelector('#gOn').checked, lat: v('#gLat'), lng: v('#gLng'), radius: Number(v('#gRad')) || 50 });
+            const r = await attApi('attGeoSave', { on: geoEl.querySelector('#gOn').checked, lat: v('#gLat'), lng: v('#gLng'), radius: Number(v('#gRad')) || 30 });
             D.geo = r.geo; drawGeo(); showToast(r.geo.on ? `Work area saved — staff can punch only within ${r.geo.radius} m` : 'Saved — work area is off');
           } catch (er) { if (/Unknown action/i.test(er.message)) showToast('Paste the new Attendance script and deploy a New version first', 'error'); else fail(er); b.disabled = false; }
         });
@@ -4118,13 +4143,13 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       const drawSalary = () => {
         const list = staffList();
         salEl.innerHTML = `<div class="font-bold text-slate-900 mb-1">💰 Salary for each staff</div>
-          <div class="text-xs text-slate-500 mb-3">Type the salary the way you pay it. The app turns it into a rate per hour. A monthly salary is shared over all the days of that month from the calendar (28, 29, 30 or 31), and every day a staff member punches counts. A new salary applies from the next Punch Out; days already paid keep their old rate.</div>
-          ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Staff</th><th class="p-2">Salary</th><th class="p-2">Amount ₹</th><th class="p-2">Hours a day</th><th class="p-2">Per hour</th><th class="p-2"></th></tr></thead><tbody>
-          ${list.map(s => { const r = salOf(s.id) || { type: 'month', amount: '', hoursPerDay: 10 }; return `<tr class="border-t" data-at-sal="${esc(s.id)}">
+          <div class="text-xs text-slate-500 mb-3">Per hour: pay = the real time between each Punch In and Punch Out, added up for the day (for example 10:00–11:30 = 1.5 h, and 4:00–6:00 = 2 h, so 3.5 h that day). There is no fixed number of hours — any time, even overnight, is counted. For a monthly or daily salary the app turns it into a rate per hour. A monthly salary is shared over all the days of that month from the calendar (28, 29, 30 or 31), and every day a staff member punches counts. A new salary applies from the next Punch Out; days already paid keep their old rate.</div>
+          ${list.length ? `<div class="overflow-x-auto"><table class="w-full text-sm"><thead class="text-left text-xs text-slate-500"><tr><th class="p-2">Staff</th><th class="p-2">Salary</th><th class="p-2">Amount ₹</th><th class="p-2">Hours a day <span class="font-normal">(only for month / day pay)</span></th><th class="p-2">Per hour</th><th class="p-2"></th></tr></thead><tbody>
+          ${list.map(s => { const r = salOf(s.id) || { type: 'hour', amount: '', hoursPerDay: '' }; return `<tr class="border-t" data-at-sal="${esc(s.id)}">
             <td class="p-2 font-semibold whitespace-nowrap">${esc(s.name)} <span class="text-xs font-mono text-violet-700">@${esc(s.id)}</span>${s.active === false ? ' <span class="text-xs text-slate-400">(off)</span>' : ''}</td>
             <td class="p-2"><select data-k="type" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-white">${TYPES.map(([k, l]) => `<option value="${k}" ${r.type === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
             <td class="p-2"><input data-k="amount" type="number" min="0" step="1" value="${esc(r.amount)}" placeholder="15000" class="w-28 border border-slate-300 rounded-lg px-2 py-1.5" /></td>
-            <td class="p-2"><input data-k="hoursPerDay" type="number" min="1" max="24" step="0.5" value="${esc(r.hoursPerDay || 10)}" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5" /></td>
+            <td class="p-2"><input data-k="hoursPerDay" type="number" min="1" max="24" step="0.5" value="${esc(r.type === 'hour' ? '' : (r.hoursPerDay || ''))}" placeholder="e.g. 8" class="w-20 border border-slate-300 rounded-lg px-2 py-1.5" /><span data-k="hoursNo" class="text-xs text-slate-400 whitespace-nowrap">Not needed</span></td>
             <td class="p-2 font-bold text-emerald-700 whitespace-nowrap" data-k="rate"></td>
             <td class="p-2"><button class="${btnP} !py-1.5" data-at-save="${esc(s.id)}">Save</button></td></tr>`; }).join('')}</tbody></table></div>`
           : '<div class="text-sm text-slate-500">No staff yet — add staff in the 👥 Staff tab.</div>'}`;
@@ -4132,12 +4157,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
           const val = k => tr.querySelector(`[data-k="${k}"]`).value;
           const calc = () => {
             const r = { type: val('type'), amount: val('amount'), hoursPerDay: val('hoursPerDay') };
-            tr.querySelector('[data-k="hoursPerDay"]').disabled = r.type === 'hour';
+            const hi = tr.querySelector('[data-k="hoursPerDay"]'); hi.style.display = r.type === 'hour' ? 'none' : ''; tr.querySelector('[data-k="hoursNo"]').style.display = r.type === 'hour' ? '' : 'none';
             tr.querySelector('[data-k="rate"]').textContent = r.amount === '' ? '—' : '₹' + (Math.round(hourlyOf(r) * 100) / 100).toLocaleString('en-IN') + ' / hr' + (r.type === 'month' ? ` (${monName}: ${monDays} days)` : '');
           };
           tr.querySelectorAll('[data-k]').forEach(i => i.addEventListener('input', calc)); calc();
           tr.querySelector('[data-at-save]').addEventListener('click', async e => {
-            const b = e.currentTarget; if (val('amount') === '') { showToast('Type the salary amount', 'error'); return; }
+            const b = e.currentTarget; if (val('amount') === '') { showToast('Type the salary amount', 'error'); return; } if (val('type') !== 'hour' && !(Number(val('hoursPerDay')) > 0)) { showToast('For month / day pay, type the hours of a normal working day', 'error'); return; }
             b.disabled = true;
             try {
               const s = staffList().find(x => x.id === tr.dataset.atSal) || {};
@@ -7192,7 +7217,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.20-1';
+  const APP_BUILD = '2026.12.21-1';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -7781,6 +7806,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   // ---- Quick checkout: no form. Details come from My account, payment from "PAY USING". ----
   function goWhatsApp(store, order) {
     if (!store.whatsappNumber || IS_PREVIEW) return;
+    // Order Desk on and the order sheet linked: the order goes to the sheet, no WhatsApp
+    try { if (store.orderDesk !== false && sbApiUrl()) return; } catch {}
     // let the customer see "Order Placed Successfully" first; after WhatsApp, the same screen comes back
     try { sessionStorage.setItem('sathya_done_order', order.id); } catch {}
     setTimeout(() => { location.href = orderWhatsAppLink(store, order); }, 2300);
@@ -9171,6 +9198,489 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     };
     const load = async () => { ui.woRows = null; draw(); try { const j = await sbAdminApi('webOrders', { from: f.from, to: f.to }); ui.woRows = j.items || []; } catch (e) { ui.woRows = []; showToast(e.message, 'error'); } draw(); };
     if (ui.woRows == null) load(); else draw();
+  }
+
+
+
+  // ===== ORDER DESK: website (Online) orders and Sathya Field orders in one place =====
+  const OD_FLOW = ['New Order', 'Accepted', 'Preparing', 'Ready for Dispatch', 'Out for Delivery', 'Delivered'];
+  const OD_NEXT = { 'New Order': ['Accepted', '✅ Accept'], 'Accepted': ['Preparing', '📦 Start packing'], 'Preparing': ['Ready for Dispatch', '🧺 Packed · ready'], 'Ready for Dispatch': ['Out for Delivery', '🛵 Out for delivery'], 'Out for Delivery': ['Delivered', '🏁 Delivered'] };
+  const OD_CLR = { 'New Order': 'bg-amber-100 text-amber-800', 'Accepted': 'bg-sky-100 text-sky-800', 'Preparing': 'bg-indigo-100 text-indigo-800', 'Ready for Dispatch': 'bg-violet-100 text-violet-800', 'Out for Delivery': 'bg-blue-100 text-blue-800', 'Delivered': 'bg-emerald-100 text-emerald-800', 'Cancelled': 'bg-slate-200 text-slate-600' };
+  const odYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const odToday = () => odYmd(new Date());
+  const odAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return odYmd(d); };
+  const odMoney = n => '₹' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const odWebDay = o => String(o.created || o.createdAt || '').slice(0, 10);
+  const odDays = (from, to) => { const out = []; const d = new Date(from + 'T12:00:00'), e = new Date(to + 'T12:00:00'); while (d <= e && out.length < 400) { out.push(odYmd(d)); d.setDate(d.getDate() + 1); } return out; };
+  const odFieldOn = () => { try { return typeof fieldCfg === 'function' && !!fieldCfg().apiUrl; } catch { return false; } };
+  const odWebOn = () => { try { return !!sbApiUrl() && !!sbAdminKey(); } catch { return false; } };
+  function odState() {
+    if (!ui.od) ui.od = { tab: 'dash', rk: 'l7', from: odAgo(6), to: odToday(), web: null, field: null, staff: [], werr: '', ferr: '', wst: 'New Order', fst: 'pending', q: '', who: '', open: '' };
+    return ui.od;
+  }
+  async function odLoad(quiet) {
+    const s = odState(), had = s.web != null, bw = new Set((s.web || []).map(o => o.rid)), bf = new Set((s.field || []).map(o => o.id));
+    const jobs = [];
+    jobs.push(odWebOn() ? sbAdminApi('webOrders', { from: s.from, to: s.to }).then(j => { s.web = j.items || []; s.werr = ''; }).catch(e => { s.web = s.web || []; s.werr = e.message; }) : Promise.resolve().then(() => { s.web = []; s.werr = 'Website orders are not linked yet — set up the Combo Offer / booking sheet first.'; }));
+    jobs.push(odFieldOn() ? Promise.all([fieldApi('orders', { from: s.from, to: s.to }), s.staff.length ? Promise.resolve({ staff: s.staff }) : fieldApi('staffList').catch(() => ({ staff: [] }))]).then(([a, b]) => { s.field = a.orders || []; s.staff = b.staff || []; s.ferr = ''; }).catch(e => { s.field = s.field || []; s.ferr = e.message; }) : Promise.resolve().then(() => { s.field = []; s.ferr = 'Sathya Field is not set up yet.'; }));
+    await Promise.all(jobs);
+    if (!quiet || !had) return;
+    const nw = (s.web || []).filter(o => !bw.has(o.rid)).length, nf = (s.field || []).filter(o => !bf.has(o.id)).length;
+    if (nw) { showToast(`🛒 ${nw} new online order${nw > 1 ? 's' : ''}!`); odAnnounce('Online order received'); }
+    if (nf) { showToast(`🧭 ${nf} new Sathya Field order${nf > 1 ? 's' : ''}!`); setTimeout(() => odAnnounce('Sathya Field order received'), nw ? 2600 : 0); }
+  }
+  const odSoundOn = () => { try { return localStorage.getItem('sathya_desk_sound') !== '0'; } catch { return true; } };
+  // chime, then a voice: "Online order received" / "Sathya Field order received"
+  function odAnnounce(text) {
+    if (!odSoundOn()) return;
+    odBeep();
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-IN'; u.rate = .95; u.volume = 1; const v = speechSynthesis.getVoices().find(x => /en-IN/i.test(x.lang)) || speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) u.voice = v; setTimeout(() => { speechSynthesis.cancel(); speechSynthesis.speak(u); }, 650); } catch {}
+  }
+  function odBeep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach((t, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(.0001, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, c.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + t + .16); o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .2); }); } catch {} }
+  // glowing line chart, one or more series
+  function odChart(series, labels, money) {
+    const W = 640, H = 230, pl = 46, pr = 16, pt = 28, pb = 30, n = labels.length;
+    const all = series.flatMap(s => s.vals), raw = Math.max(1, ...all) / 4, NICE = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
+    const step = NICE.find(x => x >= raw) || Math.ceil(raw), max = step * 4;
+    const X = i => pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)), Y = v => pt + (H - pt - pb) * (1 - v / max);
+    const id = 'od' + Math.random().toString(36).slice(2, 7), every = Math.ceil(n / 10);
+    const curve = vals => vals.map((v, i) => { const x = X(i), y = Y(v); if (!i) return `M${x},${y}`; const px = X(i - 1), py = Y(vals[i - 1]), cx = (px + x) / 2; return `C${cx},${py} ${cx},${y} ${x},${y}`; }).join(' ');
+    return `<svg viewBox="0 0 ${W} ${H}" class="od-chart w-full h-auto"><defs><filter id="${id}g" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+      ${series.map((s, k) => `<linearGradient id="${id}a${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity=".35"/><stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`).join('')}</defs>
+      ${[0, 1, 2, 3, 4].map(i => { const v = step * i, y = Y(v); return `<line x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}" stroke="#ffffff22" stroke-dasharray="3 5"/><text x="${pl - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="#e9dcff">${money ? '₹' + v.toLocaleString('en-IN') : v}</text>`; }).join('')}
+      ${labels.map((l, i) => i % every && i !== n - 1 ? '' : `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="12" font-weight="600" fill="#f3e8ff">${l}</text>`).join('')}
+      ${series.map((s, k) => `<path class="od-ar" d="${curve(s.vals)} L${X(n - 1)},${H - pb} L${X(0)},${H - pb} Z" fill="url(#${id}a${k})"/><path class="od-ln od-glow" d="${curve(s.vals)}" fill="none" stroke="${s.color}" stroke-width="7" filter="url(#${id}g)" opacity=".75"/><path class="od-ln" d="${curve(s.vals)}" fill="none" stroke="${s.color}" stroke-width="3" stroke-linecap="round"/>
+        ${s.vals.map((v, i) => `<circle class="od-pt" style="animation-delay:${.4 + i * .05}s" cx="${X(i)}" cy="${Y(v)}" r="${i === n - 1 ? 6 : 4}" fill="${i === n - 1 ? '#fff' : s.color}" stroke="${s.color}" stroke-width="2.5"/>`).join('')}`).join('')}
+    </svg>`;
+  }
+  // ---- look: our purple + gold, glass cards, soft glow
+  const OD_CSS = `<style id="odCss">
+    .odx{--g1:#ffe08a;--g2:#f7b733;--p0:#16002a;--p1:#24013f;--p2:#3b0a6b;--p3:#5b1a9a;--ln:#a35ef066;color:#fff;font-family:Inter,system-ui,sans-serif;position:relative;min-height:100vh;
+      background:radial-gradient(60% 50% at 85% -10%,#8a2be288,transparent 60%),radial-gradient(50% 40% at 0% 100%,#f7b73330,transparent 60%),linear-gradient(160deg,#2a0150,#1a0033 55%,#24013f);overflow:hidden}
+    .odx:before{content:"";position:absolute;left:-10%;right:-10%;bottom:-120px;height:260px;background:radial-gradient(60% 100% at 20% 100%,#f7b73355,transparent 60%);pointer-events:none}
+    .odx .wv{position:absolute;inset:0;pointer-events:none;opacity:.55}
+    .od-in{position:relative;z-index:1;padding:18px 22px 26px}
+    .od-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:18px}
+    .od-logo{display:flex;align-items:center;gap:14px}.od-logo svg{width:64px;height:56px;filter:drop-shadow(0 8px 18px #0008)}
+    .od-logo .sep{width:1.5px;height:52px;background:#ffffff33}
+    .od-logo h1{margin:0;font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1}.od-logo h1 b{color:var(--g2);font-weight:900}
+    .od-logo p{margin:6px 0 0;color:#e9dcff;font-size:14px;display:flex;align-items:center;gap:8px}.od-logo p:before,.od-logo p:after{content:"";width:22px;height:1.5px;background:#e9dcff88}
+    .od-sp{flex:1}
+    .od-dt{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:#f3e8ff}
+    .od-dt input{background:#f4ecff;color:#2a0148;border:0;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}
+    .od-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-weight:800;font-size:15px;transition:transform .15s,box-shadow .25s}
+    .od-btn svg{width:18px;height:18px}.od-btn:active{transform:scale(.97)}
+    .od-gold{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148;box-shadow:0 8px 20px #f7b73355,inset 0 1px 0 #fff8}
+    .od-ghost{background:#ffffff10;color:#fff;border:1.5px solid #c084fc88;box-shadow:inset 0 0 18px #a855f733}
+    .od-off{background:#ffffff14;color:#cbb6ea;border:1.5px solid #ffffff22}
+    .od-grid{display:grid;grid-template-columns:250px 1fr;gap:20px;align-items:start}
+    .od-side{position:sticky;top:14px;border-radius:30px;padding:16px 10px 200px;background:linear-gradient(180deg,#2e0757cc,#1c0236cc);border:1.5px solid var(--ln);box-shadow:inset 0 0 40px #8a2be222,0 20px 40px #0006;overflow:hidden}
+    .od-side .bag{position:absolute;left:12px;bottom:10px;width:170px;height:170px;pointer-events:none}
+    .od-nav{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:999px;font-weight:700;font-size:16px;color:#fff;border-bottom:1px solid #ffffff10;transition:background .25s,color .25s,transform .25s}
+    .od-nav svg{width:24px;height:24px;flex:none}.od-nav:hover{background:#ffffff0d}
+    .od-nav.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148;box-shadow:0 8px 22px #f7b73355;border-color:transparent}
+    .od-nav .bd{margin-left:auto;min-width:24px;height:24px;border-radius:12px;background:#fff;color:#2a0148;font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+    .od-nav.on .bd{background:#2a0148;color:#fff}
+    .od-panel{border-radius:28px;padding:20px;background:linear-gradient(160deg,#36086acc,#22033fcc);border:1.5px solid var(--ln);box-shadow:inset 0 0 50px #8a2be222,0 24px 50px -20px #000a}
+    .od-ph{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:16px}.od-ph svg.hi{width:50px;height:50px;color:var(--g2)}
+    .od-ph h2{margin:0;font-size:30px;font-weight:900;letter-spacing:-.02em}.od-ph p{margin:2px 0 0;color:#e9dcff;font-size:14.5px}
+    .od-srch{position:relative;min-width:280px;flex:1;max-width:480px;margin-left:auto}.od-srch svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:#e9dcff}
+    .od-srch input{width:100%;background:#ffffff10;border:1.5px solid #c084fc66;border-radius:999px;padding:12px 16px 12px 46px;color:#fff;font-size:15px;outline:none}.od-srch input::placeholder{color:#d8c4f5}
+    .od-ban{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:16px;border-radius:20px;padding:15px 20px;font-weight:800;font-size:17px;color:#2a0148;background:linear-gradient(180deg,#fff7dd,#ffe7a3);box-shadow:0 0 0 2px #f7c23c88,0 12px 26px #f7b73333;animation:odPulse 2.4s ease-in-out infinite}
+    @keyframes odPulse{0%,100%{box-shadow:0 0 0 2px #f7c23c88,0 12px 26px #f7b73333}50%{box-shadow:0 0 0 4px #f7c23ccc,0 12px 34px #f7b73366}}
+    .od-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+    .od-k{position:relative;display:flex;align-items:center;gap:16px;border-radius:22px;padding:18px;overflow:hidden;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc66;box-shadow:inset 0 0 30px #a855f733,0 14px 30px -14px #000a;animation:odUp .5s ease both}
+    .od-k:after{content:"";position:absolute;right:-30px;bottom:-40px;width:160px;height:90px;border-radius:50%;background:radial-gradient(closest-side,#c084fc44,transparent);}
+    .od-k:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%);transform:translateX(-120%);animation:odShine 5s 1s infinite}
+    @keyframes odShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+    .od-k.hot{background:linear-gradient(145deg,#5e2a12,#3a1350);border-color:#f7c23c99;box-shadow:inset 0 0 30px #f7b73333,0 14px 30px -14px #000a}
+    .od-k .ic{width:58px;height:58px;border-radius:16px;flex:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#6d28d9,#4c1d95);color:#fff;box-shadow:inset 0 1px 0 #ffffff44,0 8px 18px #0006}
+    .od-k.hot .ic,.od-k.g .ic{background:linear-gradient(145deg,var(--g1),var(--g2));color:#2a0148}
+    .od-k .ic svg{width:32px;height:32px}
+    .od-k .l{font-size:15px;font-weight:600;color:#f3e8ff}.od-k .v{font-size:34px;font-weight:900;line-height:1.1;color:#fff;letter-spacing:-.02em;white-space:nowrap}.od-k.g .v,.od-k.hot .v{color:var(--g1);text-shadow:0 0 20px #f7c23c55}
+    .od-row{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}
+    .od-box{border-radius:24px;padding:18px;background:linear-gradient(160deg,#3b0a6bdd,#24013fdd);border:1.5px solid var(--ln);box-shadow:inset 0 0 40px #8a2be222;animation:odUp .5s .15s ease both}
+    .od-box h3{margin:0 0 12px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}.od-box h3 svg{width:24px;height:24px;color:var(--g2)}
+    .od-pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;border:1.5px solid #c084fc66;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:#f3e8ff;background:#ffffff0a}
+    .od-pill i{width:10px;height:10px;border-radius:50%;display:inline-block}
+    .od-don{display:flex;align-items:center;gap:22px}.od-don svg{width:190px;height:190px;flex:none}
+    .od-leg2{flex:1}.od-leg2 div{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff14;font-size:15.5px;font-weight:600}.od-leg2 div:last-child{border:0}.od-leg2 i{width:13px;height:13px;border-radius:50%}.od-leg2 b{margin-left:auto;font-weight:800}
+    .od-seg{display:inline-flex;gap:6px;padding:5px;border-radius:999px;background:#ffffff0d;border:1.5px solid #c084fc44;margin-bottom:16px}
+    .od-seg button{padding:9px 18px;border-radius:999px;font-weight:800;font-size:14px;color:#f3e8ff;transition:all .25s}.od-seg button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148}
+    .od-chips{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+    .od-chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:10px 18px;font-weight:700;font-size:16px;color:#fff;background:#ffffff0d;border:1.5px solid #c084fc55;transition:all .25s}
+    .od-chip i{width:14px;height:14px;border-radius:50%}.od-chip b{min-width:28px;height:28px;border-radius:14px;background:#fff;color:#2a0148;font-size:14px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px}
+    .od-chip.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148;border-color:transparent;box-shadow:0 8px 20px #f7b73355}
+    .od-tbl{border-radius:22px;overflow:hidden;border:1.5px solid var(--ln);background:#ffffff06}
+    .od-tbl table{width:100%;border-collapse:collapse}.od-tbl th{background:linear-gradient(180deg,#6b21a8,#581c87);text-align:left;padding:14px 12px;font-size:15px;font-weight:800;color:#fff;white-space:nowrap}
+    .od-tbl td{padding:12px;border-top:1px solid #ffffff14;font-size:15px;vertical-align:middle}.od-tbl tr{animation:odUp .4s ease both}.od-tbl tbody tr:hover{background:#ffffff08}
+    .od-id{display:inline-block;border-radius:12px;padding:7px 12px;background:#6b21a8aa;border:1px solid #c084fc66;font-weight:800;font-size:14px;white-space:nowrap}
+    .od-cu{display:flex;align-items:center;gap:10px}.od-cu .av{width:42px;height:42px;border-radius:50%;flex:none;background:linear-gradient(145deg,#f3e8ff,#c4b5fd);color:#4c1d95;display:flex;align-items:center;justify-content:center;font-weight:900}
+    .od-cu b{display:block;font-size:16px}.od-cu span{color:#e9dcff;font-size:14px}
+    .od-am{font-size:20px;font-weight:900;color:var(--g1);white-space:nowrap}
+    .od-tag{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap;border:1.5px solid transparent}
+    .od-tag i{width:10px;height:10px;border-radius:50%}
+    .t-new{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148}.t-prog{background:#7c3aed55;color:#fff;border-color:#c084fc88}.t-done{background:#16a34a40;color:#bbf7d0;border-color:#4ade8088}.t-can{background:#ffffff14;color:#d8c4f5;border-color:#ffffff33}.t-due{background:#e11d4840;color:#fecdd3;border-color:#fb718588}
+    .t-pay{background:#ffffff10;color:#fff;border-color:#c084fc55}
+    .od-act{width:44px;height:38px;border-radius:12px;border:1.5px solid #c084fc66;background:#ffffff0a;color:#fff;display:inline-flex;align-items:center;justify-content:center;transition:background .2s}.od-act:hover{background:#ffffff1a}.od-act svg{width:20px;height:20px}
+    .od-pg{display:flex;align-items:center;gap:8px;margin-top:16px;color:#e9dcff;font-size:15px}.od-pg .sp{flex:1}
+    .od-pg button{min-width:42px;height:42px;border-radius:12px;border:1.5px solid #c084fc66;color:#fff;font-weight:800;background:#ffffff0a}.od-pg button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148;border-color:transparent}.od-pg button:disabled{opacity:.35}
+    .od-menu{position:absolute;right:0;top:44px;z-index:20;min-width:220px;border-radius:16px;padding:6px;background:#2a0552;border:1.5px solid #c084fc88;box-shadow:0 18px 40px #000a;animation:odUp .2s ease both}
+    .od-menu button{display:flex;width:100%;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;font-weight:700;font-size:14.5px;color:#fff;text-align:left}.od-menu button:hover{background:#ffffff14}
+    .od-drw{position:fixed;inset:0;z-index:80;background:#0008;backdrop-filter:blur(3px);display:flex;justify-content:flex-end;animation:odFade .25s ease}
+    .od-drw>div{width:min(520px,100%);height:100%;overflow:auto;padding:22px;background:linear-gradient(170deg,#36086a,#1a0033);border-left:1.5px solid #c084fc88;box-shadow:-20px 0 50px #000a;animation:odSlide .35s cubic-bezier(.2,.8,.2,1) both;color:#fff}
+    @keyframes odSlide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}@keyframes odFade{from{opacity:0}to{opacity:1}}
+    .od-drw h3{margin:0;font-size:24px;font-weight:900}.od-drw .ln{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #ffffff22;font-size:15px}.od-drw .ln span{color:#e9dcff}
+    .od-drw select,.od-drw input{background:#f4ecff;color:#2a0148;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14.5px}
+    .od-flow{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.od-flow span{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#ffffff10;border:1px solid #ffffff22;color:#d8c4f5}.od-flow span.done{background:#16a34a40;color:#bbf7d0;border-color:#4ade8077}.od-flow span.cur{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148}
+    .od-sub{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}.od-sub button{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:11px 20px;font-weight:800;font-size:15.5px;color:#fff;background:#ffffff0d;border:1.5px solid #c084fc55}.od-sub button svg{width:20px;height:20px}.od-sub button.on{background:linear-gradient(180deg,var(--g1),var(--g2));color:#2a0148;border-color:transparent}
+    .od-bars div{display:grid;grid-template-columns:160px 40px 1fr;align-items:center;gap:12px;padding:7px 0;font-size:15.5px;font-weight:600}.od-bars i{display:block;height:14px;border-radius:999px;background:linear-gradient(90deg,var(--g2),var(--g1));box-shadow:0 0 12px #f7c23c66;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+    .od-st4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.od-st4>div{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc55}.od-st4 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#6d28d9,#4c1d95)}.od-st4 .ic svg{width:24px;height:24px}.od-st4 .l{font-size:14px;font-weight:600;color:#f3e8ff}.od-st4 .v{font-size:26px;font-weight:900}
+    .od-set{display:grid;grid-template-columns:1fr 360px;gap:16px}
+    .od-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .od-sc button{position:relative;text-align:left;border-radius:22px;padding:18px;min-height:150px;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc66;box-shadow:inset 0 0 30px #a855f733;transition:transform .2s,box-shadow .25s;color:#fff;animation:odUp .5s ease both}
+    .od-sc button:hover{transform:translateY(-3px);box-shadow:inset 0 0 30px #a855f744,0 14px 30px #0008}
+    .od-sc .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--g1),var(--g2));color:#2a0148;margin-bottom:12px}.od-sc .ic svg{width:28px;height:28px}
+    .od-sc b{display:block;font-size:19px;font-weight:800}.od-sc span{display:block;color:#e9dcff;font-size:14px;margin-top:4px;padding-right:34px}
+    .od-sc .go{position:absolute;right:16px;top:50%;width:30px;height:30px;border-radius:50%;border:1.5px solid #ffffffaa;display:flex;align-items:center;justify-content:center}.od-sc .go svg{width:16px;height:16px}
+    .od-tg{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff14;font-size:15.5px;font-weight:600}.od-tg svg{width:22px;height:22px;color:#e9dcff;flex:none}.od-tg:last-child{border:0}.od-tg small{display:block;color:#cbb6ea;font-weight:500;font-size:12.5px}
+    .od-sw{margin-left:auto;position:relative;width:54px;height:30px;border-radius:999px;background:#ffffff33;transition:background .3s;flex:none}.od-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:left .3s cubic-bezier(.2,.8,.2,1)}.od-sw.on{background:#22c55e}.od-sw.on i{left:27px}
+    .od-err{margin-bottom:12px;border-radius:14px;padding:10px 14px;background:#e11d4826;border:1px solid #fb718566;color:#fecdd3;font-size:14px;font-weight:600}
+    .od-empty{padding:40px 10px;text-align:center;color:#d8c4f5;font-size:16px}
+    @keyframes odUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    .odx .od-chart text{font-family:inherit}
+    .odx h1,.odx h2,.odx h3,.od-drw h3,.odx .od-k .v,.odx .od-box h3{color:#fff!important}.odx .od-logo h1 b{color:#f7b733!important}.odx .od-k.g .v,.odx .od-k.hot .v{color:#ffe08a!important}
+    .odx .od-gold,.od-drw .od-gold,.odx .od-chip.on,.od-drw .od-chip.on,.odx .od-nav.on,.odx .od-seg button.on,.odx .od-sub button.on,.odx .od-pg button.on{background:linear-gradient(180deg,#ffe08a,#f7b733)!important;color:#2a0148!important}
+    .odx .od-ghost,.od-drw .od-ghost{color:#fff!important}.odx .od-off,.od-drw .od-off{background:#ffffff14!important}
+    .od-sc .go{top:16px!important}
+    .odx.emb{min-height:0;border-radius:24px}.odx.emb .od-in{padding:16px}
+    @media (max-width:1100px){.od-grid{grid-template-columns:1fr}.od-side{position:relative;top:0;padding:8px;display:flex;overflow-x:auto;border-radius:999px}.od-side .bag{display:none}.od-nav{white-space:nowrap;border:0;width:auto}.od-kp{grid-template-columns:repeat(2,1fr)}.od-row,.od-set{grid-template-columns:1fr}.od-sc{grid-template-columns:repeat(2,1fr)}.od-st4{grid-template-columns:repeat(2,1fr)}.od-tbl{overflow-x:auto}}
+    @media (max-width:640px){.od-kp,.od-sc{grid-template-columns:1fr}.od-logo h1{font-size:24px}}
+  </style>`;
+  const OI = s => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
+  const OX = {
+    home: OI('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>'), cart: OI('<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'),
+    store: OI('<path d="M4 10v10h16V10"/><path d="M3 10l1.6-5.5h14.8L21 10a2.6 2.6 0 0 1-4.5 1.7A2.7 2.7 0 0 1 12 11.7a2.7 2.7 0 0 1-4.5 0A2.6 2.6 0 0 1 3 10z"/><path d="M9.5 20v-5h5v5"/>'),
+    bars: OI('<path d="M5 20V12M10 20V6M15 20V10M20 20V4"/>'), gear: OI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    users: OI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'), bell: OI('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    ref: OI('<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>'), search: OI('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>'), cal: OI('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    box: OI('<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>'), hour: OI('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9"/>'),
+    truck: OI('<path d="M2.5 6h11v10h-11zM13.5 9.5h4.5l3.5 3.5v3h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'), card: OI('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+    coins: OI('<ellipse cx="9" cy="6.5" rx="5.5" ry="2.5"/><path d="M3.5 6.5v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4"/><path d="M9.5 15.5c.4 1.2 2.8 2 5.5 2 3 0 5.5-1.1 5.5-2.5v-4c0-1.4-2.5-2.5-5.5-2.5"/><path d="M20.5 15v4c0 1.4-2.5 2.5-5.5 2.5s-5.5-1.1-5.5-2.5v-4"/>'),
+    chart: OI('<rect x="4" y="12" width="3.5" height="8" rx="1"/><rect x="10.2" y="7" width="3.5" height="13" rx="1"/><rect x="16.5" y="3.5" width="3.5" height="16.5" rx="1"/>'), check: OI('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>'),
+    eye: OI('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'), dots: OI('<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>'),
+    dl: OI('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'), down: OI('<path d="m6 9 6 6 6-6"/>'), arr: OI('<path d="M5 12h14M13 6l6 6-6 6"/>'), pin: OI('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    phone: OI('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'), wa: OI('<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2 2.5 4.3 4.5 4.7l1.2-1.2 1.8.8-.3 1.6c-3.5.4-7.7-3.5-7.6-7l1.6-.3.8 1.8z"/>'),
+    file: OI('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>'), sliders: OI('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'), cloud: OI('<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/><path d="M12 11v6M9.5 13.5 12 11l2.5 2.5"/>'),
+    star: OI('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'), info: OI('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'), x: OI('<path d="M6 6l12 12M18 6 6 18"/>'),
+    vol: OI('<path d="M4 9.5h4l5-4v13l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>'), clock: OI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), user: OI('<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>')
+  };
+  const OD_LOGO = `<svg viewBox="0 0 80 70"><rect x="6" y="6" width="68" height="44" rx="6" fill="#fff" stroke="#c084fc" stroke-width="2"/><path d="M28 50l-4 12h32l-4-12" fill="#e9dcff"/><rect x="18" y="60" width="44" height="6" rx="3" fill="#c4b5fd"/>
+    <path d="M18 16h6l5 18h22l5-14H27" fill="none" stroke="#7c3aed" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="40" r="2.6" fill="#7c3aed"/><circle cx="48" cy="40" r="2.6" fill="#7c3aed"/><path d="M10 22h6M8 28h8M10 34h5" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  const OD_BAG = `<svg class="bag" viewBox="0 0 200 200"><defs><linearGradient id="odBg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c26bff"/><stop offset="1" stop-color="#6d1fc0"/></linearGradient><linearGradient id="odBg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e09a12"/></linearGradient></defs>
+    <path d="M96 56c0-20 12-32 24-32s24 12 24 32" fill="none" stroke="#e7a420" stroke-width="7" stroke-linecap="round"/><path d="M78 60h86l10 118H70z" fill="url(#odBg2)"/>
+    <path d="M44 74c0-22 14-36 30-36s30 14 30 36" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round"/><path d="M22 78h104l12 112H12z" fill="url(#odBg1)"/>
+    <path d="M44 122h9l7 26h36l8-20H56" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="158" r="5" fill="#fff"/><circle cx="90" cy="158" r="5" fill="#fff"/></svg>`;
+  const OD_WAVES = `<svg class="wv" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M0 820 C 300 700, 600 880, 900 780 S 1400 700, 1600 760" fill="none" stroke="#f7b733" stroke-width="3" opacity=".5"/><path d="M0 860 C 350 760, 650 900, 1000 820 S 1450 760, 1600 800" fill="none" stroke="#c084fc" stroke-width="2" opacity=".4"/><path d="M900 0 C 1100 120, 1300 60, 1600 160" fill="none" stroke="#c084fc" stroke-width="2" opacity=".35"/></svg>`;
+  const odDeskOnly = () => /[?&]desk=1/.test(location.search);
+  const odStGroup = st => st === 'New Order' ? 'new' : st === 'Delivered' ? 'done' : st === 'Cancelled' ? 'can' : 'prog';
+  const odTag = st => { const g = odStGroup(st); return `<span class="od-tag t-${g}">${g === 'new' ? '<i style="border:2px solid #2a0148"></i>' : g === 'done' ? OX.check.replace('<svg', '<svg style="width:16px;height:16px"') : g === 'can' ? '<i style="background:#e11d48"></i>' : OX.ref.replace('<svg', '<svg style="width:16px;height:16px"')} ${esc(st === 'New Order' ? 'New' : st)}</span>`; };
+  const odPayTag = o => { const paid = /success|paid/i.test(o.paymentStatus || ''); return `<span class="od-tag t-pay">${paid ? `${OX.check.replace('<svg', '<svg style="width:17px;height:17px;color:#4ade80"')} Paid` : `<i style="background:#f7b733"></i> ${esc(/cash/i.test(o.paymentStatus || o.paymentMethod || '') ? 'Cash' : (o.paymentMethod || 'UPI'))}`}</span>`; };
+  const odIni = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const odDt = s => { const d = new Date(String(s || '').replace(' ', 'T')); return isNaN(d) ? esc(s || '') : `${d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}<br><span style="color:#e9dcff">${d.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>`; };
+  function odDonut(parts, center, sub) {
+    const tot = parts.reduce((a, p) => a + p.v, 0) || 1, R = 70, C = 2 * Math.PI * R; let off = 0;
+    return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#ffffff14" stroke-width="30"/>${parts.map((p, i) => { const len = C * p.v / tot, s = `<circle cx="100" cy="100" r="${R}" fill="none" stroke="${p.c}" stroke-width="30" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)" style="opacity:0;animation:odIn .6s ${.2 + i * .2}s forwards;filter:drop-shadow(0 0 6px ${p.c}88)"/>`; off += len; return s; }).join('')}
+      <text x="100" y="98" text-anchor="middle" font-size="${String(center).length > 6 ? 24 : 34}" font-weight="900" fill="#fff">${center}</text><text x="100" y="124" text-anchor="middle" font-size="15" fill="#e9dcff">${sub}</text></svg>`;
+  }
+  const odKC = (ic, l, v, cls = '', d = 0) => `<div class="od-k ${cls}" style="animation-delay:${d}s"><span class="ic">${ic}</span><div style="min-width:0;position:relative;z-index:1"><div class="l">${l}</div><div class="v">${v}</div></div></div>`;
+
+  // date range: quick choices (today, this week, last 7 / 15 days, this month…) or your own dates
+  const OD_RANGES = [['today', 'Today'], ['yday', 'Yesterday'], ['week', 'This Week'], ['l7', 'Last 7 Days'], ['l15', 'Last 15 Days'], ['month', 'This Month'], ['lmonth', 'Last Month'], ['l30', 'Last 30 Days']];
+  function odRangeOf(k) {
+    const t = new Date(), d = n => { const x = new Date(); x.setDate(x.getDate() - n); return odYmd(x); };
+    if (k === 'today') return [odToday(), odToday()];
+    if (k === 'yday') return [d(1), d(1)];
+    if (k === 'week') return [d((t.getDay() + 6) % 7), odToday()];
+    if (k === 'l15') return [d(14), odToday()];
+    if (k === 'l30') return [d(29), odToday()];
+    if (k === 'month') return [odYmd(new Date(t.getFullYear(), t.getMonth(), 1)), odToday()];
+    if (k === 'lmonth') return [odYmd(new Date(t.getFullYear(), t.getMonth() - 1, 1)), odYmd(new Date(t.getFullYear(), t.getMonth(), 0))];
+    return [d(6), odToday()];
+  }
+  const odNice = x => new Date(x + 'T12:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const odRangeLabel = s => { const r = OD_RANGES.find(x => x[0] === s.rk); return r ? r[1] : `${odNice(s.from)} – ${odNice(s.to)}`; };
+  function odRangePicker(s, reload) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="od-drw" id="odRng" style="justify-content:center;align-items:center"><div style="height:auto;max-height:90vh;width:min(440px,94vw);border-radius:26px;border:1.5px solid #c084fc88">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">${OX.cal.replace('<svg', '<svg style="width:28px;height:28px;color:#f7b733"')}<h3>Choose dates</h3><button class="od-act" id="odRx" style="margin-left:auto">${OX.x}</button></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${OD_RANGES.map(([k, l]) => `<button class="od-chip ${s.rk === k ? 'on' : ''}" style="justify-content:center" data-rk="${k}">${l}</button>`).join('')}</div>
+      <div style="margin:18px 0 8px;font-weight:800">Or pick your own dates</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label style="font-weight:700;font-size:13px">From<input id="odF" type="date" value="${esc(s.from)}" style="width:100%;margin-top:4px"></label><label style="font-weight:700;font-size:13px">To<input id="odT" type="date" value="${esc(s.to)}" style="width:100%;margin-top:4px"></label></div>
+      <button class="od-btn od-gold" id="odRok" style="width:100%;justify-content:center;margin-top:14px">Show these dates</button></div></div>`);
+    const m = document.getElementById('odRng'), close = () => m.remove();
+    m.onclick = e => { if (e.target === m) close(); }; m.querySelector('#odRx').onclick = close;
+    m.querySelectorAll('[data-rk]').forEach(b => b.onclick = () => { s.rk = b.dataset.rk; [s.from, s.to] = odRangeOf(s.rk); close(); reload(); });
+    m.querySelector('#odRok').onclick = () => { let f = m.querySelector('#odF').value, t = m.querySelector('#odT').value; if (!f || !t) { showToast('Pick both dates'); return; } if (f > t) [f, t] = [t, f]; s.rk = ''; s.from = f; s.to = t; close(); reload(); };
+  }
+  function renderOrderDesk(el) {
+    const s = odState(), only = odDeskOnly();
+    if (!document.getElementById('odCss')) document.head.insertAdjacentHTML('beforeend', OD_CSS);
+    const nNew = (s.web || []).filter(o => o.status === 'New Order').length;
+    const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['cust', OX.users, 'Customers'], ['rep', OX.bars, 'Reports'], ['set', OX.gear, 'Settings']];
+    el.innerHTML = `<div class="odx ${only ? '' : 'emb'}">${OD_WAVES}<div class="od-in">
+      <div class="od-top"><div class="od-logo">${OD_LOGO}<span class="sep"></span><div><h1>Sathya <b>Order Desk</b></h1><p>Online &amp; Field Order Management</p></div></div><span class="od-sp"></span>
+        <button id="odRange" class="od-btn od-ghost" style="background:#f4ecff;color:#2a0148;border-color:#f4ecff">${OX.cal} <span>${esc(odRangeLabel(s))}</span> ${OX.down}</button>
+        <button id="odSnd" class="od-btn ${odSoundOn() ? 'od-gold' : 'od-off'}">${OX.bell} ${odSoundOn() ? 'Sound on' : 'Sound off'}</button>
+        <button id="odLoad" class="od-btn od-ghost">${OX.ref} Refresh</button></div>
+      <div class="od-grid"><aside class="od-side">${NAV.map(([k, ic, l]) => `<button class="od-nav ${s.tab === k ? 'on' : ''}" data-od-tab="${k}">${ic}<span>${l}</span>${k === 'web' && nNew ? `<span class="bd">${nNew}</span>` : ''}</button>`).join('')}${OD_BAG}</aside>
+        <section id="odBody">${s.web == null ? `<div class="od-panel"><div class="od-empty">Loading orders…</div></div>` : ''}</section></div></div></div>`;
+    const reload = async () => { s.web = null; renderOrderDesk(el); await odLoad(); if (document.body.contains(el)) renderOrderDesk(el); };
+    el.querySelector('#odRange').onclick = () => odRangePicker(s, reload);
+    el.querySelector('#odSnd').onclick = () => { const on = !odSoundOn(); try { localStorage.setItem('sathya_desk_sound', on ? '1' : '0'); } catch {} if (on) odAnnounce('Sound is on. Online order received.'); renderOrderDesk(el); };
+    el.querySelector('#odLoad').onclick = reload;
+    el.querySelectorAll('[data-od-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.odTab; s.page = 1; s.q = ''; renderOrderDesk(el); });
+    clearInterval(ui.__odTimer);
+    ui.__odTimer = setInterval(async () => { if (ui.adminTab !== 'desk' || !document.body.contains(el)) { clearInterval(ui.__odTimer); return; } if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (document.querySelector('.od-drw')) return; await odLoad(true); if (ui.adminTab === 'desk' && document.body.contains(el)) { const y = window.scrollY; renderOrderDesk(el); window.scrollTo(0, y); } }, 60000);
+    if (s.web == null) { odLoad().then(() => { if (document.body.contains(el)) renderOrderDesk(el); }); return; }
+    const body = el.querySelector('#odBody');
+    ({ dash: odDash, web: odWeb, field: odField, cust: odCust, rep: odRep, set: odSet }[s.tab] || odDash)(body, s, el);
+    requestAnimationFrame(() => body.querySelectorAll('.od-bars i').forEach(i => i.style.width = i.dataset.w));
+  }
+  function odStats(s) {
+    const t = odToday(), days = odDays(s.from, s.to), web = s.web || [], fld = s.field || [];
+    const wl = web.filter(o => o.status !== 'Cancelled'), fl = fld.filter(o => o.status !== 'cancelled');
+    const wDay = d => wl.filter(o => odWebDay(o) === d), fDay = d => fl.filter(o => o.orderDate === d);
+    const sum = (a, k) => a.reduce((x, o) => x + (Number(o[k]) || 0), 0);
+    return { t, days, web, fld, wl, fl, wDay, fDay, sum, lbl: days.map(d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) };
+  }
+  const odErrs = s => (s.werr ? `<div class="od-err">Online: ${esc(s.werr)}</div>` : '') + (s.ferr ? `<div class="od-err">Field: ${esc(s.ferr)}</div>` : '');
+
+  // ---------------- Dashboard (Online / Field / Both)
+  function odDash(body, s, el) {
+    const X = odStats(s), v = s.dv || 'web';
+    const wNew = X.web.filter(o => o.status === 'New Order').length, wProg = X.web.filter(o => odStGroup(o.status) === 'prog').length, wDone = X.web.filter(o => o.status === 'Delivered').length;
+    const fPend = X.fld.filter(o => o.status === 'pending').length, fDone = X.fld.filter(o => o.status === 'delivered').length, fCan = X.fld.filter(o => o.status === 'cancelled').length;
+    const tw = X.wDay(X.t), tf = X.fDay(X.t);
+    const wv = X.days.map(d => X.wDay(d).length), fv = X.days.map(d => X.fDay(d).length);
+    const dueAmt = X.fld.filter(o => o.status === 'delivered').reduce((a, o) => a + Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)), 0);
+    let kp, series, don;
+    if (v === 'web') {
+      kp = [odKC(OX.cart, "Today's Orders", tw.length), odKC(OX.box, 'New to Accept', wNew, 'hot', .05), odKC(OX.hour, 'In Progress', wProg, '', .1), odKC(OX.truck, 'Delivered', wDone, '', .15),
+        odKC(OX.cal, 'Orders in Dates', X.wl.length, '', .2), odKC(OX.card, 'Payment Pending', X.web.filter(o => /awaiting/i.test(o.paymentStatus || '')).length, '', .25), odKC(OX.coins, "Today's Sales", odMoney(X.sum(tw, 'total')), 'g', .3), odKC(OX.chart, 'Sales in Dates', odMoney(X.sum(X.wl, 'total')), 'g', .35)];
+      series = [{ color: '#f7b733', vals: wv }];
+      don = { parts: [{ l: 'New to Accept', c: '#f7b733', v: wNew }, { l: 'In Progress', c: '#a855f7', v: wProg }, { l: 'Delivered', c: '#4ade80', v: wDone }], c: X.web.length, sub: 'Total Orders' };
+    } else if (v === 'field') {
+      kp = [odKC(OX.store, "Today's Orders", tf.length), odKC(OX.box, 'Pending Delivery', fPend, 'hot', .05), odKC(OX.truck, 'Delivered', fDone, '', .1), odKC(OX.x, 'Cancelled', fCan, '', .15),
+        odKC(OX.cal, 'Orders in Dates', X.fl.length, '', .2), odKC(OX.card, 'Balance Due', odMoney(dueAmt), '', .25), odKC(OX.coins, "Today's Sales", odMoney(X.sum(tf, 'total')), 'g', .3), odKC(OX.chart, 'Sales in Dates', odMoney(X.sum(X.fl, 'total')), 'g', .35)];
+      series = [{ color: '#f7b733', vals: fv }];
+      don = { parts: [{ l: 'Pending Delivery', c: '#f7b733', v: fPend }, { l: 'Delivered', c: '#4ade80', v: fDone }, { l: 'Cancelled', c: '#a855f7', v: fCan }], c: X.fld.length, sub: 'Total Orders' };
+    } else {
+      kp = [odKC(OX.cart, "Today's Orders", tw.length + tf.length), odKC(OX.box, 'Waiting (new + pending)', wNew + fPend, 'hot', .05), odKC(OX.cart, 'Online Orders', X.wl.length, '', .1), odKC(OX.store, 'Field Orders', X.fl.length, '', .15),
+        odKC(OX.cal, 'Orders in Dates', X.wl.length + X.fl.length, '', .2), odKC(OX.truck, 'Delivered', wDone + fDone, '', .25), odKC(OX.coins, "Today's Sales", odMoney(X.sum(tw, 'total') + X.sum(tf, 'total')), 'g', .3), odKC(OX.chart, 'Sales in Dates', odMoney(X.sum(X.wl, 'total') + X.sum(X.fl, 'total')), 'g', .35)];
+      series = [{ color: '#f7b733', vals: wv }, { color: '#c084fc', vals: fv }, { color: '#4ade80', vals: wv.map((n, i) => n + fv[i]) }];
+      don = { parts: [{ l: 'Online', c: '#f7b733', v: X.wl.length }, { l: 'Field', c: '#a855f7', v: X.fl.length }], c: X.wl.length + X.fl.length, sub: 'Total Orders' };
+    }
+    const leg = v === 'both' ? `<span class="od-pill"><i style="background:#f7b733"></i>Online <i style="background:#c084fc"></i>Field <i style="background:#4ade80"></i>Total</span>` : `<span class="od-pill"><i style="background:#f7b733"></i>Orders per day</span>`;
+    body.innerHTML = `${odErrs(s)}${wNew ? `<button class="od-ban" data-od-go>${OX.bell.replace('<svg', '<svg style="width:26px;height:26px;color:#e09a12"')} ${wNew} new website order${wNew > 1 ? 's' : ''} waiting — tap to accept <span style="margin-left:auto;font-size:22px">›</span></button>` : ''}
+      <div class="od-seg">${[['web', 'Online Orders'], ['field', 'Field Orders'], ['both', 'Both — Total']].map(([k, l]) => `<button data-od-dv="${k}" class="${v === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="od-kp">${kp.join('')}</div>
+      <div class="od-row"><div class="od-box"><h3>${OX.chart} Orders Overview ${leg}</h3>${odChart(series, X.lbl)}</div>
+        <div class="od-box"><h3>${OX.star} Order Status</h3><div class="od-don">${odDonut(don.parts, don.c, don.sub)}<div class="od-leg2">${don.parts.map(p => `<div><i style="background:${p.c}"></i>${p.l}<b>${p.v}</b></div>`).join('')}</div></div></div></div>`;
+    body.querySelectorAll('[data-od-dv]').forEach(b => b.onclick = () => { s.dv = b.dataset.odDv; renderOrderDesk(el); });
+    const g = body.querySelector('[data-od-go]'); if (g) g.onclick = () => { s.tab = 'web'; s.wst = 'new'; s.page = 1; renderOrderDesk(el); };
+  }
+
+  // ---------------- table helpers
+  const PER = 10;
+  function odPager(total, s) {
+    const pages = Math.max(1, Math.ceil(total / PER)), p = Math.min(s.page || 1, pages), a = (p - 1) * PER;
+    const nums = [...Array(pages)].map((_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - p) <= 1);
+    return { p, a, html: `<div class="od-pg">Showing ${total ? a + 1 : 0} – ${Math.min(a + PER, total)} of ${total} orders<span class="sp"></span><button data-pg="1" ${p === 1 ? 'disabled' : ''}>«</button><button data-pg="${p - 1}" ${p === 1 ? 'disabled' : ''}>‹</button>${nums.map(n => `<button data-pg="${n}" class="${n === p ? 'on' : ''}">${n}</button>`).join('')}<button data-pg="${p + 1}" ${p === pages ? 'disabled' : ''}>›</button><button data-pg="${pages}" ${p === pages ? 'disabled' : ''}>»</button></div>` };
+  }
+  function odBindCommon(body, s, el) {
+    body.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { s.page = Number(b.dataset.pg); renderOrderDesk(el); });
+    const qi = body.querySelector('#odQ'); if (qi) qi.oninput = () => { s.q = qi.value; s.page = 1; clearTimeout(ui.__odQt); ui.__odQt = setTimeout(() => { renderOrderDesk(el); const n = document.getElementById('odQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); };
+    body.querySelectorAll('[data-od-menu]').forEach(b => b.onclick = e => { e.stopPropagation(); document.querySelectorAll('.od-menu').forEach(m => m.remove()); b.parentElement.style.position = 'relative'; b.insertAdjacentHTML('afterend', b.dataset.menu ? decodeURIComponent(b.dataset.menu) : ''); setTimeout(() => document.addEventListener('click', () => document.querySelectorAll('.od-menu').forEach(m => m.remove()), { once: true }), 0); });
+  }
+  const odHead = (ic, t, sub, srch) => `<div class="od-ph">${ic.replace('<svg', '<svg class="hi"')}<div><h2>${t}</h2><p>${sub}</p></div>${srch ? `<label class="od-srch">${OX.search}<input id="odQ" value="${esc(srch.v || '')}" placeholder="${srch.p}"></label>` : ''}</div>`;
+
+  // ---------------- Online orders (website)
+  function odWeb(body, s, el) {
+    const all = s.web || [], q = (s.q || '').trim().toLowerCase(), f = s.wst && ['all', 'new', 'prog', 'done', 'can'].includes(s.wst) ? s.wst : 'all';
+    const grp = k => k === 'all' ? all : all.filter(o => odStGroup(o.status) === k);
+    const list = grp(f).filter(o => !q || [o.id, o.name, o.phone].some(x => String(x || '').toLowerCase().includes(q))).sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')));
+    const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
+    const chip = (k, l, c) => `<button class="od-chip ${f === k ? 'on' : ''}" data-od-wst="${k}">${c ? `<i style="background:${c}"></i>` : ''}${l} <b>${grp(k).length}</b></button>`;
+    const menu = o => { const nx = OD_NEXT[o.status]; return encodeURIComponent(`<div class="od-menu">${nx ? `<button data-od-next="${esc(o.rid)}" data-v="${esc(nx[0])}">${nx[1]}</button>` : ''}<button data-od-view="${esc(o.rid)}">👁 View &amp; change</button>${o.phone ? `<button onclick="location.href='tel:${esc(o.phone)}'">📞 Call ${esc(o.phone)}</button>` : ''}${o.status !== 'Cancelled' && o.status !== 'Delivered' ? `<button data-od-next="${esc(o.rid)}" data-v="Cancelled" style="color:#fda4af">✕ Reject / Cancel</button>` : ''}</div>`); };
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.cart, 'Online Orders', 'Orders from Website / App', { v: s.q, p: 'Search by Order ID, Customer, Mobile…' })}
+      <div class="od-chips">${chip('all', 'All Orders')}${chip('new', 'New', '#f7b733')}${chip('prog', 'In Progress', '#a855f7')}${chip('done', 'Delivered', '#4ade80')}${chip('can', 'Cancelled', '#e11d48')}</div>
+      ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Order Date</th><th>Amount</th><th>Payment</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+        ${rows.map((o, i) => `<tr style="animation-delay:${i * .03}s"><td><span class="od-id">${esc(o.id)}</span></td><td><div class="od-cu"><span class="av">${esc(odIni(o.name))}</span><div><b>${esc(o.name || 'Customer')}</b><span>${esc(o.phone || '')}</span></div></div></td>
+          <td><div style="display:flex;gap:8px;align-items:center">${OX.cal.replace('<svg', '<svg style="width:20px;height:20px;flex:none"')}<span>${odDt(o.created)}</span></div></td><td><span class="od-am">${odMoney(o.total)}</span></td><td>${odPayTag(o)}</td><td>${odTag(o.status)}</td>
+          <td style="text-align:right;white-space:nowrap"><button class="od-act" data-od-view="${esc(o.rid)}" title="View">${OX.eye}</button> <span style="position:relative;display:inline-block"><button class="od-act" data-od-menu data-menu="${menu(o)}" title="More">${OX.dots}</button></span></td></tr>`).join('')}</tbody></table></div>${pg.html}`
+        : `<div class="od-empty">No orders here.</div>`}</div>`;
+    const upd = async (rid, status, paymentStatus) => {
+      const o = all.find(x => x.rid === rid); if (!o) return;
+      if (status === 'Cancelled' && !confirm(`Cancel order ${o.id} of ${o.name}?`)) return;
+      try { const j = await sbAdminApi('webOrderUpdate', { rid, status, paymentStatus: paymentStatus || o.paymentStatus }); Object.assign(o, j.order || { status, paymentStatus: paymentStatus || o.paymentStatus }); showToast(`${o.id}: ${o.status} — the customer sees it in My Orders`); document.querySelector('.od-drw')?.remove(); renderOrderDesk(el); }
+      catch (e) { showToast(e.message, 'error'); }
+    };
+    const view = rid => {
+      const o = all.find(x => x.rid === rid); if (!o) return;
+      const PAY = [...(typeof SB_PAY_STATUSES !== 'undefined' ? SB_PAY_STATUSES : ['Awaiting UPI payment', 'Payment successful', 'Cash on delivery', 'Paid in cash'])];
+      const ci = OD_FLOW.indexOf(o.status), nx = OD_NEXT[o.status];
+      document.body.insertAdjacentHTML('beforeend', `<div class="od-drw" id="odDrw"><div><div style="display:flex;align-items:center;gap:10px"><span class="od-id">${esc(o.id)}</span>${odTag(o.status)}<button class="od-act" id="odX" style="margin-left:auto">${OX.x}</button></div>
+        <h3 style="margin-top:14px">${esc(o.name || 'Customer')}</h3><div style="color:#e9dcff">${esc(String(o.created || '').replace('T', ' ').slice(0, 16))}</div>
+        <div class="od-flow">${OD_FLOW.map((x, i) => `<span class="${o.status === 'Cancelled' ? '' : i < ci ? 'done' : i === ci ? 'cur' : ''}">${esc(x === 'New Order' ? 'New' : x)}</span>`).join('')}</div>
+        <div class="ln"><span>Phone</span><b><a href="tel:${esc(o.phone)}" style="color:#ffe08a">${esc(o.phone)}</a></b></div><div class="ln"><span>Address</span><b style="text-align:right">${esc(o.address || '')}${o.locationLink && /^https:\/\/www\.google\.com\/maps\?q=[-\d.,]+$/.test(o.locationLink) ? ` · <a target="_blank" rel="noopener" style="color:#ffe08a" href="${esc(o.locationLink)}">map</a>` : ''}</b></div>
+        <div class="ln"><span>Delivery</span><b>${esc(o.deliveryMode || '')}</b></div><div class="ln"><span>Payment</span><b>${esc(o.paymentMethod || '')} · ${esc(o.paymentStatus || '')}</b></div>
+        <div style="margin:14px 0 6px;font-weight:800">Items</div>${(o.items || []).map((i, n) => `<div class="ln"><span>${n + 1}. ${esc(i.name)} × ${esc(i.qty)}</span><b>${odMoney((Number(i.price) || 0) * (Number(i.qty) || 0))}</b></div>`).join('')}
+        <div class="ln"><span>Subtotal</span><b>${odMoney(o.subtotal)}</b></div><div class="ln"><span>Discount</span><b>− ${odMoney(o.discount)}</b></div><div class="ln"><span>Delivery charge</span><b>${odMoney(o.deliveryCharge)}</b></div>
+        <div class="ln" style="font-size:20px"><span style="color:#fff;font-weight:800">Total</span><b style="color:#ffe08a">${odMoney(o.total)}</b></div>
+        ${nx ? `<button class="od-btn od-gold" style="width:100%;justify-content:center;margin-top:16px;font-size:17px" data-od-next="${esc(o.rid)}" data-v="${esc(nx[0])}">${nx[1]}</button>` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><select id="odSt">${[...OD_FLOW, 'Cancelled'].map(x => `<option ${o.status === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select><select id="odPay">${[...new Set([o.paymentStatus, ...PAY].filter(Boolean))].map(x => `<option ${o.paymentStatus === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></div>
+        <button class="od-btn od-ghost" style="width:100%;justify-content:center;margin-top:10px" id="odSave">Save status &amp; payment</button>
+        ${o.status !== 'Cancelled' && o.status !== 'Delivered' ? `<button class="od-btn od-off" style="width:100%;justify-content:center;margin-top:10px;color:#fda4af" data-od-next="${esc(o.rid)}" data-v="Cancelled">✕ Reject / Cancel order</button>` : ''}
+        <div style="color:#cbb6ea;font-size:13px;margin-top:12px">The customer sees every change in My Orders.${o.updatedBy ? ` Last change by ${esc(o.updatedBy)}.` : ''}</div></div></div>`);
+      const d = document.getElementById('odDrw');
+      d.onclick = e => { if (e.target === d) d.remove(); }; d.querySelector('#odX').onclick = () => d.remove();
+      d.querySelectorAll('[data-od-next]').forEach(b => b.onclick = () => upd(b.dataset.odNext, b.dataset.v));
+      d.querySelector('#odSave').onclick = () => upd(o.rid, d.querySelector('#odSt').value, d.querySelector('#odPay').value);
+    };
+    body.querySelectorAll('[data-od-wst]').forEach(b => b.onclick = () => { s.wst = b.dataset.odWst; s.page = 1; renderOrderDesk(el); });
+    body.querySelectorAll('[data-od-view]').forEach(b => b.onclick = () => view(b.dataset.odView));
+    odBindCommon(body, s, el);
+    body.addEventListener('click', e => { const b = e.target.closest('.od-menu [data-od-next], .od-menu [data-od-view]'); if (!b) return; if (b.dataset.odView) view(b.dataset.odView); else upd(b.dataset.odNext, b.dataset.v); });
+  }
+
+  // ---------------- Field orders (Sathya Field staff)
+  function odField(body, s, el) {
+    const all = s.field || [], q = (s.q || '').trim().toLowerCase(), bal = o => (Number(o.total) || 0) - (Number(o.paid) || 0);
+    const F = { all: () => true, pending: o => o.status === 'pending', delivered: o => o.status === 'delivered' && bal(o) <= .01, due: o => o.status === 'delivered' && bal(o) > .01, cancelled: o => o.status === 'cancelled' };
+    const f = F[s.fst] ? s.fst : 'all';
+    const list = all.filter(o => F[f](o) && (!s.who || o.staffId === s.who || o.assignedTo === s.who) && (!q || [o.id, o.shop, o.shopPhone, o.area].some(x => String(x || '').toLowerCase().includes(q)))).sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
+    const chip = (k, l, c) => `<button class="od-chip ${f === k ? 'on' : ''}" data-od-fst="${k}">${c ? `<i style="background:${c}"></i>` : ''}${l} <b>${all.filter(F[k]).length}</b></button>`;
+    const tag = o => o.status === 'cancelled' ? `<span class="od-tag t-can"><i style="background:#e11d48"></i> Cancelled</span>` : o.status === 'pending' ? `<span class="od-tag t-new"><i style="border:2px solid #2a0148"></i> Pending</span>` : bal(o) > .01 ? `<span class="od-tag t-due">Due ${odMoney(bal(o))}</span>` : `<span class="od-tag t-done">${OX.check.replace('<svg', '<svg style="width:16px;height:16px"')} Delivered</span>`;
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.store, 'Field Orders', 'Orders taken by Sathya Field staff', { v: s.q, p: 'Search by Order ID, Shop, Mobile, Area…' })}
+      <div class="od-chips">${chip('all', 'All Orders')}${chip('pending', 'Pending', '#f7b733')}${chip('delivered', 'Delivered', '#4ade80')}${chip('due', 'Balance Due', '#fb7185')}${chip('cancelled', 'Cancelled', '#e11d48')}
+        <select id="odWho" class="od-chip" style="appearance:auto">${['<option value="">All staff</option>', ...s.staff.map(x => `<option value="${esc(x.id)}" ${s.who === x.id ? 'selected' : ''}>${esc(x.name)}</option>`)].join('')}</select></div>
+      ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>Order ID</th><th>Shop</th><th>Staff</th><th>Order Date</th><th>Delivery</th><th>Amount</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+        ${rows.map((o, i) => `<tr style="animation-delay:${i * .03}s"><td><span class="od-id">${esc(o.id)}</span></td><td><div class="od-cu"><span class="av">${OX.store.replace('<svg', '<svg style="width:22px;height:22px"')}</span><div><b>${esc(o.shop)}</b><span>${esc(o.shopPhone || '')}${o.area ? ' · ' + esc(o.area) : ''}</span></div></div></td>
+          <td>${esc(o.staffName || '')}</td><td>${esc(o.orderDate)}</td><td>${esc(o.deliveryDate)}</td><td><span class="od-am">${odMoney(o.total)}</span></td><td>${tag(o)}</td>
+          <td style="text-align:right;white-space:nowrap"><button class="od-act" data-od-fview="${esc(o.id)}" title="View">${OX.eye}</button></td></tr>`).join('')}</tbody></table></div>${pg.html}` : `<div class="od-empty">No orders here.</div>`}</div>`;
+    const upd = async (id, call, data) => { const o = all.find(x => x.id === id); try { const j = await fieldApi(call, { id, ...data }); if (j.order) Object.assign(o, j.order); else Object.assign(o, data); showToast('Updated'); document.querySelector('.od-drw')?.remove(); renderOrderDesk(el); } catch (e) { showToast(e.message, 'error'); } };
+    const view = id => {
+      const o = all.find(x => x.id === id); if (!o) return;
+      document.body.insertAdjacentHTML('beforeend', `<div class="od-drw" id="odDrw"><div><div style="display:flex;align-items:center;gap:10px"><span class="od-id">${esc(o.id)}</span>${tag(o)}<button class="od-act" id="odX" style="margin-left:auto">${OX.x}</button></div>
+        <h3 style="margin-top:14px">🏪 ${esc(o.shop)}</h3><div style="color:#e9dcff">Taken by ${esc(o.staffName || '')} on ${esc(o.orderDate)}</div>
+        <div class="ln" style="margin-top:10px"><span>Phone</span><b>${o.shopPhone ? `<a href="tel:${esc(o.shopPhone)}" style="color:#ffe08a">${esc(o.shopPhone)}</a>` : '—'}</b></div><div class="ln"><span>Address</span><b style="text-align:right">${esc([o.area, o.address].filter(Boolean).join(', '))}${o.lat ? ` · <a target="_blank" style="color:#ffe08a" href="https://maps.google.com/?q=${esc(o.lat)},${esc(o.lng)}">map</a>` : ''}</b></div>
+        ${o.status === 'delivered' ? `<div class="ln"><span>Paid</span><b>${esc(o.payMode || '')} ${odMoney(o.paid)}</b></div>` : ''}
+        <div style="margin:14px 0 6px;font-weight:800">Items</div>${(o.items || []).map((i, n) => `<div class="ln"><span>${n + 1}. ${esc(i.name)} ${esc(i.unit || '')} × ${esc(i.qty)}</span><b>${odMoney(i.amount)}</b></div>`).join('')}
+        <div class="ln" style="font-size:20px"><span style="color:#fff;font-weight:800">Total</span><b style="color:#ffe08a">${odMoney(o.total)}</b></div>${o.note ? `<div style="color:#e9dcff;margin-top:6px">Note: ${esc(o.note)}</div>` : ''}
+        ${o.status === 'pending' ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px"><label style="font-weight:700">Deliver by<select id="odAsg" style="width:100%;margin-top:4px">${s.staff.map(x => `<option value="${esc(x.id)}" ${(o.assignedTo || o.staffId) === x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+          <label style="font-weight:700">Delivery date<input id="odDd" type="date" value="${esc(o.deliveryDate)}" style="width:100%;margin-top:4px"></label></div>
+          <button class="od-btn od-gold" style="width:100%;justify-content:center;margin-top:12px" id="odAsgSave">Save delivery</button>
+          <button class="od-btn od-off" style="width:100%;justify-content:center;margin-top:10px;color:#fda4af" data-v="cancelled" id="odFc">✕ Cancel order</button>` : o.status === 'cancelled' ? `<button class="od-btn od-ghost" style="width:100%;justify-content:center;margin-top:16px" id="odFr">↺ Restore order</button>` : ''}</div></div>`);
+      const d = document.getElementById('odDrw');
+      d.onclick = e => { if (e.target === d) d.remove(); }; d.querySelector('#odX').onclick = () => d.remove();
+      d.querySelector('#odAsgSave') && (d.querySelector('#odAsgSave').onclick = () => upd(o.id, 'assign', { staffId: d.querySelector('#odAsg').value, deliveryDate: d.querySelector('#odDd').value }));
+      d.querySelector('#odFc') && (d.querySelector('#odFc').onclick = () => { if (confirm('Cancel this order?')) upd(o.id, 'orderStatus', { status: 'cancelled' }); });
+      d.querySelector('#odFr') && (d.querySelector('#odFr').onclick = () => upd(o.id, 'orderStatus', { status: 'pending' }));
+    };
+    body.querySelectorAll('[data-od-fst]').forEach(b => b.onclick = () => { s.fst = b.dataset.odFst; s.page = 1; renderOrderDesk(el); });
+    body.querySelector('#odWho').onchange = e => { s.who = e.target.value; s.page = 1; renderOrderDesk(el); };
+    body.querySelectorAll('[data-od-fview]').forEach(b => b.onclick = () => view(b.dataset.odFview));
+    odBindCommon(body, s, el);
+  }
+
+  // ---------------- Customers (website customers + Field shops)
+  function odCust(body, s, el) {
+    const k = s.ck || 'web', q = (s.q || '').trim().toLowerCase(), m = new Map();
+    if (k === 'web') (s.web || []).filter(o => o.status !== 'Cancelled').forEach(o => { const key = String(o.phone || o.name); const c = m.get(key) || { name: o.name, phone: o.phone, addr: o.address, n: 0, amt: 0, last: '' }; c.n++; c.amt += Number(o.total) || 0; if (String(o.created) > c.last) { c.last = String(o.created); c.addr = o.address || c.addr; c.name = o.name || c.name; } m.set(key, c); });
+    else (s.field || []).filter(o => o.status !== 'cancelled').forEach(o => { const key = String(o.shopPhone || o.shop).toLowerCase(); const c = m.get(key) || { name: o.shop, phone: o.shopPhone, addr: [o.area, o.address].filter(Boolean).join(', '), n: 0, amt: 0, due: 0, last: '', staff: o.staffName }; c.n++; c.amt += Number(o.total) || 0; if (o.status === 'delivered') c.due += Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)); if (String(o.orderDate) > c.last) c.last = String(o.orderDate); m.set(key, c); });
+    const list = [...m.values()].filter(c => !q || [c.name, c.phone, c.addr].some(x => String(x || '').toLowerCase().includes(q))).sort((a, b) => b.amt - a.amt);
+    const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.users, 'Customers', 'Who ordered in these dates — most spent first', { v: s.q, p: 'Search by name, mobile or area…' })}
+      <div class="od-chips"><button class="od-chip ${k === 'web' ? 'on' : ''}" data-od-ck="web">Online customers <b>${new Set((s.web || []).map(o => o.phone || o.name)).size}</b></button><button class="od-chip ${k === 'field' ? 'on' : ''}" data-od-ck="field">Field shops <b>${new Set((s.field || []).map(o => String(o.shopPhone || o.shop).toLowerCase())).size}</b></button>
+        <button class="od-chip" id="odCcsv" style="margin-left:auto">${OX.dl.replace('<svg', '<svg style="width:18px;height:18px"')} Download list</button></div>
+      ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>${k === 'web' ? 'Customer' : 'Shop'}</th><th>Address</th><th>Orders</th><th>Total spent</th>${k === 'field' ? '<th>Balance due</th><th>Staff</th>' : ''}<th>Last order</th><th style="text-align:right">Contact</th></tr></thead><tbody>
+        ${rows.map((c, i) => `<tr style="animation-delay:${i * .03}s"><td><div class="od-cu"><span class="av">${esc(odIni(c.name))}</span><div><b>${esc(c.name || '—')}</b><span>${esc(c.phone || '')}</span></div></div></td><td style="max-width:260px">${esc(c.addr || '')}</td><td><b style="font-size:18px">${c.n}</b></td><td><span class="od-am">${odMoney(c.amt)}</span></td>
+          ${k === 'field' ? `<td>${c.due > .01 ? `<span class="od-tag t-due">${odMoney(c.due)}</span>` : '—'}</td><td>${esc(c.staff || '')}</td>` : ''}<td>${esc(String(c.last).replace('T', ' ').slice(0, 10))}</td>
+          <td style="text-align:right;white-space:nowrap">${c.phone ? `<a class="od-act" href="tel:${esc(c.phone)}" title="Call">${OX.phone}</a> <a class="od-act" target="_blank" rel="noopener" href="https://wa.me/${esc(String(c.phone).replace(/\D/g, '').replace(/^(\d{10})$/, '91$1'))}" title="WhatsApp">${OX.wa}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>${pg.html.replace(' orders', k === 'web' ? ' customers' : ' shops')}` : `<div class="od-empty">No customers in these dates.</div>`}</div>`;
+    body.querySelectorAll('[data-od-ck]').forEach(b => b.onclick = () => { s.ck = b.dataset.odCk; s.page = 1; renderOrderDesk(el); });
+    body.querySelector('#odCcsv').onclick = () => dlBlob(new Blob(['\ufeff' + sbCsv([[k === 'web' ? 'Customer' : 'Shop', 'Mobile', 'Address', 'Orders', 'Total spent', ...(k === 'field' ? ['Balance due', 'Staff'] : []), 'Last order']].concat(list.map(c => [c.name, c.phone, c.addr, c.n, Math.round(c.amt * 100) / 100, ...(k === 'field' ? [Math.round(c.due * 100) / 100, c.staff] : []), String(c.last).slice(0, 10)])))], { type: 'text/csv' }), `${k === 'web' ? 'online-customers' : 'field-shops'}-${s.from}_to_${s.to}.csv`);
+    odBindCommon(body, s, el);
+  }
+
+  // ---------------- Reports
+  function odRep(body, s, el) {
+    const X = odStats(s), rt = s.rt || 'ov';
+    const ws = X.sum(X.wl, 'total'), fs = X.sum(X.fl, 'total');
+    const payOf = o => /cash/i.test(o.paymentStatus || o.paymentMethod || '') ? 'Cash' : /card/i.test(o.paymentMethod || '') ? 'Card' : 'UPI';
+    const pay = { UPI: 0, Cash: 0, Card: 0, Credit: 0 };
+    X.wl.forEach(o => pay[payOf(o)] += Number(o.total) || 0);
+    X.fl.filter(o => o.status === 'delivered').forEach(o => { const pm = /upi|gpay|phonepe/i.test(o.payMode || '') ? 'UPI' : /card/i.test(o.payMode || '') ? 'Card' : 'Cash'; pay[pm] += Number(o.paid) || 0; pay.Credit += Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)); });
+    const payTot = Object.values(pay).reduce((a, b) => a + b, 0) || 1;
+    const PC = { UPI: '#4ade80', Cash: '#f7b733', Card: '#60a5fa', Credit: '#a855f7' };
+    const area = new Map(); X.fl.forEach(o => { const a = (o.area || '').trim(); if (a) area.set(a, (area.get(a) || 0) + 1); }); X.wl.forEach(o => { const a = String(o.area || o.city || '').trim(); if (a) area.set(a, (area.get(a) || 0) + 1); });
+    const top = [...area.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6), tmax = top.length ? top[0][1] : 1;
+    const st4 = [['New', X.web.filter(o => o.status === 'New Order').length + X.fld.filter(o => o.status === 'pending').length, OX.cart], ['In Progress', X.web.filter(o => ['Accepted', 'Preparing', 'Ready for Dispatch'].includes(o.status)).length, OX.hour], ['Out for Delivery', X.web.filter(o => o.status === 'Out for Delivery').length, OX.truck], ['Delivered', X.web.filter(o => o.status === 'Delivered').length + X.fld.filter(o => o.status === 'delivered').length, OX.check]];
+    const days = X.days.map(d => { const w = X.wDay(d), f = X.fDay(d); return { d, wn: w.length, ws: X.sum(w, 'total'), fn: f.length, fs: X.sum(f, 'total') }; });
+    const staff = new Map(); X.fld.forEach(o => { const k = o.staffName || o.staffId || '—'; const r = staff.get(k) || { n: 0, amt: 0, del: 0, col: 0, can: 0 }; if (o.status === 'cancelled') r.can++; else { r.n++; r.amt += Number(o.total) || 0; if (o.status === 'delivered') { r.del++; r.col += Number(o.paid) || 0; } } staff.set(k, r); });
+    const tabs = [['ov', OX.chart, 'Overview'], ['ord', OX.cart, 'Orders Report'], ['sal', OX.coins, 'Sales Report'], ['pay', OX.card, 'Payment Report'], ['stf', OX.users, 'Field Staff Report']];
+    const tbl = (h, rows) => `<div class="od-tbl"><table><thead><tr>${h.map((x, i) => `<th style="${i ? 'text-align:right' : ''}">${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td style="${i ? 'text-align:right;' : ''}${r.tot ? 'font-weight:900;color:#ffe08a' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const tot = (r => (r.tot = 1, r));
+    let inner;
+    if (rt === 'ov') inner = `<div class="od-kp">${odKC(OX.cart, 'Total Orders', X.wl.length + X.fl.length)}${odKC(OX.coins, 'Total Sales', odMoney(ws + fs), 'g', .05)}${odKC(OX.card, 'Online Orders', X.wl.length, '', .1)}${odKC(OX.store, 'Field Orders', X.fl.length, '', .15)}</div>
+      <div class="od-row"><div class="od-box"><h3>${OX.chart} Sales Trend <span class="od-pill"><i style="background:#f7b733"></i>Sales</span></h3>${odChart([{ color: '#f7b733', vals: days.map(r => Math.round(r.ws + r.fs)) }], X.lbl, true)}</div>
+        <div class="od-box"><h3>${OX.card} Payment Summary</h3><div class="od-don">${odDonut(Object.keys(pay).filter(k => pay[k] > 0).map(k => ({ c: PC[k], v: pay[k] })), odMoney(ws + fs), 'Total Sales')}<div class="od-leg2">${Object.keys(pay).filter(k => pay[k] > 0).map(k => `<div><i style="background:${PC[k]}"></i>${k === 'Credit' ? 'Field credit (due)' : k}<b>${odMoney(pay[k])} <span style="color:#cbb6ea;font-weight:600">(${(pay[k] / payTot * 100).toFixed(1)}%)</span></b></div>`).join('') || '<div>No sales yet</div>'}</div></div></div></div>
+      <div class="od-row" style="margin-top:16px"><div class="od-box"><h3>${OX.box} Order Status Summary</h3><div class="od-st4">${st4.map(([l, v, ic]) => `<div><span class="ic">${ic}</span><div><div class="l">${l}</div><div class="v">${v}</div></div></div>`).join('')}</div></div>
+        <div class="od-box"><h3>${OX.pin} Top Areas (Orders)</h3><div class="od-bars">${top.length ? top.map(([a, n]) => `<div><span>${esc(a)}</span><b>${n}</b><i data-w="${Math.round(n / tmax * 100)}%"></i></div>`).join('') : '<div style="color:#cbb6ea">No area data yet</div>'}</div></div></div>`;
+    else if (rt === 'ord') inner = tbl(['Date', 'Online orders', 'Field orders', 'Total orders'], [...days.slice().reverse().map(r => [r.d, r.wn, r.fn, r.wn + r.fn]), tot(['Total', X.wl.length, X.fl.length, X.wl.length + X.fl.length])]);
+    else if (rt === 'sal') inner = tbl(['Date', 'Online sales', 'Field sales', 'Total sales'], [...days.slice().reverse().map(r => [r.d, odMoney(r.ws), odMoney(r.fs), odMoney(r.ws + r.fs)]), tot(['Total', odMoney(ws), odMoney(fs), odMoney(ws + fs)])]);
+    else if (rt === 'pay') inner = tbl(['Payment type', 'Amount', 'Share'], [...Object.keys(pay).map(k => [k === 'Credit' ? 'Field credit (balance due)' : k, odMoney(pay[k]), (pay[k] / payTot * 100).toFixed(1) + '%']), tot(['Total', odMoney(payTot), '100%'])]);
+    else inner = tbl(['Staff', 'Orders', 'Sales', 'Delivered', 'Collected', 'Cancelled'], [...[...staff.entries()].sort((a, b) => b[1].amt - a[1].amt).map(([k, r]) => [esc(k), r.n, odMoney(r.amt), r.del, odMoney(r.col), r.can])]);
+    const ex = [['Online orders', 'odC1'], ['Field orders', 'odC2'], ['Day summary', 'odC3'], ['This report', 'odC4']];
+    body.innerHTML = `${odErrs(s)}<div class="od-panel"><div class="od-ph">${OX.chart.replace('<svg', '<svg class="hi"')}<div><h2>Reports</h2><p>Orders, Sales, Payments &amp; Performance Insights</p></div><span style="margin-left:auto;position:relative"><button class="od-btn od-ghost" data-od-menu data-menu="${encodeURIComponent(`<div class="od-menu">${ex.map(([l, id]) => `<button id="${id}">⬇ ${l} (Excel CSV)</button>`).join('')}</div>`)}">${OX.dl} Export ${OX.down}</button></span></div>
+      <div class="od-sub">${tabs.map(([k, ic, l]) => `<button data-od-rt="${k}" class="${rt === k ? 'on' : ''}">${ic} ${l}</button>`).join('')}</div>${inner}</div>`;
+    const csv = (name, rs) => dlBlob(new Blob(['\ufeff' + sbCsv(rs)], { type: 'text/csv' }), `${name}-${s.from}_to_${s.to}.csv`);
+    const strip = v => String(v).replace(/<[^>]+>/g, '');
+    body.querySelectorAll('[data-od-rt]').forEach(b => b.onclick = () => { s.rt = b.dataset.odRt; renderOrderDesk(el); });
+    odBindCommon(body, s, el);
+    body.addEventListener('click', e => {
+      const id = e.target.closest('.od-menu button')?.id; if (!id) return;
+      if (id === 'odC1') csv('online-orders', [['Order', 'Date', 'Name', 'Phone', 'Address', 'Items', 'Subtotal', 'Discount', 'Delivery', 'Total', 'Payment', 'Payment status', 'Status']].concat(X.web.map(o => [o.id, String(o.created || '').replace('T', ' ').slice(0, 16), o.name, o.phone, o.address, (o.items || []).map(i => `${i.name} x${i.qty}`).join('; '), o.subtotal, o.discount, o.deliveryCharge, o.total, o.paymentMethod, o.paymentStatus, o.status])));
+      if (id === 'odC2') csv('field-orders', [['Order', 'Order date', 'Delivery date', 'Staff', 'Shop', 'Phone', 'Area', 'Items', 'Total', 'Status', 'Pay mode', 'Paid']].concat(X.fld.map(o => [o.id, o.orderDate, o.deliveryDate, o.staffName, o.shop, o.shopPhone, o.area, (o.items || []).map(i => `${i.name} (${i.unit}) x${i.qty}`).join('; '), o.total, o.status, o.payMode, o.paid])));
+      if (id === 'odC3') csv('order-desk-summary', [['Date', 'Online orders', 'Online sales', 'Field orders', 'Field sales', 'Total orders', 'Total sales']].concat(days.map(r => [r.d, r.wn, r.ws, r.fn, r.fs, r.wn + r.fn, r.ws + r.fs])));
+      if (id === 'odC4') { const t = body.querySelector('.od-tbl table'); if (!t) { showToast('Open Orders, Sales, Payment or Field Staff report first'); return; } csv('report-' + rt, [...t.querySelectorAll('tr')].map(tr => [...tr.children].map(c => strip(c.innerHTML)))); }
+    });
+  }
+
+  // ---------------- Settings
+  function odSet(body, s, el) {
+    const st = sbStore(), on = !!(st && st.orderDesk);
+    const go = tab => { if (odDeskOnly()) { try { localStorage.setItem('sathya_admin_tab_next', tab); } catch {} location.href = 'admin.html#' + tab; } else { ui.adminTab = tab; render(); } };
+    const cards = [['stores', OX.store, 'Store Details', 'Store name, address, phone and WhatsApp'], ['password', OX.users, 'Users & Roles', 'Admin logins and Sathya Field staff'], ['products', OX.box, 'Product & Stock', 'Products, prices and stock'],
+      ['charges', OX.truck, 'Delivery Settings', 'Delivery areas and charges'], ['bookings', OX.card, 'Payment Settings', 'UPI and booking payments'], ['notify', OX.bell, 'Order Notifications', 'Customer push notifications'],
+      ['gst', OX.file, 'Invoice & Tax', 'GST and bill settings'], ['colors', OX.sliders, 'App Preferences', 'Look and colours of the shop'], ['backups', OX.cloud, 'Backup & Data', 'Backups and restore']];
+    const sw = (id, v) => `<button class="od-sw ${v ? 'on' : ''}" id="${id}"><i></i></button>`;
+    const nm = (st && (st.name || st.storeName)) || 'Sathya Stores', addr = (st && st.address) || 'Erode, Tamil Nadu', ph = (st && (st.phone || st.whatsappNumber)) || '';
+    body.innerHTML = `<div class="od-panel"><div class="od-ph">${OX.gear.replace('<svg', '<svg class="hi"')}<div><h2>Settings</h2><p>Manage your store, orders, users and system preferences</p></div></div>
+      <div class="od-set"><div class="od-sc">${cards.map(([k, ic, t, d], i) => `<button data-od-go="${k}" style="animation-delay:${i * .04}s"><span class="ic">${ic}</span><b>${t}</b><span>${d}</span><span class="go">${OX.arr}</span></button>`).join('')}</div>
+        <div><div class="od-box" style="margin-bottom:16px"><h3>${OX.store} Store Profile</h3><div style="display:flex;gap:14px;align-items:center"><div style="width:84px;height:84px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none"><img src="apple-touch-icon.png" alt="" style="width:76px;height:76px;border-radius:14px;object-fit:cover"></div>
+          <div style="min-width:0"><div style="font-size:20px;font-weight:900">${esc(nm)}</div><div style="color:#e9dcff;display:flex;gap:6px;align-items:center;margin-top:4px">${OX.pin.replace('<svg', '<svg style="width:16px;height:16px;flex:none"')} ${esc(String(addr).slice(0, 60))}</div>${ph ? `<div style="color:#e9dcff;display:flex;gap:6px;align-items:center;margin-top:4px">${OX.phone.replace('<svg', '<svg style="width:16px;height:16px;flex:none"')} ${esc(ph)}</div>` : ''}</div></div></div>
+          <div class="od-box"><h3>⚡ Quick Settings</h3>
+            <div class="od-tg">${OX.bell}<div>Order Sound Alert<small>Chime + “Online / Sathya Field order received”</small></div>${sw('odQs1', odSoundOn())}</div>
+            <div class="od-tg">${OX.ref}<div>Auto refresh<small>New orders every minute</small></div>${sw('odQs3', true)}</div></div></div></div>
+      <div class="od-box" style="margin-top:16px"><h3>${OX.info} System Information</h3><div style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;font-size:15px">
+        <div><div style="color:#cbb6ea">App Version</div><b>${esc(typeof APP_BUILD !== 'undefined' ? APP_BUILD : '')}</b></div><div><div style="color:#cbb6ea">Last refresh</div><b>${new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</b></div>
+        <div><div style="color:#cbb6ea">Online orders link</div><b style="color:${odWebOn() ? '#86efac' : '#fda4af'}">${odWebOn() ? '✓ Linked' : '✗ Not linked'}</b></div><div><div style="color:#cbb6ea">Sathya Field link</div><b style="color:${odFieldOn() ? '#86efac' : '#fda4af'}">${odFieldOn() ? '✓ Linked' : '✗ Not linked'}</b></div>
+        <span style="flex:1"></span><button class="od-btn od-gold" data-od-go="backups">${OX.cloud} Backup Now</button></div>
+        <div style="color:#cbb6ea;font-size:13px;margin-top:10px">Website orders come straight to this desk — WhatsApp does not open for the customer. If the order sheet is ever not linked, the shop falls back to WhatsApp so no order is lost.</div></div></div>`;
+    body.querySelectorAll('[data-od-go]').forEach(b => b.onclick = () => go(b.dataset.odGo));
+    body.querySelector('#odQs1').onclick = () => { try { localStorage.setItem('sathya_desk_sound', odSoundOn() ? '0' : '1'); } catch {} renderOrderDesk(el); };
+    body.querySelector('#odQs3').onclick = () => showToast('Auto refresh stays on so no order is missed');
   }
   // ===== SB-MODULE END =====
 
