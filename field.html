@@ -471,6 +471,255 @@
   @keyframes pgin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
   @media (max-width: 380px) { .kp .kv, .eb .v { font-size: 22px; } .mini .mv { font-size: 20px; } .bnav button { font-size: 10.5px; } .tb .brand { font-size: 19px; } }
   @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation: none !important; transition: none !important; } .chart .ln { stroke-dashoffset: 0; } .chart .ar, .chart .pt { opacity: 1; } }
+
+  /* ================= v3: same look as the Sathya Stores shop app, made for phones from 320px ================= */
+  html, body { overflow-x: clip; max-width: 100%; }
+  body.v3 { background: #f6effd; --tbh: 64px; --nav: 66px; }
+  body.v3 *, body.v3 *:before, body.v3 *:after { box-sizing: border-box; }
+  body.v3 .g2 > *, body.v3 .g3 > *, body.v3 .eb > *, body.v3 .est > *, body.v3 .ov > * { min-width: 0; }
+  #sosBtn { display: none !important; }
+  /* header */
+  .v3-tb { background: linear-gradient(135deg, #2c0150, #4f0377 60%, #5f0a8c) !important; padding: env(safe-area-inset-top) 14px 0 !important; justify-content: space-between; box-shadow: 0 6px 18px -10px #2e015099; }
+  .v3-brand { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
+  .v3-brand b { font: 800 22px/1.05 Georgia, 'Times New Roman', serif; color: #fff; letter-spacing: -.01em; white-space: nowrap; }
+  .v3-brand span { font-size: 14px; font-weight: 800; color: #f7c23c; white-space: nowrap; }
+  .v3-hr { display: inline-flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
+  .v3-sos { height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid #fff; background: radial-gradient(circle at 35% 30%, #ff5a6a, #c8102e); color: #fff; font: 900 13px/1 system-ui, sans-serif; letter-spacing: .5px; box-shadow: 0 4px 12px rgba(200,16,46,.45); animation: v3sos 2.4s infinite; }
+  @keyframes v3sos { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,94,.55), 0 4px 12px rgba(200,16,46,.45); } 60% { box-shadow: 0 0 0 8px rgba(255,77,94,0), 0 4px 12px rgba(200,16,46,.45); } }
+  .v3-lg { display: inline-flex; padding: 3px; border-radius: 999px; background: #ffffff1f; border: 1px solid #ffffff33; }
+  .v3-lg i { font-style: normal; font-size: 12px; font-weight: 800; color: #f3e8ff; padding: 6px 9px; border-radius: 999px; line-height: 1; }
+  .v3-lg i.on { background: linear-gradient(180deg, #ffe08a, #f7b733); color: #2a0148; }
+  body.v3 .ptop .lgp, body.v3 .ptop .v3-hr { margin-left: auto; }
+  body.v3 .ptop .hrow { gap: 10px; }
+  body.v3 .ptop h2 { font-size: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* liquid glass bottom bar */
+  .v3-nav { left: 10px !important; right: 10px !important; height: var(--nav) !important; padding: 5px !important; border-radius: 26px !important;
+    background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.5)) !important; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.85) !important; box-shadow: 0 12px 32px -10px rgba(46,1,80,.35), inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(120,60,180,.12) !important; }
+  .v3-nav button { color: #4f2a73 !important; font-size: 10.5px !important; font-weight: 700 !important; gap: 2px !important; white-space: nowrap; min-width: 0; border-radius: 20px !important; }
+  .v3-nav button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .v3-nav button svg { width: 22px !important; height: 22px !important; }
+  .v3-nav button.on { color: #2a0148 !important; }
+  .v3-nav .ind { background: linear-gradient(180deg, #ffe08a, #f7b733) !important; border-radius: 20px !important; box-shadow: 0 6px 16px -4px #f7b73399, inset 0 1px 0 #fff8 !important; top: 5px !important; bottom: 5px !important; height: auto !important; }
+  .v3-nav button b { top: 4px !important; right: calc(50% - 22px) !important; }
+  /* page parts */
+  .v3-pg { padding: 12px 14px 18px; max-width: 640px; margin: 0 auto; }
+  .v3-ph { display: flex; align-items: center; gap: 8px; padding: 16px 16px 4px; max-width: 640px; margin: 0 auto; }
+  .v3-ph h1 { margin: 0; font-size: 24px; font-weight: 900; color: #2a0148; letter-spacing: -.02em; line-height: 1.1; }
+  .v3-ph p { margin: 3px 0 0; font-size: 13.5px; color: #6b5a86; }
+  .v3-ph.back { flex-direction: row-reverse; justify-content: flex-end; }
+  .v3-ph.back > div { flex: 1; }
+  .v3-icb { width: 42px; height: 42px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #e6d8fa; color: #4f0377; box-shadow: 0 2px 8px -4px #4a048044; }
+  .v3-icb svg { width: 20px; height: 20px; }
+  .v3-icb.on { background: #4f0377; color: #fff; }
+  .v3-card { background: #fff; border-radius: 22px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px #2e01500a, 0 10px 24px -16px #4a048040; border: 1px solid #efe4fc; }
+  .v3-sec { font-size: 19px; font-weight: 900; color: #2a0148; margin: 18px 2px 10px; }
+  .v3-mut { font-size: 13px; color: #6b5a86; line-height: 1.4; }
+  .v3-num { margin-left: auto; font-weight: 900; color: #4f0377; font-size: 15px; }
+  .v3-empty { text-align: center; color: #7a6a93; padding: 34px 10px; font-size: 15px; }
+  .v3-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .v3-ch b { display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; color: #2a0148; min-width: 0; }
+  .v3-ch b svg { width: 20px; height: 20px; color: #7b0fb0; flex: none; }
+  .v3-chip { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 6px 10px; border-radius: 999px; border: 1.5px solid #d9c3f5; background: #faf6ff; color: #4f0377; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
+  .v3-chip svg { width: 14px; height: 14px; }
+  .v3-btn { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; font-weight: 800; font-size: 16px; color: #fff; text-decoration: none; background: linear-gradient(180deg, #6b0aa3, #3a0262); box-shadow: 0 8px 18px -10px #3a0262; }
+  .v3-btn svg { width: 20px; height: 20px; }
+  .v3-btn.gold { background: linear-gradient(180deg, #ffe08a, #f7b733); color: #2a0148; box-shadow: 0 8px 18px -8px #f7b733aa; }
+  .v3-btn.ol { background: #fff; color: #4f0377; border: 2px solid #c9a7f0; box-shadow: none; }
+  .v3-btn.wa { background: linear-gradient(180deg, #25c460, #128c4a); }
+  .v3-btn.red { background: linear-gradient(180deg, #f43f5e, #be123c); }
+  .v3-btn:disabled { opacity: .6; }
+  .v3-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .v3-2 > * { min-width: 0; }
+  /* dashboard */
+  .v3-top { background: linear-gradient(160deg, #3b0368, #5a0a96 60%, #6d16b4); border-radius: 0 0 28px 28px; padding: 14px 14px 16px; color: #fff; }
+  .v3-hi { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 auto; }
+  .v3-hi .av, .v3-acc .av { width: 52px; height: 52px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 19px; color: #2a0148; background: linear-gradient(145deg, #fff3c4, #f7c23c); box-shadow: 0 0 0 3px #ffffff55; }
+  .v3-hi h2 { margin: 0; font-size: 20px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-hi p { margin: 2px 0 0; font-size: 12.5px; color: #e6d4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-split { display: grid; grid-template-columns: 1fr 1fr; background: #fff; border-radius: 20px; margin: 14px auto 0; max-width: 640px; box-shadow: 0 12px 26px -14px #2e0150aa; overflow: hidden; }
+  .v3-split > * { display: flex; align-items: center; gap: 10px; padding: 12px; min-width: 0; text-align: left; color: #2a0148; }
+  .v3-split > * + * { border-left: 1px solid #efe4fc; }
+  .v3-split .si { width: 38px; height: 38px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #f3e8ff; color: #6b0aa3; }
+  .v3-split .si.g { background: #fff4d1; color: #b07a00; }
+  .v3-split .si svg { width: 20px; height: 20px; }
+  .v3-split small { display: block; font-size: 12px; font-weight: 700; color: #6b5a86; white-space: nowrap; }
+  .v3-split b { display: block; font-size: 20px; font-weight: 900; color: #2a0148; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-split > span { display: block; min-width: 0; }
+  .v3-split.w3 { grid-template-columns: 1fr 1fr 1fr; margin-top: 0; }
+  .v3-split.w3 > div { display: block; text-align: center; padding: 12px 6px; }
+  .v3-split.w3 b { font-size: 18px; }
+  .v3-duty .dr1 { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .v3-duty .fp { width: 42px; height: 42px; flex: none; border-radius: 14px; background: #f3e8ff; color: #6b0aa3; display: flex; align-items: center; justify-content: center; }
+  .v3-duty .fp svg { width: 24px; height: 24px; }
+  .v3-duty small { display: block; font-size: 12px; font-weight: 700; color: #6b5a86; }
+  .v3-duty b { font-size: 19px; font-weight: 900; color: #2a0148; white-space: nowrap; }
+  .v3-duty b.k { color: #16a34a; }
+  .v3-duty .sep { width: 1px; align-self: stretch; background: #efe4fc; }
+  .v3-duty .locl { margin-top: 10px; }
+  .v3-tiles { display: grid; gap: 8px; margin-bottom: 12px; }
+  .v3-tiles.t3 { grid-template-columns: repeat(3, 1fr); }
+  .v3-tiles.t4 { grid-template-columns: repeat(4, 1fr); margin-top: 12px; }
+  .v3-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 12px 4px; border-radius: 18px; background: #fff; border: 1px solid #efe4fc; box-shadow: 0 8px 18px -14px #4a048055; color: #2a0148; text-align: center; transition: transform .15s; }
+  .v3-tile:active { transform: scale(.96); }
+  .v3-tile .ti { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: #6b0aa3; }
+  .v3-tile .ti svg { width: 26px; height: 26px; }
+  .v3-tile .tv { font-size: 22px; font-weight: 900; line-height: 1; }
+  .v3-tile .tl { font-size: 12px; font-weight: 700; color: #4c3a68; line-height: 1.2; }
+  .v3-tile.c1 .ti { color: #16a34a; } .v3-tile.c2 .ti { color: #d97706; } .v3-tile.c3 .ti { color: #2563eb; }
+  .v3-chart { background: linear-gradient(160deg, #3b0468, #24013f); border: 0; color: #fff; }
+  .v3-chart .v3-ch b { color: #fff; } .v3-chart .v3-ch b svg { color: #f7c23c; }
+  .v3-chart .v3-chip { background: #ffffff14; border-color: #ffffff33; color: #fff; }
+  .v3-stat3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 4px; }
+  .v3-stat3 > div { background: #ffffff12; border: 1px solid #ffffff1f; border-radius: 14px; padding: 8px; text-align: center; min-width: 0; }
+  .v3-stat3 small { display: block; font-size: 11.5px; color: #e6d4ff; font-weight: 700; }
+  .v3-stat3 b { font-size: 19px; font-weight: 900; color: #ffe08a; }
+  /* list rows (Other Information style) */
+  .v3-list { background: #fff; border-radius: 22px; border: 1px solid #efe4fc; overflow: hidden; margin-bottom: 12px; box-shadow: 0 10px 24px -16px #4a048040; }
+  .v3-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; text-align: left; color: #1d1033; border-bottom: 1px dashed #efe4fc; background: #fff; }
+  .v3-row:last-child { border-bottom: 0; }
+  .v3-row .ri { width: 26px; flex: none; display: flex; align-items: center; justify-content: center; color: #6b0aa3; font-weight: 900; font-size: 13px; }
+  .v3-row .ri svg { width: 22px; height: 22px; }
+  .v3-row .rt { flex: 1; min-width: 0; }
+  .v3-row .rt b { display: block; font-size: 15.5px; font-weight: 800; }
+  .v3-row .rt small { display: block; font-size: 12.5px; color: #6b5a86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .v3-row .rv { flex: none; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 15px; background: #f3e8ff; color: #4f0377; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+  .v3-row .rv.m { background: #fff1f2; color: #be123c; font-size: 13px; }
+  .v3-row .rc { width: 18px; height: 18px; flex: none; color: #9a87b5; }
+  .v3-row.lo b, .v3-row.lo .ri { color: #be123c; }
+  .v3-dot { width: 10px; height: 10px; border-radius: 50%; background: #f43f5e; flex: none; animation: v3sos 2s infinite; }
+  .sheet .v3-row { border-radius: 0; padding: 12px 6px; }
+  .sheet .v3-row .ri { width: 36px; height: 36px; border-radius: 50%; background: #f3e8ff; }
+  /* search + chips */
+  .v3-search { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 8px 0 14px; border-radius: 16px; background: #fff; border: 1.5px solid #e6d8fa; margin-bottom: 10px; }
+  .v3-search > svg { width: 20px; height: 20px; color: #6b5a86; flex: none; }
+  .v3-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; color: #1d1033; }
+  .v3-search .mic { flex: none; }
+  .v3-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px 12px; padding: 2px 14px; }
+  .v3-chips::-webkit-scrollbar { display: none; }
+  .v3-chips button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #d9c3f5; background: #fff; color: #4f0377; font-weight: 800; font-size: 14px; }
+  .v3-chips button b { min-width: 22px; height: 22px; border-radius: 11px; background: #4f0377; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+  .v3-chips button.on { background: linear-gradient(180deg, #ffe08a, #f7b733); border-color: transparent; color: #2a0148; }
+  .v3-chips button.on b { background: #2a0148; }
+  /* order card */
+  .v3-oc { background: #fff; border-radius: 20px; border: 1px solid #efe4fc; margin-bottom: 12px; box-shadow: 0 10px 24px -16px #4a048044; overflow: hidden; animation: fup .35s ease both; }
+  .v3-oc .top { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 12px 6px; text-align: left; color: #1d1033; }
+  .v3-oc .si { width: 40px; height: 40px; flex: none; border-radius: 12px; background: #f3e8ff; color: #6b0aa3; display: flex; align-items: center; justify-content: center; }
+  .v3-oc .si svg { width: 22px; height: 22px; }
+  .v3-oc .tx { flex: 1; min-width: 0; }
+  .v3-oc .tx b { display: block; font-size: 16px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-oc .tx small { display: block; font-size: 12.5px; color: #6b5a86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-oc .am { flex: none; font-size: 17px; font-weight: 900; color: #2a0148; }
+  .v3-oc .mid { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 12px 10px 62px; }
+  .v3-oc .mid .st { font-size: 12px; padding: 4px 9px; }
+  .v3-oc .mid .st svg { width: 13px; height: 13px; }
+  .v3-oc .dd { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: #4c3a68; }
+  .v3-oc .dd svg { width: 14px; height: 14px; }
+  .v3-oc .cr { margin: -4px 12px 8px 62px; font-size: 12.5px; font-weight: 700; color: #6b0aa3; display: flex; align-items: center; gap: 5px; }
+  .v3-oc .cr svg { width: 14px; height: 14px; }
+  .v3-oc .due { margin: 0 12px 10px; }
+  .v3-oc .acts { display: grid; border-top: 1px solid #f1e8fc; background: #fcf9ff; }
+  .v3-oc .acts.n1 { grid-template-columns: 1fr; } .v3-oc .acts.n2 { grid-template-columns: repeat(2, 1fr); } .v3-oc .acts.n3 { grid-template-columns: repeat(3, 1fr); } .v3-oc .acts.n4 { grid-template-columns: repeat(4, 1fr); }
+  .v3-oc .acts > * { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 9px 2px; color: #4f0377; font-size: 11.5px; font-weight: 800; text-decoration: none; }
+  .v3-oc .acts > * + * { border-left: 1px solid #f1e8fc; }
+  .v3-oc .acts > * span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .v3-oc .acts svg { width: 21px; height: 21px; }
+  .v3-oc .acts .wa { color: #15803d; }
+  .v3-oc .acts .hd { color: #b45309; }
+  .v3-oc .acts > *:active { background: #f3e8ff; }
+  /* new order: small shop card */
+  .v3-shop { display: grid; gap: 8px; padding: 12px; }
+  .v3-in { position: relative; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 12px; border-radius: 14px; border: 1.5px solid #e6d8fa; background: #fdfbff; min-width: 0; }
+  .v3-in:focus-within { border-color: #8e1cc4; box-shadow: 0 0 0 3px #8e1cc41f; }
+  .v3-in > svg { width: 18px; height: 18px; color: #7b5aa6; flex: none; }
+  .v3-in input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 15px; color: #1d1033; }
+  .v3-in .lab { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #4f0377; white-space: nowrap; flex: none; }
+  .v3-in .lab svg { width: 17px; height: 17px; }
+  .v3-in .map { flex: none; font-size: 12.5px; font-weight: 800; color: #6b0aa3; padding: 6px 8px; }
+  .v3-in .mic { flex: none; }
+  .v3-in .sugg { top: 48px; }
+  .gpsi { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 10px; border-radius: 999px; background: #f3e8ff; color: #4f0377; font-weight: 800; font-size: 12.5px; }
+  .gpsi svg { width: 15px; height: 15px; }
+  .gpsi.ok { background: #dcfce7; color: #15803d; }
+  .v3-prod { padding: 0 12px 12px; }
+  .v3-prod .stk { margin: 0 -12px; padding: 12px 12px 2px; border-radius: 22px 22px 0 0; background: #fff; }
+  .v3-prod .v3-chips { margin: 0 -12px 6px; padding: 2px 12px; }
+  .v3-prod .chip { height: 36px; font-size: 13.5px; }
+  body.v3 .pr2 { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 10px 0; }
+  body.v3 .pr2 img, body.v3 .pr2 .ph { width: 56px; height: 56px; border-radius: 12px; }
+  body.v3 .pr2 .pi2 { min-width: 0; }
+  body.v3 .pr2 .pn { font-size: 14.5px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body.v3 .pr2 .pu { font-size: 12px; }
+  body.v3 .pr2 .pp { font-size: 15px; font-weight: 900; color: #15803d; }
+  body.v3 .pr2 .pp s { font-size: 12px; color: #8a7aa3; font-weight: 500; }
+  body.v3 .pr2 .pp em { font-style: normal; font-size: 11.5px; color: #2563eb; font-weight: 800; }
+  body.v3 .pr2 .pq { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  body.v3 .stp2 button { width: 32px; height: 32px; font-size: 18px; }
+  body.v3 .stp2 input { width: 30px; font-size: 15px; }
+  body.v3 .add2 { padding: 7px 16px; font-size: 14px; }
+  body.v3 .lt { font-size: 12.5px; font-weight: 800; color: #15803d; background: #dcfce7; border-radius: 8px; padding: 2px 8px; }
+  body.v3 .cobar { left: 10px; right: 10px; bottom: calc(var(--nav) + 16px + env(safe-area-inset-bottom)); }
+  /* profile like "My Account" */
+  .v3-acc { display: flex; align-items: center; gap: 14px; padding: 18px 16px 44px; color: #fff; background: linear-gradient(160deg, #3b0368, #5a0a96 60%, #6d16b4); border-radius: 0 0 32px 32px; }
+  .v3-acc .av { width: 70px; height: 70px; font-size: 24px; box-shadow: 0 0 0 4px #f7c23c, 0 10px 24px -8px #0008; }
+  .v3-acc h2 { margin: 0; font-size: 21px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-acc p { margin: 2px 0 6px; font-size: 13px; color: #e6d4ff; }
+  .v3-acc .badge { font-size: 12px; }
+  .v3-foot { text-align: center; font-size: 12px; color: #8a7aa3; margin: 14px 0 4px; }
+  .v3-updic { width: 76px; height: 76px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #f3e8ff; color: #7b0fb0; }
+  .v3-updic svg { width: 40px; height: 40px; }
+  .v3-updic.new { background: #ffe4e6; color: #e11d48; animation: v3sos 2s infinite; }
+  .v3-updic.ok { background: #dcfce7; color: #16a34a; }
+  .v3-updbox { margin-top: 14px; border-radius: 16px; padding: 12px 14px; text-align: left; background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .v3-updbox b { display: block; color: #047857; font-size: 15px; }
+  .v3-updbox small { display: block; color: #4c3a68; font-size: 12.5px; margin-top: 2px; }
+  .v3-updbox.new { background: #fff1f2; border-color: #fda4af; }
+  .v3-updbox.new b { color: #be123c; }
+  .v3-pop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .v3-pop .bg { position: absolute; inset: 0; background: #1c0030aa; backdrop-filter: blur(3px); }
+  .v3-pop .bx { position: relative; width: 100%; max-width: 340px; background: linear-gradient(180deg, #fff, #f8eefd); border-radius: 26px; padding: 22px; text-align: center; box-shadow: 0 30px 60px -20px #000a; animation: fup .3s cubic-bezier(.2,.9,.3,1) both; overflow: hidden; }
+  .v3-pop .bx.up { border: 2px solid #f5c542; padding-top: 18px; }
+  .v3-pop .cap { position: absolute; top: -40px; left: -40px; right: -40px; height: 96px; border-radius: 50%; background: linear-gradient(90deg, #4f0377, #8e1cc4); border-bottom: 4px solid #f5c542; }
+  .v3-pop .lg { position: relative; width: 74px; height: 74px; margin: 0 auto; border-radius: 50%; background: #2e0150; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #fff, 0 10px 20px -8px #0008; }
+  .v3-pop .lg svg { width: 42px; height: 42px; }
+  .v3-pill { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: #f3e8ff; color: #5b1a9a; font-size: 12.5px; font-weight: 800; }
+  .v3-pill i { width: 8px; height: 8px; border-radius: 50%; background: #f43f5e; animation: v3sos 2s infinite; }
+  .v3-pop h3 { margin: 10px 0 4px; font-size: 19px; font-weight: 900; color: #33024d; }
+  .v3-pop p { margin: 0 0 16px; font-size: 13px; color: #6b5a86; }
+  .v3-pop .v3-btn + .v3-btn { margin-top: 10px; }
+  /* earnings + other old screens: fit small phones */
+  body.v3 .ptl { padding: 16px 16px 6px; gap: 10px; }
+  body.v3 .ptl .pt { font-size: 24px; }
+  body.v3 .ptl .ps { font-size: 13px; }
+  body.v3 .ptl > svg { width: 34px !important; height: 34px !important; flex: none; }
+  body.v3 .etb button { font-size: 13.5px; padding: 9px 2px; }
+  body.v3 .eb { padding: 12px 10px; gap: 8px; }
+  body.v3 .eb .c { gap: 8px; min-width: 0; }
+  body.v3 .eb .ki { width: 36px; height: 36px; }
+  body.v3 .eb .l { font-size: 12px; }
+  body.v3 .eb .v { font-size: clamp(18px, 6vw, 24px); }
+  body.v3 .est { padding: 10px 2px; }
+  body.v3 .est > div { flex-direction: column; text-align: center; gap: 3px; padding: 0 4px; }
+  body.v3 .est svg { width: 20px; height: 20px; }
+  body.v3 .est .l { font-size: 11px; white-space: nowrap; }
+  body.v3 .est .v { font-size: 15px; }
+  body.v3 .dk2 .wh { flex-wrap: wrap; font-size: 15.5px; }
+  body.v3 .wc { border-radius: 22px; }
+  body.v3 .pg { padding-left: 14px; padding-right: 14px; }
+  body.v3 .sheet > div { max-width: 640px; }
+  body.v3.nf .shell { padding-bottom: calc(var(--nav) + 26px + env(safe-area-inset-bottom)); }
+  body.v3 .pcard .fpb { max-width: 220px; }
+  body.v3 main#body { padding: 0 !important; }
+  .v3-search .mic, .v3-in .mic { position: static !important; transform: none !important; margin: 0 !important; flex: none; }
+  .v3-nav { background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(250,245,255,.72)) !important; }
+  body.v3 .cobar .sm { padding: 8px 14px; font-size: 14px; } body.v3 .cobar .sm b { font-size: 18px; } body.v3 .cobar .cb { height: 48px; font-size: 17px; }
+  @media (max-width: 360px) {
+    .v3-brand b { font-size: 19px; } .v3-brand span { font-size: 12.5px; }
+    .v3-sos { padding: 0 9px; height: 32px; } .v3-lg i { padding: 6px 7px; font-size: 11.5px; }
+    .v3-split b { font-size: 17px; } .v3-tile .tv { font-size: 20px; } .v3-tile .tl { font-size: 11px; }
+    .v3-tiles.t4 .v3-tile .tl { font-size: 10.5px; } .v3-ph h1 { font-size: 22px; }
+    .v3-nav button { font-size: 9.5px !important; }
+  }
 </style>
 </head>
 <body>
@@ -1259,7 +1508,7 @@
 
 
   // ================================================================ new look (Dec 2026): bottom navigation, dashboard, orders, earnings, profile
-  const FIELD_BUILD = '2026.12.21-1';
+  const FIELD_BUILD = '2026.12.21-2';
   const J = {
     fp: SV('<path d="M12 11v3a8 8 0 0 1-1.3 4.4"/><path d="M8.5 9.5a3.5 3.5 0 0 1 7 0v2.6a12 12 0 0 1-1 4.8"/><path d="M5.5 15.5A12 12 0 0 0 6 11a6 6 0 0 1 10.3-4.2"/><path d="M18 10a6 6 0 0 1 .1 1.5c0 2-.3 3.9-.9 5.7"/><path d="M4.3 8.3A8.5 8.5 0 0 1 12 2.5a8.5 8.5 0 0 1 8 5.6"/><path d="M9.3 20.6A12 12 0 0 0 10 15"/>'),
     home: SV('<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>'),
@@ -1353,14 +1602,14 @@
 
   // ---- shell: top bar (hides when you scroll down, comes back when you scroll up) + bottom navigation
   const NAV = () => [['dash', J.home, L('Dashboard', 'முகப்பு')], ...(can('orders') || can('completed') ? [['orders', J.box, L('Orders', 'ஆர்டர்கள்')]] : []), ...(can('order') ? [['order', J.plusc, L('New Order', 'புது ஆர்டர்')]] : []), ...(attOn() ? [['pay', J.bars, L('Earnings', 'வருமானம்')]] : []), ['prof', J.user, L('Profile', 'சுயவிவரம்')]];
-  const lgPill = () => `<button class="lgp" data-lang>${lang === 'ta' ? 'English' : 'தமிழ்'} ${J.down}</button>`;
+  const lgPill = () => `<span class="v3-hr"><button class="v3-sos" data-sos aria-label="SOS">SOS</button><button class="v3-lg" data-lang aria-label="Language"><i class="${lang === 'ta' ? '' : 'on'}">EN</i><i class="${lang === 'ta' ? 'on' : ''}">தமிழ்</i></button></span>`;
   function fixTab() {
     if (S.tab === 'today' || S.tab === 'del') { S.ofilt = S.tab === 'del' ? 'co' : S.ofilt; S.tab = 'orders'; }
     if (needPunch()) { if (S.tab !== 'prof') S.tab = 'punch'; return; }
     if (S.tab === 'punch') S.tab = 'dash';
     if (!NAV().some(n => n[0] === S.tab)) S.tab = 'dash';
   }
-  function render() {
+  function render_v2() {
     checkDay(); sosInit();
     const app = $('#app');
     document.body.classList.remove('nf', 'nf2', 'has-co', 'tb-hide');
@@ -1412,7 +1661,7 @@
     else if (S.tab === 'order') html = S.done ? `<div class="pg" style="padding-top:14px">${doneView()}</div>` : orderView();
     else html = dashView();
     el.innerHTML = `<div class="pgin">${html}</div>`;
-    renderBar(); bindBody(); bindNew(el); countUp(el);
+    renderBar(); bindBody(); bindNew(el); v3Bind(el); countUp(el);
     requestAnimationFrame(() => { $$('.etb', el).forEach(moveInd); $$('.prog i', el).forEach(i => i.style.width = i.dataset.w); });
   }
   // scroll: hide the top bar going down, show it coming up; shadow under a stuck title
@@ -1444,7 +1693,7 @@
   }
 
   // ---------------------------------------------------------------- Dashboard
-  function dashView() {
+  function dashView_v2() {
     const a = S.att || {}, c = counts(), H = hist(), t = todayStr();
     const ym = t.slice(0, 7), mon = withToday(a.months || [], ym).find(x => x.key === ym) || { pay: 0 };
     const wk = S.dashWk || 0, days = weekDays(wk), vals = days.map(d => ((H[dayKey(d)] || {}).t) || 0);
@@ -1484,7 +1733,7 @@
     const m = new Map(); [...openOrders(), ...doneOrders()].forEach(o => { const k = o.id || o.clientId; if (!m.has(k)) m.set(k, o); });
     return [...m.values()].sort((x, y) => String(y.createdAt || y.orderDate || '').localeCompare(String(x.createdAt || x.orderDate || '')));
   }
-  function ordersView() {
+  function ordersView_v2() {
     const all = allOrders(), f = S.ofilt || 'all', q = (S.oq || '').trim().toLowerCase();
     const grp = { all: all, pe: all.filter(o => ['pe', 'q'].includes(stOf(o))), pr: all.filter(o => stOf(o) === 'pr'), co: all.filter(o => ['co', 'du'].includes(stOf(o))) };
     let list = grp[f] || all;
@@ -1497,7 +1746,7 @@
         <div class="ani">${list.length ? list.map(oCard).join('') : `<div class="empty">${f === 'co' ? L('No deliveries completed yet today.', 'இன்று இன்னும் டெலிவரி முடியவில்லை.') : L('No orders here.', 'ஆர்டர் இல்லை.')}</div>`}</div>
         <div style="text-align:center;margin-top:4px"><button class="rfb" id="rf">${J.upd} ${L('Refresh', 'புதுப்பி')}</button></div></div>`;
   }
-  function oCard(o) {
+  function oCard_v2(o) {
     const s = stOf(o), [sl, si] = ST()[s], k = 'id:' + (o.id || o.clientId), open = S.oOpen === (o.id || o.clientId), dn = isDone(o);
     const n = daysSince(o.orderDate), late = !dn && !o._queued && n ? `<span class="st lt">${I.clock} ${n} ${n === 1 ? L('day pending', 'நாள் நிலுவை') : L('days pending', 'நாள் நிலுவை')}</span>` : '';
     return `<div class="oc2"><div class="t"><span class="si">${J.store}</span><div style="min-width:0;flex:1"><div class="nm">${esc(o.shop)}</div><div class="id">${esc(o.id || L('Not sent yet', 'இன்னும் அனுப்பவில்லை'))}</div>${o.area ? `<div class="ar">${J.pin} ${esc(o.area)}</div>` : ''}
@@ -1537,7 +1786,7 @@
   }
 
   // ---------------------------------------------------------------- New Order
-  function orderView() {
+  function orderView_v2() {
     const d = S.draft, list = filtered(), shown = list.slice(0, S.limit);
     const img = p => S.photos[p.code] ? `<img loading="lazy" src="${S.photos[p.code]}" alt="" />` : `<span class="ph">${p.icon || '🛒'}</span>`;
     const row = p => {
@@ -1634,7 +1883,7 @@
   }
 
   // ---------------------------------------------------------------- Profile (details only)
-  function profView() {
+  function profView_v2() {
     const a = S.att || {}, H = hist(), t = todayStr();
     const totOrders = Object.values(H).reduce((s, d) => s + (d.t || 0), 0);
     const yrs = withToday(a.years || [], t.slice(0, 4)), totPay = yrs.reduce((s, y) => s + (y.pay || 0), 0), totMin = yrs.reduce((s, y) => s + (y.minutes || 0), 0);
@@ -1664,7 +1913,7 @@
   }
   const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\n');
   function saveCsv(name, rows) { const b = new Blob([csv(rows)], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); toast(L('Downloaded ✓', 'Download ஆனது ✓')); }
-  async function checkUpdate() {
+  async function checkUpdate_v2() {
     const m = $('#updMsg'), b = $('#updChk'); if (!m) return;
     if (!navigator.onLine) { m.textContent = L('No internet — connect and try again.', 'இணையம் இல்லை.'); return; }
     b.disabled = true; m.textContent = L('Checking…', 'பார்க்கிறது…');
@@ -1701,6 +1950,238 @@
   // phone Back button closes a profile page
   window.addEventListener('popstate', () => { if (S.pSub) { S.pSub = ''; renderBody(); window.scrollTo(0, 0); } });
   setInterval(() => { const m = $('#dashMin'); if (m && onDuty()) m.textContent = hm(todayMin()); const p = $('#payMin'); if (p) p.textContent = hm(todayMin()); }, 30000);
+
+  // ================================================================ v3 look: same style as the Sathya Stores shop app
+  // header: name on the left, SOS + EN/தமிழ் on the right · liquid-glass bottom bar · white cards on light lavender
+  const V3 = {
+    tile: (attr, ic, label, val, cls = '') => `<button class="v3-tile ${cls}" ${attr}><span class="ti">${ic}</span>${val !== undefined ? `<b class="tv">${val}</b>` : ''}<span class="tl">${label}</span></button>`,
+    row: (attr, ic, title, sub, right = '') => `<button class="v3-row" ${attr}><span class="ri">${ic}</span><span class="rt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span>${right}${J.chev.replace('<svg', '<svg class="rc"')}</button>`,
+    head: (title, sub, right = '') => `<div class="v3-ph"><div style="min-width:0;flex:1"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${right}</div>`
+  };
+  // one click handler for every SOS button (header, punch screen)
+  if (!window.__v3sos) { window.__v3sos = 1; document.addEventListener('click', e => { if (e.target.closest('[data-sos]')) { e.preventDefault(); sosOpen(); } }); }
+
+  function render() {
+    checkDay();
+    const app = $('#app');
+    document.body.classList.remove('nf', 'nf2', 'has-co', 'tb-hide');
+    document.body.classList.add('v3');
+    if (!S.sess) { app.innerHTML = loginView(); bindLogin(); return; }
+    fixTab();
+    if (needPunch()) {
+      document.body.classList.add('nf2');
+      app.innerHTML = `<div id="hdr"></div><main id="body"></main><div id="sheet"></div>`;
+    } else {
+      document.body.classList.add('nf');
+      app.innerHTML = `<header class="tb v3-tb" id="tb"><div class="v3-brand"><b>Sathya Stores</b><span>Sathya Field</span></div>${lgPill()}</header>
+        <div class="shell">${navigator.onLine ? '' : `<div class="offl">${L('Offline — orders are saved on this phone and sent when internet comes back', 'இணையம் இல்லை — ஆர்டர்கள் phone-ல் சேமிக்கப்பட்டு, இணையம் வந்ததும் அனுப்பப்படும்')}</div>`}<main id="body"></main></div>
+        <div id="bar"></div><nav class="bnav v3-nav" id="bnav"></nav><div id="hdr" class="hide"></div><div id="sheet"></div>`;
+      $$('[data-lang]', $('#tb')).forEach(b => b.onclick = toggleLang);
+    }
+    renderHdr(); renderBody();
+    v3AutoUpdate();
+  }
+
+  // ---------------------------------------------------------------- Dashboard
+  function dashView() {
+    const a = S.att || {}, c = counts(), H = hist(), t = todayStr();
+    const ym = t.slice(0, 7), mon = withToday(a.months || [], ym).find(x => x.key === ym) || { pay: 0 };
+    const wk = S.dashWk || 0, days = weekDays(wk), vals = days.map(d => ((H[dayKey(d)] || {}).t) || 0);
+    const done = days.reduce((s, d) => s + (((H[dayKey(d)] || {}).d) || 0), 0), tot = vals.reduce((s, v) => s + v, 0);
+    const lbl = days.map(d => d.toLocaleDateString(lang === 'ta' ? 'ta-IN' : 'en-GB', { weekday: 'short' }));
+    const todayTaken = (H[t] || {}).t || 0;
+    const target = Math.max(1, Number(FS().monthTarget) || 100), mOrders = Object.keys(H).filter(k => k.startsWith(ym)).reduce((s, k) => s + (H[k].t || 0), 0), pct = Math.min(100, Math.round(mOrders / target * 100));
+    const dl = (S.day && S.day.deliveries || []).filter(o => o.status !== 'cancelled'), dlOpen = dl.filter(o => !isDone(o));
+    const due = [...allKnown().values()].filter(o => isDone(o) && dueOf(o) > 0);
+    const pend = openOrders().filter(o => !isDone(o)).length;
+    return `<div class="v3-top"><div class="v3-hi"><div class="av">${esc(initials(S.sess.name))}</div><div style="min-width:0;flex:1"><h2>${L('Hi', 'வணக்கம்')}, ${esc(S.sess.name)}</h2><p>${L('Staff ID', 'Staff ID')}: ${esc(S.sess.id)} · ${longDate()}</p></div></div>
+        ${a.salarySet || attOn() ? `<div class="v3-split"><button data-go="pay"><span class="si g">${J.rupee}</span><span><small>${L("Today's Earnings", 'இன்றைய வருமானம்')}</small><b>${CU(todayPay(), 1)}</b></span></button><button data-go="pay"><span class="si">${J.wallet}</span><span><small>${L('This Month', 'இந்த மாதம்')}</small><b>${CU(mon.pay || 0, 1)}</b></span></button></div>` : ''}</div>
+      <div class="v3-pg ani">
+        ${onDuty() ? `<div class="v3-card v3-duty"><div class="dr1"><span class="fp">${J.fp}</span><div><small>${L('On duty since', 'வேலை தொடக்கம்')}</small><b>${clock(S.att.open.inAt)}</b></div><span class="sep"></span><div><small>${L('Worked today', 'இன்று வேலை')}</small><b class="k" id="dashMin">${hm(todayMin())}</b></div></div>
+          <button class="v3-btn gold" data-punch="out">${J.out} Punch Out</button>${geoOf() ? `<div class="locl" id="duty2">${checkLine()}</div>` : ''}</div>` : ''}
+        <div class="v3-tiles t3">${V3.tile('data-go="order"', J.boxp, L('New today', 'இன்று புது'), CU(todayTaken), 'c1')}${V3.tile('data-go="orders" data-f="pe"', I.clock, L('Pending', 'நிலுவை'), CU(pend), 'c2')}${V3.tile('data-go="orders" data-f="co"', J.vtruck, L('Delivered', 'டெலிவரி'), CU(c.del), 'c3')}</div>
+        <div class="v3-card v3-chart"><div class="v3-ch"><b>${J.bars} ${L('Orders Overview', 'ஆர்டர் விவரம்')}</b><button class="v3-chip" data-wk>${wk ? L('Last week', 'கடந்த வாரம்') : L('This week', 'இந்த வாரம்')} ${J.down}</button></div>
+          <div class="v3-stat3"><div><small>${L('Taken', 'எடுத்தது')}</small><b>${CU(tot)}</b></div><div><small>${L('Delivered', 'டெலிவரி')}</small><b>${CU(done)}</b></div><div><small>${L('Pending', 'நிலுவை')}</small><b>${CU(c.taken)}</b></div></div>
+          ${lineChart(vals, lbl, { w: 320, h: 180, pl: 26 })}</div>
+        <div class="v3-sec">${L("Today's Work", 'இன்றைய வேலை')}</div>
+        <div class="v3-list">
+          ${V3.row('data-go="orders" data-f="pr"', J.store, L('Shops to deliver today', 'இன்று டெலிவரி கடைகள்'), dlOpen.slice(0, 3).map(o => esc(o.shop)).join(', ') || L('No deliveries left today', 'இன்று டெலிவரி இல்லை'), `<span class="rv">${dlOpen.length}</span>`)}
+          ${V3.row('data-go="orders" data-f="pe"', I.clock, L('Orders not delivered yet', 'டெலிவரி ஆகாத ஆர்டர்கள்'), L('Pending and processing', 'நிலுவை + டெலிவரிக்கு'), `<span class="rv">${pend}</span>`)}
+          ${due.length ? V3.row('data-go="orders" data-f="co"', J.cash, L('Balance to collect', 'வசூலிக்க வேண்டிய பாக்கி'), `${due.length} ${L('shops', 'கடைகள்')}`, `<span class="rv m">${money(due.reduce((s, o) => s + dueOf(o), 0))}</span>`) : ''}
+        </div>
+        <div class="v3-card"><div class="v3-ch"><b>${J.target} ${L('This Month Target', 'இந்த மாத இலக்கு')}</b><span class="v3-num">${mOrders} / ${target}</span></div>
+          <div class="prog"><i data-w="${pct}%"></i></div><div class="v3-mut">${pct >= 100 ? L('Target reached! Great work 🎉', 'இலக்கை அடைந்துவிட்டீர்கள்! 🎉') : `${pct}% · ${target - mOrders} ${L('more orders to go', 'ஆர்டர் இன்னும்')}`}</div></div>
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------- Orders
+  function ordersView() {
+    const all = allOrders(), f = S.ofilt || 'all', q = (S.oq || '').trim().toLowerCase();
+    const grp = { all: all, pe: all.filter(o => ['pe', 'q'].includes(stOf(o))), pr: all.filter(o => stOf(o) === 'pr'), co: all.filter(o => ['co', 'du'].includes(stOf(o))) };
+    let list = grp[f] || all;
+    if (q) list = list.filter(o => [o.shop, o.shopPhone, o.id, o.area].join(' ').toLowerCase().includes(q));
+    if (S.oSortOld) list = list.slice().reverse();
+    const chip = (k, l) => `<button data-of="${k}" class="${f === k ? 'on' : ''}">${l} <b>${grp[k].length}</b></button>`;
+    return `${V3.head(L('Orders', 'ஆர்டர்கள்'), L('Your orders and deliveries', 'உங்கள் ஆர்டர்கள், டெலிவரி'), `<button class="v3-icb ${S.oSortOld ? 'on' : ''}" id="oSort" aria-label="${L('Oldest first', 'பழையது முதலில்')}">${J.filter}</button><button class="v3-icb" id="rf" aria-label="${L('Refresh', 'புதுப்பி')}">${J.upd}</button>`)}
+      <div class="v3-pg"><div class="v3-search">${J.search}<input id="oQ" type="search" value="${esc(S.oq || '')}" placeholder="${L('Search shop, phone or order ID', 'கடை, phone, ஆர்டர் எண்')}" autocomplete="off" />${micBtn('oQ')}</div>
+        <div class="v3-chips">${chip('all', L('All', 'எல்லாம்'))}${chip('pe', L('Pending', 'நிலுவை'))}${chip('pr', L('To deliver', 'டெலிவரிக்கு'))}${chip('co', L('Completed', 'முடிந்தது'))}</div>
+        <div class="ani">${list.length ? list.map(oCard).join('') : `<div class="v3-empty">${f === 'co' ? L('No deliveries completed yet.', 'இன்னும் டெலிவரி முடியவில்லை.') : L('No orders here.', 'ஆர்டர் இல்லை.')}</div>`}</div></div>`;
+  }
+  function oCard(o) {
+    const s = stOf(o), [sl, si] = ST()[s], k = 'id:' + (o.id || o.clientId), dn = isDone(o), oid = esc(o.id || o.clientId);
+    const n = daysSince(o.orderDate), late = !dn && !o._queued && n ? `<span class="st lt">${n} ${n === 1 ? L('day', 'நாள்') : L('days', 'நாள்')}</span>` : '';
+    const carrier = o.assignedTo && o.assignedTo !== o.staffId ? (o.assignedTo === S.sess.id ? L('Given to you', 'உங்களுக்கு கொடுத்தது') : `${L('With', 'கொண்டு போவது')} ${esc(o.assignedName || o.assignedTo)}`) : '';
+    const act = (attr, ic, l, cls = '') => `<button class="${cls}" ${attr}>${ic}<span>${l}</span></button>`;
+    const acts = dn
+      ? [act(`data-ov="${oid}"`, J.eye, L('Items', 'பொருட்கள்')), can('receipt') ? act(`data-dl="${k}"`, J.dl, L('Receipt', 'ரசீது')) : '', can('receipt') ? act(`data-share="${k}"`, J.share, L('Share', 'பகிர்')) : '', o.shopPhone ? `<a href="tel:${esc(o.shopPhone)}">${I.phone}<span>${L('Call', 'அழை')}</span></a>` : '']
+      : [act(`data-ov="${oid}"`, J.eye, L('Items', 'பொருட்கள்')), can('whatsapp') ? act(`data-wa="shop" data-o="${k}"`, I.chat, 'WhatsApp', 'wa') : '', o.shopPhone ? `<a href="tel:${esc(o.shopPhone)}">${I.phone}<span>${L('Call', 'அழை')}</span></a>` : '', o.id && !o._queued ? act(`data-hand="${esc(o.id)}"`, J.staff, L('Give staff', 'Staff-க்கு'), 'hd') : ''];
+    const A = acts.filter(Boolean);
+    return `<div class="v3-oc"><button class="top" ${o._queued ? '' : `data-od="${esc(o.id)}"`}><span class="si">${J.store}</span><span class="tx"><b>${esc(o.shop)}</b><small>${esc(o.id || L('Not sent yet', 'இன்னும் அனுப்பவில்லை'))}${o.area ? ' · ' + esc(o.area) : ''}</small></span><span class="am">${money(o.total)}</span></button>
+      <div class="mid"><span class="st ${s === 'q' ? 'q' : s}">${si} ${sl}</span>${late}<span class="dd">${J.cal} ${fmtDate(dn && o.deliveredAt ? String(o.deliveredAt).slice(0, 10) : o.deliveryDate)}</span><span class="dd">${(o.items || []).length} ${L('items', 'பொருள்')}</span></div>
+      ${carrier ? `<div class="cr">${J.staff} ${carrier}</div>` : ''}${s === 'du' ? `<div class="due"><span>${L('Balance due', 'பாக்கி')} ${money(dueOf(o))}</span></div>` : ''}
+      <div class="acts n${A.length}">${A.join('')}</div></div>`;
+  }
+  // items open as their own sheet, not below the card
+  function v3Items(o) {
+    $('#sheet').innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:18px">${esc(o.shop)}</b><button class="x" id="shX">✕</button></div><div class="muted">${esc(o.id || '')} · ${(o.items || []).length} ${L('items', 'பொருள்')}</div>
+      <div style="margin-top:8px">${(o.items || []).map((it, i) => `<div class="li"><span class="n">${i + 1}. ${esc(lang === 'ta' && it.nameTa ? it.nameTa : it.name)} <small class="muted">${esc(it.unit)}</small></span><b>× ${it.qty}</b><span style="min-width:64px;text-align:right">${money(it.amount)}</span></div>`).join('')}</div>
+      <div class="tot" style="font-size:17px"><span>${L('Total', 'மொத்தம்')}</span><span>${money(o.total)}</span></div></div></div>`;
+    $('#shX').onclick = () => { $('#sheet').innerHTML = ''; }; $('#shBg').onclick = e => { if (e.target.id === 'shBg') $('#sheet').innerHTML = ''; };
+  }
+  // give the order to another staff member: they get shop, phone, address, map location and items in their own app (no WhatsApp)
+  async function v3Hand(o) {
+    const sh = $('#sheet');
+    sh.innerHTML = `<div class="sheet" id="shBg"><div><div class="sh-h"><b style="font-size:18px">${L('Give this delivery to', 'இந்த டெலிவரியை யாருக்கு கொடுக்க')}</b><button class="x" id="shX">✕</button></div>
+      <div class="muted">${esc(o.shop)} · ${money(o.total)}</div><div class="v3-mut" style="margin:8px 0 10px">${L('They see the shop, phone, address, map location and all items in their Sathya Field app.', 'கடை, phone, முகவரி, map location, பொருட்கள் எல்லாம் அவங்க Sathya Field app-ல் வரும்.')}</div>
+      <div id="handList"><div class="v3-empty"><span class="spin" style="display:inline-block;border-color:#7c3aed44;border-top-color:#7c3aed"></span></div></div></div></div>`;
+    const close = () => { sh.innerHTML = ''; };
+    $('#shX').onclick = close; $('#shBg').onclick = e => { if (e.target.id === 'shBg') close(); };
+    try {
+      const j = await api('team');
+      const team = (j.staff || []).filter(x => x.id !== S.sess.id);
+      const cur = o.assignedTo || o.staffId;
+      $('#handList').innerHTML = (team.length ? team.map(x => `<button class="v3-row" data-to="${esc(x.id)}"><span class="ri">${esc(initials(x.name))}</span><span class="rt"><b>${esc(x.name)}</b><small>@${esc(x.id)}${x.id === cur ? ' · ' + L('has it now', 'இப்போ இவரிடம்') : ''}</small></span>${J.chev.replace('<svg', '<svg class="rc"')}</button>`).join('') : `<div class="v3-empty">${L('No other staff yet', 'வேறு staff இல்லை')}</div>`)
+        + (cur !== S.sess.id ? `<button class="v3-row" data-to="${esc(S.sess.id)}"><span class="ri">↩</span><span class="rt"><b>${L('Take it back (me)', 'நானே கொண்டு போறேன்')}</b></span>${J.chev.replace('<svg', '<svg class="rc"')}</button>` : '');
+      $$('[data-to]', sh).forEach(b => b.onclick = async () => {
+        const to = b.dataset.to, nm = to === S.sess.id ? S.sess.name : (team.find(x => x.id === to) || {}).name || to;
+        if (to !== S.sess.id && !confirm(`${o.shop} → ${nm}?`)) return;
+        b.disabled = true;
+        try { const r = await api('handover', { id: o.id, to }); Object.assign(o, r.order || { assignedTo: to }); o.assignedName = nm; close(); toast(to === S.sess.id ? L('Back with you ✓', 'உங்களிடம் வந்தது ✓') : `${L('Sent to', 'அனுப்பியது')} ${nm} ✓`); refreshDay(true); renderBody(); }
+        catch (e) { b.disabled = false; toast(/Unknown|action/i.test(e.message) ? L('Ask admin to update the Sathya Field Apps Script', 'Sathya Field Apps Script-ஐ admin update செய்ய வேண்டும்') : e.message, 1); }
+      });
+    } catch (e) { $('#handList').innerHTML = `<div class="v3-empty">${/Unknown|action/i.test(e.message) ? L('Ask admin to update the Sathya Field Apps Script.', 'Sathya Field Apps Script-ஐ admin update செய்ய வேண்டும்.') : esc(e.message)}</div>`; }
+  }
+
+  // ---------------------------------------------------------------- New Order (small shop card, big product list)
+  function orderView() {
+    const d = S.draft, list = filtered(), shown = list.slice(0, S.limit);
+    const img = p => S.photos[p.code] ? `<img loading="lazy" src="${S.photos[p.code]}" alt="" />` : `<span class="ph">${p.icon || '🛒'}</span>`;
+    const row = p => {
+      const g = p.byWeight ? Number(S.wsel?.[p.id] || p.wopts[0]) : 0, k = keyOf(p.id, g), q = d.items[k] || 0;
+      const price = g ? r2(p.price * g / 1000) : p.price, m = p.mrp ? (g ? r2(p.mrp * g / 1000) : p.mrp) : 0;
+      return `<div class="pr2">${img(p)}<div class="pi2"><div class="pn">${esc(pName(p))}</div><div class="pu">${p.byWeight ? `${money(p.price)}/kg` : esc(p.unit || '')}</div>
+        ${p.byWeight ? `<select class="wsel" data-w="${p.id}">${p.wopts.map(x => `<option value="${x}" ${x === g ? 'selected' : ''}>${gramsLabel(x)}</option>`).join('')}</select>` : ''}
+        <div class="pp">${money(price)}${m > price ? ` <s>${money(m)}</s> <em>${Math.round((m - price) / m * 100)}% OFF</em>` : ''}</div></div>
+        <div class="pq">${q ? `<span class="stp2"><button data-dec="${k}">−</button><input inputmode="numeric" data-qi="${k}" value="${q}" /><button data-inc="${k}">+</button></span><span class="lt">${money(r2(price * q))}</span>` : `<button class="add2" data-inc="${k}">${L('ADD', 'சேர்')}</button>`}</div></div>`;
+    };
+    const shops = (S.day && S.day.shops) || [];
+    const sug = S.shopSug && d.shop.trim().length >= 1 ? shops.filter(s => (s.shop + ' ' + s.shopPhone).toLowerCase().includes(d.shop.trim().toLowerCase())).slice(0, 6) : [];
+    return `${V3.head(L('New Order', 'புது ஆர்டர்'), L('Shop, then products', 'கடை, அப்புறம் பொருட்கள்'))}
+      <div class="v3-pg">
+      <div class="v3-card v3-shop">
+        <div class="wrap v3-in">${J.store}<input id="fShop" value="${esc(d.shop)}" autocomplete="off" placeholder="${L('Shop name *', 'கடை பெயர் *')}" />${micBtn('fShop')}
+          ${sug.length ? `<div class="sugg">${sug.map((s, i) => `<button type="button" data-sug="${i}"><b>${esc(s.shop)}</b><br><small>${esc([s.shopPhone, s.area].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>` : ''}</div>
+        <div class="v3-2"><div class="v3-in">${I.phone}<input id="fPhone" inputmode="tel" maxlength="13" value="${esc(d.shopPhone)}" placeholder="${L('Phone', 'Phone')}" /></div><div class="v3-in">${I.pin}<input id="fArea" value="${esc(d.area)}" placeholder="${L('Area', 'பகுதி')}" /></div></div>
+        <div class="v3-in">${J.nav}<input id="fAddr" value="${esc(d.address)}" placeholder="${L('Address', 'முகவரி')}" /><button type="button" class="gpsi ${d.lat ? 'ok' : ''}" id="btnGps" aria-label="GPS">${I.pin}<span>${d.lat ? 'GPS ✓' : 'GPS'}</span></button></div>
+        <div class="v3-in"><span class="lab">${J.cal} ${L('Delivery', 'டெலிவரி')}</span><input id="fDate" type="date" min="${todayStr()}" value="${esc(d.deliveryDate)}" />${d.lat ? `<a class="map" href="${pinLink(d)}" target="_blank">${L('Map', 'Map')}</a>` : ''}</div>
+      </div>
+      <div class="v3-card v3-prod"><div class="stk"><div class="v3-search">${J.search}<input id="fQ" type="search" value="${esc(S.q)}" autocomplete="off" enterkeyhint="search" placeholder="${L('Search atta, dal, sugar…', 'ஆட்டா, பருப்பு, சர்க்கரை…')}" />${micBtn('fQ')}</div>
+        ${S.q ? '' : `<div class="chips v3-chips">${`<button class="chip ${S.catSel === 'all' ? 'on' : ''}" data-cat="all">${L('All', 'எல்லாம்')}</button>`}${S.cats.map(c => `<button class="chip ${S.catSel === c.id ? 'on' : ''}" data-cat="${c.id}">${c.icon || ''} ${esc(c.name)}</button>`).join('')}</div>`}</div>
+        <div class="plist">${S.cat.length ? (shown.length ? shown.map(row).join('') : `<div class="v3-empty">${L('No product found for', 'கிடைக்கவில்லை')} “${esc(S.q)}”</div>`) : `<div class="v3-empty"><span class="spin" style="display:inline-block;border-color:#7c3aed44;border-top-color:#7c3aed"></span><br>${L('Loading products…', 'பொருட்கள் வருகிறது…')}</div>`}</div>
+        ${list.length > shown.length ? `<button class="btn b-o more" id="more">${L('Show more', 'மேலும்')} (${list.length - shown.length})</button>` : ''}
+      </div></div>`;
+  }
+
+  // ---------------------------------------------------------------- Profile (like "My Account" in the shop app)
+  function profView() {
+    const a = S.att || {}, H = hist(), t = todayStr();
+    const totOrders = Object.values(H).reduce((s, d) => s + (d.t || 0), 0);
+    const yrs = withToday(a.years || [], t.slice(0, 4)), totPay = yrs.reduce((s, y) => s + (y.pay || 0), 0), totMin = yrs.reduce((s, y) => s + (y.minutes || 0), 0);
+    const wa = wa2(), kv = (k, v) => `<div class="kvr"><span>${k}</span><b>${v}</b></div>`;
+    const upd = S.updNew;
+    const pages = {
+      det: [J.user, L('My Details', 'என் விவரம்'), kv(L('Name', 'பெயர்'), esc(S.sess.name)) + kv('Staff ID', esc(S.sess.id)) + kv('App', appWord()) + kv(L('Pay rate', 'சம்பள rate'), a.salarySet ? `${money(a.hourly)} / ${L('hour', 'மணி')}` : L('Not set yet', 'இன்னும் இல்லை')) + kv(L('Work area', 'வேலை இடம்'), geoOf() ? `${fmtM(geoOf().radius)} ${L('around the shop', 'கடையைச் சுற்றி')}` : L('Any place', 'எங்கும்')) + kv(L('Login date', 'Login தேதி'), fmtDate(S.sess.day || t))],
+      pw: [J.lock, L('Change Password', 'Password மாற்ற'), `<div class="v3-mut" style="font-size:14px">${L('Only the admin can change staff passwords. Contact the admin — they will give you a new password.', 'Staff password-ஐ admin மட்டுமே மாற்ற முடியும். Admin-ஐ தொடர்பு கொள்ளுங்கள் — புது password தருவார்.')}</div>
+        ${wa ? `<a class="v3-btn wa" style="margin-top:12px" href="https://wa.me/${wa}?text=${encodeURIComponent(`Sathya Field: please change my password. My user ID: ${S.sess.id}`)}" target="_blank">${I.chat} ${L('Contact admin on WhatsApp', 'Admin-க்கு WhatsApp')}</a>` : ''}`],
+      lg: [J.lang, L('Language', 'மொழி'), `<div class="seg" style="margin:0"><button data-setlang="ta" class="${lang === 'ta' ? 'on' : ''}">தமிழ்</button><button data-setlang="en" class="${lang === 'en' ? 'on' : ''}">English</button></div>`],
+      rep: [J.dl, L('Download Reports', 'Report Download'), `<div class="v3-mut" style="margin-bottom:8px">${L('Simple Excel (CSV) files:', 'எளிய Excel (CSV) file:')}</div>
+        ${kv(L('Orders', 'ஆர்டர்கள்'), L('Order ID, date, shop, items, total, status', 'ஆர்டர் எண், தேதி, கடை, பொருட்கள், தொகை, நிலை'))}${kv(L('Earnings', 'வருமானம்'), L('Date, punch in/out, hours, pay', 'தேதி, Punch In/Out, நேரம், சம்பளம்'))}
+        <div class="v3-2" style="margin-top:12px"><button class="v3-btn" id="repO">${J.dl} ${L('Orders', 'ஆர்டர்கள்')}</button><button class="v3-btn ol" id="repE">${J.dl} ${L('Earnings', 'வருமானம்')}</button></div>`],
+      upd: [J.upd, L('App Update', 'ஆப் அப்டேட்'), `<div style="text-align:center;padding:8px 0 4px"><span class="v3-updic ${upd ? 'new' : ''}">${J.upd}</span>
+        <div class="v3-updbox ${upd ? 'new' : ''}"><b>${upd ? L('A new version is ready', 'புதிய பதிப்பு தயார்') : L('Your app is up to date', 'உங்கள் app புதியது')}</b><small>${L('This version', 'இந்த பதிப்பு')} ${FIELD_BUILD}${upd ? ` · ${L('New', 'புது')} ${esc(upd)}` : ''}</small></div>
+        <button class="v3-btn ${upd ? 'red' : ''}" id="updChk" style="margin-top:14px">${J.upd} <span>${upd ? L('Update Now', 'இப்போது அப்டேட்') : L('Check for Update', 'அப்டேட் உள்ளதா பார்')}</span></button></div>`],
+      ab: [J.info, L('About App', 'App பற்றி'), kv('App', appWord()) + kv(L('Version', 'பதிப்பு'), FIELD_BUILD) + kv(L('Shop', 'கடை'), 'Sathya Stores, Erode')]
+    };
+    const P = S.pSub && pages[S.pSub];
+    if (P) return `<div class="ani">${V3.head(P[1], '', `<button class="v3-icb" id="pBack" aria-label="Back">${J.chev.replace('<svg', '<svg style="transform:rotate(180deg)"')}</button>`).replace('<div class="v3-ph">', '<div class="v3-ph back">')}<div class="v3-pg"><div class="v3-card">${P[2]}</div></div></div>`;
+    const np = needPunch();
+    return `<div class="ani">${np ? '' : `<div class="v3-acc"><div class="av">${esc(initials(S.sess.name))}</div><div style="min-width:0"><h2>${esc(S.sess.name)}</h2><p>Staff ID: ${esc(S.sess.id)}</p><span class="badge">${J.staff} ${appWord()}</span></div></div>`}
+      <div class="v3-pg" style="${np ? 'padding-top:16px' : 'margin-top:-26px;position:relative;z-index:2'}">
+        <div class="v3-split w3"><div><small>${L('Total orders', 'மொத்த ஆர்டர்')}</small><b>${CU(totOrders)}</b></div><div><small>${L('Earnings', 'வருமானம்')}</small><b>${CU(totPay, 1)}</b></div><div><small>${L('Work time', 'வேலை நேரம்')}</small><b>${Math.round(totMin / 60)} h</b></div></div>
+        <div class="v3-tiles t4">${V3.tile('data-pk="det"', J.user, L('My Details', 'என் விவரம்'))}${V3.tile('data-pk="rep"', J.dl, L('Reports', 'Report'))}${V3.tile('data-pk="lg"', J.lang, L('Language', 'மொழி'))}${V3.tile('data-pk="pw"', J.lock, L('Password', 'Password'))}</div>
+        <div class="v3-sec">${L('Other Information', 'மற்ற விவரம்')}</div>
+        <div class="v3-list">
+          ${V3.row('data-pk="upd"', J.upd, L('App Update', 'ஆப் அப்டேட்'), upd ? `<span style="color:#e11d48;font-weight:700">${L('New version available', 'புதிய பதிப்பு உள்ளது')}</span>` : `${L('Your app is up to date', 'புதிய பதிப்பு தான்')} · ${FIELD_BUILD}`, upd ? '<i class="v3-dot"></i>' : '')}
+          ${V3.row('data-pk="ab"', J.info, L('About App', 'App பற்றி'), 'Sathya Stores · Erode')}
+          <button class="v3-row lo" id="lo2"><span class="ri">${J.out}</span><span class="rt"><b>${L('Logout', 'வெளியேறு')}</b></span></button>
+        </div>
+        <div class="v3-foot">Sathya Field · ${L('App version', 'பதிப்பு')} ${FIELD_BUILD}</div>
+      </div></div>`;
+  }
+
+  // ---------------------------------------------------------------- app update: same as the shop app (popup in front when a new version is ready)
+  async function v3UpdFetch() { const txt = await fetch('field.html?u=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()); return (txt.match(/FIELD_BUILD = '([^']+)'/) || [])[1] || ''; }
+  async function v3ApplyUpdate() { try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } catch {} location.reload(); }
+  function v3UpdPop(nb, latest) {
+    if ($('#v3Upd')) return;
+    const w = document.createElement('div'); w.id = 'v3Upd'; w.className = 'v3-pop';
+    w.innerHTML = latest ? `<div class="bg"></div><div class="bx"><span class="v3-updic ok">${J.check}</span><h3>${L('You already have the latest version', 'உங்களிடம் ஏற்கனவே சமீபத்திய பதிப்பு உள்ளது')}</h3><p>${L('Version', 'பதிப்பு')} ${FIELD_BUILD}</p><button class="v3-btn" id="updOk">OK</button></div>`
+      : `<div class="bg"></div><div class="bx up"><span class="cap"></span><div class="lg">${LOGO}</div><span class="v3-pill"><i></i>${L('Update available', 'புதிய அப்டேட்')}</span><h3>${L('A new version of the app is ready', 'ஆப்பின் புதிய பதிப்பு தயார்')}</h3><p>${L('Update now to get the latest changes.', 'புதிய மாற்றங்களுக்கு இப்போதே அப்டேட் செய்யுங்கள்.')}</p>
+        <button class="v3-btn gold" id="updNow">${J.upd} ${L('Update Now', 'இப்போது அப்டேட்')}</button><button class="v3-btn ol" id="updLater">${L("I'll do it later", 'பிறகு செய்கிறேன்')}</button></div>`;
+    document.body.appendChild(w);
+    const close = () => w.remove();
+    $('.bg', w).onclick = close; $('#updOk', w) && ($('#updOk', w).onclick = close);
+    $('#updNow', w) && ($('#updNow', w).onclick = () => { close(); v3ApplyUpdate(); });
+    $('#updLater', w) && ($('#updLater', w).onclick = () => { try { sessionStorage.setItem('sathya_field_upd_later', nb); } catch {} close(); });
+  }
+  function v3AutoUpdate() {
+    if (S.__updChecked || !navigator.onLine) return; S.__updChecked = 1;
+    setTimeout(() => v3UpdFetch().then(v => { if (v && v !== FIELD_BUILD) { S.updNew = v; let later = ''; try { later = sessionStorage.getItem('sathya_field_upd_later'); } catch {} if (later !== v) v3UpdPop(v); if (S.tab === 'prof') renderBody(); } }).catch(() => {}), 2500);
+  }
+  async function checkUpdate() {
+    const b = $('#updChk'); if (!b) return;
+    if (S.updNew) { v3ApplyUpdate(); return; }
+    if (!navigator.onLine) { toast(L('No internet — connect and try again.', 'இணையம் இல்லை.'), 1); return; }
+    b.disabled = true; $('span', b).textContent = L('Checking…', 'பார்க்கிறது…');
+    const t0 = Date.now(); let v = '', ok = true;
+    try { v = await v3UpdFetch(); } catch { ok = false; }
+    setTimeout(() => {
+      if (!ok) { toast(L('Could not check now. Try again.', 'இப்போது பார்க்க முடியவில்லை. மீண்டும் முயலுங்கள்.'), 1); renderBody(); return; }
+      if (v && v !== FIELD_BUILD) { S.updNew = v; try { sessionStorage.removeItem('sathya_field_upd_later'); } catch {} renderBody(); v3UpdPop(v); }
+      else { renderBody(); v3UpdPop('', 1); }
+    }, Math.max(0, 1400 - (Date.now() - t0)));
+  }
+
+  // ---------------------------------------------------------------- extra clicks for the v3 screens
+  function v3Bind(el) {
+    $$('[data-go]', el).forEach(b => b.onclick = () => { S.tab = b.dataset.go; if (b.dataset.f) S.ofilt = b.dataset.f; S.pSub = ''; renderHdr(); renderBody(); window.scrollTo(0, 0); if (S.tab === 'pay') loadAtt(); });
+    $$('[data-ov]', el).forEach(b => b.onclick = () => { const o = findO(b.dataset.ov) || allOrders().find(x => (x.id || x.clientId) === b.dataset.ov); if (o) v3Items(o); });
+    $$('[data-hand]', el).forEach(b => b.onclick = () => { const o = findO(b.dataset.hand); if (o) v3Hand(o); });
+    const pick = kk => findO(kk.slice(3)) || allOrders().find(x => 'id:' + (x.id || x.clientId) === kk);
+    $$('.v3-oc [data-wa]', el).forEach(b => b.onclick = () => { const x = pick(b.dataset.o); if (x) sendWa({ staffName: S.sess.name, ...x }, b.dataset.wa); });
+    $$('.v3-oc [data-dl]', el).forEach(b => b.onclick = () => { const x = pick(b.dataset.dl); if (x) downloadReceipt({ staffName: S.sess.name, ...x }); });
+    $$('.v3-oc [data-share]', el).forEach(b => b.onclick = () => { const x = pick(b.dataset.share); if (x) shareReceipt({ staffName: S.sess.name, ...x }); });
+  }
 
   // ---------------------------------------------------------------- start
   window.addEventListener('online', () => { render(); flushQueue(); });

@@ -403,6 +403,23 @@
 .pp-foot{background:linear-gradient(180deg,rgba(245,230,252,0),#f5e6fc 30%)}
 .pp-foot::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-34px;height:56px;border-radius:50%;background:linear-gradient(90deg,#4f0377,#8e1cc4);border-top:4px solid #f5c542;z-index:-1}
 .pc-card{position:relative;background:#fff;border-radius:18px;padding:8px 8px 9px;box-shadow:0 2px 8px rgba(83,6,119,.08);border:1px solid #f1dffb;display:flex;flex-direction:column}
+.pc-recd{box-shadow:0 0 0 2px #f5c542,0 10px 22px -12px rgba(176,122,0,.55)!important;border-radius:16px}
+.pc-rec{position:absolute;z-index:3;top:8px;right:6px;background:linear-gradient(180deg,#ffe08a,#f5b52e);color:#3a0262;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(176,122,0,.4);letter-spacing:.2px}
+.kb-slide{position:relative;overflow:hidden;color:#fff}
+.kb-glow{position:absolute;right:-10%;top:-30%;width:70%;height:140%;border-radius:50%;background:radial-gradient(closest-side,rgba(245,197,66,.35),transparent)}
+.kb-ring{position:absolute;left:-12%;bottom:-48%;width:80%;height:90%;border-radius:50%;border:2px solid rgba(245,197,66,.35)}
+.kb-txt{position:absolute;z-index:3;left:5%;top:9%;width:50%}
+.kb-rec{display:inline-block;background:#16a34a;color:#fff;font-size:9.5px;font-weight:900;letter-spacing:.6px;padding:2px 7px;border-radius:6px}
+.kb-t{margin-top:5px;font:900 25px/1 Georgia,'Times New Roman',serif;color:#ffe08a;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.kb-t i{font-style:italic;font-weight:400;color:#fff}
+.kb-s{margin-top:4px;font-size:11px;font-weight:600;color:#f3e3cf;line-height:1.3}
+.kb-off{margin-top:6px;display:inline-block;font-size:11px;font-weight:800;color:#3a1a08;background:linear-gradient(180deg,#ffe08a,#f5b52e);padding:3px 9px;border-radius:8px}
+.kb-off b{font-size:15px}
+.kb-btn{display:inline-block;margin-top:7px;margin-left:6px;font-size:11px;font-weight:800;color:#ffe08a;border:1.5px solid rgba(255,224,138,.7);padding:3px 10px;border-radius:999px}
+.kb-pics{position:absolute;z-index:2;right:4%;bottom:6%;width:44%;height:84%}
+.kb-pics span{position:absolute;bottom:0}
+.pp-row.pp-rec{position:relative;border:2px solid #f5c542!important;border-radius:16px;padding:15px 10px;margin:12px 0 8px;background:linear-gradient(180deg,#fffdf3,#fff6d6);box-shadow:0 8px 20px -12px rgba(176,122,0,.6)}
+.pp-rtag{position:absolute;top:-11px;right:12px;background:#16a34a;color:#fff;font-size:11px;font-weight:900;padding:3px 9px;border-radius:7px;letter-spacing:.3px;box-shadow:0 3px 8px rgba(22,163,74,.35)}
 .pc-off{position:absolute;z-index:2;top:8px;left:0;background:#e11d48;color:#fff;font-size:12px;font-weight:900;padding:2px 8px 2px 6px;border-radius:0 8px 8px 0}
 .pc-img{aspect-ratio:1/0.9;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:4px}
 .pc-name{margin-top:6px;font-size:14px;font-weight:800;line-height:1.2;color:#1c0030;min-height:34px}
@@ -957,6 +974,40 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     // only Sathya Stores is live — other demo stores are switched off
     state.stores.forEach(x => { if (x.id !== LIVE_CONFIG.storeId) x.active = false; });
   })();
+
+  // ===== Kumar Coffee (our supplier gives the best rate) — own category, also shown in Tea & Coffee, marked Recommended =====
+  const KUMAR = {
+    cat: { id: 'cat-kumar', name: 'Kumar Coffee', icon: '☕', enabled: true },
+    items: [
+      ['kc-50', 'K050', 'Kumar Coffee 50 g', 'குமார் காபி 50 g', 34.5, 48, 'kumar-coffee.webp', '☕'],
+      ['kc-100', 'K100', 'Kumar Coffee 100 g', 'குமார் காபி 100 g', 87, 95, 'kumar-coffee.webp', '☕'],
+      ['kc-200', 'K200', 'Kumar Coffee PB 200 g', 'குமார் காபி PB 200 g', 187, 193, 'kumar-coffee.webp', '☕'],
+      ['kt-25', 'K025', 'Kumar Supreme Dust Tea 25 g', 'குமார் சுப்ரீம் டஸ்ட் டீ 25 g', 8, 10, 'kumar-tea.webp', '🍵'],
+      ['kt-200', 'K201', 'Kumar Supreme Dust Tea 200 g', 'குமார் சுப்ரீம் டஸ்ட் டீ 200 g', 70, 80, 'kumar-tea.webp', '🍵']
+    ],
+    old: ['ws-876', 'ws-880']
+  };
+  function kumarEnsure() {
+    try {
+      if (!state.categories.some(c => c.id === KUMAR.cat.id)) state.categories.unshift({ ...KUMAR.cat });
+      const fresh = !state.products.some(p => p.id === 'kc-50');
+      // the old Kumar Coffee (1 kg / 2 kg weight choice) and Kumar Tea are replaced by the 5 real packs
+      state.products = state.products.filter(p => !KUMAR.old.includes(p.id));
+      KUMAR.items.forEach(([id, code, name, nameTa, price, mrp, img, icon]) => {
+        let mp = state.products.find(p => p.id === id);
+        if (!mp) { mp = { id, categoryId: KUMAR.cat.id, name, origName: name, code, nameTa, unit: '1 pack / pc', defaultPrice: price, costPrice: price, stock: 100, icon, wholesale: true, byWeight: false, mrp, imageUrl: img }; state.products.push(mp); }
+        mp.alsoIn = ['cat-15']; mp.recommended = true; mp.brand = 'Kumar'; mp.byWeight = false; delete mp.weights;
+        mp.imageUrl = img;
+      });
+      (state.stores || []).forEach(st => {
+        st.products = st.products || {};
+        KUMAR.old.forEach(id => { delete st.products[id]; });
+        if (Array.isArray(st.selectedCategories) && !st.selectedCategories.includes(KUMAR.cat.id)) st.selectedCategories.unshift(KUMAR.cat.id);
+        KUMAR.items.forEach(([id, , , , price]) => { if (!st.products[id] || fresh) st.products[id] = { productId: id, categoryId: KUMAR.cat.id, customImageUrl: '', price, costPrice: price, stock: 100, available: true, oos: false, ...(fresh ? {} : st.products[id] || {}) }; });
+      });
+    } catch (e) { console.warn('kumar', e); }
+  }
+  kumarEnsure();
   // One-time fix: products that were in the wrong category move to the right one
   // (only when the saved category is still the old wrong one — admin's own changes are kept)
   const CAT_FIX_V = 1, CAT_FIX = {"ws-9":["cat-10","cat-12"],"ws-38":["cat-13","cat-9"],"ws-47":["cat-11","cat-10"],"ws-53":["cat-11","cat-10"],"ws-55":["cat-12","cat-15"],"ws-65":["cat-27","cat-7"],"ws-80":["cat-3","cat-15"],"ws-81":["cat-3","cat-15"],"ws-86":["cat-3","cat-6"],"ws-87":["cat-3","cat-6"],"ws-88":["cat-3","cat-11"],"ws-105":["cat-3","cat-27"],"ws-111":["cat-3","cat-1"],"ws-125":["cat-3","cat-19"],"ws-126":["cat-3","cat-19"],"ws-128":["cat-3","cat-8"],"ws-129":["cat-3","cat-7"],"ws-139":["cat-14","cat-3"],"ws-140":["cat-14","cat-3"],"ws-150":["cat-5","cat-7"],"ws-169":["cat-3","cat-7"],"ws-170":["cat-3","cat-7"],"ws-178":["cat-14","cat-9"],"ws-180":["cat-18","cat-23"],"ws-186":["cat-3","cat-27"],"ws-192":["cat-3","cat-6"],"ws-195":["cat-6","cat-5"],"ws-203":["cat-6","cat-5"],"ws-206":["cat-3","cat-11"],"ws-220":["cat-4","cat-6"],"ws-231":["cat-3","cat-6"],"ws-235":["cat-4","cat-6"],"ws-241":["cat-5","cat-27"],"ws-245":["cat-3","cat-6"],"ws-246":["cat-18","cat-19"],"ws-247":["cat-18","cat-19"],"ws-250":["cat-3","cat-6"],"ws-258":["cat-3","cat-10"],"ws-259":["cat-14","cat-3"],"ws-262":["cat-6","cat-3"],"ws-266":["cat-3","cat-4"],"ws-272":["cat-3","cat-4"],"ws-288":["cat-4","cat-6"],"ws-289":["cat-6","cat-5"],"ws-293":["cat-3","cat-7"],"ws-314":["cat-26","cat-13"],"ws-315":["cat-3","cat-19"],"ws-350":["cat-7","cat-3"],"ws-405":["cat-7","cat-6"],"ws-406":["cat-7","cat-6"],"ws-412":["cat-7","cat-6"],"ws-437":["cat-8","cat-16"],"ws-438":["cat-8","cat-16"],"ws-450":["cat-8","cat-23"],"ws-451":["cat-8","cat-23"],"ws-452":["cat-8","cat-23"],"ws-471":["cat-8","cat-23"],"ws-479":["cat-8","cat-23"],"ws-480":["cat-8","cat-23"],"ws-495":["cat-23","cat-2"],"ws-496":["cat-23","cat-2"],"ws-516":["cat-23","cat-1"],"ws-527":["cat-23","cat-2"],"ws-559":["cat-18","cat-24"],"ws-561":["cat-18","cat-23"],"ws-578":["cat-26","cat-13"],"ws-579":["cat-24","cat-17"],"ws-590":["cat-18","cat-19"],"ws-591":["cat-18","cat-23"],"ws-593":["cat-26","cat-16"],"ws-605":["cat-26","cat-16"],"ws-608":["cat-3","cat-6"],"ws-635":["cat-19","cat-17"],"ws-650":["cat-19","cat-16"],"ws-693":["cat-19","cat-18"],"ws-700":["cat-16","cat-19"],"ws-708":["cat-19","cat-17"],"ws-713":["cat-16","cat-20"],"ws-726":["cat-16","cat-20"],"ws-727":["cat-16","cat-20"],"ws-730":["cat-16","cat-3"],"ws-848":["cat-15","cat-14"],"ws-862":["cat-15","cat-14"],"ws-863":["cat-15","cat-14"],"ws-864":["cat-15","cat-14"],"ws-872":["cat-15","cat-14"],"ws-873":["cat-15","cat-14"]};
@@ -1072,6 +1123,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   const FEST_DESIGNS = f => { const m = /^#(..)(..)(..)$/.exec(f.base), [r, g, b] = m ? [1, 2, 3].map(i => parseInt(m[i], 16) / 255) : [0.5, 0.2, 0.8], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn || 1; const h0 = mx === r ? 60 * (((g - b) / d) % 6) : mx === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); const moods = ['festive', 'premium', 'pastel', 'fresh', 'neon', 'minimal']; return Array.from({ length: 60 }, (_, i) => [czHex(h0 + [0, 12, -12, 25, -25, 40, -40, 60, 180, 200][i % 10], 70, 40), moods[Math.floor(i / 10) % 6]]); };
   const FEST_GREET = { christmas: ['🎄', 'Merry Christmas!', 'Warm wishes from Sathya Stores'], newyear: ['🎆', 'Happy New Year!', 'Wishing you a prosperous year'], pongal: ['🌾', 'Happy Pongal!', 'Pongalo Pongal — wishes from Sathya Stores'], republic: ['🇮🇳', 'Happy Republic Day!', 'Proud to be Indian'], valentine: ['❤️', 'Happy Valentine’s Day!', 'Share the love'], shivaratri: ['🔱', 'Happy Maha Shivaratri', 'Om Namah Shivaya'], holi: ['🎨', 'Happy Holi!', 'A colourful festival to you'], ramzan: ['🌙', 'Eid Mubarak!', 'Wishes from Sathya Stores'], tamilny: ['🌼', 'Happy Tamil New Year!', 'இனிய தமிழ் புத்தாண்டு நல்வாழ்த்துகள்'], independence: ['🇮🇳', 'Happy Independence Day!', 'Jai Hind'], krishna: ['🦚', 'Happy Krishna Jayanthi!', 'Wishes from Sathya Stores'], vinayagar: ['🐘', 'Happy Vinayagar Chathurthi!', 'Wishes from Sathya Stores'], onam: ['🌸', 'Happy Onam!', 'Wishes from Sathya Stores'], ayudha: ['🪔', 'Happy Ayudha Pooja & Navaratri!', 'Wishes from Sathya Stores'], diwali: ['🪔', 'Happy Deepavali!', 'இனிய தீபாவளி நல்வாழ்த்துகள்'], karthigai: ['🪔', 'Happy Karthigai Deepam!', 'Wishes from Sathya Stores'] };
   const BRANDS = [
+    ['Kumar', 'Coffee & Tea', 'Pure Filter Coffee · Since 1956', '#f5c542', 'kumar'],
     ['Sakthi', 'Masalas', 'South Indian Traditional Taste', '#c8102e', 'sakthi'],
     ['Aachi', 'Masala Range', 'Authentic Taste for Every Recipe', '#d7141a'],
     ['Fortune', 'Cooking Oils', 'Pure • Healthy • Trusted', '#e30613'],
@@ -1089,10 +1141,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const offOf = list => list.reduce((m, p) => { if (!(p.price > 0)) return m; const mr = Number(p.mrp) || 0, rp = retailPrice(store, p.price), was = mr > p.price ? mr : (rp > p.price ? rp : 0); return was ? Math.max(m, Math.round((1 - p.price / was) * 100)) : m; }, 0);
     let picks = BRANDS.map(b => ({ b, list: brandList(b[0]) })).filter(x => x.list.length);
     const inCat = picks.filter(x => x.list.some(p => here.has(p.id)));
-    picks = (inCat.length ? inCat.concat(picks.filter(x => !inCat.includes(x))) : picks).slice(0, 4);
+    picks = (inCat.length ? inCat.concat(picks.filter(x => !inCat.includes(x))) : picks);
+    picks = picks.filter(x => x.b[4] === 'kumar').concat(picks.filter(x => x.b[4] !== 'kumar')).slice(0, 4); // Kumar Coffee banner always first
     if (!picks.length) return '';
     const badge = list => { const o = offOf(list); return o ? `<span class="cb-badge"><small>${L('Upto', 'வரை')}</small><b>${o}%</b><i>OFF</i></span>` : `<span class="cb-badge"><small>${L('Best', 'சிறந்த')}</small><b style="font-size:17px">${L('Price', 'விலை')}</b><i>${L('Wholesale', 'மொத்த')}</i></span>`; };
     const slides = picks.map(({ b, list }) => {
+      if (b[4] === 'kumar') return kumarSlide('cb-slide', `data-brand="Kumar"`, badge(list));
       if (b[4] === 'sakthi') return `<div class="cb-slide" data-brand="${esc(b[0])}"><img src="banner-sakthi.webp" alt="${esc(b[0])}" class="w-full h-full object-cover">${badge(list).replace('class="cb-badge"', 'class="cb-badge" style="right:1.5%;top:1%;width:31%"')}</div>`;
       const ph = list.filter(p => PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code])).slice(0, 3);
       return `<div class="cb-slide" data-brand="${esc(b[0])}" style="background:linear-gradient(105deg,#fdf6ff 0%,#f3dcfb 55%,#e8c6f8 100%)">
@@ -1108,8 +1162,25 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     });
     return `<div class="cb-wrap"><div id="cbTrack" class="cb-track">${slides.join('')}</div>${slides.length > 1 ? '<button type="button" class="cb-nav" data-cb="-1" style="left:6px">‹</button><button type="button" class="cb-nav" data-cb="1" style="right:6px">›</button>' : ''}</div>${slides.length > 1 ? `<div id="cbDots" class="cb-dots">${slides.map((_, i) => `<span class="${i ? '' : 'on'}"></span>`).join('')}</div>` : ''}`;
   }
+  function kumarSlide(cls, attr, badgeHtml) {
+    const L = (en, ta) => ui.lang === 'ta' ? ta : en;
+    const ks = (ui.__allCat || []).filter(p => p.brand === 'Kumar');
+    const off = ks.reduce((m, p) => Number(p.mrp) > p.price && p.price > 0 ? Math.max(m, Math.round((1 - p.price / p.mrp) * 100)) : m, 0);
+    const pic = f => `<img src="${f}" alt="" decoding="async" style="width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))">`;
+    return `<div class="${cls} kb-slide" ${attr} style="background:radial-gradient(120% 90% at 80% 20%,#6b3a1f 0%,#2e160b 55%,#1a0b05 100%)">
+      <span class="kb-glow"></span><span class="kb-ring"></span>
+      <div class="kb-txt"><span class="kb-rec">★ ${L('RECOMMENDED', 'பரிந்துரை')}</span>
+        <div class="kb-t">Kumar <i>Coffee</i></div>
+        <div class="kb-s">${L('Pure filter coffee & dust tea', 'தூய ஃபில்டர் காபி & டஸ்ட் டீ')}</div>
+        ${off ? `<div class="kb-off">${L('Up to', 'வரை')} <b>${off}%</b> OFF</div>` : ''}
+        <span class="kb-btn">${L('Shop now', 'வாங்க')} →</span></div>
+      <div class="kb-pics"><span style="left:-6%;width:46%;height:78%">${pic('kumar-tea.webp')}</span><span style="left:24%;width:54%;height:100%;z-index:2">${pic('kumar-coffee.webp')}</span><span style="right:-6%;width:42%;height:72%">${pic('kumar-coffee.webp')}</span></div>
+      ${badgeHtml}
+    </div>`;
+  }
   function bindCatBanner() {
     const tr = document.getElementById('cbTrack'); clearInterval(bindCatBanner.t); if (!tr) return;
+    if (bindCatBanner.cat !== ui.sfCategory) { bindCatBanner.cat = ui.sfCategory; bindCatBanner.i = 0; }
     const n = tr.children.length, dots = [...document.querySelectorAll('#cbDots span')]; let i = (bindCatBanner.i || 0) % n;
     const go = k => { i = (k + n) % n; bindCatBanner.i = i; tr.style.transform = `translateX(-${i * 100}%)`; dots.forEach((d, j) => d.classList.toggle('on', j === i)); };
     const restart = () => { clearInterval(bindCatBanner.t); if (n > 1) bindCatBanner.t = setInterval(() => { if (!document.body.contains(tr)) return clearInterval(bindCatBanner.t); if (!document.hidden) go(i + 1); }, 2000); };
@@ -1128,6 +1199,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const f = FESTIVALS.find(x => x.id === store.festival), g = f ? (FEST_GREET[f.id] || ['🎉', 'Happy ' + f.name + '!', 'Wishes from Sathya Stores']) : null;
     const now = new Date(), ny = now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 15);
     const slides = [];
+    if (all.some(p => p.brand === 'Kumar')) slides.push(kumarSlide('hh-slide', 'data-brand-home="Kumar"', ''));
     if (g) slides.push(`<div class="hh-slide" style="background:linear-gradient(110deg,#fff 0%,#f6eefe 55%,#e9d9ff 100%)"><div class="relative z-[3] max-w-[58%]"><div class="text-[11px] font-bold text-violet-600">${g[0]} ${esc(store.name)}</div><div class="hh-t text-[27px]">${esc((store.festTitle || '').trim() || g[1])}</div><div class="mt-1.5 text-[11.5px] font-semibold text-slate-700 leading-snug">${esc((store.festSub || '').trim() || g[2])}</div></div>${pics(fromCats(['cat-5', 'cat-4', 'cat-6'], 3))}</div>`);
     else if (ny) slides.push(`<div class="hh-slide" style="background:radial-gradient(circle at 8% 18%, rgba(255,255,255,.75) 0 3px, transparent 4px), radial-gradient(circle at 30% 82%, rgba(255,255,255,.7) 0 2.5px, transparent 3.5px), radial-gradient(circle at 47% 14%, rgba(255,215,0,.9) 0 3px, transparent 4px), radial-gradient(circle at 20% 50%, rgba(236,72,153,.55) 0 2.5px, transparent 3.5px), linear-gradient(115deg,#fff1a8 0%,#ffc8dd 30%,#e4c1f9 62%,#b8c0ff 100%)"><div class="relative z-[3] max-w-[58%] pt-2"><div class="hh-t text-[24px]" style="color:#6d0a8f">${L('Happy', 'இனிய')}</div><div class="hh-t text-[31px]" style="color:#c2187a">${L('New Year', 'புத்தாண்டு')} <span style="background:linear-gradient(90deg,#ff6a00,#e8178a,#7b2ff7);-webkit-background-clip:text;background-clip:text;color:transparent">${now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear()}</span></div><div class="mt-1.5 text-[11px] font-semibold text-slate-700 leading-snug">${L('Wishing you a year of Health, Happiness & Prosperity!', 'ஆரோக்கியம், மகிழ்ச்சி, வளம் நிறைந்த ஆண்டாக அமையட்டும்!')}</div></div>${pics(fromCats(['cat-5', 'cat-4', 'cat-6'], 3))}</div>`);
     slides.push(`<div class="hh-slide" style="background:linear-gradient(110deg,#3f0264 0%,#6b0aa3 60%,#8e1cc4 100%)"><div class="relative z-[3] max-w-[58%] text-white"><div class="text-[11px] font-bold text-amber-300 tracking-wide">${L('WHOLESALE PRICES', 'மொத்த விலை')}</div><div class="text-[24px] font-black leading-tight">${maxOff ? L(`Up to ${maxOff}% below MRP`, `MRP-ஐ விட ${maxOff}% வரை குறைவு`) : L('Lowest prices in Erode', 'ஈரோட்டில் குறைந்த விலை')}</div><div class="mt-1 text-[11.5px] text-violet-100">${L('On ' + all.length + '+ grocery items', all.length + '+ மளிகைப் பொருட்களில்')}</div></div>${pics(fromCats(['cat-6', 'cat-3', 'cat-2'], 3))}</div>`);
@@ -1144,6 +1216,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     let x0 = null; tr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
     tr.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); clearInterval(bindHomeHero.t); bindHomeHero.t = setInterval(() => go(i + 1), 3200); } x0 = null; }, { passive: true });
     document.querySelectorAll('[data-home-combo]').forEach(b => b.addEventListener('click', () => document.getElementById('btnSfCombo')?.click()));
+    document.querySelectorAll('[data-brand-home]').forEach(b => b.addEventListener('click', () => { ui.sfCategory = 'cat-kumar'; ui.sfSearch = ''; renderStorefront(); window.scrollTo(0, 0); }));
     document.getElementById('sfAllCatsBtn')?.addEventListener('click', () => document.getElementById('btnSfCats')?.click() || document.querySelector('[data-bnav="cats"]')?.click());
   }
   bindHomeHero.i = 0;
@@ -1434,6 +1507,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       st.products = next;
     }
     if (Array.isArray(ls.combos)) st.combos = ls.combos;
+    kumarEnsure();
   }
   if (!IS_ADMIN_LINK()) {
     // the "Deliver to" bar on home shows the address saved on this phone
@@ -5850,7 +5924,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     catalog = catalog.filter(p => {
       const h = qWords.length ? hay(p) : '';
       const mQ = !qWords.length || (fuzzyUsed ? qWords.every(w => near(w, h)) : qWords.every(w => h.includes(SYN[w] || w)));
-      const mC = qWords.length > 0 || ui.sfCategory === 'all' || ui.sfCategory === '__all' || p.categoryId === ui.sfCategory;
+      const mC = qWords.length > 0 || ui.sfCategory === 'all' || ui.sfCategory === '__all' || (p.categoryId === ui.sfCategory || (p.alsoIn || []).includes(ui.sfCategory));
       const mP = !ui.sfMaxPrice || p.price <= Number(ui.sfMaxPrice);
       const mA = !ui.sfInStockOnly || (p.available && p.stock > 0);
       const mU = !ui.sfQty || (ui.sfQty === 'loose' ? p.byWeight : !p.byWeight);
@@ -5862,6 +5936,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const sk = p => pName(p).replace(/^[^A-Za-z\u0B80-\u0BFF]+/, '');
     if (ui.sfSort === 'name_desc') catalog.sort((a, b) => sk(b).localeCompare(sk(a)));
     else if (ui.sfSort === 'name_asc') catalog.sort((a, b) => sk(a).localeCompare(sk(b)));
+    catalog.sort((a, b) => (b.recommended ? 1 : 0) - (a.recommended ? 1 : 0));
     // nothing found → show chocolates & biscuits instead of an empty page
     const noHits = Boolean(q) && (catalog.length === 0 || (exactCount === 0 && q.replace(/\s/g, '').length >= 5));
     const suggest = noHits ? (() => { const cs = storeCategories.filter(c => /chocolate|biscuit|cookie|snack|sweet/i.test(c.name)).map(c => c.id); return (ui.__allCat || []).filter(p => p.available && p.stock > 0 && (cs.includes(p.categoryId) || /chocolate|biscuit|cookie/i.test(p.name))).sort((a, b) => { const hp = p => Boolean(PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code])); return hp(b) - hp(a); }).slice(0, 24); })() : [];
@@ -5935,8 +6010,8 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         : inCart
           ? `<div class="pc-add pc-qty"><button data-cart-dec="${esc(key)}" class="btn-cart-dec" aria-label="Less">−</button><span>${inCart}</span><button data-cart-inc="${esc(key)}" class="btn-cart-inc" aria-label="More">+</button></div>`
           : `<button data-cz="add" data-cart-add="${esc(key)}" class="btn-cart-add pc-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.2l2-8H6.2"/></svg>${L('Add', 'சேர்')}</button>`;
-      return `<div class="pc-card min-w-0 ${isOutR ? 'sf-out' : ''}">
-        ${off ? `<span class="pc-off">-${off}%</span>` : ''}
+      return `<div class="pc-card min-w-0 ${isOutR ? 'sf-out' : ''} ${p.recommended ? 'pc-recd' : ''}">
+        ${off ? `<span class="pc-off">-${off}%</span>` : ''}${p.recommended ? `<span class="pc-rec">★ ${L('Recommended', 'பரிந்துரை')}</span>` : ''}
         <div data-cz="card" class="pc-img"><div class="w-full h-full ${canBuy ? '' : (isOutR ? 'sf-out-img' : 'grayscale opacity-50')}">${photoHtml(p, 'w-full h-full object-contain')}</div></div>
         <div class="pc-name line-clamp-2">${esc(pName(p))}</div>
         <div class="pc-pr"><b data-cz="price">${formatMoney(showPrice)}</b>${was ? `<s>${formatMoney(was)}</s>` : ''}</div>
@@ -6067,7 +6142,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         ${isHome ? (() => {
           const photoOf = p => PhotoDB.map[p.id] || p.imageUrl || (p.code && PHOTO_LIST[p.code] ? (/^(data:|https?:)/.test(PHOTO_LIST[p.code]) ? PHOTO_LIST[p.code] : PHOTO_FOLDER + PHOTO_LIST[p.code]) : '');
           const byCat = {};
-          (ui.__allCat || []).forEach(p => { (byCat[p.categoryId] = byCat[p.categoryId] || []).push(p); });
+          (ui.__allCat || []).forEach(p => { [p.categoryId, ...(p.alsoIn || [])].forEach(cid => (byCat[cid] = byCat[cid] || []).push(p)); });
           const catsWith = storeCategories.filter(c => (byCat[c.id] || []).length);
           const pics = c => (byCat[c.id] || []).filter(photoOf);
           // home tiles: one or two real product photos per category (codes from photos.json)
@@ -6083,6 +6158,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
             Number(store.smallOrderLimit) > 0 && Number(store.deliveryCharge) > 0 ? [svgIcon('receipt', 'w-6 h-6'), L(`Delivery just ${formatMoney(store.deliveryCharge)}`, `டெலிவரி ${formatMoney(store.deliveryCharge)} மட்டும்`), L('On orders above ', 'ஆர்டர் ') + formatMoney(store.smallOrderLimit) + L('', '-க்கு மேல்')] : null
           ].filter(Boolean);
           const groups = [
+            [L('Kumar Coffee', 'குமார் காபி'), ['cat-kumar']],
             [L('Grocery & Kitchen', 'மளிகை & சமையலறை'), ['cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6', 'cat-7', 'cat-8', 'cat-9', 'cat-27', 'cat-21', 'cat-22']],
             [L('Snacks & Drinks', 'தின்பண்டங்கள் & பானங்கள்'), ['cat-10', 'cat-11', 'cat-12', 'cat-13', 'cat-14', 'cat-15']],
             [L('Beauty & Personal Care', 'அழகு & தனிநபர் பராமரிப்பு'), ['cat-16', 'cat-20', 'cat-26']],
@@ -6161,10 +6237,14 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               <div id="sfStealRow" class="steal-grid grid grid-rows-2 grid-flow-col auto-cols-[30%] sm:auto-cols-[160px] gap-x-2.5 gap-y-5 overflow-x-auto no-scrollbar px-3 pt-4 pb-3 snap-x snap-mandatory">${list.map(p => `<div class="min-w-0 snap-start">${zcard(p)}</div>`).join('')}</div>
             </section>`;
           })()}
+          <div class="px-4 pt-5 pb-2 text-center" style="background:#efe6ff">
+            <div class="flex flex-wrap justify-center gap-x-3 gap-y-1.5 text-[12.5px] font-semibold">${[['about.html', 'About Us'], ['contact.html', 'Contact Us'], ['terms.html', 'Terms & Conditions'], ['privacy.html', 'Privacy Policy'], ['refund.html', 'Refund & Cancellation'], ['shipping.html', 'Shipping & Delivery']].map(([h, t]) => `<a href="${h}" class="text-violet-800 underline-offset-2 hover:underline">${t}</a>`).join('<span class="text-violet-300">•</span>')}</div>
+            <div class="mt-2 text-[11.5px] text-slate-500">© 2026 Sathya Stores · Erode, Tamil Nadu · ${L('Secure payments by Paytm', 'பாதுகாப்பான Paytm பேமெண்ட்')}</div>
+          </div>
           <div class="h-28" style="background:#efe6ff"></div>`;
         })() : catView ? (() => {
           const byCat = {};
-          (ui.__allCat || []).forEach(p => { (byCat[p.categoryId] = byCat[p.categoryId] || []).push(p); });
+          (ui.__allCat || []).forEach(p => { [p.categoryId, ...(p.alsoIn || [])].forEach(cid => (byCat[cid] = byCat[cid] || []).push(p)); });
           const side = [{ id: '__all', name: L('All', 'அனைத்தும்') }, ...storeCategories.filter(c => (byCat[c.id] || []).length)];
           const chip = 'shrink-0 h-9 rounded-xl border border-slate-300 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-800 flex items-center gap-1';
           const sel = 'bg-transparent appearance-none focus:outline-none pr-0.5';
@@ -7217,7 +7297,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
 
   // ---- profile helpers: saved addresses, savings vs MRP, app update check ----
-  const APP_BUILD = '2026.12.21-1';
+  const APP_BUILD = '2026.12.22-1';
   const ADDR_KEY = 'sathya_addresses';
   function profAddrKey(a) { return [a && a.doorNo, a && a.street, a && a.area, a && a.pincode].map(x => String(x || '').trim().toLowerCase()).join('|'); }
   function profAddrs() {
@@ -7542,10 +7622,10 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
               <span class="flex-1 min-w-0"><span class="block text-[16px] text-slate-800 ${on ? 'font-bold' : 'font-medium'}">${esc(L(a.name, a.ta || a.name))}</span>${off && a.id === 'cod' ? `<span class="block text-[12px] text-rose-600 font-semibold">${L('Not available outside ', 'வெளியே கிடைக்காது: ') + esc(store.zoneName || 'Erode')} — ${L('please pay by UPI', 'UPI மூலம் செலுத்தவும்')}</span>` : a.note ? `<span class="block text-[12px] text-slate-500">${esc(L(a.note, a.noteTa || a.note))}</span>` : ''}</span>
               <span class="w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center" style="border-color:${on ? GREEN : '#94a3b8'}">${on ? `<span class="w-3 h-3 rounded-full" style="background:${GREEN}"></span>` : ''}</span>
             </button>`; };
-          const order = ['gpay', 'paytm', 'phonepe', 'supermoney', 'amazonpay', 'slice', 'bhim', 'zet', 'pop', 'otherupi'];
+          const order = ['paytm', 'gpay', 'phonepe', 'supermoney', 'amazonpay', 'slice', 'bhim', 'zet', 'pop', 'otherupi'];
           const upis = order.map(id => PAY_APPS.find(a => a.id === id)).filter(Boolean);
           const prow = a => { const off = a.id === 'cod' ? !codOk : !upiOk, on = ui.sfPayApp === a.id && !off;
-            return `<button data-pay-app="${a.id}" ${off ? 'disabled' : ''} class="pp-row ${off ? 'opacity-45 grayscale' : ''}">
+            return `<button data-pay-app="${a.id}" ${off ? 'disabled' : ''} class="pp-row ${a.id === 'paytm' ? 'pp-rec' : ''} ${off ? 'opacity-45 grayscale' : ''}">${a.id === 'paytm' ? `<span class="pp-rtag">${L('Recommended', 'பரிந்துரை')}</span>` : ''}
               <span class="pp-logo">${a.id === 'cod' ? `<svg class="w-12 h-12 text-violet-800" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8l12-4 10 4-12 4-10-4Z"/><path d="M20 8v12l10 4 12-4V8M30 12v12"/><path d="M4 30h7l8 3h9a3 3 0 0 1 0 6h-9M4 40h8l14 4 16-9a3 3 0 0 0-3-5l-11 5"/></svg>` : payLogo(a, 'w-[86px] h-10')}</span>
               <span class="pp-bar"></span>
               <span class="flex-1 min-w-0 text-left"><span class="block text-[17px] font-extrabold ${a.id === 'cod' ? 'text-[#530677]' : 'text-[#2a0640]'}">${esc(L(a.name, a.ta || a.name))}</span><span class="block text-[13px] text-slate-600 leading-snug">${off && a.id === 'cod' ? `<span class="text-rose-600 font-semibold">${L('Not available outside ' + (store.zoneName || 'Erode'), (store.zoneName || 'ஈரோடு') + '-க்கு வெளியே இல்லை')}</span>` : a.id === 'cod' ? L('Pay with cash when you receive your order', 'பொருள் கிடைத்ததும் பணமாகச் செலுத்துங்கள்') : L('Pay securely using UPI', 'UPI மூலம் பாதுகாப்பாக செலுத்துங்கள்')}</span></span>
@@ -9209,7 +9289,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   const odYmd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const odToday = () => odYmd(new Date());
   const odAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return odYmd(d); };
-  const odMoney = n => '₹' + (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const odMoney = n => { const v = Math.round((Number(n) || 0) * 100) / 100; return '₹' + v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
   const odWebDay = o => String(o.created || o.createdAt || '').slice(0, 10);
   const odDays = (from, to) => { const out = []; const d = new Date(from + 'T12:00:00'), e = new Date(to + 'T12:00:00'); while (d <= e && out.length < 400) { out.push(odYmd(d)); d.setDate(d.getDate() + 1); } return out; };
   const odFieldOn = () => { try { return typeof fieldCfg === 'function' && !!fieldCfg().apiUrl; } catch { return false; } };
@@ -9349,6 +9429,12 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     .od-empty{padding:40px 10px;text-align:center;color:#d8c4f5;font-size:16px}
     @keyframes odUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
     .odx .od-chart text{font-family:inherit}
+    body.adm #adminContent .odx table tbody tr:hover,.odx .od-tbl tbody tr:hover{background:#ffffff0d!important}
+    body.adm #adminContent .odx table thead{background:transparent!important;color:#fff!important;letter-spacing:0}
+    .od-grid>section{min-width:0}.odx .od-tbl{overflow-x:auto}.odx .od-tbl th,.odx .od-tbl td{padding:12px 10px}
+    .odx .od-rng,body.adm #adminContent .odx .od-rng{background:#f4ecff!important;color:#2a0148!important;border:0!important}
+    body.adm #adminContent .odx select.od-chip,.odx select.od-chip{background:#ffffff14!important;color:#fff!important;border:1.5px solid #c084fc55!important;border-radius:999px!important;padding:10px 16px!important;font-weight:700}
+    .odx select.od-chip option{color:#2a0148;background:#fff}
     .odx h1,.odx h2,.odx h3,.od-drw h3,.odx .od-k .v,.odx .od-box h3{color:#fff!important}.odx .od-logo h1 b{color:#f7b733!important}.odx .od-k.g .v,.odx .od-k.hot .v{color:#ffe08a!important}
     .odx .od-gold,.od-drw .od-gold,.odx .od-chip.on,.od-drw .od-chip.on,.odx .od-nav.on,.odx .od-seg button.on,.odx .od-sub button.on,.odx .od-pg button.on{background:linear-gradient(180deg,#ffe08a,#f7b733)!important;color:#2a0148!important}
     .odx .od-ghost,.od-drw .od-ghost{color:#fff!important}.odx .od-off,.od-drw .od-off{background:#ffffff14!important}
@@ -9429,7 +9515,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['cust', OX.users, 'Customers'], ['rep', OX.bars, 'Reports'], ['set', OX.gear, 'Settings']];
     el.innerHTML = `<div class="odx ${only ? '' : 'emb'}">${OD_WAVES}<div class="od-in">
       <div class="od-top"><div class="od-logo">${OD_LOGO}<span class="sep"></span><div><h1>Sathya <b>Order Desk</b></h1><p>Online &amp; Field Order Management</p></div></div><span class="od-sp"></span>
-        <button id="odRange" class="od-btn od-ghost" style="background:#f4ecff;color:#2a0148;border-color:#f4ecff">${OX.cal} <span>${esc(odRangeLabel(s))}</span> ${OX.down}</button>
+        <button id="odRange" class="od-btn od-rng">${OX.cal} <span>${esc(odRangeLabel(s))}</span> ${OX.down}</button>
         <button id="odSnd" class="od-btn ${odSoundOn() ? 'od-gold' : 'od-off'}">${OX.bell} ${odSoundOn() ? 'Sound on' : 'Sound off'}</button>
         <button id="odLoad" class="od-btn od-ghost">${OX.ref} Refresh</button></div>
       <div class="od-grid"><aside class="od-side">${NAV.map(([k, ic, l]) => `<button class="od-nav ${s.tab === k ? 'on' : ''}" data-od-tab="${k}">${ic}<span>${l}</span>${k === 'web' && nNew ? `<span class="bd">${nNew}</span>` : ''}</button>`).join('')}${OD_BAG}</aside>
