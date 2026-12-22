@@ -403,6 +403,10 @@
 .pp-foot{background:linear-gradient(180deg,rgba(245,230,252,0),#f5e6fc 30%)}
 .pp-foot::after{content:'';position:absolute;left:-10%;right:-10%;bottom:-34px;height:56px;border-radius:50%;background:linear-gradient(90deg,#4f0377,#8e1cc4);border-top:4px solid #f5c542;z-index:-1}
 .pc-card{position:relative;background:#fff;border-radius:18px;padding:8px 8px 9px;box-shadow:0 2px 8px rgba(83,6,119,.08);border:1px solid #f1dffb;display:flex;flex-direction:column}
+.sb-dtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:6px;scrollbar-width:thin}
+.sb-dtabs button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1.5px solid #e3d2f7;background:#fff;color:#4f0377;font-weight:800;font-size:13px;white-space:nowrap}
+.sb-dtabs button b{min-width:22px;height:22px;border-radius:11px;background:#4f0377;color:#fff;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.sb-dtabs button.on{background:linear-gradient(180deg,#ffe08a,#f7b733);border-color:transparent;color:#2a0148}.sb-dtabs button.on b{background:#2a0148}
 .pc-recd{box-shadow:0 0 0 2px #f5c542,0 10px 22px -12px rgba(176,122,0,.55)!important;border-radius:16px}
 .pc-rec{position:absolute;z-index:3;top:8px;right:6px;background:linear-gradient(180deg,#ffe08a,#f5b52e);color:#3a0262;font-size:10px;font-weight:900;padding:2px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(176,122,0,.4);letter-spacing:.2px}
 .kb-slide{position:relative;overflow:hidden;color:#fff}
@@ -9204,6 +9208,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       const per = {}; live.forEach(b => { const k = sbBKey(b, c); per[k] = (per[k] || 0) + 1; });
       const money = live.reduce((s, b) => s + (/paid/i.test(b.payStatus) ? (b.payType === 'cash' ? Number(b.price) : Number(b.amount)) : 0), 0);
       body.innerHTML = `
+        <div class="sb-dtabs">${`<button data-sb-fall class="${f.slot === 'all' ? 'on' : ''}">${sbIsDays(c) ? 'All days' : 'All slots'} <b>${live.length}</b></button>`}${slots.map(s => `<button data-sb-fslot="${s.id}" class="${f.slot === s.id ? 'on' : ''}">${sbSlotText(s)} <b>${per[s.id] || 0}</b></button>`).join('')}</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">${[['Booked', live.length], ['Collected', live.filter(b => b.status === 'Completed').length], ['UPI to check', live.filter(b => b.payType !== 'cash' && !/paid/i.test(b.payStatus)).length], ['Received', sbMoney(money)]].map(([l, v]) => `<div class="bg-white rounded-2xl border border-violet-200 p-3"><div class="text-xs text-slate-500 font-semibold">${l}</div><div class="text-2xl font-black text-slate-900">${v}</div></div>`).join('')}</div>
         <div class="${SB_ADMIN_BOX}"><div class="text-sm font-bold text-slate-800 mb-2">${(() => { const tot = slots.reduce((a, s) => a + (per[s.id] || 0), 0), all = c.cap * slots.length; return sbIsDays(c) ? `Days · ${tot} / ${all} booked · ${Math.max(0, all - tot)} left` : 'Slots'; })()}</div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${slots.map((s, i) => { const n = per[s.id] || 0; return `<button data-sb-fslot="${s.id}" class="text-left rounded-xl border px-2.5 py-2 ${f.slot === s.id ? 'border-violet-600 bg-violet-50' : 'border-slate-200'}"><div class="text-[11px] text-slate-500">${sbPad(i + 1)} · ${sbSlotText(s)}</div><div class="font-black ${n >= c.cap ? 'text-rose-600' : 'text-slate-900'}">${n} / ${c.cap} booked</div><div class="text-[11px] font-bold ${n >= c.cap ? 'text-rose-600' : 'text-emerald-700'}">${Math.max(0, c.cap - n)} left</div></button>`; }).join('')}</div></div>
         <div class="${SB_ADMIN_BOX} flex flex-wrap gap-2 items-center">
@@ -9225,6 +9230,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       body.querySelector('#sbFSt').addEventListener('change', e => { f.st = e.target.value; draw(); });
       body.querySelector('#sbFPay').addEventListener('change', e => { f.pay = e.target.value; draw(); });
       body.querySelectorAll('[data-sb-fslot]').forEach(b => b.addEventListener('click', () => { f.slot = f.slot === b.dataset.sbFslot ? 'all' : b.dataset.sbFslot; draw(); }));
+      body.querySelectorAll('[data-sb-fall]').forEach(b => b.addEventListener('click', () => { f.slot = 'all'; draw(); }));
       body.querySelector('#sbReload').addEventListener('click', load);
       body.querySelector('#sbScanBtn').addEventListener('click', () => sbQrScanner({ lookup: qr => sbAdminApi('bkScan', { qr }), collect: (qr, paid) => sbAdminApi('bkScanCollect', { qr, paid }), onDone: () => load() }));
       body.querySelector('#sbCsvBtn').addEventListener('click', () => {
@@ -9319,7 +9325,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   function odBeep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .18, .36].forEach((t, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = [880, 1175, 1568][i]; g.gain.setValueAtTime(.0001, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, c.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + t + .16); o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + .2); }); } catch {} }
   // glowing line chart, one or more series
   function odChart(series, labels, money) {
-    const W = 640, H = 230, pl = 46, pr = 16, pt = 28, pb = 30, n = labels.length;
+    const W = 640, H = 230, pl = 46, pr = 30, pt = 28, pb = 30, n = labels.length;
     const all = series.flatMap(s => s.vals), raw = Math.max(1, ...all) / 4, NICE = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
     const step = NICE.find(x => x >= raw) || Math.ceil(raw), max = step * 4;
     const X = i => pl + (n === 1 ? (W - pl - pr) / 2 : i * (W - pl - pr) / (n - 1)), Y = v => pt + (H - pt - pb) * (1 - v / max);
@@ -9418,11 +9424,11 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     .od-st4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.od-st4>div{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc55}.od-st4 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#6d28d9,#4c1d95)}.od-st4 .ic svg{width:24px;height:24px}.od-st4 .l{font-size:14px;font-weight:600;color:#f3e8ff}.od-st4 .v{font-size:26px;font-weight:900}
     .od-set{display:grid;grid-template-columns:1fr 360px;gap:16px}
     .od-sc{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-    .od-sc button{position:relative;text-align:left;border-radius:22px;padding:18px;min-height:150px;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc66;box-shadow:inset 0 0 30px #a855f733;transition:transform .2s,box-shadow .25s;color:#fff;animation:odUp .5s ease both}
+    .od-sc button{position:relative;text-align:left;border-radius:22px;padding:18px;min-height:170px;display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(145deg,#4a1388,#2a0552);border:1.5px solid #c084fc66;box-shadow:inset 0 0 30px #a855f733;transition:transform .2s,box-shadow .25s;color:#fff;animation:odUp .5s ease both}
     .od-sc button:hover{transform:translateY(-3px);box-shadow:inset 0 0 30px #a855f744,0 14px 30px #0008}
     .od-sc .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--g1),var(--g2));color:#2a0148;margin-bottom:12px}.od-sc .ic svg{width:28px;height:28px}
-    .od-sc b{display:block;font-size:19px;font-weight:800}.od-sc span{display:block;color:#e9dcff;font-size:14px;margin-top:4px;padding-right:34px}
-    .od-sc .go{position:absolute;right:16px;top:50%;width:30px;height:30px;border-radius:50%;border:1.5px solid #ffffffaa;display:flex;align-items:center;justify-content:center}.od-sc .go svg{width:16px;height:16px}
+    .od-sc b{display:block;font-size:18px;font-weight:800;line-height:1.25}.od-sc .d{display:block;color:#e9dcff;font-size:13.5px;margin-top:5px;line-height:1.4}
+    .od-sc .go{position:absolute;right:16px;top:16px;width:32px;height:32px;border-radius:50%;border:1.5px solid #ffffff66;display:flex;align-items:center;justify-content:center;color:#fff;transition:background .2s,transform .2s}.od-sc .go svg{width:16px!important;height:16px!important}.od-sc button:hover .go{background:#f7b733;color:#2a0148;border-color:#f7b733;transform:translateX(2px)}.od-sc .ic svg{width:28px!important;height:28px!important}.odx .od-logo h1{background:none!important;-webkit-text-fill-color:#fff!important;color:#fff!important}.odx .od-logo h1 b{-webkit-text-fill-color:#f7b733!important}
     .od-tg{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff14;font-size:15.5px;font-weight:600}.od-tg svg{width:22px;height:22px;color:#e9dcff;flex:none}.od-tg:last-child{border:0}.od-tg small{display:block;color:#cbb6ea;font-weight:500;font-size:12.5px}
     .od-sw{margin-left:auto;position:relative;width:54px;height:30px;border-radius:999px;background:#ffffff33;transition:background .3s;flex:none}.od-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0005;transition:left .3s cubic-bezier(.2,.8,.2,1)}.od-sw.on{background:#22c55e}.od-sw.on i{left:27px}
     .od-err{margin-bottom:12px;border-radius:14px;padding:10px 14px;background:#e11d4826;border:1px solid #fb718566;color:#fecdd3;font-size:14px;font-weight:600}
@@ -9439,9 +9445,98 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     .odx .od-gold,.od-drw .od-gold,.odx .od-chip.on,.od-drw .od-chip.on,.odx .od-nav.on,.odx .od-seg button.on,.odx .od-sub button.on,.odx .od-pg button.on{background:linear-gradient(180deg,#ffe08a,#f7b733)!important;color:#2a0148!important}
     .odx .od-ghost,.od-drw .od-ghost{color:#fff!important}.odx .od-off,.od-drw .od-off{background:#ffffff14!important}
     .od-sc .go{top:16px!important}
-    .odx.emb{min-height:0;border-radius:24px}.odx.emb .od-in{padding:16px}
+    body.adm #adminContent > .odx:not(.emb),body.adm #adminContent .odx:not(.emb){max-width:none!important}.odx.emb{min-height:0;border-radius:24px}.odx.emb .od-in{padding:16px}
     @media (max-width:1100px){.od-grid{grid-template-columns:1fr}.od-side{position:relative;top:0;padding:8px;display:flex;overflow-x:auto;border-radius:999px}.od-side .bag{display:none}.od-nav{white-space:nowrap;border:0;width:auto}.od-kp{grid-template-columns:repeat(2,1fr)}.od-row,.od-set{grid-template-columns:1fr}.od-sc{grid-template-columns:repeat(2,1fr)}.od-st4{grid-template-columns:repeat(2,1fr)}.od-tbl{overflow-x:auto}}
     @media (max-width:640px){.od-kp,.od-sc{grid-template-columns:1fr}.od-logo h1{font-size:24px}}
+    /* ===== light theme like the shop: dark purple header + sidebar, light lavender page, white cards, compact for desktop ===== */
+    body .odx{background:#f4eefc;color:#1d1033;font-size:14px}
+    body .odx:before,body .odx .wv{display:none}
+    body .odx .od-in{padding:0 0 22px}
+    body .odx .od-top{margin:0 0 16px;padding:12px 22px;gap:12px;background:linear-gradient(135deg,#2c0150,#4f0377 60%,#6d16b4);box-shadow:0 8px 22px -14px #2c0150}
+    body .odx.emb .od-top{border-radius:18px}
+    body .odx .od-logo{gap:10px}body .odx .od-logo svg{width:46px;height:40px}body .odx .od-logo .sep{height:36px}
+    body .odx .od-logo h1{font-size:22px!important}body .odx .od-logo p{font-size:12px;margin-top:3px}
+    body .odx .od-btn{padding:8px 14px;font-size:13px;gap:6px}body .odx .od-btn svg{width:16px;height:16px}
+    body .odx .od-grid{grid-template-columns:210px 1fr;gap:16px;padding:0 22px}
+    body .odx .od-side{top:12px;border-radius:22px;padding:10px 8px 150px;background:linear-gradient(180deg,#3b0368,#24013f);border:0;box-shadow:0 14px 30px -16px #2c0150aa}
+    body .odx .od-side .bag{width:120px;height:120px;left:10px;bottom:8px}
+    body .odx .od-nav{padding:10px 12px;font-size:14px;gap:10px;border-bottom:0;margin-bottom:2px;color:#f3e8ff}
+    body .odx .od-nav svg{width:19px;height:19px}body .odx .od-nav .bd{min-width:20px;height:20px;font-size:11px}
+    body .odx .od-nav.on{color:#2a0148!important}
+    body .odx .od-panel{padding:0;background:transparent;border:0;box-shadow:none}
+    body .odx .od-ph{margin-bottom:12px;gap:10px}body .odx .od-ph svg.hi{width:34px;height:34px;color:#7b0fb0}
+    body .odx .od-ph h2{font-size:22px;color:#2a0148!important}body .odx .od-ph p{font-size:13px;color:#6b5a86}
+    body .odx .od-srch{min-width:240px;max-width:380px}body .odx .od-srch svg{width:17px;height:17px;color:#7b5aa6;left:13px}
+    body .odx .od-srch input{background:#fff;border:1.5px solid #e3d2f7;color:#1d1033;padding:9px 14px 9px 38px;font-size:13.5px}body .odx .od-srch input::placeholder{color:#9a87b5}
+    body .odx .od-ban{padding:11px 16px;font-size:14px;border-radius:16px;margin-bottom:12px}
+    body .odx .od-seg{background:#fff;border:1.5px solid #e3d2f7;margin-bottom:12px;padding:4px}body .odx .od-seg button{padding:7px 14px;font-size:13px;color:#4f0377}
+    body .odx .od-kp{gap:12px;margin-bottom:12px}
+    body .odx .od-k{padding:14px;gap:12px;border-radius:18px;background:#fff;border:1px solid #ecdffb;box-shadow:0 10px 22px -18px #4a048066}
+    body .odx .od-k:after{display:none}body .odx .od-k:before{background:linear-gradient(115deg,transparent 30%,#f3e8ff99 45%,transparent 60%)}
+    body .odx .od-k.hot{background:linear-gradient(135deg,#fffdf3,#fff3c4);border-color:#f5c542}
+    body .odx .od-k .ic{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#6d16b4,#4f0377)}body .odx .od-k .ic svg{width:22px;height:22px}
+    body .odx .od-k .l{font-size:12.5px;color:#6b5a86}
+    body .odx .od-k .v{font-size:24px;color:#2a0148!important;text-shadow:none}
+    body .odx .od-k.g .v{color:#4f0377!important}body .odx .od-k.hot .v{color:#b45309!important}
+    body .odx .od-row{gap:12px}
+    body .odx .od-box{padding:14px;border-radius:18px;background:#fff;border:1px solid #ecdffb;box-shadow:0 10px 22px -18px #4a048066}
+    body .odx .od-box h3{font-size:15px;margin-bottom:8px;color:#2a0148!important}body .odx .od-box h3 svg{width:19px;height:19px;color:#7b0fb0}
+    body .odx .od-box:has(.od-chart),body .odx .od-box:has(.od-don){background:linear-gradient(160deg,#3b0368,#24013f);border:0}
+    body .odx .od-box:has(.od-chart) h3,body .odx .od-box:has(.od-don) h3{color:#fff!important}body .odx .od-box:has(.od-chart) h3 svg,body .odx .od-box:has(.od-don) h3 svg{color:#f7c23c}
+    body .odx .od-don svg{width:150px;height:150px}body .odx .od-leg2 div{font-size:13.5px;padding:8px 0;color:#fff}
+    body .odx .od-pill{font-size:11.5px;padding:4px 10px}
+    body .odx .od-chips{gap:8px;margin-bottom:12px}
+    body .odx .od-chip{padding:7px 13px;font-size:13px;gap:7px;background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}
+    body .odx .od-chip i{width:10px;height:10px}body .odx .od-chip b{min-width:22px;height:22px;font-size:11.5px;background:#4f0377;color:#fff}
+    body .odx .od-chip.on b{background:#2a0148}
+    body .odx select.od-chip,body.adm #adminContent .odx select.od-chip{background:#fff!important;color:#4f0377!important;border:1.5px solid #e3d2f7!important;padding:7px 12px!important}
+    body .odx .od-tbl{border-radius:16px;background:#fff;border:1px solid #ecdffb;box-shadow:0 10px 22px -18px #4a048066}
+    body .odx .od-tbl th{background:#f3e8ff!important;color:#4f0377!important;font-size:12.5px;padding:10px!important;text-transform:none}
+    body .odx .od-tbl td{padding:9px 10px!important;font-size:13px;color:#1d1033;border-top:1px solid #f1e8fc}
+    body .odx .od-tbl tbody tr:hover,body.adm #adminContent .odx table tbody tr:hover{background:#faf6ff!important}
+    body .odx .od-id{padding:4px 9px;font-size:12px;background:#f3e8ff;border-color:#e3d2f7;color:#4f0377}
+    body .odx .od-cu{gap:9px}body .odx .od-cu .av{width:34px;height:34px;font-size:12.5px;background:linear-gradient(145deg,#ede0ff,#d9c3f5)}
+    body .odx .od-cu b{font-size:13.5px;color:#1d1033}body .odx .od-cu span{font-size:12px;color:#6b5a86}
+    body .odx .od-am{font-size:15px;color:#2a0148}
+    body .odx .od-tag{padding:4px 10px;font-size:12px;gap:5px}
+    body .odx .t-prog{background:#f3e8ff;color:#6b0aa3;border-color:#d9c3f5}body .odx .t-done{background:#dcfce7;color:#15803d;border-color:#86efac}
+    body .odx .t-can{background:#f1f5f9;color:#64748b;border-color:#e2e8f0}body .odx .t-due{background:#ffe4e6;color:#be123c;border-color:#fda4af}
+    body .odx .t-pay{background:#fff;color:#1d1033;border-color:#e3d2f7}
+    body .odx .od-act{width:34px;height:32px;border-radius:10px;background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}body .odx .od-act:hover{background:#f3e8ff}body .odx .od-act svg{width:17px;height:17px}
+    body .odx .od-pg{font-size:13px;color:#6b5a86;margin-top:12px}body .odx .od-pg button{min-width:34px;height:34px;background:#fff;color:#4f0377;border:1.5px solid #e3d2f7;border-radius:10px}
+    body .odx .od-menu,body .od-menu{background:#fff;border:1px solid #e3d2f7}body .od-menu button{color:#1d1033;font-size:13.5px}body .od-menu button:hover{background:#f3e8ff}
+    body .odx .od-empty{color:#7a6a93;font-size:14px}
+    body .odx .od-sub{gap:8px;margin-bottom:12px}body .odx .od-sub button{padding:8px 14px;font-size:13px;background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}body .odx .od-sub button svg{width:16px;height:16px}
+    body .odx .od-bars div{grid-template-columns:130px 30px 1fr;font-size:13px;color:#1d1033}
+    body .odx .od-st4 > div{background:#faf6ff;border:1px solid #ecdffb;padding:10px;gap:10px}body .odx .od-st4 .l{color:#6b5a86;font-size:12.5px}body .odx .od-st4 .v{font-size:20px;color:#2a0148}body .odx .od-st4 .ic{width:36px;height:36px;color:#fff}
+    body .odx .od-set{grid-template-columns:1fr 320px;gap:12px}
+    body .odx .od-sc{gap:12px}body .odx .od-sc button{min-height:0;padding:14px;border-radius:18px;background:#fff;border:1px solid #ecdffb;box-shadow:0 10px 22px -18px #4a048066;color:#1d1033}
+    body .odx .od-sc button:hover{box-shadow:0 14px 26px -16px #4a048088}
+    body .odx .od-sc .ic{width:40px;height:40px;border-radius:12px;margin-bottom:10px}body .odx .od-sc .ic svg{width:21px!important;height:21px!important}
+    body .odx .od-sc b{font-size:15px;color:#2a0148}body .odx .od-sc .d{font-size:12.5px;color:#6b5a86}
+    body .odx .od-sc .go{width:28px;height:28px;top:14px;right:14px;border-color:#e3d2f7;color:#4f0377}body .odx .od-sc .go svg{width:14px!important;height:14px!important}
+    body .odx .od-tg{font-size:13.5px;padding:10px 0;color:#1d1033;border-bottom:1px solid #f1e8fc}body .odx .od-tg svg{color:#7b0fb0;width:19px;height:19px}body .odx .od-tg small{color:#6b5a86}
+    body .odx .od-sw{width:46px;height:26px}body .odx .od-sw i{width:20px;height:20px}body .odx .od-sw.on i{left:23px}
+    body .odx .od-box .od-btn.od-gold{padding:8px 14px}
+    body .odx .od-rng{background:#fff!important}
+    body .od-drw>div{background:#fff;color:#1d1033;border-left:1px solid #e3d2f7;padding:18px}
+    body .od-drw h3{color:#2a0148!important;font-size:20px}body .od-drw .ln{font-size:13.5px;border-bottom:1px dashed #ecdffb}body .od-drw .ln span{color:#6b5a86}
+    body .od-drw .od-ghost{background:#4f0377;color:#fff!important;border:0}body .od-drw .od-off{background:#fff1f2!important;color:#be123c!important;border:1px solid #fecdd3}
+    body .od-drw .od-flow span{background:#f8f4fe;border-color:#ecdffb;color:#6b5a86}
+    body .od-drw .od-act{background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}
+    body .od-drw .od-chip{background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}body .od-drw .od-chip.on{color:#2a0148}
+    body .od-drw select,body .od-drw input{background:#faf6ff;border:1.5px solid #e3d2f7!important}
+    body .odx .od-lg{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #f5c542,0 6px 14px -4px #0008;background:#fff}
+    body .odx .od-side{padding-bottom:10px}
+    body .odx .od-adm{background:#fff;border:1px solid #ecdffb;border-radius:18px;padding:16px;color:#1d1033;box-shadow:0 10px 22px -18px #4a048066}
+    body .odx .od-adm h1,body .odx .od-adm h2,body .odx .od-adm h3{color:#1d1033!important}
+    body .odx .od-err{color:#be123c;background:#fff1f2;border-color:#fecdd3}
+    @keyframes odIn{to{opacity:1}}
+    body .odx .od-panel [style*="color:#e9dcff"],body .od-drw [style*="color:#e9dcff"],body .odx .od-panel [style*="color:#cbb6ea"],body .od-drw [style*="color:#cbb6ea"],body .odx .od-panel [style*="color:#d8c4f5"]{color:#6b5a86!important}
+    body .odx .od-panel [style*="color:#ffe08a"],body .od-drw [style*="color:#ffe08a"]{color:#4f0377!important}
+    body .odx .od-panel [style*="color:#86efac"]{color:#15803d!important}body .odx .od-panel [style*="color:#fda4af"],body .od-drw [style*="color:#fda4af"]{color:#be123c!important}
+    body .odx .od-panel .od-ghost{background:#4f0377;color:#fff!important;border:0;box-shadow:none}
+    @media (max-width:1100px){body .odx .od-grid{grid-template-columns:1fr}body .odx .od-side{padding:6px}}
   </style>`;
   const OI = s => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
   const OX = {
@@ -9510,25 +9605,27 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
   }
   function renderOrderDesk(el) {
     const s = odState(), only = odDeskOnly();
+    if (only) { let n = el; while (n && n !== document.body) { n.style.maxWidth = 'none'; if (n.tagName === 'MAIN') n.style.padding = '0'; n = n.parentElement; } setTimeout(() => { const x = el.querySelector('.odx'); if (x) x.style.maxWidth = 'none'; }); }
     if (!document.getElementById('odCss')) document.head.insertAdjacentHTML('beforeend', OD_CSS);
     const nNew = (s.web || []).filter(o => o.status === 'New Order').length;
-    const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['cust', OX.users, 'Customers'], ['rep', OX.bars, 'Reports'], ['set', OX.gear, 'Settings']];
+    const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['combo', OX.box, 'Combo Bookings'], ['cust', OX.users, 'Customers'], ['rep', OX.bars, 'Reports'], ['set', OX.gear, 'Settings']];
     el.innerHTML = `<div class="odx ${only ? '' : 'emb'}">${OD_WAVES}<div class="od-in">
-      <div class="od-top"><div class="od-logo">${OD_LOGO}<span class="sep"></span><div><h1>Sathya <b>Order Desk</b></h1><p>Online &amp; Field Order Management</p></div></div><span class="od-sp"></span>
+      <div class="od-top"><div class="od-logo"><img class="od-lg" src="apple-touch-icon.png" alt="Sathya Stores"><span class="sep"></span><div><h1>Sathya <b>Order Desk</b></h1><p>Online &amp; Field Order Management</p></div></div><span class="od-sp"></span>
         <button id="odRange" class="od-btn od-rng">${OX.cal} <span>${esc(odRangeLabel(s))}</span> ${OX.down}</button>
         <button id="odSnd" class="od-btn ${odSoundOn() ? 'od-gold' : 'od-off'}">${OX.bell} ${odSoundOn() ? 'Sound on' : 'Sound off'}</button>
         <button id="odLoad" class="od-btn od-ghost">${OX.ref} Refresh</button></div>
-      <div class="od-grid"><aside class="od-side">${NAV.map(([k, ic, l]) => `<button class="od-nav ${s.tab === k ? 'on' : ''}" data-od-tab="${k}">${ic}<span>${l}</span>${k === 'web' && nNew ? `<span class="bd">${nNew}</span>` : ''}</button>`).join('')}${OD_BAG}</aside>
+      <div class="od-grid"><aside class="od-side">${NAV.map(([k, ic, l]) => `<button class="od-nav ${s.tab === k ? 'on' : ''}" data-od-tab="${k}">${ic}<span>${l}</span>${k === 'web' && nNew ? `<span class="bd">${nNew}</span>` : ''}</button>`).join('')}</aside>
         <section id="odBody">${s.web == null ? `<div class="od-panel"><div class="od-empty">Loading orders…</div></div>` : ''}</section></div></div></div>`;
-    const reload = async () => { s.web = null; renderOrderDesk(el); await odLoad(); if (document.body.contains(el)) renderOrderDesk(el); };
+    const reload = async () => { ui.sbAdmRows = null; s.web = null; renderOrderDesk(el); await odLoad(); if (document.body.contains(el)) renderOrderDesk(el); };
     el.querySelector('#odRange').onclick = () => odRangePicker(s, reload);
     el.querySelector('#odSnd').onclick = () => { const on = !odSoundOn(); try { localStorage.setItem('sathya_desk_sound', on ? '1' : '0'); } catch {} if (on) odAnnounce('Sound is on. Online order received.'); renderOrderDesk(el); };
     el.querySelector('#odLoad').onclick = reload;
     el.querySelectorAll('[data-od-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.odTab; s.page = 1; s.q = ''; renderOrderDesk(el); });
     clearInterval(ui.__odTimer);
-    ui.__odTimer = setInterval(async () => { if (ui.adminTab !== 'desk' || !document.body.contains(el)) { clearInterval(ui.__odTimer); return; } if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (document.querySelector('.od-drw')) return; await odLoad(true); if (ui.adminTab === 'desk' && document.body.contains(el)) { const y = window.scrollY; renderOrderDesk(el); window.scrollTo(0, y); } }, 60000);
+    ui.__odTimer = setInterval(async () => { if (ui.adminTab !== 'desk' || !document.body.contains(el)) { clearInterval(ui.__odTimer); return; } if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (document.querySelector('.od-drw')) return; await odLoad(true); if (s.tab === 'combo') ui.sbAdmRows = null; /* combo bookings, incl. tokens scanned at the counter, reload too */ if (ui.adminTab === 'desk' && document.body.contains(el)) { const y = window.scrollY; renderOrderDesk(el); window.scrollTo(0, y); } }, 60000);
     if (s.web == null) { odLoad().then(() => { if (document.body.contains(el)) renderOrderDesk(el); }); return; }
     const body = el.querySelector('#odBody');
+    if (s.tab === 'combo') { body.innerHTML = `<div class="od-ph">${OX.box.replace('<svg', '<svg class="hi"')}<div><h2>Combo Bookings</h2><p>New Year combo and other combo offer bookings</p></div></div><div class="od-adm" id="odAdm"></div>`; try { sbRenderAdminBookings(body.querySelector('#odAdm')); } catch (e) { body.querySelector('#odAdm').innerHTML = `<div class="od-err">${esc(e.message)}</div>`; } return; }
     ({ dash: odDash, web: odWeb, field: odField, cust: odCust, rep: odRep, set: odSet }[s.tab] || odDash)(body, s, el);
     requestAnimationFrame(() => body.querySelectorAll('.od-bars i').forEach(i => i.style.width = i.dataset.w));
   }
@@ -9743,30 +9840,78 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     });
   }
 
-  // ---------------- Settings
+  // ---------------- Settings — only what the Sathya Stores desk needs (no admin pages, no other stores)
+  const OD_PIN_DEF = '101fb0b73e7eee2a1444040caef5a581f45d6c9cd2522b42f6f7b5c1d1cba12c'; // the PIN the owner chose; change it in Settings → Desk PIN
+  const odPinHash = async pin => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sathya-desk:' + pin)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  const odPinSaved = () => { try { return localStorage.getItem('sathya_desk_pin') || OD_PIN_DEF; } catch { return OD_PIN_DEF; } };
+  const odDeskOk = () => { try { return sessionStorage.getItem('sathya_desk_ok') === odPinSaved(); } catch { return false; } };
+  function odPinScreen(root) {
+    root.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4eefc;padding:20px;font-family:Inter,system-ui,sans-serif">
+      <form id="odPinF" style="width:100%;max-width:360px;background:#fff;border:1px solid #ecdffb;border-radius:24px;padding:28px 24px;text-align:center;box-shadow:0 24px 50px -24px #4a048088">
+        <img src="apple-touch-icon.png" alt="" style="width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 3px #f5c542;margin:0 auto">
+        <div style="margin-top:12px;font:900 22px/1.2 Inter,sans-serif;color:#2a0148">Sathya <span style="color:#d99a0b">Order Desk</span></div>
+        <div style="font-size:13px;color:#6b5a86;margin:4px 0 18px">Enter the desk PIN</div>
+        <input id="odPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="• • • •" style="width:100%;text-align:center;letter-spacing:10px;font-size:26px;font-weight:800;padding:12px;border-radius:16px;border:2px solid #e3d2f7;outline:none;color:#2a0148">
+        <div id="odPinE" style="min-height:20px;font-size:13px;color:#be123c;margin-top:8px"></div>
+        <button style="margin-top:6px;width:100%;height:48px;border-radius:999px;border:0;font-weight:900;font-size:16px;color:#2a0148;background:linear-gradient(180deg,#ffe08a,#f7b733);box-shadow:0 10px 20px -10px #f7b733;cursor:pointer">Open Desk</button>
+      </form></div>`;
+    const i = root.querySelector('#odPinI'); setTimeout(() => i.focus(), 50);
+    root.querySelector('#odPinF').onsubmit = async e => {
+      e.preventDefault();
+      const h = await odPinHash(i.value.trim());
+      if (h === odPinSaved()) { try { sessionStorage.setItem('sathya_desk_ok', h); } catch {} render(); }
+      else { root.querySelector('#odPinE').textContent = 'Wrong PIN. Try again.'; i.value = ''; i.focus(); }
+    };
+  }
   function odSet(body, s, el) {
-    const st = sbStore(), on = !!(st && st.orderDesk);
-    const go = tab => { if (odDeskOnly()) { try { localStorage.setItem('sathya_admin_tab_next', tab); } catch {} location.href = 'admin.html#' + tab; } else { ui.adminTab = tab; render(); } };
-    const cards = [['stores', OX.store, 'Store Details', 'Store name, address, phone and WhatsApp'], ['password', OX.users, 'Users & Roles', 'Admin logins and Sathya Field staff'], ['products', OX.box, 'Product & Stock', 'Products, prices and stock'],
-      ['charges', OX.truck, 'Delivery Settings', 'Delivery areas and charges'], ['bookings', OX.card, 'Payment Settings', 'UPI and booking payments'], ['notify', OX.bell, 'Order Notifications', 'Customer push notifications'],
-      ['gst', OX.file, 'Invoice & Tax', 'GST and bill settings'], ['colors', OX.sliders, 'App Preferences', 'Look and colours of the shop'], ['backups', OX.cloud, 'Backup & Data', 'Backups and restore']];
+    const st = sbStore() || {}, cfg = (typeof FS === 'function' ? FS() : null) || {};
+    const nm = 'Sathya Stores';
+    const addr = '28/5, Ganapathy Nagar, Chennappanaikan Palayam, Erode – 638104';
+    const ph = st.phone || '+91 98422 11001', wa = st.whatsappNumber || '';
+    const dc = Number(st.deliveryCharge) || 0, free = Number(st.freeDeliveryAbove) || 0;
     const sw = (id, v) => `<button class="od-sw ${v ? 'on' : ''}" id="${id}"><i></i></button>`;
-    const nm = (st && (st.name || st.storeName)) || 'Sathya Stores', addr = (st && st.address) || 'Erode, Tamil Nadu', ph = (st && (st.phone || st.whatsappNumber)) || '';
-    body.innerHTML = `<div class="od-panel"><div class="od-ph">${OX.gear.replace('<svg', '<svg class="hi"')}<div><h2>Settings</h2><p>Manage your store, orders, users and system preferences</p></div></div>
-      <div class="od-set"><div class="od-sc">${cards.map(([k, ic, t, d], i) => `<button data-od-go="${k}" style="animation-delay:${i * .04}s"><span class="ic">${ic}</span><b>${t}</b><span>${d}</span><span class="go">${OX.arr}</span></button>`).join('')}</div>
-        <div><div class="od-box" style="margin-bottom:16px"><h3>${OX.store} Store Profile</h3><div style="display:flex;gap:14px;align-items:center"><div style="width:84px;height:84px;border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none"><img src="apple-touch-icon.png" alt="" style="width:76px;height:76px;border-radius:14px;object-fit:cover"></div>
-          <div style="min-width:0"><div style="font-size:20px;font-weight:900">${esc(nm)}</div><div style="color:#e9dcff;display:flex;gap:6px;align-items:center;margin-top:4px">${OX.pin.replace('<svg', '<svg style="width:16px;height:16px;flex:none"')} ${esc(String(addr).slice(0, 60))}</div>${ph ? `<div style="color:#e9dcff;display:flex;gap:6px;align-items:center;margin-top:4px">${OX.phone.replace('<svg', '<svg style="width:16px;height:16px;flex:none"')} ${esc(ph)}</div>` : ''}</div></div></div>
-          <div class="od-box"><h3>⚡ Quick Settings</h3>
-            <div class="od-tg">${OX.bell}<div>Order Sound Alert<small>Chime + “Online / Sathya Field order received”</small></div>${sw('odQs1', odSoundOn())}</div>
-            <div class="od-tg">${OX.ref}<div>Auto refresh<small>New orders every minute</small></div>${sw('odQs3', true)}</div></div></div></div>
-      <div class="od-box" style="margin-top:16px"><h3>${OX.info} System Information</h3><div style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;font-size:15px">
-        <div><div style="color:#cbb6ea">App Version</div><b>${esc(typeof APP_BUILD !== 'undefined' ? APP_BUILD : '')}</b></div><div><div style="color:#cbb6ea">Last refresh</div><b>${new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</b></div>
-        <div><div style="color:#cbb6ea">Online orders link</div><b style="color:${odWebOn() ? '#86efac' : '#fda4af'}">${odWebOn() ? '✓ Linked' : '✗ Not linked'}</b></div><div><div style="color:#cbb6ea">Sathya Field link</div><b style="color:${odFieldOn() ? '#86efac' : '#fda4af'}">${odFieldOn() ? '✓ Linked' : '✗ Not linked'}</b></div>
-        <span style="flex:1"></span><button class="od-btn od-gold" data-od-go="backups">${OX.cloud} Backup Now</button></div>
-        <div style="color:#cbb6ea;font-size:13px;margin-top:10px">Website orders come straight to this desk — WhatsApp does not open for the customer. If the order sheet is ever not linked, the shop falls back to WhatsApp so no order is lost.</div></div></div>`;
-    body.querySelectorAll('[data-od-go]').forEach(b => b.onclick = () => go(b.dataset.odGo));
+    const row = (ic, t, v) => `<div class="od-tg">${ic}<div>${t}</div><b style="margin-left:auto;font-weight:800;color:#2a0148;text-align:right">${v}</b></div>`;
+    body.innerHTML = `<div class="od-panel"><div class="od-ph">${OX.gear.replace('<svg', '<svg class="hi"')}<div><h2>Settings</h2><p>Sathya Stores Order Desk</p></div></div>
+      <div class="od-row" style="grid-template-columns:1fr 1fr">
+        <div>
+          <div class="od-box" style="margin-bottom:12px"><h3>${OX.store} Store Profile</h3><div style="display:flex;gap:14px;align-items:center">
+            <img src="apple-touch-icon.png" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover;flex:none;box-shadow:0 0 0 2px #f5c542">
+            <div style="min-width:0"><div style="font-size:18px;font-weight:900;color:#2a0148">${nm}</div>
+              <div style="color:#6b5a86;font-size:13px;margin-top:3px;display:flex;gap:6px">${OX.pin.replace('<svg', '<svg style="width:15px;height:15px;flex:none;margin-top:2px"')} ${esc(addr)}</div>
+              <div style="color:#6b5a86;font-size:13px;margin-top:3px;display:flex;gap:6px;align-items:center">${OX.phone.replace('<svg', '<svg style="width:15px;height:15px;flex:none"')} ${esc(ph)}${wa ? ` · WhatsApp ${esc(wa)}` : ''}</div></div></div></div>
+          <div class="od-box" style="margin-bottom:12px"><h3>${OX.truck} Delivery &amp; Payment</h3>
+            ${row(OX.truck, 'Delivery charge', dc ? `₹${dc}` : 'Free')}${row(OX.check, 'Free delivery above', free ? `₹${free}` : '—')}
+            ${row(OX.card, 'Online payment', 'Paytm · UPI apps')}${row(OX.coins, 'Cash on delivery', 'Inside delivery area')}
+            <div style="font-size:12px;color:#6b5a86;margin-top:8px">Prices, charges and products are changed only by the owner.</div></div>
+        </div>
+        <div>
+          <div class="od-box" style="margin-bottom:12px"><h3>⚡ Quick Settings</h3>
+            <div class="od-tg">${OX.bell}<div>Order sound alert<small>Chime + “Online / Sathya Field order received”</small></div>${sw('odQs1', odSoundOn())}</div>
+            <div class="od-tg">${OX.ref}<div>Auto refresh<small>New orders and combo tokens every minute</small></div>${sw('odQs3', true)}</div></div>
+          <div class="od-box" style="margin-bottom:12px"><h3>${OX.info} Desk PIN</h3>
+            <div style="font-size:12.5px;color:#6b5a86;margin-bottom:10px">Staff open the Order Desk with this PIN. Change it here (4–8 digits).</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px">
+              <input id="odP1" type="password" inputmode="numeric" maxlength="8" placeholder="New PIN" style="border:1.5px solid #e3d2f7;border-radius:12px;padding:9px 12px;font-weight:700;min-width:0">
+              <input id="odP2" type="password" inputmode="numeric" maxlength="8" placeholder="Repeat PIN" style="border:1.5px solid #e3d2f7;border-radius:12px;padding:9px 12px;font-weight:700;min-width:0">
+              <button class="od-btn od-gold" id="odPSave">Save</button></div>
+            <button class="od-btn od-off" id="odLock" style="margin-top:10px;color:#be123c!important;background:#fff1f2!important;border:1px solid #fecdd3">🔒 Lock desk now</button></div>
+          <div class="od-box"><h3>${OX.info} System</h3>
+            ${row(OX.clock, 'Last refresh', new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))}
+            ${row(OX.cart, 'Online orders link', odWebOn() ? '<span style="color:#15803d">✓ Linked</span>' : '<span style="color:#be123c">✗ Not linked</span>')}
+            ${row(OX.store, 'Sathya Field link', odFieldOn() ? '<span style="color:#15803d">✓ Linked</span>' : '<span style="color:#be123c">✗ Not linked</span>')}
+            ${row(OX.file, 'App version', esc(typeof APP_BUILD !== 'undefined' ? APP_BUILD : ''))}</div>
+        </div>
+      </div></div>`;
     body.querySelector('#odQs1').onclick = () => { try { localStorage.setItem('sathya_desk_sound', odSoundOn() ? '0' : '1'); } catch {} renderOrderDesk(el); };
     body.querySelector('#odQs3').onclick = () => showToast('Auto refresh stays on so no order is missed');
+    body.querySelector('#odPSave').onclick = async () => {
+      const a = body.querySelector('#odP1').value.trim(), b = body.querySelector('#odP2').value.trim();
+      if (!/^\d{4,8}$/.test(a)) { showToast('PIN must be 4 to 8 digits', 'error'); return; }
+      if (a !== b) { showToast('The two PINs are not the same', 'error'); return; }
+      const h = await odPinHash(a); try { localStorage.setItem('sathya_desk_pin', h); sessionStorage.setItem('sathya_desk_ok', h); } catch {}
+      body.querySelector('#odP1').value = body.querySelector('#odP2').value = ''; showToast('Desk PIN changed on this computer');
+    };
+    body.querySelector('#odLock').onclick = () => { try { sessionStorage.removeItem('sathya_desk_ok'); } catch {} render(); };
   }
   // ===== SB-MODULE END =====
 
