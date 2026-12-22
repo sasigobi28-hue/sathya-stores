@@ -1491,7 +1491,7 @@
     $$('[data-sug]').forEach(b => b.onmousedown = b.ontouchstart = e => { e.preventDefault(); const s = ((S.day && S.day.shops) || []).filter(x => (x.shop + ' ' + x.shopPhone).toLowerCase().includes(S.draft.shop.trim().toLowerCase()))[Number(b.dataset.sug)]; if (!s) return; Object.assign(S.draft, { shop: s.shop, shopPhone: s.shopPhone || '', area: s.area || '', address: s.address || '', lat: s.lat || '', lng: s.lng || '' }); S.shopSug = false; saveDraft(); renderBody(); });
     $('#btnGps') && ($('#btnGps').onclick = getGps);
     const q = $('#fQ'); if (q) { q.oninput = () => { S.q = q.value; S.limit = 40; clearTimeout(S.__qt); S.__qt = setTimeout(() => { const pos = q.selectionStart; renderBody(); const n = $('#fQ'); n.focus(); try { n.setSelectionRange(pos, pos); } catch {} }, 180); }; q.onkeydown = e => { if (e.key === 'Enter') q.blur(); }; }
-    $$('[data-cat]').forEach(b => b.onclick = () => { S.catSel = b.dataset.cat; S.limit = 40; renderBody(); });
+    $$('[data-cat]').forEach(b => b.onclick = () => { const ch = b.closest('.chips'), x = ch ? ch.scrollLeft : 0, y = window.scrollY; S.catSel = b.dataset.cat; S.limit = 40; renderBody(); const n = $('.chips'); if (n) n.scrollLeft = x; window.scrollTo(0, y); }); // the row and the page stay where they were
     $$('[data-w]').forEach(s => s.onchange = () => { S.wsel = S.wsel || {}; S.wsel[s.dataset.w] = Number(s.value); renderBody(); });
     $('#more') && ($('#more').onclick = () => { S.limit += 60; const y = window.scrollY; renderBody(); window.scrollTo(0, y); });
     bindQty(el, () => { const y = window.scrollY; renderBody(); window.scrollTo(0, y); });

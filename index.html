@@ -996,7 +996,9 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
       if (!state.categories.some(c => c.id === KUMAR.cat.id)) state.categories.unshift({ ...KUMAR.cat });
       const fresh = !state.products.some(p => p.id === 'kc-50');
       // the old Kumar Coffee (1 kg / 2 kg weight choice) and Kumar Tea are replaced by the 5 real packs
-      state.products = state.products.filter(p => !KUMAR.old.includes(p.id));
+      const isOld = p => KUMAR.old.includes(p.id) || (/^ws-/.test(p.id) && /^kumar\s/i.test(String(p.name || '')));
+      state.products.filter(isOld).forEach(p => { if (!KUMAR.old.includes(p.id)) KUMAR.old.push(p.id); });
+      state.products = state.products.filter(p => !isOld(p));
       KUMAR.items.forEach(([id, code, name, nameTa, price, mrp, img, icon]) => {
         let mp = state.products.find(p => p.id === id);
         if (!mp) { mp = { id, categoryId: KUMAR.cat.id, name, origName: name, code, nameTa, unit: '1 pack / pc', defaultPrice: price, costPrice: price, stock: 100, icon, wholesale: true, byWeight: false, mrp, imageUrl: img }; state.products.push(mp); }
@@ -9528,6 +9530,24 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     body .od-drw select,body .od-drw input{background:#faf6ff;border:1.5px solid #e3d2f7!important}
     body .odx .od-lg{width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px #f5c542,0 6px 14px -4px #0008;background:#fff}
     body .odx .od-side{padding-bottom:10px}
+    body .odx .od-exbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#fff;border:1px solid #ecdffb;border-radius:16px;padding:10px 12px;margin-bottom:12px;box-shadow:0 10px 22px -18px #4a048066}
+    body .odx .od-exbar .lbl{display:inline-flex;align-items:center;gap:6px;font-weight:900;color:#2a0148;font-size:14px}body .odx .od-exbar .lbl svg{width:18px;height:18px;color:#7b0fb0}
+    body .odx .od-exbar select,body .odx .od-exbar input{border:1.5px solid #e3d2f7;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;color:#2a0148;background:#faf6ff}
+    body .odx .od-exbar input{width:170px}
+    body .odx .od-rngb{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #e3d2f7;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:800;color:#4f0377;background:#fff}body .odx .od-rngb svg{width:15px;height:15px}
+    body .odx .od-cats{display:flex;align-items:center;gap:6px;margin-bottom:12px}
+    body .odx .od-crow{flex:1;min-width:0;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#c9a7f0 #f3e8ff}
+    body .odx .od-crow::-webkit-scrollbar{height:8px}body .odx .od-crow::-webkit-scrollbar-track{background:#f3e8ff;border-radius:8px}body .odx .od-crow::-webkit-scrollbar-thumb{background:#c9a7f0;border-radius:8px}
+    body .odx .od-crow .od-chip{flex:none;white-space:nowrap}
+    body .odx .od-cnav{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #e3d2f7;background:#fff;color:#4f0377;font-size:22px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;margin-bottom:8px}body .odx .od-cnav:hover{background:#f3e8ff}
+    body .odx .od-exbar .sum{font-size:12.5px;color:#6b5a86;font-weight:600}
+    body .odx .od-exsplit{margin-left:auto;display:inline-flex;border-radius:999px;overflow:hidden;box-shadow:0 8px 18px -10px #f7b733}
+    body .odx .od-exsplit button{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#ffe08a,#f7b733);color:#2a0148;font-weight:900;font-size:13px;padding:8px 14px;border:0}
+    body .odx .od-exsplit button+button{padding:8px 10px;border-left:1.5px solid #d99a0b55}body .odx .od-exsplit svg{width:16px;height:16px}
+    body .od-exm{width:min(460px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#1d1033;box-shadow:0 30px 60px -20px #000a;animation:odUp .25s ease both}
+    body .od-exm h3{color:#2a0148!important;font-size:18px}body .od-exm .t{font-size:13px;font-weight:800;color:#2a0148;margin:12px 0 6px}
+    body .od-exm .g{display:flex;flex-wrap:wrap;gap:6px}body .od-exm .od-chip{padding:6px 12px;font-size:12.5px;background:#fff;color:#4f0377;border:1.5px solid #e3d2f7}
+    body .od-exm label{font-size:12px;font-weight:700;color:#6b5a86}body .od-exm input{display:block;width:100%;margin-top:3px;border:1.5px solid #e3d2f7;border-radius:10px;padding:8px 10px;font-weight:700;color:#2a0148}
     body .odx .od-adm{background:#fff;border:1px solid #ecdffb;border-radius:18px;padding:16px;color:#1d1033;box-shadow:0 10px 22px -18px #4a048066}
     body .odx .od-adm h1,body .odx .od-adm h2,body .odx .od-adm h3{color:#1d1033!important}
     body .odx .od-err{color:#be123c;background:#fff1f2;border-color:#fecdd3}
@@ -9608,7 +9628,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     if (only) { let n = el; while (n && n !== document.body) { n.style.maxWidth = 'none'; if (n.tagName === 'MAIN') n.style.padding = '0'; n = n.parentElement; } setTimeout(() => { const x = el.querySelector('.odx'); if (x) x.style.maxWidth = 'none'; }); }
     if (!document.getElementById('odCss')) document.head.insertAdjacentHTML('beforeend', OD_CSS);
     const nNew = (s.web || []).filter(o => o.status === 'New Order').length;
-    const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['combo', OX.box, 'Combo Bookings'], ['cust', OX.users, 'Customers'], ['rep', OX.bars, 'Reports'], ['set', OX.gear, 'Settings']];
+    const NAV = [['dash', OX.home, 'Dashboard'], ['web', OX.cart, 'Online Orders'], ['field', OX.store, 'Field Orders'], ['combo', OX.box, 'Combo Bookings'], ['cust', OX.users, 'Customers'], ['price', OX.search, 'Price Check'], ['sal', OX.coins, 'Staff Salary'], ['rep', OX.bars, 'Reports'], ['close', OX.file, 'Day Closing'], ['set', OX.gear, 'Settings']];
     el.innerHTML = `<div class="odx ${only ? '' : 'emb'}">${OD_WAVES}<div class="od-in">
       <div class="od-top"><div class="od-logo"><img class="od-lg" src="apple-touch-icon.png" alt="Sathya Stores"><span class="sep"></span><div><h1>Sathya <b>Order Desk</b></h1><p>Online &amp; Field Order Management</p></div></div><span class="od-sp"></span>
         <button id="odRange" class="od-btn od-rng">${OX.cal} <span>${esc(odRangeLabel(s))}</span> ${OX.down}</button>
@@ -9616,17 +9636,17 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
         <button id="odLoad" class="od-btn od-ghost">${OX.ref} Refresh</button></div>
       <div class="od-grid"><aside class="od-side">${NAV.map(([k, ic, l]) => `<button class="od-nav ${s.tab === k ? 'on' : ''}" data-od-tab="${k}">${ic}<span>${l}</span>${k === 'web' && nNew ? `<span class="bd">${nNew}</span>` : ''}</button>`).join('')}</aside>
         <section id="odBody">${s.web == null ? `<div class="od-panel"><div class="od-empty">Loading orders…</div></div>` : ''}</section></div></div></div>`;
-    const reload = async () => { ui.sbAdmRows = null; s.web = null; renderOrderDesk(el); await odLoad(); if (document.body.contains(el)) renderOrderDesk(el); };
+    const reload = async () => { ui.sbAdmRows = null; s.att = null; s.web = null; renderOrderDesk(el); await odLoad(); if (document.body.contains(el)) renderOrderDesk(el); };
     el.querySelector('#odRange').onclick = () => odRangePicker(s, reload);
     el.querySelector('#odSnd').onclick = () => { const on = !odSoundOn(); try { localStorage.setItem('sathya_desk_sound', on ? '1' : '0'); } catch {} if (on) odAnnounce('Sound is on. Online order received.'); renderOrderDesk(el); };
     el.querySelector('#odLoad').onclick = reload;
     el.querySelectorAll('[data-od-tab]').forEach(b => b.onclick = () => { s.tab = b.dataset.odTab; s.page = 1; s.q = ''; renderOrderDesk(el); });
     clearInterval(ui.__odTimer);
-    ui.__odTimer = setInterval(async () => { if (ui.adminTab !== 'desk' || !document.body.contains(el)) { clearInterval(ui.__odTimer); return; } if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (document.querySelector('.od-drw')) return; await odLoad(true); if (s.tab === 'combo') ui.sbAdmRows = null; /* combo bookings, incl. tokens scanned at the counter, reload too */ if (ui.adminTab === 'desk' && document.body.contains(el)) { const y = window.scrollY; renderOrderDesk(el); window.scrollTo(0, y); } }, 60000);
+    ui.__odTimer = setInterval(async () => { if (ui.adminTab !== 'desk' || !document.body.contains(el)) { clearInterval(ui.__odTimer); return; } if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return; if (document.querySelector('.od-drw')) return; await odLoad(true); if (s.tab === 'combo') ui.sbAdmRows = null; if (s.tab === 'sal') s.att = null; /* combo bookings, incl. tokens scanned at the counter, reload too */ if (ui.adminTab === 'desk' && document.body.contains(el)) { const y = window.scrollY; renderOrderDesk(el); window.scrollTo(0, y); } }, 60000);
     if (s.web == null) { odLoad().then(() => { if (document.body.contains(el)) renderOrderDesk(el); }); return; }
     const body = el.querySelector('#odBody');
     if (s.tab === 'combo') { body.innerHTML = `<div class="od-ph">${OX.box.replace('<svg', '<svg class="hi"')}<div><h2>Combo Bookings</h2><p>New Year combo and other combo offer bookings</p></div></div><div class="od-adm" id="odAdm"></div>`; try { sbRenderAdminBookings(body.querySelector('#odAdm')); } catch (e) { body.querySelector('#odAdm').innerHTML = `<div class="od-err">${esc(e.message)}</div>`; } return; }
-    ({ dash: odDash, web: odWeb, field: odField, cust: odCust, rep: odRep, set: odSet }[s.tab] || odDash)(body, s, el);
+    ({ dash: odDash, web: odWeb, field: odField, cust: odCust, price: odPrice, sal: odSal, rep: odRep, close: odClose, set: odSet }[s.tab] || odDash)(body, s, el);
     requestAnimationFrame(() => body.querySelectorAll('.od-bars i').forEach(i => i.style.width = i.dataset.w));
   }
   function odStats(s) {
@@ -9681,6 +9701,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     return { p, a, html: `<div class="od-pg">Showing ${total ? a + 1 : 0} – ${Math.min(a + PER, total)} of ${total} orders<span class="sp"></span><button data-pg="1" ${p === 1 ? 'disabled' : ''}>«</button><button data-pg="${p - 1}" ${p === 1 ? 'disabled' : ''}>‹</button>${nums.map(n => `<button data-pg="${n}" class="${n === p ? 'on' : ''}">${n}</button>`).join('')}<button data-pg="${p + 1}" ${p === pages ? 'disabled' : ''}>›</button><button data-pg="${pages}" ${p === pages ? 'disabled' : ''}>»</button></div>` };
   }
   function odBindCommon(body, s, el) {
+    odBindExport(s, el, body);
     body.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { s.page = Number(b.dataset.pg); renderOrderDesk(el); });
     const qi = body.querySelector('#odQ'); if (qi) qi.oninput = () => { s.q = qi.value; s.page = 1; clearTimeout(ui.__odQt); ui.__odQt = setTimeout(() => { renderOrderDesk(el); const n = document.getElementById('odQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 300); };
     body.querySelectorAll('[data-od-menu]').forEach(b => b.onclick = e => { e.stopPropagation(); document.querySelectorAll('.od-menu').forEach(m => m.remove()); b.parentElement.style.position = 'relative'; b.insertAdjacentHTML('afterend', b.dataset.menu ? decodeURIComponent(b.dataset.menu) : ''); setTimeout(() => document.addEventListener('click', () => document.querySelectorAll('.od-menu').forEach(m => m.remove()), { once: true }), 0); });
@@ -9695,7 +9716,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
     const chip = (k, l, c) => `<button class="od-chip ${f === k ? 'on' : ''}" data-od-wst="${k}">${c ? `<i style="background:${c}"></i>` : ''}${l} <b>${grp(k).length}</b></button>`;
     const menu = o => { const nx = OD_NEXT[o.status]; return encodeURIComponent(`<div class="od-menu">${nx ? `<button data-od-next="${esc(o.rid)}" data-v="${esc(nx[0])}">${nx[1]}</button>` : ''}<button data-od-view="${esc(o.rid)}">👁 View &amp; change</button>${o.phone ? `<button onclick="location.href='tel:${esc(o.phone)}'">📞 Call ${esc(o.phone)}</button>` : ''}${o.status !== 'Cancelled' && o.status !== 'Delivered' ? `<button data-od-next="${esc(o.rid)}" data-v="Cancelled" style="color:#fda4af">✕ Reject / Cancel</button>` : ''}</div>`); };
-    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.cart, 'Online Orders', 'Orders from Website / App', { v: s.q, p: 'Search by Order ID, Customer, Mobile…' })}
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.cart, 'Online Orders', 'Orders from Website / App', { v: s.q, p: 'Search by Order ID, Customer, Mobile…' })}${odExportBar(s, el, body, [['web', 'Online orders']])}
       <div class="od-chips">${chip('all', 'All Orders')}${chip('new', 'New', '#f7b733')}${chip('prog', 'In Progress', '#a855f7')}${chip('done', 'Delivered', '#4ade80')}${chip('can', 'Cancelled', '#e11d48')}</div>
       ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Order Date</th><th>Amount</th><th>Payment</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
         ${rows.map((o, i) => `<tr style="animation-delay:${i * .03}s"><td><span class="od-id">${esc(o.id)}</span></td><td><div class="od-cu"><span class="av">${esc(odIni(o.name))}</span><div><b>${esc(o.name || 'Customer')}</b><span>${esc(o.phone || '')}</span></div></div></td>
@@ -9745,7 +9766,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
     const chip = (k, l, c) => `<button class="od-chip ${f === k ? 'on' : ''}" data-od-fst="${k}">${c ? `<i style="background:${c}"></i>` : ''}${l} <b>${all.filter(F[k]).length}</b></button>`;
     const tag = o => o.status === 'cancelled' ? `<span class="od-tag t-can"><i style="background:#e11d48"></i> Cancelled</span>` : o.status === 'pending' ? `<span class="od-tag t-new"><i style="border:2px solid #2a0148"></i> Pending</span>` : bal(o) > .01 ? `<span class="od-tag t-due">Due ${odMoney(bal(o))}</span>` : `<span class="od-tag t-done">${OX.check.replace('<svg', '<svg style="width:16px;height:16px"')} Delivered</span>`;
-    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.store, 'Field Orders', 'Orders taken by Sathya Field staff', { v: s.q, p: 'Search by Order ID, Shop, Mobile, Area…' })}
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.store, 'Field Orders', 'Orders taken by Sathya Field staff', { v: s.q, p: 'Search by Order ID, Shop, Mobile, Area…' })}${odExportBar(s, el, body, [['field', 'Field orders']])}
       <div class="od-chips">${chip('all', 'All Orders')}${chip('pending', 'Pending', '#f7b733')}${chip('delivered', 'Delivered', '#4ade80')}${chip('due', 'Balance Due', '#fb7185')}${chip('cancelled', 'Cancelled', '#e11d48')}
         <select id="odWho" class="od-chip" style="appearance:auto">${['<option value="">All staff</option>', ...s.staff.map(x => `<option value="${esc(x.id)}" ${s.who === x.id ? 'selected' : ''}>${esc(x.name)}</option>`)].join('')}</select></div>
       ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>Order ID</th><th>Shop</th><th>Staff</th><th>Order Date</th><th>Delivery</th><th>Amount</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
@@ -9784,7 +9805,7 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else (s.field || []).filter(o => o.status !== 'cancelled').forEach(o => { const key = String(o.shopPhone || o.shop).toLowerCase(); const c = m.get(key) || { name: o.shop, phone: o.shopPhone, addr: [o.area, o.address].filter(Boolean).join(', '), n: 0, amt: 0, due: 0, last: '', staff: o.staffName }; c.n++; c.amt += Number(o.total) || 0; if (o.status === 'delivered') c.due += Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)); if (String(o.orderDate) > c.last) c.last = String(o.orderDate); m.set(key, c); });
     const list = [...m.values()].filter(c => !q || [c.name, c.phone, c.addr].some(x => String(x || '').toLowerCase().includes(q))).sort((a, b) => b.amt - a.amt);
     const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
-    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.users, 'Customers', 'Who ordered in these dates — most spent first', { v: s.q, p: 'Search by name, mobile or area…' })}
+    body.innerHTML = `${odErrs(s)}<div class="od-panel">${odHead(OX.users, 'Customers', 'Who ordered in these dates — most spent first', { v: s.q, p: 'Search by name, mobile or area…' })}${odExportBar(s, el, body, [['cust', 'Customers']])}
       <div class="od-chips"><button class="od-chip ${k === 'web' ? 'on' : ''}" data-od-ck="web">Online customers <b>${new Set((s.web || []).map(o => o.phone || o.name)).size}</b></button><button class="od-chip ${k === 'field' ? 'on' : ''}" data-od-ck="field">Field shops <b>${new Set((s.field || []).map(o => String(o.shopPhone || o.shop).toLowerCase())).size}</b></button>
         <button class="od-chip" id="odCcsv" style="margin-left:auto">${OX.dl.replace('<svg', '<svg style="width:18px;height:18px"')} Download list</button></div>
       ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>${k === 'web' ? 'Customer' : 'Shop'}</th><th>Address</th><th>Orders</th><th>Total spent</th>${k === 'field' ? '<th>Balance due</th><th>Staff</th>' : ''}<th>Last order</th><th style="text-align:right">Contact</th></tr></thead><tbody>
@@ -9825,11 +9846,13 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     else if (rt === 'pay') inner = tbl(['Payment type', 'Amount', 'Share'], [...Object.keys(pay).map(k => [k === 'Credit' ? 'Field credit (balance due)' : k, odMoney(pay[k]), (pay[k] / payTot * 100).toFixed(1) + '%']), tot(['Total', odMoney(payTot), '100%'])]);
     else inner = tbl(['Staff', 'Orders', 'Sales', 'Delivered', 'Collected', 'Cancelled'], [...[...staff.entries()].sort((a, b) => b[1].amt - a[1].amt).map(([k, r]) => [esc(k), r.n, odMoney(r.amt), r.del, odMoney(r.col), r.can])]);
     const ex = [['Online orders', 'odC1'], ['Field orders', 'odC2'], ['Day summary', 'odC3'], ['This report', 'odC4']];
-    body.innerHTML = `${odErrs(s)}<div class="od-panel"><div class="od-ph">${OX.chart.replace('<svg', '<svg class="hi"')}<div><h2>Reports</h2><p>Orders, Sales, Payments &amp; Performance Insights</p></div><span style="margin-left:auto;position:relative"><button class="od-btn od-ghost" data-od-menu data-menu="${encodeURIComponent(`<div class="od-menu">${ex.map(([l, id]) => `<button id="${id}">⬇ ${l} (Excel CSV)</button>`).join('')}</div>`)}">${OX.dl} Export ${OX.down}</button></span></div>
+    body.innerHTML = `${odErrs(s)}<div class="od-panel"><div class="od-ph">${OX.chart.replace('<svg', '<svg class="hi"')}<div><h2>Reports</h2><p>Orders, Sales, Payments &amp; Performance Insights</p></div></div>
+      ${odExportBar(s, el, body, [['cur', 'This report'], ['web', 'Online orders'], ['field', 'Field orders'], ['day', 'Day summary'], ['cust', 'Customers'], ['sal', 'Staff salary']])}
       <div class="od-sub">${tabs.map(([k, ic, l]) => `<button data-od-rt="${k}" class="${rt === k ? 'on' : ''}">${ic} ${l}</button>`).join('')}</div>${inner}</div>`;
     const csv = (name, rs) => dlBlob(new Blob(['\ufeff' + sbCsv(rs)], { type: 'text/csv' }), `${name}-${s.from}_to_${s.to}.csv`);
     const strip = v => String(v).replace(/<[^>]+>/g, '');
     body.querySelectorAll('[data-od-rt]').forEach(b => b.onclick = () => { s.rt = b.dataset.odRt; renderOrderDesk(el); });
+    odBindExport(s, el, body);
     odBindCommon(body, s, el);
     body.addEventListener('click', e => {
       const id = e.target.closest('.od-menu button')?.id; if (!id) return;
@@ -9840,6 +9863,195 @@ select.sf-wt { -webkit-appearance:none !important; appearance:none !important; b
     });
   }
 
+  // ---------------- Export: Excel (CSV) · PDF · Images, with page choice (all / 1,2 / 1-3) and the desk's dates
+  const OD_PER_PAGE = 25;
+  function odExportData(kind, s, body) {
+    const X = odStats(s), dt = v => String(v || '').replace('T', ' ').slice(0, 16), r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+    if (kind === 'web') return { title: 'Online Orders', head: ['Order', 'Date', 'Customer', 'Phone', 'Items', 'Total', 'Payment', 'Status'], rows: X.web.map(o => [o.id, dt(o.created), o.name, o.phone, (o.items || []).map(i => `${i.name} x${i.qty}`).join('; '), r2(o.total), o.paymentStatus || o.paymentMethod || '', o.status]) };
+    if (kind === 'field') return { title: 'Field Orders', head: ['Order', 'Date', 'Delivery', 'Staff', 'Shop', 'Phone', 'Area', 'Total', 'Paid', 'Status'], rows: X.fld.map(o => [o.id, o.orderDate, o.deliveryDate, o.staffName, o.shop, o.shopPhone, o.area, r2(o.total), r2(o.paid), o.status]) };
+    if (kind === 'day') return { title: 'Day Summary', head: ['Date', 'Online orders', 'Online sales', 'Field orders', 'Field sales', 'Total orders', 'Total sales'], rows: X.days.map(d => { const w = X.wDay(d), f = X.fDay(d), ws = X.sum(w, 'total'), fs = X.sum(f, 'total'); return [d, w.length, r2(ws), f.length, r2(fs), w.length + f.length, r2(ws + fs)]; }) };
+    if (kind === 'cust') { const m = new Map(); X.wl.forEach(o => { const k = String(o.phone || o.name); const c = m.get(k) || [o.name, o.phone, o.address, 0, 0]; c[3]++; c[4] = r2(c[4] + (Number(o.total) || 0)); m.set(k, c); }); return { title: 'Online Customers', head: ['Customer', 'Phone', 'Address', 'Orders', 'Total spent'], rows: [...m.values()].sort((a, b) => b[4] - a[4]) }; }
+    if (kind === 'close') { const C = odCloseData(s); return { title: 'Day Closing ' + s.dcDate, head: ['Section', 'Item', 'Value'], rows: [['Summary', 'Total sales', C.sales], ['Summary', 'Cash in hand', C.cash], ['Summary', 'UPI / Paytm', C.upi], ['Summary', 'Balance due', C.due]].concat(C.sections.flatMap(([t, rows]) => rows.map(([l, v]) => [t, l, v]))) }; }
+    if (kind === 'price') { const st = sbStore() || {}, cats = new Map((state.categories || []).map(c => [c.id, c.name])); return { title: 'Price List', head: ['Product', 'Code', 'Category', 'Unit', 'Our price', 'MRP', 'Off %', 'Stock'], rows: (state.products || []).map(m => { const sp = (st.products || {})[m.id]; if (!sp || sp.available === false) return null; const pr = Number(sp.price) || Number(m.defaultPrice) || 0, mrp = Number(m.mrp) || 0; return [m.name, m.code || '', cats.get(m.categoryId) || '', m.byWeight ? 'per kg' : (m.unit || ''), r2(pr), mrp ? r2(mrp) : '', mrp > pr && pr > 0 ? Math.round((1 - pr / mrp) * 100) : '', sp.oos ? 'Out of stock' : (Number(sp.stock) || 0)]; }).filter(Boolean).sort((a, b) => String(a[0]).localeCompare(String(b[0]))) }; }
+    const t = body.querySelector('.od-tbl table');
+    if (!t) return { title: 'Report', head: ['Note'], rows: [['Open Orders, Sales, Payment or Field Staff report to export it']] };
+    const tr = [...t.querySelectorAll('tr')].map(x => [...x.children].map(c => c.textContent.trim()));
+    return { title: (body.querySelector('.od-sub button.on') || {}).textContent?.trim() || 'Report', head: tr[0], rows: tr.slice(1) };
+  }
+  const odPagesOf = (spec, n) => { spec = String(spec || '').trim(); if (!spec || /^all$/i.test(spec)) return [...Array(n)].map((_, i) => i + 1); const set = new Set(); spec.split(/[, ]+/).forEach(p => { const m = p.match(/^(\d+)(?:-(\d+))?$/); if (!m) return; const a = +m[1], b = m[2] ? +m[2] : a; for (let i = Math.min(a, b); i <= Math.max(a, b); i++) if (i >= 1 && i <= n) set.add(i); }); return [...set].sort((a, b) => a - b); };
+  function odDrawPage(D, rows, pno, pages, s) {
+    const W = 1240, H = 1754, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#2c0150'); gr.addColorStop(1, '#6d16b4'); g.fillStyle = gr; g.fillRect(0, 0, W, 150);
+    g.fillStyle = '#fff'; g.font = 'bold 44px Georgia, serif'; g.fillText('Sathya Stores', 60, 72);
+    g.fillStyle = '#f5c542'; g.font = 'bold 26px Inter, Arial, sans-serif'; g.fillText(`${D.title} · ${s.from} to ${s.to}`, 60, 116);
+    g.fillStyle = '#e6d4ff'; g.font = '22px Inter, Arial, sans-serif'; g.textAlign = 'right'; g.fillText(`Page ${pno} of ${pages}`, W - 60, 116); g.textAlign = 'left';
+    const x0 = 50, x1 = W - 50, cols = D.head.length, cw = (x1 - x0) / cols; let y = 200;
+    g.fillStyle = '#f3e8ff'; g.fillRect(x0, y - 34, x1 - x0, 50); g.fillStyle = '#4f0377'; g.font = 'bold 20px Inter, Arial, sans-serif';
+    D.head.forEach((h, i) => g.fillText(String(h).slice(0, Math.floor(cw / 11)), x0 + 8 + i * cw, y));
+    g.font = '19px Inter, Arial, sans-serif';
+    rows.forEach((r, ri) => { y += 56; if (ri % 2) { g.fillStyle = '#faf6ff'; g.fillRect(x0, y - 36, x1 - x0, 56); } g.fillStyle = '#1d1033'; r.forEach((v, i) => { let t = String(v ?? ''); const max = Math.floor(cw / 10.5); if (t.length > max) t = t.slice(0, max - 1) + '…'; g.fillText(t, x0 + 8 + i * cw, y); }); g.strokeStyle = '#efe4fc'; g.beginPath(); g.moveTo(x0, y + 20); g.lineTo(x1, y + 20); g.stroke(); });
+    g.fillStyle = '#8a7aa3'; g.font = '18px Inter, Arial, sans-serif'; g.fillText(`Sathya Stores, Erode · printed ${new Date().toLocaleString('en-IN')}`, 60, H - 50);
+    return c;
+  }
+  async function odDoExport(s, body, kind, fmt, spec) {
+    if (kind === 'sal') { if (!s.att) { showToast('Open Staff Salary first, then export', 'error'); return; } const A = s.att; const per = new Map(); (A.rows || []).forEach(r => { if (r.status === 'missed') return; const p = per.get(r.staffId) || [r.staffName || r.staffId, 0, 0, new Set()]; p[1] += Number(r.minutes) || 0; p[2] += Number(r.pay) || 0; p[3].add(r.date); per.set(r.staffId, p); }); var D = { title: 'Staff Salary', head: ['Staff', 'Days', 'Hours', 'Salary'], rows: [...per.values()].map(p => [p[0], p[3].size, (p[1] / 60).toFixed(2), Math.round(p[2])]) }; }
+    else var D = odExportData(kind, s, body);
+    const n = Math.max(1, Math.ceil(D.rows.length / OD_PER_PAGE)), pg = odPagesOf(spec, n);
+    if (!pg.length) { showToast(`Pages must be between 1 and ${n}`, 'error'); return; }
+    const pick = pg.flatMap(p => D.rows.slice((p - 1) * OD_PER_PAGE, p * OD_PER_PAGE));
+    const name = `sathya-${D.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${s.from}_to_${s.to}`;
+    if (fmt === 'csv') { dlBlob(new Blob(['\ufeff' + sbCsv([D.head].concat(pick))], { type: 'text/csv' }), name + '.csv'); showToast('Excel file downloaded'); return; }
+    if (fmt === 'img') { for (const p of pg) { const c = odDrawPage(D, D.rows.slice((p - 1) * OD_PER_PAGE, p * OD_PER_PAGE), p, n, s); const b = await new Promise(r => c.toBlob(r, 'image/png')); dlBlob(b, `${name}-page${p}.png`); await new Promise(r => setTimeout(r, 350)); } showToast(`${pg.length} image${pg.length > 1 ? 's' : ''} downloaded`); return; }
+    const w = window.open('', '_blank'); if (!w) { showToast('Allow pop-ups to print / make the PDF', 'error'); return; }
+    const imgs = pg.map(p => odDrawPage(D, D.rows.slice((p - 1) * OD_PER_PAGE, p * OD_PER_PAGE), p, n, s).toDataURL('image/png'));
+    w.document.write(`<!DOCTYPE html><html><head><title>${name}</title><style>@page{size:A4;margin:0}body{margin:0}img{width:210mm;height:297mm;display:block;page-break-after:always}</style></head><body>${imgs.map(u => `<img src="${u}">`).join('')}<script>window.onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);
+    w.document.close(); showToast(fmt === 'print' ? 'Choose your printer in the print window' : 'Choose "Save as PDF" in the print window');
+  }
+  const OD_EXF = [['csv', 'Excel (CSV)'], ['pdf', 'PDF'], ['img', 'Images (PNG)'], ['print', 'Print']];
+  function odExportBar(s, el, body, kinds) {
+    s.exKinds = kinds; const k = kinds.some(x => x[0] === s.exK) ? s.exK : kinds[0][0], f = s.exF || 'csv'; s.exKCur = k;
+    const kl = (kinds.find(x => x[0] === k) || kinds[0])[1], fl = (OD_EXF.find(x => x[0] === f) || OD_EXF[0])[1];
+    return `<div class="od-exbar"><span class="lbl">${OX.dl} Export</span><span class="sum">${esc(kl)} · ${esc(fl)} · ${esc(odRangeLabel(s))} · ${esc(s.exP ? 'Pages ' + s.exP : 'All pages')}</span>
+      <span class="od-exsplit"><button id="odExGo">${OX.dl} Export</button><button id="odExMore" title="Choose what, format, dates and pages">${OX.down}</button></span></div>`;
+  }
+  function odBindExport(s, el, body) {
+    const go = body.querySelector('#odExGo'); if (!go) return;
+    go.onclick = () => odDoExport(s, body, s.exKCur, s.exF || 'csv', s.exP || '');
+    body.querySelector('#odExMore').onclick = () => {
+      const kinds = s.exKinds, k = s.exKCur, f = s.exF || 'csv', allP = !s.exP;
+      document.body.insertAdjacentHTML('beforeend', `<div class="od-drw" id="odExM" style="justify-content:center;align-items:center"><div class="od-exm">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">${OX.dl.replace('<svg', '<svg style="width:24px;height:24px;color:#7b0fb0"')}<h3 style="margin:0">Export options</h3><button class="od-act" id="odExX" style="margin-left:auto">${OX.x}</button></div>
+        <div class="t">What</div><div class="g">${kinds.map(([v, l]) => `<button class="od-chip ${k === v ? 'on' : ''}" data-exk="${v}">${l}</button>`).join('')}</div>
+        <div class="t">Format</div><div class="g">${OD_EXF.map(([v, l]) => `<button class="od-chip ${f === v ? 'on' : ''}" data-exf="${v}">${l}</button>`).join('')}</div>
+        <div class="t">Dates</div><div class="g">${OD_RANGES.map(([v, l]) => `<button class="od-chip ${s.rk === v ? 'on' : ''}" data-exr="${v}">${l}</button>`).join('')}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><label>From<input id="odExF1" type="date" value="${esc(s.from)}"></label><label>To<input id="odExT1" type="date" value="${esc(s.to)}"></label></div>
+        <div class="t">Pages <span style="font-weight:600;color:#6b5a86">(25 rows a page)</span></div><div class="g"><button class="od-chip ${allP ? 'on' : ''}" data-exp="all">All pages</button><button class="od-chip ${allP ? '' : 'on'}" data-exp="custom">Custom pages</button></div>
+        <div id="odExPI" style="display:${allP ? 'none' : 'grid'};grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><label>From page<input id="odExPa" type="number" min="1" value="${esc((String(s.exP || '').match(/^(\d+)/) || [])[1] || '1')}"></label><label>To page<input id="odExPb" type="number" min="1" value="${esc((String(s.exP || '').match(/(\d+)$/) || [])[1] || '1')}"></label></div>
+        <button class="od-btn od-gold" id="odExDone" style="width:100%;justify-content:center;margin-top:14px">Done</button></div></div>`);
+      const m = document.getElementById('odExM'), pick = (sel, attr) => m.querySelectorAll(sel).forEach(b => b.onclick = () => { m.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); attr(b); });
+      let nk = k, nf = f, nr = s.rk, from = s.from, to = s.to, custom = !allP;
+      pick('[data-exk]', b => nk = b.dataset.exk); pick('[data-exf]', b => nf = b.dataset.exf);
+      pick('[data-exr]', b => { nr = b.dataset.exr; [from, to] = odRangeOf(nr); m.querySelector('#odExF1').value = from; m.querySelector('#odExT1').value = to; });
+      pick('[data-exp]', b => { custom = b.dataset.exp === 'custom'; m.querySelector('#odExPI').style.display = custom ? 'grid' : 'none'; if (custom) m.querySelector('#odExPa').focus(); });
+      ['#odExF1', '#odExT1'].forEach(id => m.querySelector(id).onchange = () => { nr = ''; m.querySelectorAll('[data-exr]').forEach(x => x.classList.remove('on')); from = m.querySelector('#odExF1').value; to = m.querySelector('#odExT1').value; });
+      const close = () => m.remove(); m.onclick = e => { if (e.target === m) close(); }; m.querySelector('#odExX').onclick = close;
+      m.querySelector('#odExDone').onclick = async () => {
+        if (from > to) [from, to] = [to, from];
+        let pa = Math.max(1, parseInt(m.querySelector('#odExPa').value) || 1), pb = Math.max(1, parseInt(m.querySelector('#odExPb').value) || pa); if (pb < pa) [pa, pb] = [pb, pa];
+        s.exK = nk; s.exF = nf; s.exP = custom ? (pa === pb ? String(pa) : `${pa}-${pb}`) : '';
+        const changed = from !== s.from || to !== s.to; s.rk = nr; s.from = from; s.to = to; close();
+        if (changed) { s.web = null; s.att = null; ui.sbAdmRows = null; renderOrderDesk(el); await odLoad(); } renderOrderDesk(el);
+      };
+    };
+  }
+  // ---------------- Price Check — staff look up our selling price and MRP (read only)
+  function odPrice(body, s, el) {
+    const st = sbStore() || {}, q = (s.pq || '').trim().toLowerCase(), cat = s.pcat || 'all';
+    const cats = new Map((state.categories || []).map(c => [c.id, c]));
+    const all = (state.products || []).map(m => { const sp = (st.products || {})[m.id]; if (!sp || sp.available === false) return null; return { m, sp, price: Number(sp.price) || Number(m.defaultPrice) || 0, mrp: Number(m.mrp) || 0 }; }).filter(Boolean);
+    const list = all.filter(x => (cat === 'all' || x.m.categoryId === cat || (x.m.alsoIn || []).includes(cat)) && (!q || [x.m.name, x.m.nameTa, x.m.code, x.m.origName].some(v => String(v || '').toLowerCase().includes(q))))
+      .sort((a, b) => (b.m.recommended ? 1 : 0) - (a.m.recommended ? 1 : 0) || String(a.m.name).localeCompare(String(b.m.name)));
+    const used = [...new Set(all.flatMap(x => [x.m.categoryId, ...(x.m.alsoIn || [])]))].map(id => cats.get(id)).filter(Boolean);
+    const pg = odPager(list.length, s), rows = list.slice(pg.a, pg.a + PER);
+    const out = x => x.sp.oos || Number(x.sp.stock) <= 0;
+    body.innerHTML = `<div class="od-panel">${odHead(OX.search, 'Price Check', 'Our selling price and MRP for every product', { v: s.pq, p: 'Search product name or code…' }).replace('id="odQ"', 'id="odPQ"')}${odExportBar(s, el, body, [['price', 'Price list']])}
+      <div class="od-cats"><button class="od-cnav" data-cnav="-1" title="Left">‹</button><div class="od-crow" id="odCRow"><button class="od-chip ${cat === 'all' ? 'on' : ''}" data-pcat="all">All <b>${all.length}</b></button>${used.map(c => `<button class="od-chip ${cat === c.id ? 'on' : ''}" data-pcat="${esc(c.id)}">${esc(c.name)} <b>${all.filter(x => x.m.categoryId === c.id || (x.m.alsoIn || []).includes(c.id)).length}</b></button>`).join('')}</div><button class="od-cnav" data-cnav="1" title="Right">›</button></div>
+      ${rows.length ? `<div class="od-tbl"><table><thead><tr><th>Product</th><th>Category</th><th>Unit</th><th>Our price</th><th>MRP</th><th>Off</th><th>Stock</th></tr></thead><tbody>
+        ${rows.map(x => { const off = x.mrp > x.price && x.price > 0 ? Math.round((1 - x.price / x.mrp) * 100) : 0; return `<tr><td><b style="color:#1d1033">${esc(x.m.name)}</b>${x.m.recommended ? ' <span class="od-tag t-new" style="padding:2px 8px;font-size:11px">★ Recommended</span>' : ''}${x.m.code ? `<div style="font-size:11.5px;color:#6b5a86">${esc(x.m.code)}</div>` : ''}</td>
+          <td>${esc((cats.get(x.m.categoryId) || {}).name || '')}</td><td>${x.m.byWeight ? 'per kg' : esc(x.m.unit || '')}</td><td><span class="od-am">${odMoney(x.price)}</span></td><td>${x.mrp ? `<s style="color:#8a7aa3">${odMoney(x.mrp)}</s>` : '—'}</td>
+          <td>${off ? `<span class="od-tag t-done">${off}% off</span>` : '—'}</td><td>${out(x) ? '<span class="od-tag t-due">Out of stock</span>' : `<span class="od-tag t-pay">${Number(x.sp.stock) || 0}</span>`}</td></tr>`; }).join('')}</tbody></table></div>${pg.html.replace(' orders', ' products')}` : `<div class="od-empty">No product found.</div>`}</div>`;
+    const qi = body.querySelector('#odPQ'); qi.oninput = () => { s.pq = qi.value; s.page = 1; clearTimeout(ui.__odPq); ui.__odPq = setTimeout(() => { renderOrderDesk(el); const n = document.getElementById('odPQ'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); };
+    odBindExport(s, el, body);
+    const crow = body.querySelector('#odCRow'); if (crow) crow.scrollLeft = s.pcatX || 0;
+    body.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { s.pcatX = crow.scrollLeft; const y = window.scrollY; s.pcat = b.dataset.pcat; s.page = 1; renderOrderDesk(el); window.scrollTo(0, y); });
+    body.querySelectorAll('[data-cnav]').forEach(b => b.onclick = () => { crow.scrollBy({ left: Number(b.dataset.cnav) * crow.clientWidth * .7, behavior: 'smooth' }); setTimeout(() => { s.pcatX = crow.scrollLeft; }, 450); });
+    body.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { s.page = Number(b.dataset.pg); renderOrderDesk(el); });
+  }
+  // ---------------- Staff Salary — hours from Punch In / Punch Out × hourly rate (read only)
+  function odSal(body, s, el) {
+    const f = fieldCfg();
+    const head = `<div class="od-ph">${OX.coins.replace('<svg', '<svg class="hi"')}<div><h2>Staff Salary</h2><p>Hours worked (Punch In → Punch Out) × hourly rate · ${esc(odRangeLabel(s))}</p></div></div>`;
+    if (!f.attUrl) { body.innerHTML = `<div class="od-panel">${head}<div class="od-err">Attendance is not linked yet. The owner links it in Admin → Sathya Field.</div></div>`; return; }
+    if (!s.att || s.attKey !== s.from + s.to) {
+      body.innerHTML = `<div class="od-panel">${head}<div class="od-empty">Loading…</div></div>`;
+      s.attKey = s.from + s.to;
+      fetch(f.attUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'attList', key: fieldKey(), from: s.from, to: s.to }) })
+        .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'Error'); s.att = j; s.attErr = ''; }).catch(e => { s.att = { rows: [], salary: [], staff: [] }; s.attErr = e.message; })
+        .then(() => { if (s.tab === 'sal' && document.body.contains(el)) renderOrderDesk(el); });
+      return;
+    }
+    const A = s.att, rateOf = new Map((A.salary || []).map(x => [String(x.staffId), x])), now = Date.now();
+    const per = new Map();
+    (A.staff || []).forEach(x => per.set(String(x.id), { id: String(x.id), name: x.name, days: new Set(), min: 0, pay: 0, open: null }));
+    (A.rows || []).forEach(r => {
+      const k = String(r.staffId), p = per.get(k) || { id: k, name: r.staffName || k, days: new Set(), min: 0, pay: 0, open: null }; per.set(k, p);
+      if (r.status === 'in') { p.open = r; const sal = rateOf.get(k), live = Math.max(0, (now - new Date(String(r.inAt).replace(' ', 'T')).getTime()) / 60000); p.min += live; p.pay += live / 60 * (Number(sal && sal.hourly) || 0); p.days.add(r.date); return; }
+      if (r.status === 'missed') return;
+      p.min += Number(r.minutes) || 0; p.pay += Number(r.pay) || 0; p.days.add(r.date);
+    });
+    const list = [...per.values()].sort((a, b) => b.pay - a.pay);
+    const tot = list.reduce((a, p) => a + p.pay, 0), totMin = list.reduce((a, p) => a + p.min, 0);
+    const hm = m => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}m`;
+    body.innerHTML = `<div class="od-panel">${head}${odExportBar(s, el, body, [['sal', 'Staff salary']])}${s.attErr ? `<div class="od-err">${esc(s.attErr)}</div>` : ''}
+      <div class="od-kp" style="grid-template-columns:repeat(3,minmax(0,1fr))">${odKC(OX.users, 'Staff', list.length)}${odKC(OX.clock, 'Hours worked', hm(totMin), '', .05)}${odKC(OX.coins, 'Total salary', odMoney(Math.round(tot)), 'g', .1)}</div>
+      ${list.length ? `<div class="od-tbl"><table><thead><tr><th>Staff</th><th>Rate</th><th>Days worked</th><th>Hours</th><th>Salary</th><th>Now</th></tr></thead><tbody>
+        ${list.map(p => { const sal = rateOf.get(p.id); return `<tr><td><div class="od-cu"><span class="av">${esc(odIni(p.name))}</span><div><b>${esc(p.name || p.id)}</b><span>@${esc(p.id)}</span></div></div></td>
+          <td>${sal ? `${odMoney(Number(sal.hourly) || 0)} / hr${sal.type !== 'hour' ? `<div style="font-size:11.5px;color:#6b5a86">${esc(sal.type === 'day' ? 'day' : 'month')} salary</div>` : ''}` : '<span class="od-tag t-due">Not set</span>'}</td>
+          <td>${p.days.size}</td><td>${hm(p.min)}</td><td><span class="od-am">${odMoney(Math.round(p.pay))}</span></td>
+          <td>${p.open ? `<span class="od-tag t-done">● On duty since ${new Date(String(p.open.inAt).replace(' ', 'T')).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</span>` : '<span class="od-tag t-can">Off</span>'}</td></tr>`; }).join('')}</tbody></table></div>` : `<div class="od-empty">No attendance in these dates.</div>`}
+      <div style="font-size:12px;color:#6b5a86;margin-top:10px">Each Punch In → Punch Out is counted to the minute and added up for the day. Staff on duty now are counted up to this minute. Updates every minute.</div></div>`;
+    odBindExport(s, el, body);
+  }
+  // ---------------- Day Closing — one page summary of a day (orders, money, delivery, combo, staff), printable
+  function odCloseData(s) {
+    const d = s.dcDate, r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+    const web = (s.web || []).filter(o => odWebDay(o) === d && o.status !== 'Cancelled');
+    const fld = (s.field || []).filter(o => o.orderDate === d && o.status !== 'cancelled');
+    const fDel = (s.field || []).filter(o => o.status === 'delivered' && String(o.deliveredAt || o.deliveryDate || '').slice(0, 10) === d);
+    const paid = o => /success|paid/i.test(o.paymentStatus || ''), cashW = o => /cash/i.test(o.paymentStatus || o.paymentMethod || '');
+    const wSales = web.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const wUpi = web.filter(o => paid(o) && !cashW(o)).reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const wCash = web.filter(o => cashW(o) && (paid(o) || o.status === 'Delivered')).reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const fSales = fld.reduce((a, o) => a + (Number(o.total) || 0), 0);
+    const fCash = fDel.filter(o => !/upi|gpay|phonepe|paytm/i.test(o.payMode || '')).reduce((a, o) => a + (Number(o.paid) || 0), 0);
+    const fUpi = fDel.filter(o => /upi|gpay|phonepe|paytm/i.test(o.payMode || '')).reduce((a, o) => a + (Number(o.paid) || 0), 0);
+    const fDue = fDel.reduce((a, o) => a + Math.max(0, (Number(o.total) || 0) - (Number(o.paid) || 0)), 0);
+    const bk = (s.dcBk || []).filter(b => b.status !== 'Cancelled' && String(b.date || b.created || '').slice(0, 10) === d);
+    const bkIn = bk.reduce((a, b) => a + (/paid/i.test(b.payStatus) ? (b.payType === 'cash' ? Number(b.price) : Number(b.amount)) || 0 : 0), 0);
+    const att = (s.dcAtt && s.dcAtt.rows || []).filter(r => r.date === d && r.status !== 'missed');
+    const stMin = att.reduce((a, r) => a + (Number(r.minutes) || 0), 0), stPay = att.reduce((a, r) => a + (Number(r.pay) || 0), 0), stN = new Set(att.map(r => r.staffId)).size;
+    const webPend = (s.web || []).filter(o => !['Delivered', 'Cancelled'].includes(o.status)).length, fPend = (s.field || []).filter(o => o.status === 'pending').length;
+    return {
+      sales: r2(wSales + fSales + bkIn), cash: r2(wCash + fCash), upi: r2(wUpi + fUpi + bkIn), due: r2(fDue), orders: web.length + fld.length + bk.length,
+      sections: [
+        ['Online orders', [['Orders', web.length], ['Sales', r2(wSales)], ['Paid by UPI / Paytm', r2(wUpi)], ['Cash', r2(wCash)], ['Delivered', web.filter(o => o.status === 'Delivered').length]]],
+        ['Field orders', [['Orders taken', fld.length], ['Sales', r2(fSales)], ['Delivered today', fDel.length], ['Cash collected', r2(fCash)], ['UPI collected', r2(fUpi)], ['Balance due', r2(fDue)]]],
+        ['Combo bookings', [['Bookings', bk.length], ['Money received', r2(bkIn)]]],
+        ['Still to deliver', [['Online (not delivered)', webPend], ['Field (pending)', fPend]]],
+        ['Staff', [['Staff worked', stN], ['Hours', (stMin / 60).toFixed(2)], ['Salary', r2(stPay)]]]
+      ]
+    };
+  }
+  function odClose(body, s, el) {
+    if (!s.dcDate) s.dcDate = odToday();
+    const d = s.dcDate, need = [];
+    if (s.from > d || s.to < d) { s.from = s.to = d; s.rk = ''; s.web = null; renderOrderDesk(el); odLoad().then(() => renderOrderDesk(el)); return; }
+    if (s.dcBkKey !== d) { s.dcBkKey = d; need.push(sbAdminApi('bkList').then(j => { s.dcBk = j.items || []; }).catch(() => { s.dcBk = []; })); }
+    const f = fieldCfg();
+    if (s.dcAttKey !== d) { s.dcAttKey = d; need.push(f.attUrl ? fetch(f.attUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'attList', key: fieldKey(), from: d, to: d }) }).then(r => r.json()).then(j => { s.dcAtt = j.ok ? j : null; }).catch(() => { s.dcAtt = null; }) : Promise.resolve()); }
+    if (need.length) { body.innerHTML = `<div class="od-panel"><div class="od-empty">Loading the day…</div></div>`; Promise.all(need).then(() => { if (s.tab === 'close' && document.body.contains(el)) renderOrderDesk(el); }); return; }
+    const C = odCloseData(s), nice = new Date(d + 'T12:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const isMoney = l => /sales|paid|cash|upi|due|money|salary|collected/i.test(l);
+    body.innerHTML = `<div class="od-panel"><div class="od-ph">${OX.file.replace('<svg', '<svg class="hi"')}<div><h2>Day Closing</h2><p>${esc(nice)}</p></div>
+        <label class="od-rngb" style="margin-left:auto;cursor:pointer">${OX.cal}<input id="odDcD" type="date" value="${esc(d)}" max="${odToday()}" style="border:0;background:transparent;font-weight:800;color:#4f0377"></label></div>
+      ${odExportBar(s, el, body, [['close', 'Day closing']])}
+      <div class="od-kp">${odKC(OX.coins, 'Total sales', odMoney(C.sales), 'g')}${odKC(OX.cash || OX.coins, 'Cash in hand', odMoney(C.cash), '', .05)}${odKC(OX.card, 'UPI / Paytm', odMoney(C.upi), '', .1)}${odKC(OX.box, 'Balance due', odMoney(C.due), C.due > 0 ? 'hot' : '', .15)}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">${C.sections.map(([t, rows]) => `<div class="od-box"><h3>${t}</h3>${rows.map(([l, v]) => `<div class="od-tg" style="padding:8px 0"><div>${l}</div><b style="margin-left:auto;font-weight:900;color:#2a0148">${isMoney(l) ? odMoney(v) : v}</b></div>`).join('')}</div>`).join('')}</div>
+      <div style="font-size:12px;color:#6b5a86;margin-top:10px">Cash and UPI count money received that day. Use Export ▾ → Print to print this page.</div></div>`;
+    body.querySelector('#odDcD').onchange = e => { s.dcDate = e.target.value || odToday(); s.dcBkKey = s.dcAttKey = ''; renderOrderDesk(el); };
+    odBindExport(s, el, body);
+  }
   // ---------------- Settings — only what the Sathya Stores desk needs (no admin pages, no other stores)
   const OD_PIN_DEF = '101fb0b73e7eee2a1444040caef5a581f45d6c9cd2522b42f6f7b5c1d1cba12c'; // the PIN the owner chose; change it in Settings → Desk PIN
   const odPinHash = async pin => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sathya-desk:' + pin)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); };
