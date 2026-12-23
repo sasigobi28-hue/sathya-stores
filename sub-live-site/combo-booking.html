@@ -10188,7 +10188,7 @@ a[href^="upi:"],a[href^="intent:"],a[href^="tez:"],a[href^="phonepe:"],a[href^="
     if(p&&p.offsetParent){ if(document.getElementById('sbTokQr')) return 'token'; if(document.querySelector('[data-sb-confirm]')) return 'pay'; if(document.querySelector('[data-sb-slot]')) return 'date'; return 'date'; }
     if(document.querySelector('[data-bnav="cats"].on')) return 'cats';
     return 'home'; }
-  function play(n){ last=n; a.src='sub-live-site/nila/'+n+'.mp3'; a.play().catch(function(){}); }
+  function play(n){ last=n; a.src='sub-live-site/Nila/'+n+'.mp3'; a.play().catch(function(){}); }
   function stop(){ on=false; a.pause(); b.classList.remove('on'); t.textContent='Ask Nila'; }
   function hideTip(){ tip.classList.remove('show'); }
   b.addEventListener('click',function(e){ e.stopPropagation(); hideTip(); try{sessionStorage.setItem('nilaTip','1')}catch(x){}
